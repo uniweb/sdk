@@ -1,0 +1,759 @@
+{
+  "scenario": "types",
+  "about": "A task's rules: one current step, one note under each step; and its labels in French",
+  "engine": "a site's engine, local",
+  "recorded": "2026-11-29",
+  "steps": [
+    {
+      "label": "the definition",
+      "request": {
+        "method": "GET",
+        "path": "/models/@acme/task"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model": {
+            "id": 1,
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "name": "@acme/task",
+            "data": {
+              "label": "Task",
+              "plural": "Tasks",
+              "grantable": true
+            },
+            "version": 1,
+            "owner_id": 2,
+            "unit_id": null,
+            "owned": true,
+            "owner_cardinality": "unbounded",
+            "unit_cardinality": "unbounded",
+            "role": "content",
+            "created_at": "2026-01-01T00:00:00.000000Z",
+            "updated_at": "2026-01-01T00:00:00.000000Z"
+          },
+          "sections": [
+            {
+              "id": 3,
+              "model_id": 1,
+              "name": "brief",
+              "kind": "single",
+              "is_brief": true,
+              "parent_section_id": null,
+              "fields": [
+                {
+                  "key": "title",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "title",
+                      "kind": "string",
+                      "label": "Title",
+                      "required": true,
+                      "localized": true
+                    }
+                  }
+                }
+              ],
+              "other_data": {
+                "label": "Task"
+              },
+              "constraints": {}
+            },
+            {
+              "id": 4,
+              "model_id": 1,
+              "name": "steps",
+              "kind": "multi",
+              "is_brief": false,
+              "parent_section_id": null,
+              "fields": [
+                {
+                  "key": "title",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "title",
+                      "kind": "string",
+                      "label": "Title",
+                      "required": true,
+                      "localized": true
+                    }
+                  }
+                },
+                {
+                  "key": "current",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "bool",
+                    "kind": "bool",
+                    "data": {
+                      "key": "current",
+                      "kind": "bool",
+                      "label": "Current"
+                    }
+                  }
+                }
+              ],
+              "other_data": {
+                "label": "Steps"
+              },
+              "constraints": {
+                "rules": [
+                  {
+                    "kind": "at_most_one_where",
+                    "field": "current",
+                    "equals": true
+                  }
+                ]
+              }
+            },
+            {
+              "id": 5,
+              "model_id": 1,
+              "name": "note",
+              "kind": "single",
+              "is_brief": false,
+              "parent_section_id": 4,
+              "fields": [
+                {
+                  "key": "text",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "text",
+                      "kind": "string",
+                      "label": "Text",
+                      "localized": true
+                    }
+                  }
+                }
+              ],
+              "other_data": {
+                "label": "Note"
+              },
+              "constraints": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "the definition in English",
+      "request": {
+        "method": "GET",
+        "path": "/models/@acme/task",
+        "query": {
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model": {
+            "id": 1,
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "name": "@acme/task",
+            "data": {
+              "label": "Task",
+              "plural": "Tasks",
+              "grantable": true
+            },
+            "version": 1,
+            "owner_id": 2,
+            "unit_id": null,
+            "owned": true,
+            "owner_cardinality": "unbounded",
+            "unit_cardinality": "unbounded",
+            "role": "content",
+            "created_at": "2026-01-01T00:00:00.000000Z",
+            "updated_at": "2026-01-01T00:00:00.000000Z"
+          },
+          "sections": [
+            {
+              "id": 3,
+              "model_id": 1,
+              "name": "brief",
+              "kind": "single",
+              "is_brief": true,
+              "parent_section_id": null,
+              "fields": [
+                {
+                  "key": "title",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "title",
+                      "kind": "string",
+                      "label": "Title",
+                      "required": true,
+                      "localized": true
+                    }
+                  }
+                }
+              ],
+              "other_data": {
+                "label": "Task"
+              },
+              "constraints": {}
+            },
+            {
+              "id": 4,
+              "model_id": 1,
+              "name": "steps",
+              "kind": "multi",
+              "is_brief": false,
+              "parent_section_id": null,
+              "fields": [
+                {
+                  "key": "title",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "title",
+                      "kind": "string",
+                      "label": "Title",
+                      "required": true,
+                      "localized": true
+                    }
+                  }
+                },
+                {
+                  "key": "current",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "bool",
+                    "kind": "bool",
+                    "data": {
+                      "key": "current",
+                      "kind": "bool",
+                      "label": "Current"
+                    }
+                  }
+                }
+              ],
+              "other_data": {
+                "label": "Steps"
+              },
+              "constraints": {
+                "rules": [
+                  {
+                    "kind": "at_most_one_where",
+                    "field": "current",
+                    "equals": true
+                  }
+                ]
+              }
+            },
+            {
+              "id": 5,
+              "model_id": 1,
+              "name": "note",
+              "kind": "single",
+              "is_brief": false,
+              "parent_section_id": 4,
+              "fields": [
+                {
+                  "key": "text",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "text",
+                      "kind": "string",
+                      "label": "Text",
+                      "localized": true
+                    }
+                  }
+                }
+              ],
+              "other_data": {
+                "label": "Note"
+              },
+              "constraints": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "the definition in French",
+      "request": {
+        "method": "GET",
+        "path": "/models/@acme/task",
+        "query": {
+          "locale": "fr"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model": {
+            "id": 1,
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "name": "@acme/task",
+            "data": {
+              "label": "Tâche",
+              "plural": "Tâches",
+              "grantable": true
+            },
+            "version": 1,
+            "owner_id": 2,
+            "unit_id": null,
+            "owned": true,
+            "owner_cardinality": "unbounded",
+            "unit_cardinality": "unbounded",
+            "role": "content",
+            "created_at": "2026-01-01T00:00:00.000000Z",
+            "updated_at": "2026-01-01T00:00:00.000000Z"
+          },
+          "sections": [
+            {
+              "id": 3,
+              "model_id": 1,
+              "name": "brief",
+              "kind": "single",
+              "is_brief": true,
+              "parent_section_id": null,
+              "fields": [
+                {
+                  "key": "title",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "title",
+                      "kind": "string",
+                      "label": "Titre",
+                      "required": true,
+                      "localized": true
+                    }
+                  }
+                }
+              ],
+              "other_data": {
+                "label": "Tâche"
+              },
+              "constraints": {}
+            },
+            {
+              "id": 4,
+              "model_id": 1,
+              "name": "steps",
+              "kind": "multi",
+              "is_brief": false,
+              "parent_section_id": null,
+              "fields": [
+                {
+                  "key": "title",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "title",
+                      "kind": "string",
+                      "label": "Titre",
+                      "required": true,
+                      "localized": true
+                    }
+                  }
+                },
+                {
+                  "key": "current",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "bool",
+                    "kind": "bool",
+                    "data": {
+                      "key": "current",
+                      "kind": "bool",
+                      "label": "En cours"
+                    }
+                  }
+                }
+              ],
+              "other_data": {
+                "label": "Étapes"
+              },
+              "constraints": {
+                "rules": [
+                  {
+                    "kind": "at_most_one_where",
+                    "field": "current",
+                    "equals": true
+                  }
+                ]
+              }
+            },
+            {
+              "id": 5,
+              "model_id": 1,
+              "name": "note",
+              "kind": "single",
+              "is_brief": false,
+              "parent_section_id": 4,
+              "fields": [
+                {
+                  "key": "text",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "text",
+                      "kind": "string",
+                      "label": "Text",
+                      "localized": true
+                    }
+                  }
+                }
+              ],
+              "other_data": {
+                "label": "Note"
+              },
+              "constraints": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "a task with two steps and a note under the first",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@acme/task"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000002",
+          "items": [
+            {
+              "section": "brief",
+              "data": {
+                "title": "Bake"
+              }
+            },
+            {
+              "section": "steps",
+              "uuid": "00000000-0000-7000-8000-000000000003",
+              "data": {
+                "title": "Plan",
+                "current": true
+              }
+            },
+            {
+              "section": "steps",
+              "uuid": "00000000-0000-7000-8000-000000000004",
+              "data": {
+                "title": "Build",
+                "current": false
+              }
+            },
+            {
+              "section": "steps/note",
+              "parent_item_uuid": "00000000-0000-7000-8000-000000000003",
+              "data": {
+                "text": "Sketch first"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000001",
+          "model_name": "@acme/task",
+          "id": 6,
+          "uuid": "00000000-0000-7000-8000-000000000002",
+          "model_id": 1,
+          "owner_id": 7,
+          "unit_id": 8,
+          "sort_date": null,
+          "brief": {
+            "title": "Bake"
+          },
+          "disabled": false,
+          "created_by": 7,
+          "created_at": "2026-01-01T00:00:01.000000Z",
+          "updated_at": "2026-01-01T00:00:01.000000Z"
+        }
+      }
+    },
+    {
+      "label": "the task read back",
+      "request": {
+        "method": "GET",
+        "path": "/entities/00000000-0000-7000-8000-000000000002",
+        "query": {
+          "model": "@acme/task",
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000001",
+          "model_name": "@acme/task",
+          "can_edit": true,
+          "can": {
+            "edit": true,
+            "delete": true,
+            "share": true,
+            "if_elevated": {
+              "edit": true,
+              "delete": true,
+              "share": true
+            }
+          },
+          "hydrated": {
+            "entity": {
+              "id": 6,
+              "uuid": "00000000-0000-7000-8000-000000000002",
+              "model_id": 1,
+              "owner_id": 7,
+              "unit_id": 8,
+              "sort_date": null,
+              "brief": {
+                "title": "Bake"
+              },
+              "disabled": false,
+              "created_by": 7,
+              "created_at": "2026-01-01T00:00:01.000000Z",
+              "updated_at": "2026-01-01T00:00:01.000000Z"
+            },
+            "items": [
+              {
+                "id": 9,
+                "section_id": 3,
+                "parent_item_id": null,
+                "data": {
+                  "title": "Bake"
+                },
+                "item_date": null,
+                "order_number": 1000000,
+                "updated_at": "2026-01-01T00:00:01.000000Z"
+              },
+              {
+                "id": 10,
+                "section_id": 4,
+                "parent_item_id": null,
+                "data": {
+                  "title": "Plan",
+                  "current": true
+                },
+                "item_date": null,
+                "order_number": 1000000,
+                "updated_at": "2026-01-01T00:00:01.000000Z"
+              },
+              {
+                "id": 11,
+                "section_id": 4,
+                "parent_item_id": null,
+                "data": {
+                  "title": "Build",
+                  "current": false
+                },
+                "item_date": null,
+                "order_number": 2000000,
+                "updated_at": "2026-01-01T00:00:01.000000Z"
+              },
+              {
+                "id": 12,
+                "section_id": 5,
+                "parent_item_id": 10,
+                "data": {
+                  "text": "Sketch first"
+                },
+                "item_date": null,
+                "order_number": 1000000,
+                "updated_at": "2026-01-01T00:00:01.000000Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "a second step marked current",
+      "request": {
+        "method": "POST",
+        "path": "/entities/00000000-0000-7000-8000-000000000002/items",
+        "query": {
+          "model": "@acme/task"
+        },
+        "body": {
+          "kind": "create",
+          "section_id": 4,
+          "data": {
+            "title": "Ship",
+            "current": true
+          }
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 400,
+          "title": "Validation",
+          "detail": "section has 2 items with `current`==`true`, at_most_one_where allows 1 (§4.5)",
+          "reason": "invalid_field",
+          "rule": "at_most_one_where"
+        }
+      }
+    },
+    {
+      "label": "a second note under the same step",
+      "request": {
+        "method": "POST",
+        "path": "/entities/00000000-0000-7000-8000-000000000002/items",
+        "query": {
+          "model": "@acme/task"
+        },
+        "body": {
+          "kind": "create",
+          "section_id": 5,
+          "parent_item_id": 10,
+          "data": {
+            "text": "And measure"
+          }
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 409,
+          "title": "Schema Rule Violation",
+          "detail": "section 5 (kind=single) already has an item under item 10 (design §5.3 cardinality)"
+        }
+      }
+    },
+    {
+      "label": "a note under the other step",
+      "request": {
+        "method": "POST",
+        "path": "/entities/00000000-0000-7000-8000-000000000002/items",
+        "query": {
+          "model": "@acme/task"
+        },
+        "body": {
+          "kind": "create",
+          "section_id": 5,
+          "parent_item_id": 11,
+          "data": {
+            "text": "Then test"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entity": {
+            "id": 6,
+            "uuid": "00000000-0000-7000-8000-000000000002",
+            "model_id": 1,
+            "owner_id": 7,
+            "unit_id": 8,
+            "sort_date": null,
+            "brief": {
+              "title": "Bake"
+            },
+            "disabled": false,
+            "created_by": 7,
+            "created_at": "2026-01-01T00:00:01.000000Z",
+            "updated_at": "2026-01-01T00:00:02.000000Z"
+          },
+          "item_id": 13,
+          "item_uuid": "00000000-0000-7000-8000-000000000005",
+          "item_updated_at": "2026-01-01T00:00:02.000000Z",
+          "version_before": "2026-01-01T00:00:01.000000Z",
+          "version": "2026-01-01T00:00:02.000000Z"
+        }
+      }
+    },
+    {
+      "label": "the task deleted",
+      "request": {
+        "method": "DELETE",
+        "path": "/entities/00000000-0000-7000-8000-000000000002"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,223 @@
+{
+  "scenario": "units",
+  "about": "A member's units, and a note made in one and in a unit there is none of",
+  "engine": "a site's engine, local",
+  "recorded": "2026-11-29",
+  "steps": [
+    {
+      "label": "the viewer",
+      "request": {
+        "method": "GET",
+        "path": "/auth/me"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "username": "ada",
+            "handle": "ada",
+            "email": "ada@example.com"
+          },
+          "roles": [],
+          "workspace": {
+            "unit_uuid": "00000000-0000-7000-8000-000000000002",
+            "handle": "home"
+          },
+          "capabilities": {
+            "admin_app": false
+          },
+          "elevation": {
+            "available": false,
+            "has_password": true,
+            "email_code": true
+          }
+        }
+      }
+    },
+    {
+      "label": "the units the viewer is placed in",
+      "request": {
+        "method": "GET",
+        "path": "/unit/mine"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "units": [
+            {
+              "unit": "00000000-0000-7000-8000-000000000002",
+              "id": 1,
+              "handle": "home",
+              "depth": 1,
+              "primary": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "a note made in a unit the viewer is placed in",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@acme/note"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000003",
+          "unit": "00000000-0000-7000-8000-000000000002",
+          "items": [
+            {
+              "section": "brief",
+              "data": {
+                "title": "Placed"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000004",
+          "model_name": "@acme/note",
+          "id": 2,
+          "uuid": "00000000-0000-7000-8000-000000000003",
+          "model_id": 3,
+          "owner_id": 4,
+          "unit_id": 1,
+          "sort_date": null,
+          "brief": {
+            "title": "Placed"
+          },
+          "disabled": false,
+          "created_by": 4,
+          "created_at": "2026-01-01T00:00:00.000000Z",
+          "updated_at": "2026-01-01T00:00:00.000000Z"
+        }
+      }
+    },
+    {
+      "label": "a note made in a unit there is none of",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@acme/note"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000005",
+          "unit": "00000000-0000-7000-8000-000000000006",
+          "items": [
+            {
+              "section": "brief",
+              "data": {
+                "title": "Placed"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 404,
+          "title": "Not Found",
+          "detail": "unit 00000000-0000-7000-8000-000000000006 not found",
+          "kind": "unit",
+          "key": "00000000-0000-7000-8000-000000000006"
+        }
+      }
+    },
+    {
+      "label": "a note made naming no unit",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@acme/note"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000007",
+          "items": [
+            {
+              "section": "brief",
+              "data": {
+                "title": "Placed"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000004",
+          "model_name": "@acme/note",
+          "id": 5,
+          "uuid": "00000000-0000-7000-8000-000000000007",
+          "model_id": 3,
+          "owner_id": 4,
+          "unit_id": 1,
+          "sort_date": null,
+          "brief": {
+            "title": "Placed"
+          },
+          "disabled": false,
+          "created_by": 4,
+          "created_at": "2026-01-01T00:00:01.000000Z",
+          "updated_at": "2026-01-01T00:00:01.000000Z"
+        }
+      }
+    },
+    {
+      "label": "note 1 deleted",
+      "request": {
+        "method": "DELETE",
+        "path": "/entities/00000000-0000-7000-8000-000000000003"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        }
+      }
+    },
+    {
+      "label": "note 2 deleted",
+      "request": {
+        "method": "DELETE",
+        "path": "/entities/00000000-0000-7000-8000-000000000007"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        }
+      }
+    }
+  ]
+}

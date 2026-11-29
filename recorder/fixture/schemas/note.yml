@@ -1,0 +1,6 @@
+name: note
+label: Note
+plural: Notes
+fields:
+  title: { type: string, required: true, label: Title }
+  body: { type: text, label: Body }

@@ -2,10 +2,17 @@ import access from './access.js'
 import account from './account.js'
 import definitions from './definitions.js'
 import entries from './entries.js'
+import inbox from './inbox.js'
 import itemOps from './item-ops.js'
 import itemUuids from './item-uuids.js'
 import lists from './lists.js'
 import session from './session.js'
+import teamAccess from './team-access.js'
+import types from './types.js'
+import units from './units.js'
 
-/** Every scenario, in the order a full recording runs them. */
-export const scenarios = [session, account, definitions, entries, lists, itemUuids, itemOps, access]
+/**
+ * Every scenario, in the order a full recording runs them. The last four need a site's own engine
+ * made from the fixture (`recorder/fixture/`).
+ */
+export const scenarios = [session, account, definitions, entries, lists, itemUuids, itemOps, access, teamAccess, inbox, units, types]

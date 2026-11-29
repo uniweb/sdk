@@ -1,0 +1,11 @@
+signup: open
+
+teams:
+  editors: { label: Editors }
+
+access:
+  '@/note':
+    add: open
+    all: { editors: edit }
+  '@/task':
+    add: open

@@ -1,0 +1,610 @@
+{
+  "scenario": "team-access",
+  "about": "A team's reach over every note: read at once, written once its member confirms who they are by an emailed code",
+  "engine": "a site's engine, local",
+  "recorded": "2026-11-29",
+  "steps": [
+    {
+      "label": "the viewer with a password, in no team",
+      "request": {
+        "method": "GET",
+        "path": "/auth/me"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "username": "ada",
+            "handle": "ada",
+            "email": "ada@example.com"
+          },
+          "roles": [],
+          "workspace": {
+            "unit_uuid": "00000000-0000-7000-8000-000000000002",
+            "handle": "home"
+          },
+          "capabilities": {
+            "admin_app": false
+          },
+          "elevation": {
+            "available": false,
+            "has_password": true,
+            "email_code": true
+          }
+        }
+      }
+    },
+    {
+      "label": "the viewer made by a code, in the team",
+      "request": {
+        "method": "GET",
+        "path": "/auth/me",
+        "as": "second"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000003",
+            "username": "ben@example.com",
+            "handle": "ben",
+            "email": "ben@example.com"
+          },
+          "roles": [],
+          "workspace": {
+            "unit_uuid": "00000000-0000-7000-8000-000000000002",
+            "handle": "home"
+          },
+          "capabilities": {
+            "admin_app": false
+          },
+          "elevation": {
+            "available": true,
+            "has_password": false,
+            "email_code": true
+          }
+        }
+      }
+    },
+    {
+      "label": "a code to confirm who they are, asked by an account in no team",
+      "request": {
+        "method": "POST",
+        "path": "/auth/elevate/email-code/request"
+      },
+      "response": {
+        "status": 202,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "challenge_token": "<redacted>",
+          "expires_at": "2026-01-01T00:00:02.000000Z",
+          "resend_after_seconds": 60
+        }
+      }
+    },
+    {
+      "label": "a member's note",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@acme/note"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000004",
+          "items": [
+            {
+              "section": "brief",
+              "data": {
+                "title": "Shopping",
+                "body": "Bread and milk"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000005",
+          "model_name": "@acme/note",
+          "id": 1,
+          "uuid": "00000000-0000-7000-8000-000000000004",
+          "model_id": 2,
+          "owner_id": 3,
+          "unit_id": 4,
+          "sort_date": null,
+          "brief": {
+            "body": "Bread and milk",
+            "title": "Shopping"
+          },
+          "disabled": false,
+          "created_by": 3,
+          "created_at": "2026-01-01T00:00:00.000000Z",
+          "updated_at": "2026-01-01T00:00:00.000000Z"
+        }
+      }
+    },
+    {
+      "label": "every note, as the team lists them",
+      "request": {
+        "method": "GET",
+        "path": "/entities",
+        "query": {
+          "model": "@acme/note",
+          "limit": 50,
+          "locale": "en"
+        },
+        "as": "second"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entities": [
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000005",
+              "model_name": "@acme/note",
+              "can": {
+                "edit": false,
+                "delete": false,
+                "share": false,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": false,
+                  "share": false
+                }
+              },
+              "via": "rbac",
+              "id": 1,
+              "uuid": "00000000-0000-7000-8000-000000000004",
+              "model_id": 2,
+              "owner_id": 3,
+              "unit_id": 4,
+              "sort_date": null,
+              "brief": {
+                "body": "Bread and milk",
+                "title": "Shopping"
+              },
+              "disabled": false,
+              "created_by": 3,
+              "created_at": "2026-01-01T00:00:00.000000Z",
+              "updated_at": "2026-01-01T00:00:00.000000Z"
+            }
+          ],
+          "matched": 1
+        }
+      }
+    },
+    {
+      "label": "the member's note, read by the team",
+      "request": {
+        "method": "GET",
+        "path": "/entities/00000000-0000-7000-8000-000000000004",
+        "query": {
+          "model": "@acme/note",
+          "locale": "en"
+        },
+        "as": "second"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000005",
+          "model_name": "@acme/note",
+          "can_edit": false,
+          "can": {
+            "edit": false,
+            "delete": false,
+            "share": false,
+            "if_elevated": {
+              "edit": true,
+              "delete": false,
+              "share": false
+            }
+          },
+          "hydrated": {
+            "entity": {
+              "id": 1,
+              "uuid": "00000000-0000-7000-8000-000000000004",
+              "model_id": 2,
+              "owner_id": 3,
+              "unit_id": 4,
+              "sort_date": null,
+              "brief": {
+                "body": "Bread and milk",
+                "title": "Shopping"
+              },
+              "disabled": false,
+              "created_by": 3,
+              "created_at": "2026-01-01T00:00:00.000000Z",
+              "updated_at": "2026-01-01T00:00:00.000000Z"
+            },
+            "items": [
+              {
+                "id": 5,
+                "section_id": 6,
+                "parent_item_id": null,
+                "data": {
+                  "body": "Bread and milk",
+                  "title": "Shopping"
+                },
+                "item_date": null,
+                "order_number": 1000000,
+                "updated_at": "2026-01-01T00:00:00.000000Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "the team's write, before its member confirms who they are",
+      "request": {
+        "method": "POST",
+        "path": "/entities/00000000-0000-7000-8000-000000000004/items",
+        "query": {
+          "model": "@acme/note"
+        },
+        "body": {
+          "kind": "update",
+          "item_id": 5,
+          "data": {
+            "title": "Shopping",
+            "body": "Bread, milk and eggs"
+          },
+          "if_unmodified_since": "2026-01-01T00:00:00.000000Z"
+        },
+        "as": "second"
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 403,
+          "title": "Forbidden",
+          "detail": "edit on entity 00000000-0000-7000-8000-000000000004 not permitted",
+          "op": "edit",
+          "target": "entity 00000000-0000-7000-8000-000000000004"
+        }
+      }
+    },
+    {
+      "label": "a code to confirm who they are, asked",
+      "request": {
+        "method": "POST",
+        "path": "/auth/elevate/email-code/request",
+        "as": "second"
+      },
+      "response": {
+        "status": 202,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "challenge_token": "<redacted>",
+          "expires_at": "2026-01-01T00:00:03.000000Z",
+          "resend_after_seconds": 60
+        }
+      }
+    },
+    {
+      "label": "a wrong code",
+      "request": {
+        "method": "POST",
+        "path": "/auth/elevate/email-code/confirm",
+        "body": {
+          "challenge_token": "<redacted>",
+          "code": "<redacted>"
+        },
+        "as": "second"
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 400,
+          "title": "Validation",
+          "detail": "that is not the code we sent; 4 tries left",
+          "reason": "email_code_wrong",
+          "tries_left": 4
+        }
+      }
+    },
+    {
+      "label": "the code",
+      "request": {
+        "method": "POST",
+        "path": "/auth/elevate/email-code/confirm",
+        "body": {
+          "challenge_token": "<redacted>",
+          "code": "<redacted>"
+        },
+        "as": "second"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "elevated_until": "2026-01-01T00:00:04.000000Z"
+        }
+      }
+    },
+    {
+      "label": "the viewer, confirmed",
+      "request": {
+        "method": "GET",
+        "path": "/auth/me",
+        "as": "second"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000003",
+            "username": "ben@example.com",
+            "handle": "ben",
+            "email": "ben@example.com"
+          },
+          "roles": [],
+          "workspace": {
+            "unit_uuid": "00000000-0000-7000-8000-000000000002",
+            "handle": "home"
+          },
+          "capabilities": {
+            "admin_app": false
+          },
+          "elevation": {
+            "available": true,
+            "has_password": false,
+            "email_code": true,
+            "until": "2026-01-01T00:00:04.000000Z"
+          }
+        }
+      }
+    },
+    {
+      "label": "the member's note, read by the team, confirmed",
+      "request": {
+        "method": "GET",
+        "path": "/entities/00000000-0000-7000-8000-000000000004",
+        "query": {
+          "model": "@acme/note",
+          "locale": "en"
+        },
+        "as": "second"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000005",
+          "model_name": "@acme/note",
+          "can_edit": true,
+          "can": {
+            "edit": true,
+            "delete": false,
+            "share": false,
+            "if_elevated": {
+              "edit": true,
+              "delete": false,
+              "share": false
+            }
+          },
+          "hydrated": {
+            "entity": {
+              "id": 1,
+              "uuid": "00000000-0000-7000-8000-000000000004",
+              "model_id": 2,
+              "owner_id": 3,
+              "unit_id": 4,
+              "sort_date": null,
+              "brief": {
+                "body": "Bread and milk",
+                "title": "Shopping"
+              },
+              "disabled": false,
+              "created_by": 3,
+              "created_at": "2026-01-01T00:00:00.000000Z",
+              "updated_at": "2026-01-01T00:00:00.000000Z"
+            },
+            "items": [
+              {
+                "id": 5,
+                "section_id": 6,
+                "parent_item_id": null,
+                "data": {
+                  "body": "Bread and milk",
+                  "title": "Shopping"
+                },
+                "item_date": null,
+                "order_number": 1000000,
+                "updated_at": "2026-01-01T00:00:00.000000Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "the team's write, its member confirmed",
+      "request": {
+        "method": "POST",
+        "path": "/entities/00000000-0000-7000-8000-000000000004/items",
+        "query": {
+          "model": "@acme/note"
+        },
+        "body": {
+          "kind": "update",
+          "item_id": 5,
+          "data": {
+            "title": "Shopping",
+            "body": "Bread, milk and eggs"
+          },
+          "if_unmodified_since": "2026-01-01T00:00:00.000000Z"
+        },
+        "as": "second"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entity": {
+            "id": 1,
+            "uuid": "00000000-0000-7000-8000-000000000004",
+            "model_id": 2,
+            "owner_id": 3,
+            "unit_id": 4,
+            "sort_date": null,
+            "brief": {
+              "body": "Bread, milk and eggs",
+              "title": "Shopping"
+            },
+            "disabled": false,
+            "created_by": 3,
+            "created_at": "2026-01-01T00:00:00.000000Z",
+            "updated_at": "2026-01-01T00:00:01.000000Z"
+          },
+          "item_id": 5,
+          "item_uuid": null,
+          "item_updated_at": "2026-01-01T00:00:01.000000Z",
+          "version_before": "2026-01-01T00:00:00.000000Z",
+          "version": "2026-01-01T00:00:01.000000Z"
+        }
+      }
+    },
+    {
+      "label": "the team's delete of the member's note",
+      "request": {
+        "method": "DELETE",
+        "path": "/entities/00000000-0000-7000-8000-000000000004",
+        "as": "second"
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 403,
+          "title": "Forbidden",
+          "detail": "delete on entity 00000000-0000-7000-8000-000000000004 not permitted",
+          "op": "delete",
+          "target": "entity 00000000-0000-7000-8000-000000000004"
+        }
+      }
+    },
+    {
+      "label": "the team member done confirming",
+      "request": {
+        "method": "DELETE",
+        "path": "/auth/elevate",
+        "as": "second"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "elevated_until": null
+        }
+      }
+    },
+    {
+      "label": "the viewer, no longer confirmed",
+      "request": {
+        "method": "GET",
+        "path": "/auth/me",
+        "as": "second"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000003",
+            "username": "ben@example.com",
+            "handle": "ben",
+            "email": "ben@example.com"
+          },
+          "roles": [],
+          "workspace": {
+            "unit_uuid": "00000000-0000-7000-8000-000000000002",
+            "handle": "home"
+          },
+          "capabilities": {
+            "admin_app": false
+          },
+          "elevation": {
+            "available": true,
+            "has_password": false,
+            "email_code": true
+          }
+        }
+      }
+    },
+    {
+      "label": "the note deleted by its owner",
+      "request": {
+        "method": "DELETE",
+        "path": "/entities/00000000-0000-7000-8000-000000000004"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        }
+      }
+    }
+  ]
+}

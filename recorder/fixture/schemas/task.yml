@@ -1,0 +1,32 @@
+name: task
+label: Task
+plural: Tasks
+sections:
+  brief:
+    brief: true
+    label: Task
+    fields:
+      title: { type: string, required: true, label: Title }
+  steps:
+    many: true
+    label: Steps
+    constraints:
+      - { kind: at_most_one_where, field: current, equals: true }
+    fields:
+      title: { type: string, required: true, label: Title }
+      current: { type: bool, label: Current }
+    sections:
+      note:
+        label: Note
+        fields:
+          text: { type: string, label: Text }
+i18n:
+  fr:
+    model.label: Tâche
+    model.plural: Tâches
+    section.brief.label: Tâche
+    section.brief.field.title.label: Titre
+    section.steps.label: Étapes
+    section.steps.field.title.label: Titre
+    section.steps.field.current.label: En cours
+    section.steps/note.label: Note

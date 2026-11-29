@@ -21,18 +21,66 @@ export function cookieJar() {
   return { send, holds: () => jar.size > 0 }
 }
 
+const JSON_HEADERS = { accept: 'application/json', 'content-type': 'application/json', [CSRF_HEADER]: '1' }
+
+/**
+ * Where the engine's mail is read: a URL answering the messages sent to an address as
+ * `{ messages: [{ to, subject, text }] }`, with `{to}` standing for the address. A local engine
+ * keeps the mail it would send for this. Nothing here prints a message: it holds codes and links.
+ *
+ * @param {string|undefined} template
+ */
+export function mailboxOf(template) {
+  if (!template) return null
+  const read = async (to) => {
+    const res = await fetch(template.replace('{to}', encodeURIComponent(to)), { headers: { accept: 'application/json' } })
+    return ((await res.json()).messages ?? []).map((m) => `${m.subject ?? ''}\n${m.text ?? ''}`)
+  }
+  return {
+    /** What has been sent to an address so far, to tell a new message from them. */
+    seen: async (to) => new Set(await read(to)),
+    /** The first capture of `pattern` in a message to `to` not among `seen`, waiting a little for it. */
+    async mailed(to, pattern, { seen = new Set() } = {}) {
+      for (let i = 0; i < 20; i++) {
+        const fresh = (await read(to)).find((message) => !seen.has(message) && pattern.test(message))
+        if (fresh) return fresh.match(pattern)[1]
+        await new Promise((resolve) => setTimeout(resolve, 500))
+      }
+      throw new Error(`no new mail to ${to} matching ${pattern}`)
+    },
+  }
+}
+
+/** The code an engine mails for a sign-in or a confirmation: its digits, on a line of their own. */
+export const MAILED_CODE = /code:\s*(\d{6,10})\b/
+
 /**
  * Sign a jar in: by a URL whose answer sets the session (a local engine's own sign-in for its
- * demo people), or by a sign-in body posted to the engine's `/auth/login`.
+ * demo people); by a sign-in body posted to the engine's `/auth/login`; or by a code the engine
+ * mails to an address, read from the mailbox.
  */
-export async function signIn(jar, { url, login, base }) {
+export async function signIn(jar, { url, login, code, base, mailbox }) {
   if (url) await jar.send(url)
-  else if (login) {
-    await jar.send(`${base}/auth/login`, {
-      method: 'POST',
-      headers: { accept: 'application/json', 'content-type': 'application/json', [CSRF_HEADER]: '1' },
-      body: JSON.stringify(login),
-    })
+  else if (login) await jar.send(`${base}/auth/login`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(login) })
+  else if (code) {
+    if (!mailbox) throw new Error(`signing in ${code} by a code needs --mailbox`)
+    const seen = await mailbox.seen(code)
+    const ask = () => jar.send(`${base}/auth/email-code/request`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ email: code }) })
+    let asked = await ask()
+    let answer = await asked.json()
+    if (asked.status === 429 && answer.retry_after_seconds != null) {
+      if (answer.retry_after_seconds > 90) {
+        throw new Error(`the engine mails ${code} no code for ${Math.ceil(answer.retry_after_seconds / 60)} min; sign the account in another way`)
+      }
+      await new Promise((resolve) => setTimeout(resolve, (answer.retry_after_seconds + 1) * 1000))
+      asked = await ask()
+      answer = await asked.json()
+    }
+    if (!asked.ok) throw new Error(`asking a code for ${code}: ${asked.status} ${answer.reason ?? answer.title ?? ''}`)
+    const sent = await mailbox.mailed(code, MAILED_CODE, { seen })
+    await jar.send(`${base}/auth/email-code/confirm`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ challenge_token: answer.challenge_token, code: sent }) })
+    // The engine mails an address no second code until this has passed; a scenario may ask one.
+    await new Promise((resolve) => setTimeout(resolve, ((answer.resend_after_seconds ?? 0) + 1) * 1000))
   }
   if (!jar.holds()) throw new Error('signing in set no cookie')
 }
@@ -43,7 +91,7 @@ export async function signIn(jar, { url, login, base }) {
  *
  * @param {{ base: string, jars: Record<string, ReturnType<typeof cookieJar>> }} engine
  */
-export function scenarioContext({ base, jars }) {
+export function scenarioContext({ base, jars, mailbox = null, scope = null, addresses = {} }) {
   const steps = []
   const notes = []
   async function call(label, method, path, { query, body, as = 'member', csrf = true } = {}) {
@@ -74,5 +122,5 @@ export function scenarioContext({ base, jars }) {
     })
     return { status: res.status, body: parsed }
   }
-  return { call, note: (text) => notes.push(text), uuid: uuidv7, steps, notes }
+  return { call, note: (text) => notes.push(text), uuid: uuidv7, steps, notes, mailbox, scope, addresses }
 }

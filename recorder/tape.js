@@ -24,9 +24,9 @@ const isRowId = (key, value) => key != null && ROW_ID.test(key) && Number.isInte
 const ROW_ID_IN_PROSE = /\b(entity|section|item|model|unit|account|owner|team) (\d+)(?![\w-])/g
 
 /** What a request to a sign-in route may carry that no tape keeps. */
-const REQUEST_SECRETS = new Set(['password', 'new_password', 'current_password', 'code', 'token'])
+const REQUEST_SECRETS = new Set(['password', 'new_password', 'current_password', 'code', 'token', 'challenge_token', 'two_factor_code'])
 /** What an answer may carry that no tape keeps. */
-const ANSWER_SECRETS = new Set(['token', 'access_token', 'refresh_token', 'csrf_token', 'secret'])
+const ANSWER_SECRETS = new Set(['token', 'access_token', 'refresh_token', 'csrf_token', 'secret', 'challenge_token'])
 const KEPT_HEADERS = ['content-type', 'cache-control', 'location']
 const REDACTED = '<redacted>'
 

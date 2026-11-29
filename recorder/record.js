@@ -4,22 +4,26 @@
  *
  *   node recorder/record.js --base <url> --session <url> [--second <url>] [--engine <words>] [scenario …]
  *
- *   --base     the engine's API route space, as a site is handed it for its `backend` service
- *   --session  a URL whose answer signs in the account the scenarios act as; or set
- *              SDK_RECORD_LOGIN to a sign-in body for the engine's own sign-in
- *   --second   the same for a second account, which the access scenarios share an entry with
- *              (or SDK_RECORD_SECOND_LOGIN)
- *   --engine   what was recorded against, in words, kept on each tape
+ *   --base          the engine's API route space, as a site is handed it for its `backend` service
+ *   --session       a URL whose answer signs in the account the scenarios act as; or set
+ *                   SDK_RECORD_LOGIN to a sign-in body for the engine's own sign-in
+ *   --session-code  or the address of that account, signed in by the code the engine mails it
+ *   --second        the same for a second account, which the access scenarios share an entry with
+ *                   (or SDK_RECORD_SECOND_LOGIN, or --second-code)
+ *   --mailbox       where the engine's mail is read, `{to}` standing for the address
+ *   --scope         the organization the engine fixture's foundation is registered in, `@org`
+ *                   (`recorder/fixture/`), for the scenarios that write its types
+ *   --engine        what was recorded against, in words, kept on each tape
  *
  * With no scenario named, every scenario whose accounts are given runs. Each scenario signs in
- * afresh, cleans up what it makes, and writes its tape. An answer the engine refuses is
- * recorded like any other: it is evidence too.
+ * afresh, but an account signed in by a code once for the run, cleans up what it makes, and writes
+ * its tape. An answer the engine refuses is recorded like any other: it is evidence too.
  */
 import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
-import { cookieJar, scenarioContext, signIn } from './engine.js'
+import { cookieJar, mailboxOf, scenarioContext, signIn } from './engine.js'
 import { scenarios } from './scenarios/index.js'
 import { tapeOf } from './tape.js'
 
@@ -31,6 +35,10 @@ const { values, positionals } = parseArgs({
     base: { type: 'string' },
     session: { type: 'string' },
     second: { type: 'string' },
+    'session-code': { type: 'string' },
+    'second-code': { type: 'string' },
+    mailbox: { type: 'string' },
+    scope: { type: 'string' },
     engine: { type: 'string' },
   },
 })
@@ -42,9 +50,12 @@ if (!values.base) {
 const base = values.base.replace(/\/+$/, '')
 const origin = new URL(base).origin
 const accounts = {
-  member: values.session ? { url: values.session } : jsonEnv('SDK_RECORD_LOGIN'),
-  second: values.second ? { url: values.second } : jsonEnv('SDK_RECORD_SECOND_LOGIN'),
+  member: values.session ? { url: values.session } : values['session-code'] ? { code: values['session-code'] } : jsonEnv('SDK_RECORD_LOGIN'),
+  second: values.second ? { url: values.second } : values['second-code'] ? { code: values['second-code'] } : jsonEnv('SDK_RECORD_SECOND_LOGIN'),
 }
+const mailbox = mailboxOf(values.mailbox)
+/** What a scenario may need beside its accounts. */
+const has = { mailbox: Boolean(mailbox), fixture: Boolean(values.scope) }
 
 function jsonEnv(name) {
   return process.env[name] ? { login: JSON.parse(process.env[name]) } : null
@@ -59,19 +70,32 @@ const chosen = positionals.length ? scenarios.filter((s) => positionals.includes
 
 await mkdir(OUT, { recursive: true })
 let failed = 0
+const byCode = {}
 for (const scenario of chosen) {
-  const missing = scenario.needs.filter((who) => !accounts[who])
+  const people = scenario.needs.filter((need) => need in accounts)
+  const missing = [
+    ...people.filter((who) => !accounts[who]).map((who) => `the ${who} account`),
+    ...scenario.needs.filter((need) => need in has && !has[need]).map((need) => (need === 'fixture' ? '--scope' : `--${need}`)),
+  ]
   if (missing.length) {
-    console.log(`– ${scenario.name}: skipped, it needs the ${missing.join(' and ')} account`)
+    console.log(`– ${scenario.name}: skipped, it needs ${missing.join(' and ')}`)
     continue
   }
   const jars = {}
   try {
-    for (const who of scenario.needs) {
+    for (const who of people) {
+      // A code costs a mail, which the engine throttles: an account signed in by one stays signed
+      // in for the run.
+      if (accounts[who].code && byCode[who]) {
+        jars[who] = byCode[who]
+        continue
+      }
       jars[who] = cookieJar()
-      await signIn(jars[who], { ...accounts[who], base })
+      await signIn(jars[who], { ...accounts[who], base, mailbox })
+      if (accounts[who].code) byCode[who] = jars[who]
     }
-    const t = scenarioContext({ base, jars })
+    const addresses = Object.fromEntries(people.filter((who) => accounts[who].code).map((who) => [who, accounts[who].code]))
+    const t = scenarioContext({ base, jars, mailbox, scope: values.scope ?? null, addresses })
     await scenario.run(t)
     const tape = {
       scenario: scenario.name,
