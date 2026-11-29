@@ -56,6 +56,8 @@ class Client {
     this.gone = new Set()
     /** The code a confirmation of who the viewer is waits on, kept out of the page. */
     this.elevationChallenge = null
+    /** The code a sign-in by email waits on, kept out of the page. */
+    this.signInChallenge = null
   }
 
   /** The site, read at use, so the editor's rebuild of it needs nothing here. */
@@ -88,6 +90,12 @@ export function getClient() {
 export function readingClient() {
   const client = getClient()
   return client && client.base !== null && client.session.status !== 'anonymous' ? client : null
+}
+
+/** Tell the site's tracking what only the client sees, a sign-in or a sign-up, where it counts that event. */
+export function report(client, event, name) {
+  const tracking = client.uniweb?.tracking
+  if (tracking?.arms?.(event)) tracking.track(event, { name })
 }
 
 /** The site's client, or the error an operation throws on a page with no runtime. */

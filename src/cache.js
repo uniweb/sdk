@@ -25,6 +25,17 @@ export function cacheKey(client, route, qualifiers = {}) {
 }
 
 /**
+ * The key of a read whose answer is the same for every visitor, signed in or not, such as the
+ * sign-in options: kept once for the page, whoever signs in or out.
+ *
+ * @param {string} route
+ * @returns {string}
+ */
+export function everyoneKey(route) {
+  return deriveCacheKey({ url: `backend:everyone:${route}` })
+}
+
+/**
  * Read through the cache: what is kept answers at once, and a read not kept runs once however
  * many ask while it is in flight. An answer that lands after its viewer signed out is not kept.
  *

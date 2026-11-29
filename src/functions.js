@@ -14,3 +14,17 @@ export { elevateWithCode, isElevated, lower, requestElevationCode } from './elev
 export { countNotifications, dismissNotification, listNotifications, markAllNotificationsRead, markNotificationRead } from './inbox.js'
 export { listUnits } from './units.js'
 export { grantAccess, leaveAccess, listAccess, listAccessCandidates, revokeAccess } from './access.js'
+export {
+  confirmEmailCode,
+  confirmEmailLink,
+  confirmPasswordReset,
+  forgetMailedLink,
+  readMailedLink,
+  readSignInOptions,
+  requestEmailCode,
+  requestPasswordReset,
+  resendVerification,
+  signIn,
+  signUp,
+  verifyEmail,
+} from './members.js'

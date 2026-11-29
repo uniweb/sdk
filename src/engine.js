@@ -41,7 +41,53 @@ export const AUTH = {
   elevateConfirm: '/auth/elevate/email-code/confirm',
   /** `DELETE`: `200 { elevated_until: null }`, the confirmation ended (team-access › the team member done confirming). */
   elevation: '/auth/elevate',
+  /**
+   * `GET`, by anyone: `{ providers, signup, email, email_sign_in, password: { min_length },
+   * email_code: { length, lifetime_minutes } }`, the same signed in (session › the sign-in options,
+   * anonymous · signed in; members › the sign-in options).
+   */
+  options: '/auth/providers',
+  /**
+   * `POST { username, password }`, `username` the account's username, handle or address: `200 {
+   * expires_at, account }` and the session's cookie, no token. A wrong password is `401`; the right
+   * one for an address not yet confirmed `403 email_not_verified` (members › a sign-in · a sign-in
+   * with a wrong password · a sign-in before the address is confirmed).
+   */
+  login: '/auth/login',
+  /**
+   * `POST { email, password }`: `202 { status: 'verification_required', email }`, and a link mailed
+   * to confirm the address. A password too short is `400 password_too_short` with `min_length`
+   * (members › a sign-up · a sign-up with a password too short).
+   */
+  register: '/auth/register',
+  /** `GET ?token=`: `200 { verified: true }`; a link used or expired is `400` (members › the address confirmed · the same link again). */
+  verify: '/auth/verify',
+  /** `POST { username, password }`: `202 { status: 'verification_requested' }`, the link mailed again (members › the confirmation mailed again). */
+  verifyAgain: '/auth/verify/request',
+  /** `POST { email }`: `202 { challenge_token, expires_at, resend_after_seconds }`, a code mailed (members › a code to sign in, asked). */
+  emailCode: '/auth/email-code/request',
+  /** `POST { challenge_token, code }`: the session, as a sign-in's; a wrong code `400 email_code_wrong` (members › the code · a wrong code). */
+  emailCodeConfirm: '/auth/email-code/confirm',
+  /** `POST { token }`, the token of the link beside a code: the session (members › signed in by the mailed link). */
+  emailLinkConfirm: '/auth/email-link/confirm',
+  /** `POST { email }`: `202 { status: 'reset_requested' }`, a link mailed (members › a reset, asked). */
+  resetRequest: '/auth/reset/request',
+  /**
+   * `POST { token, new_password }`: `200 { reset: true }`, and the old password signs in no more. A
+   * password too short is `400 password_too_short` (members › the reset · a reset to a password too
+   * short · a sign-in with the old password).
+   */
+  resetConfirm: '/auth/reset/confirm',
 }
+
+/** The keys of the sign-in routes' bodies. */
+export const SIGN_IN = { username: 'username', password: 'password', email: 'email', token: 'token', newPassword: 'new_password' }
+
+/**
+ * The links the engine mails land on the site's root, the token in one parameter (members' notes):
+ * a confirmation of an address, a sign-in beside a code, and a reset of a password.
+ */
+export const MAILED_LINKS = { verify: 'verify', signin: 'signin', reset: 'reset' }
 
 /** The keys of an emailed code and of a confirmation's answer. */
 export const CODE = { challenge: 'challenge_token', code: 'code', expiresAt: 'expires_at', resendAfter: 'resend_after_seconds' }

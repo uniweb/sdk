@@ -16,16 +16,20 @@ const none = () => null
  *   `null` when there is nothing to ask
  * @param {() => Promise<object>} how.run - the read, answering `{ status, … }`
  * @param {object} how.spec - what the read is of, so a write can drop it
+ * @param {boolean} [how.anyone] - the answer is the same for every visitor: read at once, the
+ *   session or no session
  * @returns {{ answer: object|null, error: Error|null, waiting: boolean, refreshing: boolean, refresh: () => void, active: boolean }}
  */
-export function useRead({ keyOf, run, spec }) {
+export function useRead({ keyOf, run, spec, anyone = false }) {
   const client = getClient()
   const listen = useCallback((listener) => (client ? subscribe(client, listener) : () => {}), [client])
   const sessionOf = client ? () => client.session : none
   const session = useSyncExternalStore(client ? listen : nothing, sessionOf, sessionOf)
-  // A read waits for the session, so what it answers is kept under the viewer it is for.
-  const settled = Boolean(client && client.base !== null && session && session.status !== 'loading')
-  const active = settled && session.status === 'authenticated'
+  // A read waits for the session, so what it answers is kept under the viewer it is for; one whose
+  // answer is everyone's reads at once.
+  const engine = Boolean(client && client.base !== null)
+  const settled = engine && (anyone || (session && session.status !== 'loading'))
+  const active = settled && (anyone || session.status === 'authenticated')
   const key = active ? keyOf(client) : null
   const store = client?.website?.dataStore ?? null
 
@@ -37,8 +41,8 @@ export function useRead({ keyOf, run, spec }) {
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
-    if (client && client.base !== null && session?.status === 'loading') readSession()
-  }, [client, session?.status])
+    if (!anyone && client && client.base !== null && session?.status === 'loading') readSession()
+  }, [anyone, client, session?.status])
 
   useEffect(() => {
     if (!key || entry) return undefined
