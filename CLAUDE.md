@@ -53,8 +53,10 @@ It holds no mock engine, no wire in its exports, no screens, and no site editing
    one, and the values it carries in `extensions`. A developer branches on `kind` and `reason`,
    never on `detail`, which is prose.
 10. **No React in the client.** `@uniweb/sdk/client` imports none, and each hook is thin over it.
-    Nothing depends on `@uniweb/kit`. `@uniweb/core` is imported by its bare name only, which a
-    foundation leaves for the runtime to supply, so a subpath never bundles a second copy.
+    Nothing depends on `@uniweb/kit` but `@uniweb/kit/proof`, the proof of work a protected form
+    sends, which imports no React and which kit's own forms send too. `@uniweb/core` is imported
+    by its bare name only, which a foundation leaves for the runtime to supply, so a subpath never
+    bundles a second copy.
 11. **Current, never historical.** Code, comments and the README describe the engine as it is, with
     no "until", no former names and no notes about an older engine. What changed, and why, goes in
     commits.

@@ -407,6 +407,32 @@ const { run, preview, apply } = useImport(importer)
 
 ---
 
+## A visitor's request
+
+A visitor with no account can send an entry of one of your types: an enquiry, a request for a
+quote, a booking. Your type opens the fields a visitor fills, each marked `visitor_fills: true` in
+its data schema, and a type that marks none takes no requests. The engine mails the address a link,
+and the entry is made once the visitor confirms it. The site owns it, for its staff to read.
+
+```jsx
+const { send, status } = useVisitorRequest({ schema: '@/enquiry' })
+await send({ data: { brief: { name, message } }, email })
+// status 'done': ask them to check their email
+```
+
+On the page the link lands on, `useMailedLink()` answers `step: 'request'`: show a Confirm button
+that calls `confirm()`. A link that is only fetched, as a mail scanner does, confirms nothing.
+
+The site's host guards the address a request goes to with a puzzle the browser solves before
+sending, as it does a contact form, and the SDK solves it. A site whose host guards no forms takes no
+requests, `disabled`. The refusals say why, in `reason`: `visitor_request_invalid` for a field the
+type keeps for its staff (`extensions.section` and `extensions.field`), `visitor_request_closed`
+for a type that takes none, `visitor_request_throttled` for an address that sent one just now
+(`extensions.retry_after_seconds`), and `visitor_request_link_invalid` for a link used or expired.
+`sendVisitorRequest` and `confirmVisitorRequest` are the same steps outside React.
+
+---
+
 ## Feedback
 
 ```js

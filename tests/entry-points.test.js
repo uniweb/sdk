@@ -27,11 +27,11 @@ const packagesOf = (entry) => [...new Set([...graph(entry).values()].flat())].so
 
 describe('the entry points', () => {
   it('give the functions with no React at @uniweb/sdk/client', () => {
-    expect(packagesOf(manifest.exports['./client'])).toEqual(['@uniweb/core', '@uniweb/schemas/refs', '@uniweb/schemas/rich-text-length'])
+    expect(packagesOf(manifest.exports['./client'])).toEqual(['@uniweb/core', '@uniweb/kit/proof', '@uniweb/schemas/refs', '@uniweb/schemas/rich-text-length'])
   })
 
   it('give the hooks over the same functions at @uniweb/sdk', () => {
-    expect(packagesOf(manifest.exports['.'])).toEqual(['@uniweb/core', '@uniweb/schemas/refs', '@uniweb/schemas/rich-text-length', 'react'])
+    expect(packagesOf(manifest.exports['.'])).toEqual(['@uniweb/core', '@uniweb/kit/proof', '@uniweb/schemas/refs', '@uniweb/schemas/rich-text-length', 'react'])
   })
 
   it('give the upload preparation at @uniweb/sdk/media alone, over no package at all', () => {

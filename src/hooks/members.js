@@ -20,6 +20,7 @@ import {
   signUp,
   verifyEmail,
 } from '../members.js'
+import { confirmVisitorRequest, sendVisitorRequest } from '../visitor-requests.js'
 import { useAction } from './action.js'
 import { stateOf, useRead } from './read.js'
 
@@ -128,7 +129,8 @@ export function useMailedLink() {
   const { act, ...state } = useAction()
   const started = useRef(false)
   useEffect(() => {
-    if (!link || started.current || link.step === 'reset') return
+    // A reset and a visitor's request wait for the person: a link fetched is never a confirmation.
+    if (!link || started.current || link.step === 'reset' || link.step === 'request') return
     started.current = true
     const finish = link.step === 'verify' ? () => verifyEmail(link.token) : () => confirmEmailLink(link.token)
     act(finish)
@@ -136,6 +138,18 @@ export function useMailedLink() {
       .finally(forgetMailedLink)
   }, [link, act])
   if (!link) return { step: null, ...state }
+  if (link.step === 'request') {
+    return {
+      step: 'request',
+      ...state,
+      confirm: () =>
+        act(async () => {
+          const answer = await confirmVisitorRequest(link.token)
+          forgetMailedLink()
+          return answer
+        }),
+    }
+  }
   if (link.step !== 'reset') return { step: link.step, ...state }
   return {
     step: 'reset',
@@ -144,6 +158,36 @@ export function useMailedLink() {
       act(async () => {
         const answer = await confirmPasswordReset({ token: link.token, password })
         forgetMailedLink()
+        return answer
+      }),
+  }
+}
+
+/**
+ * A visitor's request, from a form a visitor with no account fills (`sendVisitorRequest`): `send`
+ * it, and the engine mails the address a link, which `useMailedLink` confirms on the page it lands
+ * on (step `request`), once the person clicks.
+ *
+ * ```jsx
+ * const { send, status, sent } = useVisitorRequest({ schema: '@/enquiry' })
+ * <form onSubmit={() => send({ data: { brief: { name, message } }, email })}>…</form>
+ * {status === 'done' && <p>Check your email to confirm.</p>}
+ * ```
+ *
+ * `sent` holds when the link expires and how long before the address may send again.
+ *
+ * @param {{ schema: string }} options
+ */
+export function useVisitorRequest({ schema } = {}) {
+  const { act, ...state } = useAction()
+  const [sent, setSent] = useState(null)
+  return {
+    ...state,
+    sent,
+    send: (fields) =>
+      act(async () => {
+        const answer = await sendVisitorRequest({ ...fields, schema })
+        setSent(answer)
         return answer
       }),
   }

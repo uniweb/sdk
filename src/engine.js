@@ -114,10 +114,11 @@ export const SIGN_IN = { username: 'username', password: 'password', email: 'ema
 export const SECOND_FACTOR = { status: 'status', totp: 'totp_required' }
 
 /**
- * The links the engine mails land on the site's root, the token in one parameter (members' notes):
- * a confirmation of an address, a sign-in beside a code, and a reset of a password.
+ * The links the engine mails land on the site's root, the token in one parameter (members' notes,
+ * visitor-request's notes): a confirmation of an address, a sign-in beside a code, a reset of a
+ * password, and a visitor's request to confirm.
  */
-export const MAILED_LINKS = { verify: 'verify', signin: 'signin', reset: 'reset' }
+export const MAILED_LINKS = { verify: 'verify', signin: 'signin', reset: 'reset', request: 'request' }
 
 /** The keys of an emailed code and of a confirmation's answer. */
 export const CODE = { challenge: 'challenge_token', code: 'code', expiresAt: 'expires_at', resendAfter: 'resend_after_seconds' }
@@ -588,4 +589,34 @@ export const INTEGRATIONS = {
   entities: 'entities',
   changeset: 'changeset',
   model: 'model',
+}
+
+/**
+ * A visitor's request (visitor-request). Where a site's host protects its forms, its page names the
+ * `requests` service: an `endpoint` and a `challenge` on the host, and a `confirm` on the engine.
+ *
+ * - `POST <endpoint> { type, data: { <section>: { <field>: value } }, email }`, with the proof of
+ *   work the host's challenge asks in `X-Proof`, answers `202 { expires_at, resend_after_seconds }`,
+ *   the same for every address, and mails a link to confirm (a visitor's request, sent). Without a
+ *   proof, and with one used already, the host answers `403` and names it in `X-Uniweb-Error`,
+ *   `proof-missing` and `proof-replayed` (a request with no proof · the same proof, sent again). A
+ *   second request from the address at once is `429 visitor_request_throttled` with
+ *   `retry_after_seconds` (the same request, sent again at once); a field the type keeps for its
+ *   staff is `400 visitor_request_invalid` with `section` and `field` (a request filling a field the
+ *   type keeps for its staff); a type that takes none is `404 visitor_request_closed` (a request for
+ *   a type that takes none).
+ * - `POST <confirm> { token }` answers `200 { confirmed: true }` (the request, confirmed from the
+ *   link), and a link used already is `400 visitor_request_link_invalid` (the link again, once used).
+ */
+export const VISITOR = {
+  service: 'requests',
+  endpoint: 'endpoint',
+  challenge: 'challenge',
+  confirm: 'confirm',
+  type: 'type',
+  data: 'data',
+  email: 'email',
+  token: 'token',
+  expiresAt: 'expires_at',
+  resendAfter: 'resend_after_seconds',
 }

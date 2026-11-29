@@ -204,7 +204,8 @@ const STEPS = Object.entries(MAILED_LINKS)
 
 /**
  * The step a link the engine mailed came to finish, from the page's address: `{ step, token }`,
- * `step` being `verify`, `signin` or `reset`, or `null` when the address carries none.
+ * `step` being `verify`, `signin`, `reset` or `request` (a visitor's request to confirm), or `null`
+ * when the address carries none.
  *
  * @param {string} [search] - a query string; the page's own by default
  * @returns {{ step: string, token: string }|null}
