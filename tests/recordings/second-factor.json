@@ -1,0 +1,331 @@
+{
+  "scenario": "second-factor",
+  "about": "An account with a second factor signs in by password and by an emailed code, each finished with the code its authenticator shows",
+  "engine": "a site's engine, local",
+  "recorded": "2026-11-29",
+  "steps": [
+    {
+      "label": "a sign-in, its second factor asked",
+      "request": {
+        "method": "POST",
+        "path": "/auth/login",
+        "body": {
+          "username": "dee@example.com",
+          "password": "<redacted>"
+        },
+        "as": "visitor"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": "totp_required",
+          "challenge_token": "<redacted>"
+        }
+      }
+    },
+    {
+      "label": "the viewer, before the second factor",
+      "request": {
+        "method": "GET",
+        "path": "/auth/me",
+        "as": "visitor"
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 401,
+          "title": "Unauthorized"
+        }
+      }
+    },
+    {
+      "label": "a wrong code",
+      "request": {
+        "method": "POST",
+        "path": "/auth/login/challenge",
+        "body": {
+          "challenge_token": "<redacted>",
+          "code": "<redacted>"
+        },
+        "as": "visitor"
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 401,
+          "title": "Unauthorized"
+        }
+      }
+    },
+    {
+      "label": "the right code, on the challenge the wrong one spent",
+      "request": {
+        "method": "POST",
+        "path": "/auth/login/challenge",
+        "body": {
+          "challenge_token": "<redacted>",
+          "code": "<redacted>"
+        },
+        "as": "visitor"
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 401,
+          "title": "Unauthorized"
+        }
+      }
+    },
+    {
+      "label": "a sign-in again",
+      "request": {
+        "method": "POST",
+        "path": "/auth/login",
+        "body": {
+          "username": "dee@example.com",
+          "password": "<redacted>"
+        },
+        "as": "visitor"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": "totp_required",
+          "challenge_token": "<redacted>"
+        }
+      }
+    },
+    {
+      "label": "the code",
+      "request": {
+        "method": "POST",
+        "path": "/auth/login/challenge",
+        "body": {
+          "challenge_token": "<redacted>",
+          "code": "<redacted>"
+        },
+        "as": "visitor"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store",
+          "set-cookie": [
+            "uw_session"
+          ]
+        },
+        "body": {
+          "expires_at": "2026-01-01T00:00:01.000000Z",
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "username": "00000000-0000-7000-8000-000000000002",
+            "handle": "dee"
+          }
+        }
+      }
+    },
+    {
+      "label": "the viewer, signed in",
+      "request": {
+        "method": "GET",
+        "path": "/auth/me",
+        "as": "visitor"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "username": "00000000-0000-7000-8000-000000000002",
+            "handle": "dee",
+            "email": "dee@example.com"
+          },
+          "roles": [],
+          "workspace": {
+            "unit_uuid": "00000000-0000-7000-8000-000000000003",
+            "handle": "home"
+          },
+          "capabilities": {
+            "admin_app": false
+          },
+          "elevation": {
+            "available": false,
+            "has_password": true,
+            "email_code": true
+          }
+        }
+      }
+    },
+    {
+      "label": "signed out",
+      "request": {
+        "method": "POST",
+        "path": "/auth/logout",
+        "as": "visitor"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "cache-control": "no-store",
+          "set-cookie": [
+            "uw_session"
+          ]
+        }
+      }
+    },
+    {
+      "label": "a code to sign in, asked",
+      "request": {
+        "method": "POST",
+        "path": "/auth/email-code/request",
+        "body": {
+          "email": "dee@example.com"
+        },
+        "as": "by-code"
+      },
+      "response": {
+        "status": 202,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "challenge_token": "<redacted>",
+          "expires_at": "2026-01-01T00:00:00.000000Z",
+          "resend_after_seconds": 60
+        }
+      }
+    },
+    {
+      "label": "the emailed code, its second factor asked",
+      "request": {
+        "method": "POST",
+        "path": "/auth/email-code/confirm",
+        "body": {
+          "challenge_token": "<redacted>",
+          "code": "<redacted>"
+        },
+        "as": "by-code"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": "totp_required",
+          "challenge_token": "<redacted>"
+        }
+      }
+    },
+    {
+      "label": "the code after the emailed one",
+      "request": {
+        "method": "POST",
+        "path": "/auth/login/challenge",
+        "body": {
+          "challenge_token": "<redacted>",
+          "code": "<redacted>"
+        },
+        "as": "by-code"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store",
+          "set-cookie": [
+            "uw_session"
+          ]
+        },
+        "body": {
+          "expires_at": "2026-01-01T00:00:02.000000Z",
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "username": "00000000-0000-7000-8000-000000000002",
+            "handle": "dee"
+          }
+        }
+      }
+    },
+    {
+      "label": "the viewer, signed in by both",
+      "request": {
+        "method": "GET",
+        "path": "/auth/me",
+        "as": "by-code"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "username": "00000000-0000-7000-8000-000000000002",
+            "handle": "dee",
+            "email": "dee@example.com"
+          },
+          "roles": [],
+          "workspace": {
+            "unit_uuid": "00000000-0000-7000-8000-000000000003",
+            "handle": "home"
+          },
+          "capabilities": {
+            "admin_app": false
+          },
+          "elevation": {
+            "available": false,
+            "has_password": true,
+            "email_code": true
+          }
+        }
+      }
+    },
+    {
+      "label": "signed out at the end",
+      "request": {
+        "method": "POST",
+        "path": "/auth/logout",
+        "as": "by-code"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "cache-control": "no-store",
+          "set-cookie": [
+            "uw_session"
+          ]
+        }
+      }
+    }
+  ]
+}

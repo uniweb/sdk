@@ -91,7 +91,7 @@ export async function signIn(jar, { url, login, code, base, mailbox }) {
  *
  * @param {{ base: string, jars: Record<string, ReturnType<typeof cookieJar>> }} engine
  */
-export function scenarioContext({ base, jars, mailbox = null, scope = null, addresses = {}, logins = {} }) {
+export function scenarioContext({ base, jars, mailbox = null, scope = null, addresses = {}, logins = {}, factor = null }) {
   const steps = []
   const notes = []
   /** A visitor the scenario signs up or in itself: a jar of their own, made when first used. */
@@ -101,7 +101,7 @@ export function scenarioContext({ base, jars, mailbox = null, scope = null, addr
    * `bytes`, to `url`, an address the engine gave, with the `headers` it named: the tape keeps the
    * address, how many bytes, and the headers' names.
    */
-  async function call(label, method, path, { query, body, bytes, url: given, headers: named, as = 'member', csrf = true } = {}) {
+  async function call(label, method, path, { query, body, bytes, text, url: given, headers: named, as = 'member', csrf = true } = {}) {
     const url = given ? new URL(given, base) : new URL(base + path)
     for (const [k, v] of Object.entries(query || {})) url.searchParams.set(k, String(v))
     const headers = { accept: 'application/json', ...(named || {}) }
@@ -110,15 +110,16 @@ export function scenarioContext({ base, jars, mailbox = null, scope = null, addr
     const accountsGiven = as === 'member' || as === 'second'
     const jar = as === 'anonymous' ? null : accountsGiven ? jars[as] : persona(as)
     if (accountsGiven && !jar) throw new Error(`no ${as} account to call as`)
-    const init = { method, headers, body: bytes ?? (body === undefined ? undefined : JSON.stringify(body)), redirect: 'manual' }
+    // A file sent as it is, such as an import's: `text` is kept on the tape, being test data; `bytes`, its length only.
+    const init = { method, headers, body: text ?? bytes ?? (body === undefined ? undefined : JSON.stringify(body)), redirect: 'manual' }
     const res = await (jar ? jar.send(url, init) : fetch(url, init))
-    const text = await res.text()
+    const raw = await res.text()
     let parsed
-    if (text) {
+    if (raw) {
       try {
-        parsed = JSON.parse(text)
+        parsed = JSON.parse(raw)
       } catch {
-        parsed = text
+        parsed = raw
       }
     }
     const answerHeaders = Object.fromEntries(res.headers.entries())
@@ -127,7 +128,7 @@ export function scenarioContext({ base, jars, mailbox = null, scope = null, addr
       label,
       request: {
         method,
-        ...(given ? { url: url.href, bytes: bytes?.length, headers: Object.keys(named || {}) } : { path, query, body }),
+        ...(given ? { url: url.href, bytes: bytes?.length, headers: Object.keys(named || {}) } : { path, query, body, text, type: text === undefined ? undefined : headers['content-type'] }),
         as: as === 'member' ? undefined : as,
         csrf: csrf ? undefined : false,
       },
@@ -137,5 +138,5 @@ export function scenarioContext({ base, jars, mailbox = null, scope = null, addr
   }
   /** An address no account holds yet, new each recording; a tape names it `<tag>@example.com`. */
   const address = (tag) => `sdk-${tag}-${uuidv7().slice(-8)}@example.com`
-  return { call, note: (text) => notes.push(text), uuid: uuidv7, steps, notes, mailbox, scope, addresses, address, logins, base }
+  return { call, note: (text) => notes.push(text), uuid: uuidv7, steps, notes, mailbox, scope, addresses, address, logins, base, factor }
 }

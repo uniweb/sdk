@@ -15,6 +15,9 @@
  *                   (`recorder/fixture/`), for the scenarios that write its types
  *   --engine        what was recorded against, in words, kept on each tape
  *
+ *   SDK_RECORD_FACTOR  an account whose second factor is a code, for the scenario that signs one in:
+ *                   `{ "username", "password", "totp": "<its base32 secret>" }`
+ *
  * With no scenario named, every scenario whose accounts are given runs. Each scenario signs in
  * afresh, but an account signed in by a code once for the run, cleans up what it makes, and writes
  * its tape. An answer the engine refuses is recorded like any other: it is evidence too.
@@ -54,8 +57,10 @@ const accounts = {
   second: values.second ? { url: values.second } : values['second-code'] ? { code: values['second-code'] } : jsonEnv('SDK_RECORD_SECOND_LOGIN'),
 }
 const mailbox = mailboxOf(values.mailbox)
+/** An account whose second factor is a code: its sign-in body and its TOTP secret, kept off every tape. */
+const factor = process.env.SDK_RECORD_FACTOR ? JSON.parse(process.env.SDK_RECORD_FACTOR) : null
 /** What a scenario may need beside its accounts. */
-const has = { mailbox: Boolean(mailbox), fixture: Boolean(values.scope) }
+const has = { mailbox: Boolean(mailbox), fixture: Boolean(values.scope), factor: Boolean(factor) }
 
 function jsonEnv(name) {
   return process.env[name] ? { login: JSON.parse(process.env[name]) } : null
@@ -75,7 +80,7 @@ for (const scenario of chosen) {
   const people = scenario.needs.filter((need) => need in accounts)
   const missing = [
     ...people.filter((who) => !accounts[who]).map((who) => `the ${who} account`),
-    ...scenario.needs.filter((need) => need in has && !has[need]).map((need) => (need === 'fixture' ? '--scope' : `--${need}`)),
+    ...scenario.needs.filter((need) => need in has && !has[need]).map((need) => (need === 'fixture' ? '--scope' : need === 'factor' ? 'SDK_RECORD_FACTOR' : `--${need}`)),
   ]
   if (missing.length) {
     console.log(`– ${scenario.name}: skipped, it needs ${missing.join(' and ')}`)
@@ -97,7 +102,7 @@ for (const scenario of chosen) {
     const addresses = Object.fromEntries(people.filter((who) => accounts[who].code).map((who) => [who, accounts[who].code]))
     // A sign-in body's fields, for a scenario that confirms who an account is by its password.
     const logins = Object.fromEntries(people.filter((who) => accounts[who].login).map((who) => [who, accounts[who].login]))
-    const t = scenarioContext({ base, jars, mailbox, scope: values.scope ?? null, addresses, logins })
+    const t = scenarioContext({ base, jars, mailbox, scope: values.scope ?? null, addresses, logins, factor })
     await scenario.run(t)
     const tape = {
       scenario: scenario.name,

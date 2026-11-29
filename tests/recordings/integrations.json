@@ -1,0 +1,579 @@
+{
+  "scenario": "integrations",
+  "about": "A member runs the site's file integrations: an import previewed and applied, again with a change, an export, and three refusals",
+  "engine": "a site's engine, local",
+  "recorded": "2026-11-29",
+  "steps": [
+    {
+      "label": "the integrations the member may run",
+      "request": {
+        "method": "GET",
+        "path": "/integrations"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "integrations": [
+            {
+              "uuid": "00000000-0000-7000-8000-000000000001",
+              "name": "Notes from a file",
+              "direction": "import",
+              "model": "@acme/note",
+              "shape": "list",
+              "needs_target": false,
+              "max_bytes": 16777216,
+              "media_type": "text/csv",
+              "extension": "csv"
+            },
+            {
+              "uuid": "00000000-0000-7000-8000-000000000002",
+              "name": "Notes to a file",
+              "direction": "export",
+              "model": "@acme/note",
+              "shape": "list",
+              "needs_target": false,
+              "max_bytes": 16777216,
+              "media_type": "text/csv",
+              "extension": "csv"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "a file of two notes, previewed",
+      "request": {
+        "method": "POST",
+        "path": "/integrations/00000000-0000-7000-8000-000000000001/imports",
+        "text": "id,title,body\nk1,Knots,Reef and bowline\nk2,Hitches,Clove and half\n",
+        "type": "text/csv"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000003",
+          "mapping": "00000000-0000-7000-8000-000000000004",
+          "status": "previewed",
+          "changeset": {
+            "model": "@acme/note",
+            "shape": "list",
+            "entities": [
+              {
+                "key": "k1",
+                "action": "new",
+                "entity": null,
+                "singles": {
+                  "brief": {
+                    "data": {
+                      "title": "Knots",
+                      "body": "Reef and bowline"
+                    },
+                    "changed": [
+                      {
+                        "field": "title",
+                        "before": null,
+                        "after": "Knots"
+                      },
+                      {
+                        "field": "body",
+                        "before": null,
+                        "after": "Reef and bowline"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "key": "k2",
+                "action": "new",
+                "entity": null,
+                "singles": {
+                  "brief": {
+                    "data": {
+                      "title": "Hitches",
+                      "body": "Clove and half"
+                    },
+                    "changed": [
+                      {
+                        "field": "title",
+                        "before": null,
+                        "after": "Hitches"
+                      },
+                      {
+                        "field": "body",
+                        "before": null,
+                        "after": "Clove and half"
+                      }
+                    ]
+                  }
+                }
+              }
+            ],
+            "counts": {
+              "new": 2,
+              "changed": 0,
+              "unchanged": 0,
+              "invalid": 0,
+              "refused": 0,
+              "missing": 0
+            }
+          },
+          "outcome": null,
+          "created_at": "2026-01-01T00:00:00.000000Z",
+          "applied_at": null,
+          "expires_at": "2026-01-01T00:00:04.000000Z"
+        }
+      }
+    },
+    {
+      "label": "the run, read",
+      "request": {
+        "method": "GET",
+        "path": "/imports/00000000-0000-7000-8000-000000000003"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000003",
+          "mapping": "00000000-0000-7000-8000-000000000004",
+          "status": "previewed",
+          "changeset": {
+            "model": "@acme/note",
+            "shape": "list",
+            "entities": [
+              {
+                "key": "k1",
+                "action": "new",
+                "entity": null,
+                "singles": {
+                  "brief": {
+                    "data": {
+                      "body": "Reef and bowline",
+                      "title": "Knots"
+                    },
+                    "changed": [
+                      {
+                        "field": "title",
+                        "before": null,
+                        "after": "Knots"
+                      },
+                      {
+                        "field": "body",
+                        "before": null,
+                        "after": "Reef and bowline"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "key": "k2",
+                "action": "new",
+                "entity": null,
+                "singles": {
+                  "brief": {
+                    "data": {
+                      "body": "Clove and half",
+                      "title": "Hitches"
+                    },
+                    "changed": [
+                      {
+                        "field": "title",
+                        "before": null,
+                        "after": "Hitches"
+                      },
+                      {
+                        "field": "body",
+                        "before": null,
+                        "after": "Clove and half"
+                      }
+                    ]
+                  }
+                }
+              }
+            ],
+            "counts": {
+              "new": 2,
+              "changed": 0,
+              "unchanged": 0,
+              "invalid": 0,
+              "refused": 0,
+              "missing": 0
+            }
+          },
+          "outcome": null,
+          "created_at": "2026-01-01T00:00:00.000000Z",
+          "applied_at": null,
+          "expires_at": "2026-01-01T00:00:04.000000Z"
+        }
+      }
+    },
+    {
+      "label": "the run, applied",
+      "request": {
+        "method": "POST",
+        "path": "/imports/00000000-0000-7000-8000-000000000003/apply"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000003",
+          "mapping": "00000000-0000-7000-8000-000000000004",
+          "status": "applied",
+          "changeset": {
+            "model": "@acme/note",
+            "shape": "list",
+            "entities": [
+              {
+                "key": "k1",
+                "action": "new",
+                "entity": null,
+                "singles": {
+                  "brief": {
+                    "data": {
+                      "body": "Reef and bowline",
+                      "title": "Knots"
+                    },
+                    "changed": [
+                      {
+                        "field": "title",
+                        "before": null,
+                        "after": "Knots"
+                      },
+                      {
+                        "field": "body",
+                        "before": null,
+                        "after": "Reef and bowline"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "key": "k2",
+                "action": "new",
+                "entity": null,
+                "singles": {
+                  "brief": {
+                    "data": {
+                      "body": "Clove and half",
+                      "title": "Hitches"
+                    },
+                    "changed": [
+                      {
+                        "field": "title",
+                        "before": null,
+                        "after": "Hitches"
+                      },
+                      {
+                        "field": "body",
+                        "before": null,
+                        "after": "Clove and half"
+                      }
+                    ]
+                  }
+                }
+              }
+            ],
+            "counts": {
+              "new": 2,
+              "changed": 0,
+              "unchanged": 0,
+              "invalid": 0,
+              "refused": 0,
+              "missing": 0
+            }
+          },
+          "outcome": [
+            {
+              "key": "k1",
+              "entity": "00000000-0000-7000-8000-000000000005",
+              "result": "created"
+            },
+            {
+              "key": "k2",
+              "entity": "00000000-0000-7000-8000-000000000006",
+              "result": "created"
+            }
+          ],
+          "created_at": "2026-01-01T00:00:00.000000Z",
+          "applied_at": "2026-01-01T00:00:01.000000Z",
+          "expires_at": "2026-01-01T00:00:06.000000Z"
+        }
+      }
+    },
+    {
+      "label": "the file again, one note changed and one gone, previewed",
+      "request": {
+        "method": "POST",
+        "path": "/integrations/00000000-0000-7000-8000-000000000001/imports",
+        "text": "id,title,body\nk1,Knots,\"Reef, bowline and sheet bend\"\n",
+        "type": "text/csv"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000007",
+          "mapping": "00000000-0000-7000-8000-000000000004",
+          "status": "previewed",
+          "changeset": {
+            "model": "@acme/note",
+            "shape": "list",
+            "entities": [
+              {
+                "key": "k1",
+                "action": "changed",
+                "entity": "00000000-0000-7000-8000-000000000005",
+                "singles": {
+                  "brief": {
+                    "data": {
+                      "title": "Knots",
+                      "body": "Reef, bowline and sheet bend"
+                    },
+                    "changed": [
+                      {
+                        "field": "body",
+                        "before": "Reef and bowline",
+                        "after": "Reef, bowline and sheet bend"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "key": "k2",
+                "action": "missing",
+                "entity": "00000000-0000-7000-8000-000000000006"
+              }
+            ],
+            "counts": {
+              "new": 0,
+              "changed": 1,
+              "unchanged": 0,
+              "invalid": 0,
+              "refused": 0,
+              "missing": 1
+            }
+          },
+          "outcome": null,
+          "created_at": "2026-01-01T00:00:02.000000Z",
+          "applied_at": null,
+          "expires_at": "2026-01-01T00:00:05.000000Z"
+        }
+      }
+    },
+    {
+      "label": "that run, applied, withdrawing the gone one",
+      "request": {
+        "method": "POST",
+        "path": "/imports/00000000-0000-7000-8000-000000000007/apply",
+        "body": {
+          "withdraw": [
+            "00000000-0000-7000-8000-000000000006"
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000007",
+          "mapping": "00000000-0000-7000-8000-000000000004",
+          "status": "applied",
+          "changeset": {
+            "model": "@acme/note",
+            "shape": "list",
+            "entities": [
+              {
+                "key": "k1",
+                "action": "changed",
+                "entity": "00000000-0000-7000-8000-000000000005",
+                "singles": {
+                  "brief": {
+                    "data": {
+                      "body": "Reef, bowline and sheet bend",
+                      "title": "Knots"
+                    },
+                    "changed": [
+                      {
+                        "field": "body",
+                        "before": "Reef and bowline",
+                        "after": "Reef, bowline and sheet bend"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "key": "k2",
+                "action": "missing",
+                "entity": "00000000-0000-7000-8000-000000000006"
+              }
+            ],
+            "counts": {
+              "new": 0,
+              "changed": 1,
+              "unchanged": 0,
+              "invalid": 0,
+              "refused": 0,
+              "missing": 1
+            }
+          },
+          "outcome": [
+            {
+              "key": "k1",
+              "entity": "00000000-0000-7000-8000-000000000005",
+              "result": "updated"
+            },
+            {
+              "key": "k2",
+              "entity": "00000000-0000-7000-8000-000000000006",
+              "result": "withdrawn"
+            }
+          ],
+          "created_at": "2026-01-01T00:00:02.000000Z",
+          "applied_at": "2026-01-01T00:00:03.000000Z",
+          "expires_at": "2026-01-01T00:00:07.000000Z"
+        }
+      }
+    },
+    {
+      "label": "the notes, written out to a file",
+      "request": {
+        "method": "POST",
+        "path": "/integrations/00000000-0000-7000-8000-000000000002/exports",
+        "body": {
+          "entities": [
+            "00000000-0000-7000-8000-000000000005",
+            "00000000-0000-7000-8000-000000000006"
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "text/csv",
+          "cache-control": "no-store",
+          "content-disposition": "attachment; filename=\"Notes to a file.csv\""
+        },
+        "body": "title,body\nKnots,\"Reef, bowline and sheet bend\"\nHitches,Clove and half\n"
+      }
+    },
+    {
+      "label": "a file the mapping cannot read",
+      "request": {
+        "method": "POST",
+        "path": "/integrations/00000000-0000-7000-8000-000000000001/imports",
+        "text": "not,a\n\"broken",
+        "type": "text/csv"
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 400,
+          "title": "Validation",
+          "detail": "the file is not valid CSV: CSV error: record 1 (line: 2, byte: 6): found record with 1 fields, but the previous record has 2 fields"
+        }
+      }
+    },
+    {
+      "label": "an import through the integration that exports",
+      "request": {
+        "method": "POST",
+        "path": "/integrations/00000000-0000-7000-8000-000000000002/imports",
+        "text": "id,title,body\nk1,Knots,Reef and bowline\nk2,Hitches,Clove and half\n",
+        "type": "text/csv"
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 400,
+          "title": "Validation",
+          "detail": "this mapping is outbound: it writes a vendor's file, it does not read one"
+        }
+      }
+    },
+    {
+      "label": "an import through an integration there is none of",
+      "request": {
+        "method": "POST",
+        "path": "/integrations/00000000-0000-7000-8000-000000000008/imports",
+        "text": "id,title,body\nk1,Knots,Reef and bowline\nk2,Hitches,Clove and half\n",
+        "type": "text/csv"
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 404,
+          "title": "Not Found",
+          "detail": "entity 00000000-0000-7000-8000-000000000008 not found",
+          "kind": "entity",
+          "key": "00000000-0000-7000-8000-000000000008"
+        }
+      }
+    },
+    {
+      "label": "note 1 the imports made, deleted",
+      "request": {
+        "method": "DELETE",
+        "path": "/entities/00000000-0000-7000-8000-000000000005"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        }
+      }
+    },
+    {
+      "label": "note 2 the imports made, deleted",
+      "request": {
+        "method": "DELETE",
+        "path": "/entities/00000000-0000-7000-8000-000000000006"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        }
+      }
+    }
+  ]
+}

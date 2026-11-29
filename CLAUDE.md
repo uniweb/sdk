@@ -85,6 +85,8 @@ every option:
   write its types. `recorder/fixture/README.md` says how to make the fixture and what each scenario
   needs of it.
 - `--engine`: what was recorded against, in words, kept on each tape.
+- `SDK_RECORD_FACTOR`: an account whose second factor is a code, for the scenario that signs one in:
+  its sign-in body and its TOTP secret, `{ "username", "password", "totp" }`.
 
 Every tape and scenario keeps four rules:
 

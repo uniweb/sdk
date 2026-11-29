@@ -53,3 +53,16 @@ withdrawn. The scenario signs up a buyer of its own each recording, so it needs 
 and the scope: `pnpm record --base https://<site>/_api --scope @<org> --mailbox '<url with {to}>' store`.
 It pays where a buyer would, so it records against an engine that simulates payments, such as one
 on a developer's machine with no payment account connected.
+
+`integrations` needs the site's owner to connect it to a file in both directions. In the Solution
+Owner Console they make two mappings over `note`: one that brings notes in from a CSV (`id`, the
+key, then `title` and `body` into `brief.title` and `brief.body`), and one that writes them out to
+a CSV (each field read in English). Over each, an integration on the `file` channel, run `manual`,
+switched on. Then they share both integrations and both mappings with the member, to read: a
+member is offered an integration only when they may read it and its mapping.
+
+`second-factor` signs in an account with a TOTP second factor: one with a password that has
+enrolled a factor and confirmed it with its first code. Give it as `SDK_RECORD_FACTOR`, its
+sign-in body with the factor's secret beside it, `{ "username", "password", "totp" }`, and the
+mailbox, since it signs in by an emailed code too. Its codes are made from the secret as an
+authenticator app makes them; none reaches the tape.
