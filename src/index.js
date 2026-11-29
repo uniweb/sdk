@@ -1,11 +1,7 @@
 /**
- * `@uniweb/sdk`: what a foundation uses to build a site's web app on its Application Engine.
+ * `@uniweb/sdk`: what a foundation uses to build a site's web app on its Application Engine. The
+ * hooks a section type uses, the gates, and every function, which `@uniweb/sdk/client` holds alone.
  */
-export { UniwebError } from './errors.js'
-export { request } from './client.js'
-export { currentSession, readSession, refreshSession, signOut } from './session.js'
-export { createEntity, deleteEntity, listEntities, readEntity } from './entries.js'
-export { writeItems } from './items.js'
-export { readDefinition } from './definitions.js'
-export { inLanguage, languagesOf, withLanguage } from './languages.js'
-export { uuidv7 } from './uuid.js'
+export * from './functions.js'
+export { SignedIn, SignedOut, useSession } from './hooks/session.js'
+export { useDefinition, useEntities, useEntity, useEntityWriter } from './hooks/entries.js'

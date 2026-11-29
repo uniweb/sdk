@@ -4,7 +4,8 @@
   "description": "The Solution Development Kit: what a Uniweb foundation uses to build a site's web app on its Application Engine.",
   "type": "module",
   "exports": {
-    ".": "./src/index.js"
+    ".": "./src/index.js",
+    "./client": "./src/functions.js"
   },
   "files": [
     "src"
@@ -37,7 +38,14 @@
     "@uniweb/core": "workspace:~",
     "@uniweb/schemas": "workspace:~"
   },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
   "devDependencies": {
+    "@testing-library/react": "^16.3.2",
+    "jsdom": "^25.0.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
     "vitest": "^4.1.7"
   }
 }
