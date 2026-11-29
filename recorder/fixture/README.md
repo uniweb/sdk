@@ -11,6 +11,8 @@ service with `blueprint.yml` beside its `site.yml`.
   the type scenarios write.
 - **`lists`**: a list a member keeps, of `colours`, which a note's `colour` takes its choices from.
   It is what the choices scenario reads.
+- **`enquiry`**: what a visitor with no account sends, its `name` and `message` marked
+  `visitor_fills` and its `status` its staff's. It is what the visitor-request scenario sends.
 - **`pack`**: a pack of notes, `notes` a list of references a buyer of the pack reads along
   (`sold_with`), as a course's lessons are. It is what the references scenario deletes around, and
   what the store sells to be read through.
@@ -70,3 +72,8 @@ enrolled a factor and confirmed it with its first code. Give it as `SDK_RECORD_F
 sign-in body with the factor's secret beside it, `{ "username", "password", "totp" }`, and the
 mailbox, since it signs in by an emailed code too. Its codes are made from the secret as an
 authenticator app makes them; none reaches the tape.
+
+`visitor-request` sends through the site's protected address, so the site's host must protect its
+forms: its page then names the `requests` service, whose challenge the scenario solves as kit's
+forms do. On a developer's machine, start the engine with `UNIWEBD_FORM_PROTECTION=on` and publish
+the site again. It needs only the mailbox and the scope.

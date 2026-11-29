@@ -39,6 +39,7 @@
   "dependencies": {
     "@uniweb/content-reader": "workspace:~",
     "@uniweb/core": "workspace:~",
+    "@uniweb/kit": "workspace:~",
     "@uniweb/schemas": "workspace:~"
   },
   "peerDependencies": {

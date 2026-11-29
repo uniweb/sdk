@@ -1,0 +1,7 @@
+name: enquiry
+label: Enquiry
+plural: Enquiries
+fields:
+  name: { type: string, required: true, label: Your name, visitor_fills: true }
+  message: { type: text, label: Your message, visitor_fills: true }
+  status: { type: string, label: Status }

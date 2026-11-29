@@ -37,9 +37,11 @@ const ROW_ID_IN_PROSE = /\b(entity|section|item|model|unit|account|owner|team) (
 
 /** What a request to a sign-in route may carry that no tape keeps. */
 const REQUEST_SECRETS = new Set(['password', 'new_password', 'current_password', 'code', 'token', 'challenge_token', 'two_factor_code'])
+/** What a request's body may carry outside the sign-in routes that no tape keeps. */
+const ANYWHERE_SECRETS = new Set(['password', 'new_password', 'current_password', 'token', 'challenge_token', 'two_factor_code'])
 /** What an answer may carry that no tape keeps. */
 const ANSWER_SECRETS = new Set(['token', 'access_token', 'refresh_token', 'csrf_token', 'secret', 'challenge_token'])
-const KEPT_HEADERS = ['content-type', 'cache-control', 'location', 'content-disposition']
+const KEPT_HEADERS = ['content-type', 'cache-control', 'location', 'content-disposition', 'x-uniweb-error']
 const REDACTED = '<redacted>'
 
 const isMap = (v) => v !== null && typeof v === 'object' && !Array.isArray(v)
@@ -207,7 +209,9 @@ export function tapeOf(steps, { origin }) {
       if (request.headers?.length) req.headers = request.headers
     }
     if (request.query && Object.keys(request.query).length) req.query = redact(request.query, new Set(['token']))
-    if (request.body !== undefined) req.body = signIn ? redact(request.body, REQUEST_SECRETS) : request.body
+    // A password or a one-time token is secret wherever it is sent; a code only on the sign-in routes,
+    // since elsewhere one may be a coupon's.
+    if (request.body !== undefined) req.body = redact(request.body, signIn ? REQUEST_SECRETS : ANYWHERE_SECRETS)
     // A file sent as it is, such as an import's: test data, kept with its media type.
     if (request.text !== undefined) {
       req.text = request.text

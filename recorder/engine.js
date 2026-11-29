@@ -128,7 +128,7 @@ export function scenarioContext({ base, jars, mailbox = null, scope = null, addr
       label,
       request: {
         method,
-        ...(given ? { url: url.href, bytes: bytes?.length, headers: Object.keys(named || {}) } : { path, query, body, text, type: text === undefined ? undefined : headers['content-type'] }),
+        ...(given ? { url: url.href, bytes: bytes?.length, headers: Object.keys(named || {}), body } : { path, query, body, text, type: text === undefined ? undefined : headers['content-type'] }),
         as: as === 'member' ? undefined : as,
         csrf: csrf ? undefined : false,
       },

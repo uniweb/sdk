@@ -1,0 +1,253 @@
+{
+  "scenario": "visitor-request",
+  "about": "A visitor sends a request with no account, through the site's protected address, and confirms it from the mailed link",
+  "engine": "a site's engine, local",
+  "recorded": "2026-11-29",
+  "notes": [
+    "The link that confirms a request: the site's / with ?request=<token>"
+  ],
+  "steps": [
+    {
+      "label": "a request with no proof",
+      "request": {
+        "method": "POST",
+        "url": "{origin}/_visitor-request",
+        "body": {
+          "type": "@acme/enquiry",
+          "data": {
+            "brief": {
+              "name": "Ada Visitor",
+              "message": "Do you rent boats by the day?"
+            }
+          },
+          "email": "visitor@example.com"
+        },
+        "as": "anonymous"
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/json;charset=utf-8",
+          "cache-control": "no-store",
+          "x-uniweb-error": "proof-missing"
+        },
+        "body": {
+          "error": "A proof of work is required."
+        }
+      }
+    },
+    {
+      "label": "a visitor's request, sent",
+      "request": {
+        "method": "POST",
+        "url": "{origin}/_visitor-request",
+        "headers": [
+          "X-Proof"
+        ],
+        "body": {
+          "type": "@acme/enquiry",
+          "data": {
+            "brief": {
+              "name": "Ada Visitor",
+              "message": "Do you rent boats by the day?"
+            }
+          },
+          "email": "visitor@example.com"
+        },
+        "as": "anonymous"
+      },
+      "response": {
+        "status": 202,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "expires_at": "2026-01-01T00:00:00.000000Z",
+          "resend_after_seconds": 60
+        }
+      }
+    },
+    {
+      "label": "the same proof, sent again",
+      "request": {
+        "method": "POST",
+        "url": "{origin}/_visitor-request",
+        "headers": [
+          "X-Proof"
+        ],
+        "body": {
+          "type": "@acme/enquiry",
+          "data": {
+            "brief": {
+              "name": "Ada Visitor",
+              "message": "Do you rent boats by the day?"
+            }
+          },
+          "email": "visitor@example.com"
+        },
+        "as": "anonymous"
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/json;charset=utf-8",
+          "cache-control": "no-store",
+          "x-uniweb-error": "proof-replayed"
+        },
+        "body": {
+          "error": "The proof of work was already used. Request a new challenge."
+        }
+      }
+    },
+    {
+      "label": "the same request, sent again at once",
+      "request": {
+        "method": "POST",
+        "url": "{origin}/_visitor-request",
+        "headers": [
+          "X-Proof"
+        ],
+        "body": {
+          "type": "@acme/enquiry",
+          "data": {
+            "brief": {
+              "name": "Ada Visitor",
+              "message": "Do you rent boats by the day?"
+            }
+          },
+          "email": "visitor@example.com"
+        },
+        "as": "anonymous"
+      },
+      "response": {
+        "status": 429,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 429,
+          "title": "Visitor Request Throttled",
+          "detail": "too many requests for this address; try again later",
+          "reason": "visitor_request_throttled",
+          "retry_after_seconds": 60
+        }
+      }
+    },
+    {
+      "label": "the request, confirmed from the link",
+      "request": {
+        "method": "POST",
+        "url": "{origin}/_api/visitor-requests/confirm",
+        "body": {
+          "token": "<redacted>"
+        },
+        "as": "anonymous"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "confirmed": true
+        }
+      }
+    },
+    {
+      "label": "the link again, once used",
+      "request": {
+        "method": "POST",
+        "url": "{origin}/_api/visitor-requests/confirm",
+        "body": {
+          "token": "<redacted>"
+        },
+        "as": "anonymous"
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 400,
+          "title": "Validation",
+          "detail": "this link has expired or was already used",
+          "reason": "visitor_request_link_invalid"
+        }
+      }
+    },
+    {
+      "label": "a request filling a field the type keeps for its staff",
+      "request": {
+        "method": "POST",
+        "url": "{origin}/_visitor-request",
+        "headers": [
+          "X-Proof"
+        ],
+        "body": {
+          "type": "@acme/enquiry",
+          "data": {
+            "brief": {
+              "name": "Ada Visitor",
+              "status": "done"
+            }
+          },
+          "email": "staff@example.com"
+        },
+        "as": "anonymous"
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 400,
+          "title": "Validation",
+          "detail": "brief.status is not open to visitors",
+          "reason": "visitor_request_invalid",
+          "section": "brief",
+          "field": "status"
+        }
+      }
+    },
+    {
+      "label": "a request for a type that takes none",
+      "request": {
+        "method": "POST",
+        "url": "{origin}/_visitor-request",
+        "headers": [
+          "X-Proof"
+        ],
+        "body": {
+          "type": "@acme/note",
+          "data": {
+            "brief": {
+              "title": "A note"
+            }
+          },
+          "email": "closed@example.com"
+        },
+        "as": "anonymous"
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 404,
+          "title": "Not Found",
+          "detail": "this type does not take requests from visitors",
+          "reason": "visitor_request_closed"
+        }
+      }
+    }
+  ]
+}
