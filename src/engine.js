@@ -427,8 +427,9 @@ export const FEEDBACK = { route: '/feedback', message: 'message', kind: 'kind', 
  *   `email_link_invalid` (the sign-in link again, once used) and `reset_link_invalid` (the reset link
  *   again, once used).
  * - The store (account, store): `no_store` (the store, on a backend with none), `not_eligible` (a
- *   checkout of an offering sold only to a team the buyer is not in) and `coupon_not_applicable` (a
- *   checkout with a code no coupon has).
+ *   checkout of an offering sold only to a team the buyer is not in), `coupon_not_applicable` (a
+ *   checkout with a code no coupon has) and `already_owned` (a checkout of an offering the buyer
+ *   holds).
  * - A coupon code, as its preview's `reason` and a refused checkout's `cause` (store): `not_found`,
  *   `not_yet_valid`, `not_allowlisted`, `inactive` and `per_user_limit` (a code previewed that no
  *   coupon has · before it may be used · that only those on its list may use · that its owner
@@ -444,7 +445,7 @@ export const REASON = {
     linkInvalid: 'email_link_invalid',
     resetLinkInvalid: 'reset_link_invalid',
   },
-  store: { noStore: 'no_store', notEligible: 'not_eligible', couponNotApplicable: 'coupon_not_applicable' },
+  store: { noStore: 'no_store', notEligible: 'not_eligible', couponNotApplicable: 'coupon_not_applicable', alreadyOwned: 'already_owned' },
   coupon: {
     notFound: 'not_found',
     notYetValid: 'not_yet_valid',
@@ -467,7 +468,8 @@ export const REASON = {
  *   `null` for a free one-off, held at once, whatever code it is sent (the free offering taken, with
  *   a code no coupon has). A code that can't apply is `400 coupon_not_applicable` with its `cause`
  *   (a checkout with a code no coupon has · with a code for an amount in another currency). An
- *   offering the buyer holds is sold again (a checkout of an offering the buyer holds).
+ *   offering the buyer holds is `409 already_owned`, by the rule the store's `owned` reads (a checkout
+ *   of an offering the buyer holds).
  * - `POST /billing/coupon/validate { code, for: 'store' }` previews a code with the checkout's rules:
  *   `{ valid: true, discount: { type, value, currency?, duration } }`, or `{ valid: false, reason }`
  *   (a code previewed · … for an amount in another currency · … that no coupon has · … before it may

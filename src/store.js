@@ -36,9 +36,10 @@ export async function readStore({ entity, signal } = {}) {
 const isFree = (offering) => offering?.[STORE.chargeKind] === STORE.oneOff && offering?.[STORE.price] === 0
 
 /**
- * What a Buy button for an offering shows: `owned`, held already, which the engine would sell
- * again; `not-eligible`, sold only to teams the viewer isn't in (show its `who_may_buy`); `take`,
- * free, held at once; `not-ready`, the site doesn't take payments yet; or `buy`.
+ * What a Buy button for an offering shows: `owned`, held already, which a checkout refuses
+ * (`already_owned`); `not-eligible`, sold only to teams the viewer isn't in (show its
+ * `who_may_buy`); `take`, free, held at once; `not-ready`, the site doesn't take payments yet; or
+ * `buy`.
  *
  * @param {object} offering - one of the store's
  * @param {object} store
@@ -120,7 +121,8 @@ function absolute(value, name) {
  * @returns {Promise<{ url: string|null, held: boolean }>}
  * @throws {UniwebError} `auth` for a visitor not signed in; `invalid` with `reason:
  *   'coupon_not_applicable'` and `extensions.cause` for a code that can't apply, and for an offering
- *   the store doesn't sell
+ *   the store doesn't sell; `forbidden` with `reason: 'not_eligible'` for one sold only to teams the
+ *   buyer isn't in; `rule` with `reason: 'already_owned'` for one the buyer holds
  */
 export async function checkout({ catalog, offering, coupon, successUrl, cancelUrl } = {}) {
   const id = typeof offering === 'object' ? offering?.id : offering

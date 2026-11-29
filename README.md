@@ -339,7 +339,8 @@ function Offer({ offering }) {
 - **Buying,** `buy(offering, options)`, holds a free offering at once, and sends the buyer to pay for
   a priced one. They come back to the page they bought from, or to `successUrl` or `cancelUrl`.
   What they paid for can land a moment after they come back, as the payment reaches the engine, so
-  that page reads the store again until the offering says `owned`.
+  that page reads the store again until the offering says `owned`. A checkout of an offering the
+  buyer holds is refused, with `reason: 'already_owned'`.
 - **A coupon code,** `useCoupon().check(code)`, is previewed with the rules the checkout applies:
   what a valid one takes off, or the `reason` one can't apply (`not_found`, `inactive`,
   `not_yet_valid`, `not_allowlisted`, `per_user_limit`, …). `couponReason(coupon, offering)` adds

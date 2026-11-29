@@ -889,13 +889,16 @@
         "as": "buyer"
       },
       "response": {
-        "status": 200,
+        "status": 409,
         "headers": {
-          "content-type": "application/json",
+          "content-type": "application/problem+json",
           "cache-control": "no-store"
         },
         "body": {
-          "checkout_url": "{origin-2}/local/checkout/store/<redacted>"
+          "status": 409,
+          "title": "Conflict",
+          "detail": "this account already holds everything offering 68 of catalog 00000000-0000-7000-8000-000000000004 sells",
+          "reason": "already_owned"
         }
       }
     },

@@ -4,8 +4,8 @@
  * free offering taken at once, whatever code it is sent; a priced one paid for with a code each account may use once, through
  * the engine's checkout; what the buyer holds after, and the entry they paid for read through it; a
  * checkout refused for a code no coupon has, a code in another currency, an offering the store
- * doesn't sell, one sold only to a team the buyer isn't in, and a visitor not signed in, and one
- * for an offering the buyer holds; a pack taken, and a note in it read through it, and not without
+ * doesn't sell, one sold only to a team the buyer isn't in, one the buyer holds, and a visitor not
+ * signed in; a pack taken, and a note in it read through it, and not without
  * naming it; and a subscription that isn't the buyer's, cancelled and resumed.
  *
  * On a site whose owner keeps a catalog offering three of the fixture's notes, one priced, one free

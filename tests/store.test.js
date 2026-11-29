@@ -142,6 +142,12 @@ describe('buying', () => {
     await expect(checkout({ catalog: STORE.catalog_uuid, offering: PRICED.id, ...RETURNS })).rejects.toMatchObject({ kind: 'auth' })
   })
 
+  it('refuses an offering the buyer holds', async () => {
+    site(store, 'a checkout of an offering the buyer holds')
+    const refused = await checkout({ catalog: STORE.catalog_uuid, offering: PRICED, ...RETURNS }).catch((e) => e)
+    expect(refused).toMatchObject({ kind: 'rule', status: 409, reason: 'already_owned' })
+  })
+
   it('refuses an offering sold only to a team the buyer is not in', async () => {
     site(store, 'a checkout of an offering sold only to a team the buyer is not in')
     const refused = await checkout({ catalog: STORE.catalog_uuid, offering: THEIRS, ...RETURNS }).catch((e) => e)
