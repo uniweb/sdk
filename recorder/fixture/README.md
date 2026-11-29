@@ -75,5 +75,5 @@ authenticator app makes them; none reaches the tape.
 
 `visitor-request` sends through the site's protected address, so the site's host must protect its
 forms: its page then names the `requests` service, whose challenge the scenario solves as kit's
-forms do. On a developer's machine, start the engine with `UNIWEBD_FORM_PROTECTION=on` and publish
+forms do. On a developer's machine, start the engine with its sites' forms protected, and publish
 the site again. It needs only the mailbox and the scope.
