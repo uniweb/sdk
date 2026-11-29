@@ -24,7 +24,7 @@ const store = tape('store')
 const account = tape('account')
 const stepOf = (recording, label) => recording.steps.find((s) => s.label === label)
 const STORE = stepOf(store, 'the store').response.body
-const [PRICED, FREE] = STORE.offerings
+const [PRICED, FREE, THEIRS] = STORE.offerings
 const RETURNS = { successUrl: 'https://site.test/thanks', cancelUrl: 'https://site.test/store' }
 
 function site(recording, ...labels) {
@@ -48,7 +48,8 @@ describe("the site's store", () => {
     site(store, 'the store')
     const { status, store: read } = await readStore()
     expect(status).toBe('ready')
-    expect(read.offerings.map((o) => offeringState(o, read))).toEqual(['buy', 'take'])
+    expect(read.offerings.map((o) => offeringState(o, read))).toEqual(['buy', 'take', 'not-eligible'])
+    expect(read.offerings[2]).toMatchObject({ can_buy_reason: 'not_eligible', who_may_buy: 'Editors only' })
     expect(offeringState({ ...PRICED, can_buy: false }, read)).toBe('not-eligible')
     expect(offeringState(PRICED, { ...read, payments_ready: false })).toBe('not-ready')
   })
@@ -121,7 +122,7 @@ describe('buying', () => {
     expect(typeof url).toBe('string')
     expect((await listEntitlements()).entitlements).toHaveLength(2)
     const after = (await readStore()).store
-    expect(after.offerings.map((o) => offeringState(o, after))).toEqual(['owned', 'owned'])
+    expect(after.offerings.map((o) => offeringState(o, after))).toEqual(['owned', 'owned', 'not-eligible'])
   })
 
   it('comes back to this page by default, and to an address relative to it', async () => {
@@ -138,6 +139,12 @@ describe('buying', () => {
     const unsold = stepOf(store, 'a checkout of an offering the store does not sell').request.body.offering_id
     await expect(checkout({ catalog: STORE.catalog_uuid, offering: unsold, ...RETURNS })).rejects.toMatchObject({ kind: 'invalid', status: 400 })
     await expect(checkout({ catalog: STORE.catalog_uuid, offering: PRICED.id, ...RETURNS })).rejects.toMatchObject({ kind: 'auth' })
+  })
+
+  it('refuses an offering sold only to a team the buyer is not in', async () => {
+    site(store, 'a checkout of an offering sold only to a team the buyer is not in')
+    const refused = await checkout({ catalog: STORE.catalog_uuid, offering: THEIRS, ...RETURNS }).catch((e) => e)
+    expect(refused).toMatchObject({ kind: 'forbidden', reason: 'not_eligible' })
   })
 
   it('tells a buyer who holds an entry is not theirs to see', async () => {
@@ -169,7 +176,7 @@ describe('the hooks', () => {
     const { result } = renderHook(() => ({ store: useStore(), held: useEntitlements() }))
     await waitFor(() => expect(result.current.store.status).toBe('ready'))
     await waitFor(() => expect(result.current.held.status).toBe('ready'))
-    expect(result.current.store.offerings.map(result.current.store.stateOf)).toEqual(['buy', 'take'])
+    expect(result.current.store.offerings.map(result.current.store.stateOf)).toEqual(['buy', 'take', 'not-eligible'])
     expect(result.current.held.entitlements).toEqual([])
     await act(() => result.current.store.buy(FREE, { coupon: 'NO-SUCH-CODE', ...RETURNS }))
     await waitFor(() => expect(result.current.held.entitlements).toHaveLength(1))

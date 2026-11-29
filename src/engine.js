@@ -412,6 +412,43 @@ export const CHOICES = {
 export const FEEDBACK = { route: '/feedback', message: 'message', kind: 'kind', rating: 'rating', page: 'page', language: 'language', id: 'id' }
 
 /**
+ * The reasons a refusal names that a page words for a person, each as a tape shows it.
+ *
+ * - Signing in and the account (members): `password_too_short` (a sign-up with a password too short
+ *   · a reset to a password too short), `email_not_verified` (a sign-in before the address is
+ *   confirmed), `email_code_wrong` (a wrong code), `email_code_expired` (the code again, once used),
+ *   `email_link_invalid` (the sign-in link again, once used) and `reset_link_invalid` (the reset link
+ *   again, once used).
+ * - The store (account, store): `no_store` (the store, on a backend with none), `not_eligible` (a
+ *   checkout of an offering sold only to a team the buyer is not in) and `coupon_not_applicable` (a
+ *   checkout with a code no coupon has).
+ * - A coupon code, as its preview's `reason` and a refused checkout's `cause` (store): `not_found`,
+ *   `not_yet_valid`, `not_allowlisted`, `inactive` and `per_user_limit` (a code previewed that no
+ *   coupon has · before it may be used · that only those on its list may use · that its owner
+ *   withdrew · that each account may use once, used), and `wrong_currency` (a checkout with a code
+ *   for an amount in another currency).
+ */
+export const REASON = {
+  account: {
+    passwordTooShort: 'password_too_short',
+    emailNotVerified: 'email_not_verified',
+    codeWrong: 'email_code_wrong',
+    codeExpired: 'email_code_expired',
+    linkInvalid: 'email_link_invalid',
+    resetLinkInvalid: 'reset_link_invalid',
+  },
+  store: { noStore: 'no_store', notEligible: 'not_eligible', couponNotApplicable: 'coupon_not_applicable' },
+  coupon: {
+    notFound: 'not_found',
+    notYetValid: 'not_yet_valid',
+    notAllowlisted: 'not_allowlisted',
+    inactive: 'inactive',
+    perUserLimit: 'per_user_limit',
+    wrongCurrency: 'wrong_currency',
+  },
+}
+
+/**
  * The site's store, what a member holds, and who holds an entry (store, account).
  *
  * - `GET /store` answers `{ catalog_uuid, info, offerings, payments_ready }`, each offering `{ id,
@@ -448,7 +485,7 @@ export const STORE = {
   oneOff: 'one_off',
   price: 'price',
   currency: 'currency',
-  none: 'no_store',
+  none: REASON.store.noStore,
   checkout: '/checkout',
   offering: 'offering_id',
   successUrl: 'success_url',
@@ -464,9 +501,9 @@ export const STORE = {
   discountType: 'type',
   amount: 'amount',
   reason: 'reason',
-  notApplicable: 'coupon_not_applicable',
+  notApplicable: REASON.store.couponNotApplicable,
   cause: 'cause',
-  wrongCurrency: 'wrong_currency',
+  wrongCurrency: REASON.coupon.wrongCurrency,
   held: '/entitlements/me',
   entitlements: 'entitlements',
   holders: (uuid) => `/entitlements/${encodeURIComponent(uuid)}`,

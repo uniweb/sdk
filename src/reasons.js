@@ -1,0 +1,20 @@
+/**
+ * The reasons a refusal names that a page words for a person: an error's `reason`, a coupon
+ * preview's `reason`, and a refused checkout's `error.extensions.cause`. The engine may name others,
+ * so word a fallback.
+ *
+ * ```js
+ * const words = { [ACCOUNT_REASON.emailNotVerified]: 'Confirm your address first: we mailed you a link.' }
+ * catch (error) { show(words[error.reason] ?? 'That didn’t work. Try again.') }
+ * ```
+ */
+import { REASON } from './engine.js'
+
+/** Signing up and in, and a member's account. */
+export const ACCOUNT_REASON = Object.freeze({ ...REASON.account })
+
+/** The site's store and a checkout. */
+export const STORE_REASON = Object.freeze({ ...REASON.store })
+
+/** Why a coupon code can't apply. */
+export const COUPON_REASON = Object.freeze({ ...REASON.coupon })

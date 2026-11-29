@@ -96,14 +96,20 @@ one; `detail` is prose for developers and changes.
 | `unknown` | none of the above |
 
 ```js
+import { ACCOUNT_REASON } from '@uniweb/sdk'
+
 try {
   await signIn({ username, password })
 } catch (error) {
-  if (error.reason === 'email_not_verified') return showResend()
+  if (error.reason === ACCOUNT_REASON.emailNotVerified) return showResend()
   if (error.kind === 'auth') return showWrongPassword()
   throw error
 }
 ```
+
+`ACCOUNT_REASON`, `STORE_REASON` and `COUPON_REASON` name the reasons a page words for a person:
+signing in, the store, and why a coupon code can't apply. The engine may name others, so word a
+fallback.
 
 ---
 

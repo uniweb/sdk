@@ -6,7 +6,7 @@
  * offering is held at once; a priced one once its payment goes through, which can be a moment
  * after the buyer comes back from paying.
  */
-import { PARAM, STORE } from './engine.js'
+import { PARAM, REASON, STORE } from './engine.js'
 import { readingClient, requireClient, send } from './client.js'
 import { invalidate } from './cache.js'
 import { withTypeName } from './types.js'
@@ -87,7 +87,7 @@ export async function previewCoupon({ code, signal } = {}) {
  */
 export function couponReason(coupon, offering) {
   if (!coupon || isFree(offering)) return null
-  if (!coupon.valid) return coupon.reason ?? 'not_found'
+  if (!coupon.valid) return coupon.reason ?? REASON.coupon.notFound
   const off = coupon.discount
   const theirs = offering?.[STORE.currency]
   if (off?.[STORE.discountType] === STORE.amount && off[STORE.currency] && theirs && String(off[STORE.currency]).toLowerCase() !== String(theirs).toLowerCase()) {
