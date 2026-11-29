@@ -6,6 +6,7 @@
  * language (`{ en: { type: 'doc', … } }`), and a document is a value, never a map of languages.
  */
 import { getUniweb } from '@uniweb/core'
+import { LANGUAGE_META } from './engine.js'
 import { UniwebError } from './errors.js'
 
 const TAG = /^[A-Za-z]{2,8}(?:[-_][A-Za-z0-9]{1,8})*$/
@@ -41,14 +42,14 @@ function chainOf(languages) {
 }
 
 /**
- * The languages a translated field holds a value in.
+ * The languages a translated field holds a value in. Its own metadata, `@`, is no language.
  *
  * @param {*} value
  * @returns {string[]}
  */
 export function languagesOf(value) {
   if (!isLanguageMap(value)) return []
-  return Object.keys(value).filter((tag) => value[tag] != null)
+  return Object.keys(value).filter((tag) => tag !== LANGUAGE_META && value[tag] != null)
 }
 
 /**
@@ -136,7 +137,7 @@ export function mergeInLanguage(current, data, { language, plain, localized }) {
 /** Whether a field already holds a value: as one value for every language, or in any language. */
 function holds(field, value) {
   const same = (a) => a === value || (a !== null && typeof a === 'object' && JSON.stringify(a) === JSON.stringify(value))
-  return isLanguageMap(field) ? Object.values(field).some(same) : same(field)
+  return isLanguageMap(field) ? languagesOf(field).some((tag) => same(field[tag])) : same(field)
 }
 
 /** Refuse a tag that isn't a language. */

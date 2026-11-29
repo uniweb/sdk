@@ -12,7 +12,13 @@
 export const UNSAFE = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
 export const CSRF_HEADER = 'x-uniweb-csrf'
 
-/** The session's routes. */
+/**
+ * The session's routes. On a site's engine `/auth/me` carries `elevation`: `{ available,
+ * has_password, email_code, until? }` (team-access › the viewer with a password, in no team · the
+ * viewer made by a code, in the team · the viewer, confirmed). `available` is whether the account
+ * holds anything beyond reading, a team's reach among it; `has_password` and `email_code` whether
+ * the password and an emailed code confirm who they are; `until` when a confirmation ends.
+ */
 export const AUTH = {
   /**
    * The viewer as the engine knows them: `{ account, roles, workspace, capabilities }`, or `401`
@@ -22,7 +28,55 @@ export const AUTH = {
   me: '/auth/me',
   /** `204`, and the session is gone: `/auth/me` answers `401` after (session › signing out). */
   logout: '/auth/logout',
+  /**
+   * `POST` mails the account a code that confirms who they are, for this session alone:
+   * `202 { challenge_token, expires_at, resend_after_seconds }`, to an account with a password
+   * too (team-access › a code to confirm who they are, asked · asked by an account in no team).
+   */
+  elevateCode: '/auth/elevate/email-code/request',
+  /**
+   * `POST { challenge_token, code }`: `200 { elevated_until }`. A wrong code is `400
+   * email_code_wrong` with `tries_left` (team-access › the code · a wrong code).
+   */
+  elevateConfirm: '/auth/elevate/email-code/confirm',
+  /** `DELETE`: `200 { elevated_until: null }`, the confirmation ended (team-access › the team member done confirming). */
+  elevation: '/auth/elevate',
 }
+
+/** The keys of an emailed code and of a confirmation's answer. */
+export const CODE = { challenge: 'challenge_token', code: 'code', expiresAt: 'expires_at', resendAfter: 'resend_after_seconds' }
+export const ELEVATION = { me: 'elevation', until: 'until', answer: 'elevated_until' }
+
+/**
+ * The viewer's inbox, on a site's engine as on any (inbox). `GET /notifications` answers `{
+ * notifications, next_cursor }`, newest first, and takes `unread=true` for the rows neither read
+ * nor dismissed, `limit` and `cursor`. A list without `unread` keeps a dismissed row, with its
+ * `dismissed_at` (inbox › the inbox, after the dismissal). A row is `{ id, kind, payload, read_at,
+ * dismissed_at, created_at, … }`, a share's `kind` `entity_shared` with `payload: { entity_uuid,
+ * entity_model, permission, actor_handle }` (inbox › the inbox, the share in it). `/count`
+ * answers `{ unread }`; marking one read, dismissing one and marking every one read answer `204`.
+ */
+export const INBOX = {
+  list: '/notifications',
+  count: '/notifications/count',
+  read: (id) => `/notifications/${encodeURIComponent(id)}/read`,
+  dismiss: (id) => `/notifications/${encodeURIComponent(id)}/dismiss`,
+  readAll: '/notifications/read-all',
+  rows: 'notifications',
+  next: 'next_cursor',
+  unread: 'unread',
+  limit: 'limit',
+  cursor: 'cursor',
+  dismissed: 'dismissed_at',
+}
+
+/**
+ * The units the viewer is placed in: `GET /unit/mine` answers `{ units: [{ unit, id, handle,
+ * depth, primary }] }`, `unit` its uuid (units › the units the viewer is placed in). A create
+ * names one by that uuid as `unit`, and lands in it: the row's `unit_id` is its `id`. A unit there
+ * is none of is `404 { kind: 'unit' }` (units › a note made in a unit there is none of).
+ */
+export const UNITS = { mine: '/unit/mine', rows: 'units', unit: 'unit' }
 
 /** Titles that say more than their status. */
 export const TITLE = {
@@ -137,7 +191,7 @@ export const DEFINITION = {
  * `model_name` with its `hydrated.entity` (entries › a create with its items). A uuid an entry
  * already has is `409 Schema Rule Violation`, nothing made (entries › the same create again).
  */
-export const CREATE = { uuid: 'uuid', items: 'items', section: 'section' }
+export const CREATE = { uuid: 'uuid', items: 'items', section: 'section', unit: 'unit' }
 
 /**
  * An item op, on the items route. `create` names its section by id, and its parent by
@@ -184,3 +238,36 @@ export const POSITIONS = new Set(['first', 'last'])
  * the stale write).
  */
 export const CONFLICT_ITEM = 'item_id'
+
+/**
+ * A translated value's own metadata, beside its languages: kept as written, coming back whole on a
+ * read in every language, and never a language (translations › read whole · read in French).
+ */
+export const LANGUAGE_META = '@'
+
+/**
+ * Access to one entry, given to people and taken back (access). Each route names the entry's type.
+ *
+ * - `GET …/candidates`: the people it may be shared with, a list.
+ * - `POST …/share { handle, permission }`: `{ outcome: 'grant', account_id, permission, … }`.
+ * - `GET …/access`: `{ owner, grants, pending }`, each grant `{ account_id, permission, account,
+ *   granted_by_account, granted_at, … }`, `account` the person who holds it.
+ * - `PUT /grants/{entry}/{account id} { permission }`: the grant given, or changed (access ›
+ *   given again, to the account by its id · changed to edit). `DELETE` takes it back, `204`.
+ * - `DELETE /grants/me/{entry}`: the viewer gives up what was given them, `204`; an owner has
+ *   nothing to give up, `409 owner_cannot_leave` (access › given up by the second account · given
+ *   up by its owner).
+ */
+export const GRANTS = {
+  candidates: (uuid) => `/grants/${encodeURIComponent(uuid)}/candidates`,
+  share: (uuid) => `/grants/${encodeURIComponent(uuid)}/share`,
+  access: (uuid) => `/grants/${encodeURIComponent(uuid)}/access`,
+  one: (uuid, account) => `/grants/${encodeURIComponent(uuid)}/${encodeURIComponent(account)}`,
+  mine: (uuid) => `/grants/me/${encodeURIComponent(uuid)}`,
+  handle: 'handle',
+  permission: 'permission',
+  account: 'account_id',
+  owner: 'owner',
+  grants: 'grants',
+  pending: 'pending',
+}

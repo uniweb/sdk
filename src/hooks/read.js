@@ -80,3 +80,22 @@ function useKept(key, entry) {
   else if (!key || last.current?.key !== key) last.current = null
   return entry ?? last.current?.entry ?? null
 }
+
+/**
+ * A read hook's answer, from its read: the answer as the read gave it, with `error`, `refreshing`
+ * and `refresh` beside it, or `loading`, `absent` or `error` with `empty` in its place.
+ *
+ * @param {object} read - `useRead`'s
+ * @param {Error|null} refused - a refusal made before anything was asked, rendered as the error
+ * @param {boolean} wanted - whether the hook was given what it reads
+ * @param {object} empty - the answer's other keys while there is none
+ */
+export function stateOf(read, refused, wanted, empty) {
+  const { answer, error, waiting, refreshing, refresh } = read
+  if (refused && wanted) return { ...empty, status: 'error', error: refused, refreshing: false, refresh }
+  if (!wanted) return { ...empty, status: 'absent', error: null, refreshing: false, refresh }
+  if (error) return { ...empty, status: 'error', error, refreshing: false, refresh }
+  if (answer) return { ...answer, error: null, refreshing, refresh }
+  if (waiting || read.active) return { ...empty, status: 'loading', error: null, refreshing: false, refresh }
+  return { ...empty, status: 'absent', error: null, refreshing: false, refresh }
+}

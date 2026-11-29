@@ -6,7 +6,7 @@
  * a list shows. Each function names the type (`schema`), as the engine reads an entry by its type.
  */
 import { CREATE, ENTRIES, LIST, OP, PAGE_SIZE, PARAM, READ } from './engine.js'
-import { getClient, requireClient, send } from './client.js'
+import { readingClient, requireClient, send } from './client.js'
 import { invalidate } from './cache.js'
 import { definitionOf, labelItems } from './definitions.js'
 import { parentOf } from './items.js'
@@ -17,12 +17,6 @@ import { isUuid } from './uuid.js'
 import { UniwebError } from './errors.js'
 
 const SCOPES = new Set(['accessible', 'mine', 'all'])
-
-/** The client a read asks through: none on a site with no engine, or for a viewer known to be signed out. */
-function reader() {
-  const client = getClient()
-  return client && client.base !== null && client.session.status !== 'anonymous' ? client : null
-}
 
 /**
  * The languages a read asks for: the page's, then the site's others, or none to have each
@@ -76,7 +70,7 @@ export async function listEntities(options) {
     throw UniwebError.invalid('Scope', `listEntities: scope is 'accessible', 'mine' or 'all'; got ${JSON.stringify(scope)}`)
   }
   const none = { status: 'absent', entities: [], matched: 0, hasMore: false }
-  const client = reader()
+  const client = readingClient()
   if (!client) return none
   const query = { [PARAM.type]: schema, [PARAM.scope]: scope, [PARAM.locale]: localeOf(client, undefined, 'listEntities') }
   const size = all ? null : (limit ?? PAGE_SIZE)
@@ -131,7 +125,7 @@ export async function readEntity(options) {
   const { schema, uuid, languages, signal } = withTypeName(options, 'readEntity')
   needs(uuid, 'readEntity', 'a uuid, the entry to read', 'No Entry')
   needs(schema, 'readEntity', "a schema, the entry's type, by which the engine reads it", 'No Type')
-  const client = reader()
+  const client = readingClient()
   if (!client || client.gone.has(uuid)) return { status: 'absent', entity: null }
   const locale = localeOf(client, languages, 'readEntity')
   const ledger = ledgerOf(client)
@@ -192,18 +186,23 @@ function itemsToCreate(items) {
  * **Items under items.** An item that others nest under is given a `uuid`, and each of them names
  * it as its `parent`; items are made in the order given, so a parent comes first.
  *
+ * **Where it lands.** In the viewer's home unit, unless `unit` names another they are placed in,
+ * by the uuid `listUnits` answers: a course's lessons in the course, a team's records in its unit.
+ * A unit there is none of for this viewer is `absent`.
+ *
  * Reads of the type kept on the page are read again, so a list shows the new entry.
  *
  * @param {object} options
  * @param {string} options.schema - the type, `@/x` for the foundation's own
  * @param {string} [options.uuid] - the new entry's own
+ * @param {string} [options.unit] - the uuid of the unit it lands in
  * @param {Array<{ section: string, data?: object, uuid?: string, parent?: number|string }>} [options.items]
  * @param {AbortSignal} [options.signal]
  * @returns {Promise<object>} the new entry's row, `{ uuid, brief, … }`
  * @throws {UniwebError} `disabled` on a site with no engine, and the engine's refusal otherwise
  */
 export async function createEntity(options) {
-  const { schema, uuid, items, data, signal } = withTypeName(options, 'createEntity')
+  const { schema, uuid, unit, items, data, signal } = withTypeName(options, 'createEntity')
   needs(schema, 'createEntity', 'a schema, the type of the entry to make', 'No Type')
   if (data !== undefined) {
     throw UniwebError.invalid('No Entry Data', "createEntity: an entry's content is items in its sections: items: [{ section, data }]")
@@ -211,9 +210,13 @@ export async function createEntity(options) {
   if (uuid != null && !isUuid(uuid)) {
     throw UniwebError.invalid('Not A Uuid', `createEntity: ${JSON.stringify(uuid)} is not a uuid; make the entry's with uuidv7()`)
   }
+  if (unit != null && !isUuid(unit)) {
+    throw UniwebError.invalid('No Unit', `createEntity: unit is a unit's uuid, as listUnits answers it; got ${JSON.stringify(unit)}`)
+  }
   const client = requireClient()
   const body = {}
   if (uuid != null) body[CREATE.uuid] = uuid
+  if (unit != null) body[CREATE.unit] = unit
   const list = itemsToCreate(items)
   if (list.length) body[CREATE.items] = list
   let row

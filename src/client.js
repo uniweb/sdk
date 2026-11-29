@@ -54,6 +54,8 @@ class Client {
     this.ledger = null
     /** The entries deleted during the visit, which read as `absent` from then on. */
     this.gone = new Set()
+    /** The code a confirmation of who the viewer is waits on, kept out of the page. */
+    this.elevationChallenge = null
   }
 
   /** The site, read at use, so the editor's rebuild of it needs nothing here. */
@@ -77,6 +79,15 @@ export function getClient() {
   if (!uniweb) return null
   uniweb.api ??= new Client(uniweb)
   return uniweb.api
+}
+
+/**
+ * The client a read asks through, or `null` where it would ask nothing: a site with no engine, or
+ * a viewer known to be signed out, since a site's engine reads nothing to a visitor.
+ */
+export function readingClient() {
+  const client = getClient()
+  return client && client.base !== null && client.session.status !== 'anonymous' ? client : null
 }
 
 /** The site's client, or the error an operation throws on a page with no runtime. */
@@ -118,6 +129,7 @@ export function forgetViewer(client) {
   client.keys.clear()
   client.definitions.clear()
   client.ledger = null
+  client.elevationChallenge = null
 }
 
 /**

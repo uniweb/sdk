@@ -16,7 +16,7 @@ import { writeItems } from '../items.js'
 import { readLanguages } from '../languages.js'
 import { typeName } from '../types.js'
 import { UniwebError } from '../errors.js'
-import { useRead } from './read.js'
+import { stateOf, useRead } from './read.js'
 
 /** A hook's type named in full, or the refusal it renders as its error. */
 function named(schema, caller) {
@@ -25,17 +25,6 @@ function named(schema, caller) {
   } catch (refused) {
     return { schema: null, refused }
   }
-}
-
-/** A read hook's answer, from its read. */
-function stateOf(read, refused, wanted, empty) {
-  const { answer, error, waiting, refreshing, refresh } = read
-  if (refused && wanted) return { ...empty, status: 'error', error: refused, refreshing: false, refresh }
-  if (!wanted) return { ...empty, status: 'absent', error: null, refreshing: false, refresh }
-  if (error) return { ...empty, status: 'error', error, refreshing: false, refresh }
-  if (answer) return { ...answer, error: null, refreshing, refresh }
-  if (waiting || read.active) return { ...empty, status: 'loading', error: null, refreshing: false, refresh }
-  return { ...empty, status: 'absent', error: null, refreshing: false, refresh }
 }
 
 const NO_ROWS = Object.freeze([])
