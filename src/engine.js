@@ -342,3 +342,32 @@ export const CAN = { field: 'can', ifElevated: 'if_elevated', verbs: new Set(['e
  * one over 100 characters, is `400` (account-name).
  */
 export const ACCOUNT = { name: '/account/name', displayName: 'display_name' }
+
+/**
+ * A member's upload, a plan for the files and then each file's bytes where the plan says (uploads).
+ * `POST /assets { entity?, files: [{ path, sha256, size, content_type }] }` answers `{ mode,
+ * serve_base, uploads: [{ path, id, ext, present, serve_url, method, url, headers }] }`, a slot for
+ * each file by its `path`. `id` is the file's SHA-256, so a file the engine holds is `present` and
+ * sent no more (uploads › the same plan again). `url` is where its bytes go: through a site, a path
+ * under the site's own route space, with the session and the CSRF header (uploads › a plan for two
+ * files). Sending them, with the slot's `headers`, answers `{ id, size, deduped }`. `serve_url` is
+ * where the file is served from, which an entry stores as it is. With no `entity`, the member's
+ * own files are planned (uploads › a plan for no entry).
+ */
+export const ASSETS = {
+  route: '/assets',
+  entity: 'entity',
+  files: 'files',
+  path: 'path',
+  sha256: 'sha256',
+  size: 'size',
+  contentType: 'content_type',
+  uploads: 'uploads',
+  present: 'present',
+  method: 'method',
+  url: 'url',
+  headers: 'headers',
+  serveUrl: 'serve_url',
+  id: 'id',
+  ext: 'ext',
+}

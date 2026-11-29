@@ -29,3 +29,5 @@ export {
   verifyEmail,
 } from './members.js'
 export { mayDo, readMayCreate } from './may.js'
+export { uploadFiles } from './uploads.js'
+export { UPLOAD_NOTE } from './media/prepare.js'
