@@ -396,6 +396,99 @@
       }
     },
     {
+      "label": "given again, to the account by its id",
+      "request": {
+        "method": "PUT",
+        "path": "/grants/00000000-0000-7000-8000-000000000002/4",
+        "query": {
+          "model": "@std/article"
+        },
+        "body": {
+          "permission": "read"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entity_id": 1,
+          "account_id": 4,
+          "team_id": null,
+          "permission": "read",
+          "granted_by": 3,
+          "granted_at": "2026-01-01T00:00:03.000000Z"
+        }
+      }
+    },
+    {
+      "label": "given up by the second account",
+      "request": {
+        "method": "DELETE",
+        "path": "/grants/me/00000000-0000-7000-8000-000000000002",
+        "query": {
+          "model": "@std/article"
+        },
+        "as": "second"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "cache-control": "no-store"
+        }
+      }
+    },
+    {
+      "label": "read by the second account, after giving it up",
+      "request": {
+        "method": "GET",
+        "path": "/entities/00000000-0000-7000-8000-000000000002",
+        "query": {
+          "model": "@std/article"
+        },
+        "as": "second"
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 404,
+          "title": "Not Found",
+          "detail": "entity 00000000-0000-7000-8000-000000000002 not found",
+          "kind": "entity",
+          "key": "00000000-0000-7000-8000-000000000002"
+        }
+      }
+    },
+    {
+      "label": "given up by its owner",
+      "request": {
+        "method": "DELETE",
+        "path": "/grants/me/00000000-0000-7000-8000-000000000002",
+        "query": {
+          "model": "@std/article"
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 409,
+          "title": "Conflict",
+          "detail": "you own this — delete it or transfer it instead",
+          "reason": "owner_cannot_leave"
+        }
+      }
+    },
+    {
       "label": "the delete",
       "request": {
         "method": "DELETE",

@@ -136,7 +136,7 @@
         "body": {
           "notifications": [
             {
-              "id": 6,
+              "id": 3,
               "recipient_account_id": 5,
               "kind": "entity_shared",
               "actor_account_id": 3,
@@ -154,7 +154,7 @@
               "created_at": "2026-01-01T00:00:02.000000Z"
             }
           ],
-          "next_cursor": "7b224b6579736574223a7b22637265617465645f6174223a22323032362d31312d32395431363a34393a32342e3739383830325a222c226964223a327d7d"
+          "next_cursor": "7b224b6579736574223a7b22637265617465645f6174223a22323032362d31312d32395431373a34303a32352e3034343534395a222c226964223a337d7d"
         }
       }
     },
@@ -177,7 +177,7 @@
         "body": {
           "notifications": [
             {
-              "id": 6,
+              "id": 3,
               "recipient_account_id": 5,
               "kind": "entity_shared",
               "actor_account_id": 3,
@@ -221,7 +221,7 @@
       "label": "the share marked read",
       "request": {
         "method": "POST",
-        "path": "/notifications/2/read",
+        "path": "/notifications/3/read",
         "as": "second"
       },
       "response": {
@@ -253,7 +253,7 @@
       "label": "the share dismissed",
       "request": {
         "method": "POST",
-        "path": "/notifications/2/dismiss",
+        "path": "/notifications/3/dismiss",
         "as": "second"
       },
       "response": {
@@ -282,7 +282,7 @@
         "body": {
           "notifications": [
             {
-              "id": 6,
+              "id": 3,
               "recipient_account_id": 5,
               "kind": "entity_shared",
               "actor_account_id": 3,
@@ -300,7 +300,7 @@
               "created_at": "2026-01-01T00:00:02.000000Z"
             }
           ],
-          "next_cursor": "7b224b6579736574223a7b22637265617465645f6174223a22323032362d31312d32395431363a34393a32342e3739383830325a222c226964223a327d7d"
+          "next_cursor": "7b224b6579736574223a7b22637265617465645f6174223a22323032362d31312d32395431373a34303a32352e3034343534395a222c226964223a337d7d"
         }
       }
     },

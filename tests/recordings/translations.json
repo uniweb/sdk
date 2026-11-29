@@ -1,0 +1,357 @@
+{
+  "scenario": "translations",
+  "about": "A translated title of @std/article carrying metadata of its own, read whole and in a language",
+  "engine": "a local backend",
+  "recorded": "2026-11-29",
+  "steps": [
+    {
+      "label": "an entry whose title carries metadata",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000001",
+          "items": [
+            {
+              "section": "brief",
+              "data": {
+                "title": {
+                  "en": "Fresh bread",
+                  "fr": "Pain frais",
+                  "@": {
+                    "fr": {
+                      "status": "pending"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000002",
+          "model_name": "@std/article",
+          "id": 1,
+          "uuid": "00000000-0000-7000-8000-000000000001",
+          "model_id": 2,
+          "owner_id": 3,
+          "unit_id": null,
+          "sort_date": null,
+          "brief": {
+            "title": {
+              "@": {
+                "fr": {
+                  "status": "pending"
+                }
+              },
+              "en": "Fresh bread",
+              "fr": "Pain frais"
+            }
+          },
+          "disabled": false,
+          "created_by": 3,
+          "created_at": "2026-01-01T00:00:00.000000Z",
+          "updated_at": "2026-01-01T00:00:00.000000Z"
+        }
+      }
+    },
+    {
+      "label": "read whole",
+      "request": {
+        "method": "GET",
+        "path": "/entities/00000000-0000-7000-8000-000000000001",
+        "query": {
+          "model": "@std/article"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000002",
+          "model_name": "@std/article",
+          "can_edit": true,
+          "can": {
+            "edit": true,
+            "delete": true,
+            "share": true,
+            "if_elevated": {
+              "edit": true,
+              "delete": true,
+              "share": true
+            }
+          },
+          "hydrated": {
+            "entity": {
+              "id": 1,
+              "uuid": "00000000-0000-7000-8000-000000000001",
+              "model_id": 2,
+              "owner_id": 3,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "title": {
+                  "@": {
+                    "fr": {
+                      "status": "pending"
+                    }
+                  },
+                  "en": "Fresh bread",
+                  "fr": "Pain frais"
+                }
+              },
+              "disabled": false,
+              "created_by": 3,
+              "created_at": "2026-01-01T00:00:00.000000Z",
+              "updated_at": "2026-01-01T00:00:00.000000Z"
+            },
+            "items": [
+              {
+                "id": 4,
+                "section_id": 5,
+                "parent_item_id": null,
+                "data": {
+                  "title": {
+                    "@": {
+                      "fr": {
+                        "status": "pending"
+                      }
+                    },
+                    "en": "Fresh bread",
+                    "fr": "Pain frais"
+                  }
+                },
+                "item_date": null,
+                "order_number": 1000000,
+                "updated_at": "2026-01-01T00:00:00.000000Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "read in French",
+      "request": {
+        "method": "GET",
+        "path": "/entities/00000000-0000-7000-8000-000000000001",
+        "query": {
+          "model": "@std/article",
+          "locale": "fr"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000002",
+          "model_name": "@std/article",
+          "can_edit": true,
+          "can": {
+            "edit": true,
+            "delete": true,
+            "share": true,
+            "if_elevated": {
+              "edit": true,
+              "delete": true,
+              "share": true
+            }
+          },
+          "hydrated": {
+            "entity": {
+              "id": 1,
+              "uuid": "00000000-0000-7000-8000-000000000001",
+              "model_id": 2,
+              "owner_id": 3,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "title": "Pain frais"
+              },
+              "disabled": false,
+              "created_by": 3,
+              "created_at": "2026-01-01T00:00:00.000000Z",
+              "updated_at": "2026-01-01T00:00:00.000000Z"
+            },
+            "items": [
+              {
+                "id": 4,
+                "section_id": 5,
+                "parent_item_id": null,
+                "data": {
+                  "title": "Pain frais"
+                },
+                "item_date": null,
+                "order_number": 1000000,
+                "updated_at": "2026-01-01T00:00:00.000000Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "a title whose metadata is no map",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000003",
+          "items": [
+            {
+              "section": "brief",
+              "data": {
+                "title": {
+                  "en": "Rye",
+                  "@": "pending"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000002",
+          "model_name": "@std/article",
+          "id": 6,
+          "uuid": "00000000-0000-7000-8000-000000000003",
+          "model_id": 2,
+          "owner_id": 3,
+          "unit_id": null,
+          "sort_date": null,
+          "brief": {
+            "title": {
+              "@": "pending",
+              "en": "Rye"
+            }
+          },
+          "disabled": false,
+          "created_by": 3,
+          "created_at": "2026-01-01T00:00:01.000000Z",
+          "updated_at": "2026-01-01T00:00:01.000000Z"
+        }
+      }
+    },
+    {
+      "label": "that entry read whole",
+      "request": {
+        "method": "GET",
+        "path": "/entities/00000000-0000-7000-8000-000000000003",
+        "query": {
+          "model": "@std/article"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000002",
+          "model_name": "@std/article",
+          "can_edit": true,
+          "can": {
+            "edit": true,
+            "delete": true,
+            "share": true,
+            "if_elevated": {
+              "edit": true,
+              "delete": true,
+              "share": true
+            }
+          },
+          "hydrated": {
+            "entity": {
+              "id": 6,
+              "uuid": "00000000-0000-7000-8000-000000000003",
+              "model_id": 2,
+              "owner_id": 3,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "title": {
+                  "@": "pending",
+                  "en": "Rye"
+                }
+              },
+              "disabled": false,
+              "created_by": 3,
+              "created_at": "2026-01-01T00:00:01.000000Z",
+              "updated_at": "2026-01-01T00:00:01.000000Z"
+            },
+            "items": [
+              {
+                "id": 7,
+                "section_id": 5,
+                "parent_item_id": null,
+                "data": {
+                  "title": {
+                    "@": "pending",
+                    "en": "Rye"
+                  }
+                },
+                "item_date": null,
+                "order_number": 1000000,
+                "updated_at": "2026-01-01T00:00:01.000000Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "the delete",
+      "request": {
+        "method": "DELETE",
+        "path": "/entities/00000000-0000-7000-8000-000000000001"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        }
+      }
+    },
+    {
+      "label": "the other deleted",
+      "request": {
+        "method": "DELETE",
+        "path": "/entities/00000000-0000-7000-8000-000000000003"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        }
+      }
+    }
+  ]
+}

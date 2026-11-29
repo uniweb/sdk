@@ -90,6 +90,31 @@ describe('a tape', () => {
     expect(s.response.body).toEqual({ id: 1, owner_id: 3, granted_by: 3, matched: 1785, index: 3, type: { id: -1 } })
   })
 
+  it('renumbers a row id in a request\'s path with the stand-in it has in the answers', () => {
+    const [list, read] = tapeOf(
+      [
+        step({ method: 'GET', path: '/notifications' }, { status: 200, body: { notifications: [{ id: 1796 }] } }),
+        step({ method: 'POST', path: '/notifications/1796/read' }, { status: 204 }),
+      ],
+      { origin: ORIGIN },
+    )
+    expect(list.response.body.notifications[0].id).toBe(1)
+    expect(read.request.path).toBe('/notifications/1/read')
+  })
+
+  it("gives a page's cursor a stand-in, the same where a request passes it back", () => {
+    const [first, next] = tapeOf(
+      [
+        step({ method: 'GET', path: '/notifications' }, { status: 200, body: { notifications: [], next_cursor: '7b2269' } }),
+        step({ method: 'GET', path: '/notifications', query: { cursor: '7b2269' } }, { status: 200, body: { next_cursor: null } }),
+      ],
+      { origin: ORIGIN },
+    )
+    expect(first.response.body.next_cursor).toBe('cursor-1')
+    expect(next.request.query.cursor).toBe('cursor-1')
+    expect(next.response.body.next_cursor).toBeNull()
+  })
+
   it("names the engine's origin rather than holding it", () => {
     const [s] = tapeOf(
       [step({ method: 'GET', path: '/auth/member-handoff' }, { status: 302, headers: { location: `${ORIGIN}/admin` } })],

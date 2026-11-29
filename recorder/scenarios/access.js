@@ -1,5 +1,6 @@
 /**
- * Access to one entry: shared with a second account, read by it, changed, listed, taken back.
+ * Access to one entry: shared with a second account, read by it, changed, listed, taken back; given
+ * again to the account by its id, and given up by it; and the owner, who has nothing to give up.
  */
 const MODEL = '@std/article'
 
@@ -32,6 +33,12 @@ export default {
       await t.call('taken back', 'DELETE', `/grants/${uuid}/${account}`, { query: q })
     }
     await t.call('read by the second account, after', 'GET', `/entities/${uuid}`, { query: q, as: 'second' })
+    if (account != null) {
+      await t.call('given again, to the account by its id', 'PUT', `/grants/${uuid}/${account}`, { query: q, body: { permission: 'read' } })
+      await t.call('given up by the second account', 'DELETE', `/grants/me/${uuid}`, { query: q, as: 'second' })
+      await t.call('read by the second account, after giving it up', 'GET', `/entities/${uuid}`, { query: q, as: 'second' })
+    }
+    await t.call('given up by its owner', 'DELETE', `/grants/me/${uuid}`, { query: q })
     await t.call('the delete', 'DELETE', `/entities/${uuid}`)
   },
 }

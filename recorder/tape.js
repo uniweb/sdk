@@ -5,8 +5,8 @@
  * keeps every request as sent and every answer as received, with two changes:
  *
  * - **Stand-ins for what changes between recordings**, so that recording again shows only what
- *   the engine changed: each uuid, each instant (kept in order), each row id, and the engine's
- *   own origin.
+ *   the engine changed: each uuid, each instant (kept in order), each row id, wherever it is,
+ *   a request's path among them, each page's cursor, and the engine's own origin.
  * - **No secret.** No request header is kept, a cookie only by its name, and a password, a code
  *   or a token by a placeholder.
  */
@@ -20,6 +20,10 @@ const INSTANT = /\b\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\
  */
 const ROW_ID = /^(?:id|after|.+_id|.+_by)$/
 const isRowId = (key, value) => key != null && ROW_ID.test(key) && Number.isInteger(value) && value >= 0
+/** A key whose value is a page's cursor: opaque, and made from what changes between recordings. */
+const CURSOR = /^(?:next_cursor|cursor)$/
+/** A row id as a segment of a request's path: `/notifications/1796/read`. */
+const PATH_ROW_ID = /(?<=\/)(\d+)(?=\/|$)/g
 /** A row id the engine names in prose, after the noun it identifies: `entity 1796`, `section 55`. */
 const ROW_ID_IN_PROSE = /\b(entity|section|item|model|unit|account|owner|team) (\d+)(?![\w-])/g
 
@@ -48,24 +52,32 @@ function keptHeaders(headers) {
 }
 
 /** Every string and every row id in `value`, in the order a reader meets them. */
-function visit(value, onString, onRowId, key = null) {
-  if (typeof value === 'string') return onString(value)
+function visit(value, onString, onRowId, key = null, onCursor = () => {}) {
+  if (typeof value === 'string') {
+    if (key !== null && CURSOR.test(key)) return onCursor(value)
+    if (key === 'path') for (const [, n] of value.matchAll(PATH_ROW_ID)) onRowId(Number(n))
+    return onString(value)
+  }
   if (typeof value === 'number') {
     if (isRowId(key, value)) onRowId(value)
     return
   }
-  if (Array.isArray(value)) return value.forEach((v) => visit(v, onString, onRowId, key))
-  if (isMap(value)) for (const [k, v] of Object.entries(value)) visit(v, onString, onRowId, k)
+  if (Array.isArray(value)) return value.forEach((v) => visit(v, onString, onRowId, key, onCursor))
+  if (isMap(value)) for (const [k, v] of Object.entries(value)) visit(v, onString, onRowId, k, onCursor)
 }
 
-function rewrite(value, onString, onRowId, key = null) {
-  if (typeof value === 'string') return onString(value)
+function rewrite(value, onString, onRowId, key = null, onCursor = (v) => v) {
+  if (typeof value === 'string') {
+    if (key !== null && CURSOR.test(key)) return onCursor(value)
+    const out = onString(value)
+    return key === 'path' ? out.replace(PATH_ROW_ID, (n) => String(onRowId(Number(n)))) : out
+  }
   if (typeof value === 'number') {
     return isRowId(key, value) ? onRowId(value) : value
   }
-  if (Array.isArray(value)) return value.map((v) => rewrite(v, onString, onRowId, key))
+  if (Array.isArray(value)) return value.map((v) => rewrite(v, onString, onRowId, key, onCursor))
   if (isMap(value)) {
-    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, rewrite(v, onString, onRowId, k)]))
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, rewrite(v, onString, onRowId, k, onCursor)]))
   }
   return value
 }
@@ -111,6 +123,10 @@ export function tapeOf(steps, { origin }) {
   const uuids = new Map()
   const instants = new Map()
   const rowIds = new Map()
+  const cursors = new Map()
+  const onCursor = (c) => {
+    if (!cursors.has(c)) cursors.set(c, `cursor-${cursors.size + 1}`)
+  }
   const withOrigin = (s) => (origin ? s.split(origin).join('{origin}') : s)
   visit(
     cleaned,
@@ -127,6 +143,8 @@ export function tapeOf(steps, { origin }) {
     (n) => {
       if (!rowIds.has(n)) rowIds.set(n, rowIds.size + 1)
     },
+    null,
+    onCursor,
   )
   // Instants keep their order: the earliest gets the first stand-in.
   ;[...instants.keys()]
@@ -141,5 +159,7 @@ export function tapeOf(steps, { origin }) {
         .replace(INSTANT, (i) => instants.get(i))
         .replace(ROW_ID_IN_PROSE, (all, noun, n) => (rowIds.has(Number(n)) ? `${noun} ${rowIds.get(Number(n))}` : all)),
     (n) => rowIds.get(n),
+    null,
+    (c) => cursors.get(c),
   )
 }
