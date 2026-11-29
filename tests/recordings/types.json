@@ -658,7 +658,7 @@
         "body": {
           "status": 400,
           "title": "Validation",
-          "detail": "section has 2 items with `current`==`true`, at_most_one_where allows 1 (§4.5)",
+          "detail": "section has 2 items with `current`==`true`, at_most_one_where allows 1",
           "reason": "invalid_field",
           "rule": "at_most_one_where"
         }
@@ -690,7 +690,7 @@
         "body": {
           "status": 409,
           "title": "Schema Rule Violation",
-          "detail": "section 5 (kind=single) already has an item under item 10 (design §5.3 cardinality)"
+          "detail": "section 5 (kind=single) already has an item under item 10"
         }
       }
     },

@@ -2129,7 +2129,7 @@
         "body": {
           "status": 400,
           "title": "Validation",
-          "detail": "section has 2 items, max_items=1 (§4.5)",
+          "detail": "section has 2 items, max_items=1",
           "reason": "invalid_field",
           "rule": "max_items"
         }
@@ -2206,7 +2206,7 @@
         "body": {
           "status": 400,
           "title": "Validation",
-          "detail": "section has 2 items, max_items=1 (§4.5)",
+          "detail": "section has 2 items, max_items=1",
           "reason": "invalid_field",
           "rule": "max_items"
         }
@@ -2241,7 +2241,7 @@
         "body": {
           "status": 400,
           "title": "Validation",
-          "detail": "item.tool is required when kind == \"tool_use\" (required_when, §4.5)",
+          "detail": "item.tool is required when kind == \"tool_use\" (required_when)",
           "reason": "invalid_field",
           "rule": "required_when"
         }

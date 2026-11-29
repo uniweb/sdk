@@ -113,7 +113,7 @@
         "body": {
           "status": 400,
           "title": "Validation",
-          "detail": "item.role = \"narrator\" is not one of the allowed values (one_of, §4.5)",
+          "detail": "item.role = \"narrator\" is not one of the allowed values (one_of)",
           "reason": "invalid_field",
           "field": "data.role",
           "rule": "one_of"

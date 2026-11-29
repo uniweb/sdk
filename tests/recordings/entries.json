@@ -735,7 +735,7 @@
         "body": {
           "status": 409,
           "title": "Schema Rule Violation",
-          "detail": "entity uniqueness violated: duplicate key value violates unique constraint \"entity_uuid_key\""
+          "detail": "this entity's `uuid` is already taken"
         }
       }
     },
@@ -2699,7 +2699,7 @@
         "body": {
           "status": 409,
           "title": "Schema Rule Violation",
-          "detail": "section 8 (kind=single) already has an item for entity 9 (design §5.3 cardinality)"
+          "detail": "section 8 (kind=single) already has an item for entity 9"
         }
       }
     },

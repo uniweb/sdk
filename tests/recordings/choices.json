@@ -483,7 +483,7 @@
         "body": {
           "status": 409,
           "title": "Bad Reference",
-          "detail": "item.data.colour → item 00000000-0000-7000-8000-00000000000a, but no item with that uuid exists (item-uuid-and-cleanup-plan §2.3)"
+          "detail": "item.data.colour → item 00000000-0000-7000-8000-00000000000a, but no item with that uuid exists"
         }
       }
     },
