@@ -24,7 +24,8 @@ export default {
     if (made.status !== 201) return
 
     const team = { as: 'second' }
-    await t.call('every note, as the team lists them', 'GET', '/entities', { ...team, query: { model: NOTE, limit: 50, locale: 'en' } })
+    // The newest note alone, the member's, so what else the engine holds stays off the tape.
+    await t.call('the newest note, as the team lists them', 'GET', '/entities', { ...team, query: { model: NOTE, limit: 1, locale: 'en' } })
     const read = await t.call("the member's note, read by the team", 'GET', `/entities/${uuid}`, { ...team, query: { model: NOTE, locale: 'en' } })
     const item = read.body?.hydrated?.items?.[0]
     if (item) {

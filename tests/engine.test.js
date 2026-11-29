@@ -88,8 +88,8 @@ describe("confirming who the viewer is, on a site's engine", () => {
 
 describe("a team's reach over every entry of a type", () => {
   it('lists another member’s entry, saying it may write it once confirmed', async () => {
-    site(team, 'every note, as the team lists them')
-    const { entities } = await listEntities({ schema: NOTE })
+    site(team, 'the newest note, as the team lists them')
+    const { entities } = await listEntities({ schema: NOTE, limit: 1 })
     expect(entities[0]).toMatchObject({ via: 'rbac', can: { edit: false, if_elevated: { edit: true, delete: false } } })
   })
 

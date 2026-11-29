@@ -142,13 +142,13 @@
       }
     },
     {
-      "label": "every note, as the team lists them",
+      "label": "the newest note, as the team lists them",
       "request": {
         "method": "GET",
         "path": "/entities",
         "query": {
           "model": "@acme/note",
-          "limit": 50,
+          "limit": 1,
           "locale": "en"
         },
         "as": "second"
