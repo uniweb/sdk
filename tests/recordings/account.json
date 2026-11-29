@@ -1,6 +1,6 @@
 {
   "scenario": "account",
-  "about": "The viewer's units, inbox and what they may create",
+  "about": "The viewer's units, inbox, what they may create, and a store where there is none",
   "engine": "a local backend",
   "recorded": "2026-11-29",
   "steps": [
@@ -103,6 +103,26 @@
               "create_if_elevated": true
             }
           }
+        }
+      }
+    },
+    {
+      "label": "the store, on a backend with none",
+      "request": {
+        "method": "GET",
+        "path": "/store"
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 404,
+          "title": "Not Found",
+          "detail": "this site has no store: it has no catalog that is not disabled",
+          "reason": "no_store"
         }
       }
     }

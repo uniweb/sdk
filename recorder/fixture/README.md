@@ -37,3 +37,14 @@ pnpm record --base https://<site>/_api --scope @<org> password-elevation account
 
 `members` makes a visitor of its own each recording, at a new address, and needs only the
 mailbox: `pnpm record --base https://<site>/_api --mailbox '<url with {to}>' members`.
+
+`store` needs the site to sell something. In the Solution Owner Console, the site's owner makes a
+store catalog in the site's currency, offering two notes the owner made: one at a price (4900 in
+the currency's smallest unit) and one free. They make these coupon codes too, one for each answer a
+code gets: `SDK-TEN`, 10% off once; `SDK-FIVE-USD`, 500 off in another currency than the store's;
+`SDK-LATER`, 10% off from 2099; `SDK-PRIVATE`, 10% off for those on its list, left empty;
+`SDK-ONCE-EACH`, 10% off that each account may use once; and `SDK-WITHDRAWN`, made and then
+withdrawn. The scenario signs up a buyer of its own each recording, so it needs only the mailbox
+and the scope: `pnpm record --base https://<site>/_api --scope @<org> --mailbox '<url with {to}>' store`.
+It pays where a buyer would, so it records against an engine that simulates payments, such as one
+on a developer's machine with no payment account connected.

@@ -137,5 +137,5 @@ export function scenarioContext({ base, jars, mailbox = null, scope = null, addr
   }
   /** An address no account holds yet, new each recording; a tape names it `<tag>@example.com`. */
   const address = (tag) => `sdk-${tag}-${uuidv7().slice(-8)}@example.com`
-  return { call, note: (text) => notes.push(text), uuid: uuidv7, steps, notes, mailbox, scope, addresses, address, logins }
+  return { call, note: (text) => notes.push(text), uuid: uuidv7, steps, notes, mailbox, scope, addresses, address, logins, base }
 }

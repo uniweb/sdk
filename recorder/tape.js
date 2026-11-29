@@ -28,6 +28,8 @@ const INSTANT = /\b\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\
  */
 const ROW_ID = /^(?:id|after|.+_id|.+_by)$/
 const isRowId = (key, value) => key != null && ROW_ID.test(key) && Number.isInteger(value) && value >= 0
+/** A key whose value is an address carrying a one-time token as its last segment, such as a checkout's. */
+const TOKEN_ADDRESS = /^(?:checkout_url)$/
 /** A key whose value is a page's cursor: opaque, and made from what changes between recordings. */
 const CURSOR = /^(?:next_cursor|cursor)$/
 /** A row id the engine names in prose, after the noun it identifies: `entity 1796`, `section 55`. */
@@ -47,6 +49,15 @@ function redact(value, secrets) {
   if (!isMap(value)) return value
   return Object.fromEntries(
     Object.entries(value).map(([k, v]) => [k, secrets.has(k) && v != null ? REDACTED : redact(v, secrets)]),
+  )
+}
+
+/** Each address carrying a one-time token, with the token taken out. */
+function tokenAddresses(value) {
+  if (Array.isArray(value)) return value.map(tokenAddresses)
+  if (!isMap(value)) return value
+  return Object.fromEntries(
+    Object.entries(value).map(([k, v]) => [k, TOKEN_ADDRESS.test(k) && typeof v === 'string' ? v.replace(/\/[^/?#]+(?=[?#]|$)/, `/${REDACTED}`) : tokenAddresses(v)]),
   )
 }
 
@@ -175,7 +186,7 @@ export function tapeOf(steps, { origin }) {
     if (request.as) req.as = request.as
     if (request.csrf === false) req.csrf = false
     const res = { status: response.status, headers: keptHeaders(response.headers) }
-    if (response.body !== undefined) res.body = redact(response.body, ANSWER_SECRETS)
+    if (response.body !== undefined) res.body = tokenAddresses(redact(response.body, ANSWER_SECRETS))
     return { label, request: req, response: res }
   })
 

@@ -1,7 +1,7 @@
 /** What the viewer holds around their entries: their units, their inbox, what they may create. */
 export default {
   name: 'account',
-  about: "The viewer's units, inbox and what they may create",
+  about: "The viewer's units, inbox, what they may create, and a store where there is none",
   needs: ['member'],
   async run(t) {
     await t.call('the units the viewer is placed in', 'GET', '/unit/mine')
@@ -11,5 +11,6 @@ export default {
     await t.call('what the viewer may create', 'GET', '/capabilities', {
       query: { models: '@std/article,@std/conversation,@std/nothing-by-this-name' },
     })
+    await t.call('the store, on a backend with none', 'GET', '/store')
   },
 }
