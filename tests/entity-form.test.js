@@ -1,0 +1,71 @@
+// @vitest-environment jsdom
+import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
+import { createUniweb } from '@uniweb/core'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { getClient } from '../src/client.js'
+import { formOf } from '../src/definitions.js'
+import { checkEntityForm, errorsOfRefusal, formOfType, itemsOfEntityForm, UniwebError, useEntityForm } from '../src/index.js'
+import { answering, tape, WITH_ENGINE } from './replay.js'
+
+const ARTICLE = '@std/article'
+const entries = tape('entries')
+const refusals = tape('field-refusals')
+const stepOf = (recording, label) => recording.steps.find((s) => s.label === label)
+const definition = formOf(stepOf(entries, 'the definition in English').response.body)
+const stored = stepOf(entries, 'a read with no language').response.body
+
+beforeEach(() => {
+  vi.stubGlobal('__FOUNDATION_SCOPE__', null)
+})
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+})
+
+describe("an entry's form, from its type", () => {
+  const form = formOfType(definition, { schema: ARTICLE, entity: stored, language: 'fr' })
+
+  it("is a fieldset for each single section, a control for each field, from what is stored in the form's language", () => {
+    expect(form.map((section) => section.name)).toEqual(['brief', 'body'])
+    const title = form[0].children.find((c) => c.name === 'title')
+    expect(title).toMatchObject({ type: 'string', required: true, localized: true, default: 'Pain frais' })
+    expect(form[1].children[0]).toMatchObject({ name: 'content', type: 'richtext' })
+  })
+
+  it('checks what each field declares before anything is sent', () => {
+    expect(checkEntityForm(form, { brief: { title: '' } })).toEqual({ 'brief.title': { rule: 'required' } })
+    expect(checkEntityForm(form, { brief: { title: 'Pain', date: 'next tuesday' } })['brief.date']).toMatchObject({ rule: 'format' })
+  })
+
+  it("gives back each section's data, a translated field merged into the languages it holds", () => {
+    const [brief] = itemsOfEntityForm(definition, { brief: { title: 'Pain du jour', author: 'Alice' } }, { entity: stored, language: 'fr' })
+    expect(brief.data.title).toEqual({ en: 'Fresh bread', fr: 'Pain du jour' })
+    expect(brief.data.author).toBe('Alice')
+  })
+
+  it("puts the engine's refusal of a field beside that field", () => {
+    const refused = stepOf(refusals, 'an article missing its required title').response.body
+    const error = UniwebError.fromAnswer(400, refused)
+    expect(error.reason).toBe('invalid_field')
+    expect(errorsOfRefusal(error, form)).toEqual({ 'brief.title': { rule: 'required' } })
+    expect(errorsOfRefusal(new UniwebError({ title: 'Gone', kind: 'absent' }), form)).toBeNull()
+  })
+})
+
+describe('useEntityForm', () => {
+  it("makes a new entry from what the form holds, once, and refuses what the form's checks refuse", async () => {
+    globalThis.uniweb = undefined
+    createUniweb(WITH_ENGINE)
+    const made = stepOf(entries, 'a create with its items, naming its own uuid')
+    const fetchFn = answering(entries, 'the viewer', 'the definition in English', made.label, 'a read with no language')
+    getClient().fetchFn = fetchFn
+    const { result } = renderHook(() => useEntityForm({ schema: ARTICLE }))
+    await waitFor(() => expect(result.current.status).toBe('ready'))
+    await act(() => result.current.save({ brief: { title: '' } }).catch(() => {}))
+    expect(result.current.errors).toEqual({ 'brief.title': { rule: 'required' } })
+    await act(() => result.current.save({ brief: { title: 'Fresh bread', author: 'Alice' } }))
+    expect(result.current.status).not.toBe('error')
+    const sent = fetchFn.calls.find((c) => c.method === 'POST' && c.path === '/entities')
+    expect(sent.body.items).toEqual([{ section: 'brief', data: { title: { en: 'Fresh bread' }, author: 'Alice' } }])
+  })
+})

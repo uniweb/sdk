@@ -27,11 +27,11 @@ const packagesOf = (entry) => [...new Set([...graph(entry).values()].flat())].so
 
 describe('the entry points', () => {
   it('give the functions with no React at @uniweb/sdk/client', () => {
-    expect(packagesOf(manifest.exports['./client'])).toEqual(['@uniweb/core', '@uniweb/schemas/refs'])
+    expect(packagesOf(manifest.exports['./client'])).toEqual(['@uniweb/core', '@uniweb/schemas/refs', '@uniweb/schemas/rich-text-length'])
   })
 
   it('give the hooks over the same functions at @uniweb/sdk', () => {
-    expect(packagesOf(manifest.exports['.'])).toEqual(['@uniweb/core', '@uniweb/schemas/refs', 'react'])
+    expect(packagesOf(manifest.exports['.'])).toEqual(['@uniweb/core', '@uniweb/schemas/refs', '@uniweb/schemas/rich-text-length', 'react'])
   })
 
   it('give the rich-text editor at @uniweb/sdk/rich-text alone, over TipTap and the stored vocabulary', () => {
