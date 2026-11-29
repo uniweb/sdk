@@ -692,7 +692,7 @@
           "id": 9,
           "uuid": "00000000-0000-7000-8000-000000000003",
           "model_id": 4,
-          "owner_id": 1,
+          "owner_id": 10,
           "unit_id": null,
           "sort_date": null,
           "brief": {
@@ -707,9 +707,9 @@
             }
           },
           "disabled": false,
-          "created_by": 1,
-          "created_at": "2026-01-01T00:00:03.000000Z",
-          "updated_at": "2026-01-01T00:00:03.000000Z"
+          "created_by": 10,
+          "created_at": "2026-01-01T00:00:02.000000Z",
+          "updated_at": "2026-01-01T00:00:02.000000Z"
         }
       }
     },
@@ -774,7 +774,7 @@
               "id": 9,
               "uuid": "00000000-0000-7000-8000-000000000003",
               "model_id": 4,
-              "owner_id": 1,
+              "owner_id": 10,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -789,56 +789,12 @@
                 }
               },
               "disabled": false,
-              "created_by": 1,
-              "created_at": "2026-01-01T00:00:03.000000Z",
-              "updated_at": "2026-01-01T00:00:03.000000Z"
-            },
-            {
-              "model_uuid": "00000000-0000-7000-8000-000000000002",
-              "model_name": "@std/article",
-              "can": {
-                "edit": true,
-                "delete": true,
-                "share": true,
-                "if_elevated": {
-                  "edit": true,
-                  "delete": true,
-                  "share": true
-                }
-              },
-              "via": "owner",
-              "id": 10,
-              "uuid": "00000000-0000-7000-8000-000000000004",
-              "model_id": 4,
-              "owner_id": 1,
-              "unit_id": null,
-              "sort_date": null,
-              "brief": {
-                "date": "2026-02-10",
-                "tags": [
-                  "research",
-                  "bamboo",
-                  "climate"
-                ],
-                "image": "/static/asset/dist/9744188b45b0a1599e30321d7d20bb2cb5e5695185cb978c244f8331c305672b/base.webp",
-                "title": {
-                  "en": "Understanding Bamboo Cycles",
-                  "es": "Comprender los ciclos del bambú",
-                  "fr": "Comprendre les cycles du bambou"
-                },
-                "excerpt": {
-                  "en": "How climate change affects panda food sources and what we can do about it.",
-                  "es": "Cómo afecta el cambio climático a la alimentación del panda y qué podemos hacer al respecto.",
-                  "fr": "Comment le changement climatique affecte l’alimentation du panda, et ce que nous pouvons y faire."
-                }
-              },
-              "disabled": false,
-              "created_by": 1,
+              "created_by": 10,
               "created_at": "2026-01-01T00:00:02.000000Z",
               "updated_at": "2026-01-01T00:00:02.000000Z"
             }
           ],
-          "matched": 2
+          "matched": 1
         }
       }
     },
@@ -869,7 +825,7 @@
                   "id": 9,
                   "uuid": "00000000-0000-7000-8000-000000000003",
                   "model_id": 4,
-                  "owner_id": 1,
+                  "owner_id": 10,
                   "unit_id": null,
                   "sort_date": null,
                   "brief": {
@@ -884,9 +840,9 @@
                     }
                   },
                   "disabled": false,
-                  "created_by": 1,
-                  "created_at": "2026-01-01T00:00:03.000000Z",
-                  "updated_at": "2026-01-01T00:00:03.000000Z"
+                  "created_by": 10,
+                  "created_at": "2026-01-01T00:00:02.000000Z",
+                  "updated_at": "2026-01-01T00:00:02.000000Z"
                 },
                 "items": [
                   {
@@ -906,7 +862,7 @@
                     },
                     "item_date": null,
                     "order_number": 1000000,
-                    "updated_at": "2026-01-01T00:00:03.000000Z"
+                    "updated_at": "2026-01-01T00:00:02.000000Z"
                   },
                   {
                     "id": 12,
@@ -946,7 +902,7 @@
                     },
                     "item_date": null,
                     "order_number": 1000000,
-                    "updated_at": "2026-01-01T00:00:03.000000Z"
+                    "updated_at": "2026-01-01T00:00:02.000000Z"
                   }
                 ]
               }
@@ -989,7 +945,7 @@
               "id": 9,
               "uuid": "00000000-0000-7000-8000-000000000003",
               "model_id": 4,
-              "owner_id": 1,
+              "owner_id": 10,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -1004,9 +960,9 @@
                 }
               },
               "disabled": false,
-              "created_by": 1,
-              "created_at": "2026-01-01T00:00:03.000000Z",
-              "updated_at": "2026-01-01T00:00:03.000000Z"
+              "created_by": 10,
+              "created_at": "2026-01-01T00:00:02.000000Z",
+              "updated_at": "2026-01-01T00:00:02.000000Z"
             },
             "items": [
               {
@@ -1026,7 +982,7 @@
                 },
                 "item_date": null,
                 "order_number": 1000000,
-                "updated_at": "2026-01-01T00:00:03.000000Z"
+                "updated_at": "2026-01-01T00:00:02.000000Z"
               },
               {
                 "id": 12,
@@ -1066,7 +1022,7 @@
                 },
                 "item_date": null,
                 "order_number": 1000000,
-                "updated_at": "2026-01-01T00:00:03.000000Z"
+                "updated_at": "2026-01-01T00:00:02.000000Z"
               }
             ]
           }
@@ -1108,7 +1064,7 @@
               "id": 9,
               "uuid": "00000000-0000-7000-8000-000000000003",
               "model_id": 4,
-              "owner_id": 1,
+              "owner_id": 10,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -1118,9 +1074,9 @@
                 "excerpt": "Every morning"
               },
               "disabled": false,
-              "created_by": 1,
-              "created_at": "2026-01-01T00:00:03.000000Z",
-              "updated_at": "2026-01-01T00:00:03.000000Z"
+              "created_by": 10,
+              "created_at": "2026-01-01T00:00:02.000000Z",
+              "updated_at": "2026-01-01T00:00:02.000000Z"
             },
             "items": [
               {
@@ -1135,7 +1091,7 @@
                 },
                 "item_date": null,
                 "order_number": 1000000,
-                "updated_at": "2026-01-01T00:00:03.000000Z"
+                "updated_at": "2026-01-01T00:00:02.000000Z"
               },
               {
                 "id": 12,
@@ -1159,7 +1115,7 @@
                 },
                 "item_date": null,
                 "order_number": 1000000,
-                "updated_at": "2026-01-01T00:00:03.000000Z"
+                "updated_at": "2026-01-01T00:00:02.000000Z"
               }
             ]
           }
@@ -1201,7 +1157,7 @@
               "id": 9,
               "uuid": "00000000-0000-7000-8000-000000000003",
               "model_id": 4,
-              "owner_id": 1,
+              "owner_id": 10,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -1210,9 +1166,9 @@
                 "author": "Alice"
               },
               "disabled": false,
-              "created_by": 1,
-              "created_at": "2026-01-01T00:00:03.000000Z",
-              "updated_at": "2026-01-01T00:00:03.000000Z"
+              "created_by": 10,
+              "created_at": "2026-01-01T00:00:02.000000Z",
+              "updated_at": "2026-01-01T00:00:02.000000Z"
             },
             "items": [
               {
@@ -1226,7 +1182,7 @@
                 },
                 "item_date": null,
                 "order_number": 1000000,
-                "updated_at": "2026-01-01T00:00:03.000000Z"
+                "updated_at": "2026-01-01T00:00:02.000000Z"
               },
               {
                 "id": 12,
@@ -1250,7 +1206,7 @@
                 },
                 "item_date": null,
                 "order_number": 1000000,
-                "updated_at": "2026-01-01T00:00:03.000000Z"
+                "updated_at": "2026-01-01T00:00:02.000000Z"
               }
             ]
           }
@@ -1292,7 +1248,7 @@
               "id": 9,
               "uuid": "00000000-0000-7000-8000-000000000003",
               "model_id": 4,
-              "owner_id": 1,
+              "owner_id": 10,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -1302,9 +1258,9 @@
                 "excerpt": "Every morning"
               },
               "disabled": false,
-              "created_by": 1,
-              "created_at": "2026-01-01T00:00:03.000000Z",
-              "updated_at": "2026-01-01T00:00:03.000000Z"
+              "created_by": 10,
+              "created_at": "2026-01-01T00:00:02.000000Z",
+              "updated_at": "2026-01-01T00:00:02.000000Z"
             },
             "items": [
               {
@@ -1319,7 +1275,7 @@
                 },
                 "item_date": null,
                 "order_number": 1000000,
-                "updated_at": "2026-01-01T00:00:03.000000Z"
+                "updated_at": "2026-01-01T00:00:02.000000Z"
               },
               {
                 "id": 12,
@@ -1343,7 +1299,7 @@
                 },
                 "item_date": null,
                 "order_number": 1000000,
-                "updated_at": "2026-01-01T00:00:03.000000Z"
+                "updated_at": "2026-01-01T00:00:02.000000Z"
               }
             ]
           }
@@ -1385,7 +1341,7 @@
               "id": 9,
               "uuid": "00000000-0000-7000-8000-000000000003",
               "model_id": 4,
-              "owner_id": 1,
+              "owner_id": 10,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -1394,9 +1350,9 @@
                 "author": "Alice"
               },
               "disabled": false,
-              "created_by": 1,
-              "created_at": "2026-01-01T00:00:03.000000Z",
-              "updated_at": "2026-01-01T00:00:03.000000Z"
+              "created_by": 10,
+              "created_at": "2026-01-01T00:00:02.000000Z",
+              "updated_at": "2026-01-01T00:00:02.000000Z"
             },
             "items": [
               {
@@ -1410,7 +1366,7 @@
                 },
                 "item_date": null,
                 "order_number": 1000000,
-                "updated_at": "2026-01-01T00:00:03.000000Z"
+                "updated_at": "2026-01-01T00:00:02.000000Z"
               },
               {
                 "id": 12,
@@ -1434,7 +1390,7 @@
                 },
                 "item_date": null,
                 "order_number": 1000000,
-                "updated_at": "2026-01-01T00:00:03.000000Z"
+                "updated_at": "2026-01-01T00:00:02.000000Z"
               }
             ]
           }
@@ -1476,7 +1432,7 @@
               "id": 9,
               "uuid": "00000000-0000-7000-8000-000000000003",
               "model_id": 4,
-              "owner_id": 1,
+              "owner_id": 10,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -1484,9 +1440,9 @@
                 "author": "Alice"
               },
               "disabled": false,
-              "created_by": 1,
-              "created_at": "2026-01-01T00:00:03.000000Z",
-              "updated_at": "2026-01-01T00:00:03.000000Z"
+              "created_by": 10,
+              "created_at": "2026-01-01T00:00:02.000000Z",
+              "updated_at": "2026-01-01T00:00:02.000000Z"
             },
             "items": [
               {
@@ -1499,7 +1455,7 @@
                 },
                 "item_date": null,
                 "order_number": 1000000,
-                "updated_at": "2026-01-01T00:00:03.000000Z"
+                "updated_at": "2026-01-01T00:00:02.000000Z"
               },
               {
                 "id": 12,
@@ -1508,7 +1464,7 @@
                 "data": {},
                 "item_date": null,
                 "order_number": 1000000,
-                "updated_at": "2026-01-01T00:00:03.000000Z"
+                "updated_at": "2026-01-01T00:00:02.000000Z"
               }
             ]
           }
@@ -1550,7 +1506,7 @@
               "id": 9,
               "uuid": "00000000-0000-7000-8000-000000000003",
               "model_id": 4,
-              "owner_id": 1,
+              "owner_id": 10,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -1560,9 +1516,9 @@
                 "excerpt": "Every morning"
               },
               "disabled": false,
-              "created_by": 1,
-              "created_at": "2026-01-01T00:00:03.000000Z",
-              "updated_at": "2026-01-01T00:00:03.000000Z"
+              "created_by": 10,
+              "created_at": "2026-01-01T00:00:02.000000Z",
+              "updated_at": "2026-01-01T00:00:02.000000Z"
             },
             "items": [
               {
@@ -1577,7 +1533,7 @@
                 },
                 "item_date": null,
                 "order_number": 1000000,
-                "updated_at": "2026-01-01T00:00:03.000000Z"
+                "updated_at": "2026-01-01T00:00:02.000000Z"
               },
               {
                 "id": 12,
@@ -1601,7 +1557,7 @@
                 },
                 "item_date": null,
                 "order_number": 1000000,
-                "updated_at": "2026-01-01T00:00:03.000000Z"
+                "updated_at": "2026-01-01T00:00:02.000000Z"
               }
             ]
           }
@@ -1626,7 +1582,7 @@
         "body": {
           "model": {
             "id": 13,
-            "uuid": "00000000-0000-7000-8000-000000000005",
+            "uuid": "00000000-0000-7000-8000-000000000004",
             "name": "@std/event",
             "data": {
               "icon": "lu-calendar-days",
@@ -2192,7 +2148,7 @@
             "author": "Alice",
             "date": "2026-11-29"
           },
-          "if_unmodified_since": "2026-01-01T00:00:03.000000Z"
+          "if_unmodified_since": "2026-01-01T00:00:02.000000Z"
         }
       },
       "response": {
@@ -2206,7 +2162,7 @@
             "id": 9,
             "uuid": "00000000-0000-7000-8000-000000000003",
             "model_id": 4,
-            "owner_id": 1,
+            "owner_id": 10,
             "unit_id": null,
             "sort_date": null,
             "brief": {
@@ -2221,15 +2177,15 @@
               }
             },
             "disabled": false,
-            "created_by": 1,
-            "created_at": "2026-01-01T00:00:03.000000Z",
-            "updated_at": "2026-01-01T00:00:04.000000Z"
+            "created_by": 10,
+            "created_at": "2026-01-01T00:00:02.000000Z",
+            "updated_at": "2026-01-01T00:00:03.000000Z"
           },
           "item_id": 11,
           "item_uuid": null,
-          "item_updated_at": "2026-01-01T00:00:04.000000Z",
-          "version_before": "2026-01-01T00:00:03.000000Z",
-          "version": "2026-01-01T00:00:04.000000Z"
+          "item_updated_at": "2026-01-01T00:00:03.000000Z",
+          "version_before": "2026-01-01T00:00:02.000000Z",
+          "version": "2026-01-01T00:00:03.000000Z"
         }
       }
     },
@@ -2268,7 +2224,7 @@
               "id": 9,
               "uuid": "00000000-0000-7000-8000-000000000003",
               "model_id": 4,
-              "owner_id": 1,
+              "owner_id": 10,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -2278,9 +2234,9 @@
                 "excerpt": "Every morning"
               },
               "disabled": false,
-              "created_by": 1,
-              "created_at": "2026-01-01T00:00:03.000000Z",
-              "updated_at": "2026-01-01T00:00:04.000000Z"
+              "created_by": 10,
+              "created_at": "2026-01-01T00:00:02.000000Z",
+              "updated_at": "2026-01-01T00:00:03.000000Z"
             },
             "items": [
               {
@@ -2295,7 +2251,7 @@
                 },
                 "item_date": null,
                 "order_number": 1000000,
-                "updated_at": "2026-01-01T00:00:04.000000Z"
+                "updated_at": "2026-01-01T00:00:03.000000Z"
               },
               {
                 "id": 12,
@@ -2319,7 +2275,7 @@
                 },
                 "item_date": null,
                 "order_number": 1000000,
-                "updated_at": "2026-01-01T00:00:03.000000Z"
+                "updated_at": "2026-01-01T00:00:02.000000Z"
               }
             ]
           }
@@ -2348,7 +2304,7 @@
             "author": "Alice",
             "date": "2026-11-29"
           },
-          "if_unmodified_since": "2026-01-01T00:00:03.000000Z"
+          "if_unmodified_since": "2026-01-01T00:00:02.000000Z"
         }
       },
       "response": {
@@ -2362,7 +2318,7 @@
           "title": "Conflict",
           "detail": "item changed since your last read — refetch and retry",
           "item_id": 11,
-          "current_updated_at": "2026-01-01T00:00:04.000000Z"
+          "current_updated_at": "2026-01-01T00:00:03.000000Z"
         }
       }
     },
@@ -2388,7 +2344,7 @@
             "author": "Alice",
             "date": "2026-11-29"
           },
-          "if_unmodified_since": "2026-01-01T00:00:04.000000Z"
+          "if_unmodified_since": "2026-01-01T00:00:03.000000Z"
         }
       },
       "response": {
@@ -2402,7 +2358,7 @@
             "id": 9,
             "uuid": "00000000-0000-7000-8000-000000000003",
             "model_id": 4,
-            "owner_id": 1,
+            "owner_id": 10,
             "unit_id": null,
             "sort_date": null,
             "brief": {
@@ -2417,15 +2373,15 @@
               }
             },
             "disabled": false,
-            "created_by": 1,
-            "created_at": "2026-01-01T00:00:03.000000Z",
-            "updated_at": "2026-01-01T00:00:05.000000Z"
+            "created_by": 10,
+            "created_at": "2026-01-01T00:00:02.000000Z",
+            "updated_at": "2026-01-01T00:00:04.000000Z"
           },
           "item_id": 11,
           "item_uuid": null,
-          "item_updated_at": "2026-01-01T00:00:05.000000Z",
-          "version_before": "2026-01-01T00:00:04.000000Z",
-          "version": "2026-01-01T00:00:05.000000Z"
+          "item_updated_at": "2026-01-01T00:00:04.000000Z",
+          "version_before": "2026-01-01T00:00:03.000000Z",
+          "version": "2026-01-01T00:00:04.000000Z"
         }
       }
     },
@@ -2464,7 +2420,7 @@
               "id": 9,
               "uuid": "00000000-0000-7000-8000-000000000003",
               "model_id": 4,
-              "owner_id": 1,
+              "owner_id": 10,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -2474,9 +2430,9 @@
                 "excerpt": "Every morning, early"
               },
               "disabled": false,
-              "created_by": 1,
-              "created_at": "2026-01-01T00:00:03.000000Z",
-              "updated_at": "2026-01-01T00:00:05.000000Z"
+              "created_by": 10,
+              "created_at": "2026-01-01T00:00:02.000000Z",
+              "updated_at": "2026-01-01T00:00:04.000000Z"
             },
             "items": [
               {
@@ -2491,7 +2447,7 @@
                 },
                 "item_date": null,
                 "order_number": 1000000,
-                "updated_at": "2026-01-01T00:00:05.000000Z"
+                "updated_at": "2026-01-01T00:00:04.000000Z"
               },
               {
                 "id": 12,
@@ -2515,7 +2471,7 @@
                 },
                 "item_date": null,
                 "order_number": 1000000,
-                "updated_at": "2026-01-01T00:00:03.000000Z"
+                "updated_at": "2026-01-01T00:00:02.000000Z"
               }
             ]
           }
@@ -2556,7 +2512,7 @@
               "id": 9,
               "uuid": "00000000-0000-7000-8000-000000000003",
               "model_id": 4,
-              "owner_id": 1,
+              "owner_id": 10,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -2571,9 +2527,9 @@
                 }
               },
               "disabled": false,
-              "created_by": 1,
-              "created_at": "2026-01-01T00:00:03.000000Z",
-              "updated_at": "2026-01-01T00:00:05.000000Z"
+              "created_by": 10,
+              "created_at": "2026-01-01T00:00:02.000000Z",
+              "updated_at": "2026-01-01T00:00:04.000000Z"
             },
             "items": [
               {
@@ -2593,7 +2549,7 @@
                 },
                 "item_date": null,
                 "order_number": 1000000,
-                "updated_at": "2026-01-01T00:00:05.000000Z"
+                "updated_at": "2026-01-01T00:00:04.000000Z"
               },
               {
                 "id": 12,
@@ -2633,7 +2589,7 @@
                 },
                 "item_date": null,
                 "order_number": 1000000,
-                "updated_at": "2026-01-01T00:00:03.000000Z"
+                "updated_at": "2026-01-01T00:00:02.000000Z"
               }
             ]
           }
@@ -2662,7 +2618,7 @@
               "en": "Every morning, early"
             }
           },
-          "if_unmodified_since": "2026-01-01T00:00:05.000000Z"
+          "if_unmodified_since": "2026-01-01T00:00:04.000000Z"
         }
       },
       "response": {
@@ -2676,7 +2632,7 @@
             "id": 9,
             "uuid": "00000000-0000-7000-8000-000000000003",
             "model_id": 4,
-            "owner_id": 1,
+            "owner_id": 10,
             "unit_id": null,
             "sort_date": null,
             "brief": {
@@ -2691,15 +2647,15 @@
               }
             },
             "disabled": false,
-            "created_by": 1,
-            "created_at": "2026-01-01T00:00:03.000000Z",
-            "updated_at": "2026-01-01T00:00:06.000000Z"
+            "created_by": 10,
+            "created_at": "2026-01-01T00:00:02.000000Z",
+            "updated_at": "2026-01-01T00:00:05.000000Z"
           },
           "item_id": 11,
           "item_uuid": null,
-          "item_updated_at": "2026-01-01T00:00:06.000000Z",
-          "version_before": "2026-01-01T00:00:05.000000Z",
-          "version": "2026-01-01T00:00:06.000000Z"
+          "item_updated_at": "2026-01-01T00:00:05.000000Z",
+          "version_before": "2026-01-01T00:00:04.000000Z",
+          "version": "2026-01-01T00:00:05.000000Z"
         }
       }
     },

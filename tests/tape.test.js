@@ -87,19 +87,35 @@ describe('a tape', () => {
       { origin: ORIGIN },
     )
     expect(s.request.body).toEqual({ kind: 'move', item_id: 1, position: { after: 2 } })
-    expect(s.response.body).toEqual({ id: 1, owner_id: 3, granted_by: 3, matched: 1785, index: 3, type: { id: -1 } })
+    // The answer's bare id names no kind of row it holds, so it is a row of its own: 3.
+    expect(s.response.body).toEqual({ id: 3, owner_id: 4, granted_by: 4, matched: 1785, index: 3, type: { id: -1 } })
   })
 
   it('renumbers a row id in a request\'s path with the stand-in it has in the answers', () => {
     const [list, read] = tapeOf(
       [
-        step({ method: 'GET', path: '/notifications' }, { status: 200, body: { notifications: [{ id: 1796 }] } }),
+        step({ method: 'GET', path: '/notifications' }, { status: 200, body: { notifications: [{ id: 1796, recipient_account_id: 3, kind: 'entity_shared' }] } }),
         step({ method: 'POST', path: '/notifications/1796/read' }, { status: 204 }),
       ],
       { origin: ORIGIN },
     )
     expect(list.response.body.notifications[0].id).toBe(1)
     expect(read.request.path).toBe('/notifications/1/read')
+  })
+
+  it('gives two kinds of row with the same id two stand-ins, and one kind one', () => {
+    const [made] = tapeOf(
+      [
+        step(
+          { method: 'POST', path: '/entities' },
+          { status: 201, body: { id: 3, model_name: '@std/note', brief: {}, owner_id: 3, created_by: 3, unit_id: 3 } },
+        ),
+      ],
+      { origin: ORIGIN },
+    )
+    const { id, owner_id, created_by, unit_id } = made.response.body
+    expect(new Set([id, owner_id, unit_id]).size).toBe(3)
+    expect(created_by).toBe(owner_id)
   })
 
   it("gives a page's cursor a stand-in, the same where a request passes it back", () => {
@@ -129,7 +145,7 @@ describe('a row id the engine names in prose', () => {
     const entity = '01929453-7c3e-7a10-9b2d-1a2b3c4d5e6f'
     const tape = tapeOf(
       [
-        step({ method: 'POST', path: '/entities' }, { status: 201, body: { id: 1796, uuid: entity } }),
+        step({ method: 'POST', path: '/entities' }, { status: 201, body: { id: 1796, uuid: entity, model_name: '@std/article', brief: {} } }),
         step(
           { method: 'POST', path: '/entities/x/items' },
           { status: 409, body: { detail: 'section 55 (kind=single) already has an item for entity 1796 (max_items=1)' } },

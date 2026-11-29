@@ -83,7 +83,7 @@
           "id": 4,
           "uuid": "00000000-0000-7000-8000-000000000002",
           "model_id": 5,
-          "owner_id": 1,
+          "owner_id": 6,
           "unit_id": null,
           "sort_date": null,
           "brief": {
@@ -94,9 +94,9 @@
             }
           },
           "disabled": false,
-          "created_by": 1,
-          "created_at": "2026-01-01T00:00:01.000000Z",
-          "updated_at": "2026-01-01T00:00:01.000000Z"
+          "created_by": 6,
+          "created_at": "2026-01-01T00:00:00.000000Z",
+          "updated_at": "2026-01-01T00:00:00.000000Z"
         }
       }
     },
@@ -133,10 +133,10 @@
         "body": {
           "model_uuid": "00000000-0000-7000-8000-000000000003",
           "model_name": "@std/article",
-          "id": 6,
+          "id": 7,
           "uuid": "00000000-0000-7000-8000-000000000004",
           "model_id": 5,
-          "owner_id": 1,
+          "owner_id": 6,
           "unit_id": null,
           "sort_date": null,
           "brief": {
@@ -147,9 +147,9 @@
             }
           },
           "disabled": false,
-          "created_by": 1,
-          "created_at": "2026-01-01T00:00:02.000000Z",
-          "updated_at": "2026-01-01T00:00:02.000000Z"
+          "created_by": 6,
+          "created_at": "2026-01-01T00:00:01.000000Z",
+          "updated_at": "2026-01-01T00:00:01.000000Z"
         }
       }
     },
@@ -186,10 +186,10 @@
         "body": {
           "model_uuid": "00000000-0000-7000-8000-000000000003",
           "model_name": "@std/article",
-          "id": 7,
+          "id": 8,
           "uuid": "00000000-0000-7000-8000-000000000005",
           "model_id": 5,
-          "owner_id": 1,
+          "owner_id": 6,
           "unit_id": null,
           "sort_date": null,
           "brief": {
@@ -200,9 +200,9 @@
             }
           },
           "disabled": false,
-          "created_by": 1,
-          "created_at": "2026-01-01T00:00:03.000000Z",
-          "updated_at": "2026-01-01T00:00:03.000000Z"
+          "created_by": 6,
+          "created_at": "2026-01-01T00:00:02.000000Z",
+          "updated_at": "2026-01-01T00:00:02.000000Z"
         }
       }
     },
@@ -239,10 +239,10 @@
                 }
               },
               "via": "owner",
-              "id": 7,
+              "id": 8,
               "uuid": "00000000-0000-7000-8000-000000000005",
               "model_id": 5,
-              "owner_id": 1,
+              "owner_id": 6,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -250,9 +250,9 @@
                 "title": "Third loaf"
               },
               "disabled": false,
-              "created_by": 1,
-              "created_at": "2026-01-01T00:00:03.000000Z",
-              "updated_at": "2026-01-01T00:00:03.000000Z"
+              "created_by": 6,
+              "created_at": "2026-01-01T00:00:02.000000Z",
+              "updated_at": "2026-01-01T00:00:02.000000Z"
             }
           ],
           "matched": 1
@@ -293,10 +293,10 @@
                 }
               },
               "via": "owner",
-              "id": 6,
+              "id": 7,
               "uuid": "00000000-0000-7000-8000-000000000004",
               "model_id": 5,
-              "owner_id": 1,
+              "owner_id": 6,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -304,9 +304,9 @@
                 "title": "Second rise"
               },
               "disabled": false,
-              "created_by": 1,
-              "created_at": "2026-01-01T00:00:02.000000Z",
-              "updated_at": "2026-01-01T00:00:02.000000Z"
+              "created_by": 6,
+              "created_at": "2026-01-01T00:00:01.000000Z",
+              "updated_at": "2026-01-01T00:00:01.000000Z"
             }
           ],
           "matched": 1
@@ -346,10 +346,10 @@
                 }
               },
               "via": "owner",
-              "id": 7,
+              "id": 8,
               "uuid": "00000000-0000-7000-8000-000000000005",
               "model_id": 5,
-              "owner_id": 1,
+              "owner_id": 6,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -357,9 +357,9 @@
                 "title": "Third loaf"
               },
               "disabled": false,
-              "created_by": 1,
-              "created_at": "2026-01-01T00:00:03.000000Z",
-              "updated_at": "2026-01-01T00:00:03.000000Z"
+              "created_by": 6,
+              "created_at": "2026-01-01T00:00:02.000000Z",
+              "updated_at": "2026-01-01T00:00:02.000000Z"
             },
             {
               "model_uuid": "00000000-0000-7000-8000-000000000003",
@@ -375,10 +375,10 @@
                 }
               },
               "via": "owner",
-              "id": 6,
+              "id": 7,
               "uuid": "00000000-0000-7000-8000-000000000004",
               "model_id": 5,
-              "owner_id": 1,
+              "owner_id": 6,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -386,9 +386,9 @@
                 "title": "Second rise"
               },
               "disabled": false,
-              "created_by": 1,
-              "created_at": "2026-01-01T00:00:02.000000Z",
-              "updated_at": "2026-01-01T00:00:02.000000Z"
+              "created_by": 6,
+              "created_at": "2026-01-01T00:00:01.000000Z",
+              "updated_at": "2026-01-01T00:00:01.000000Z"
             },
             {
               "model_uuid": "00000000-0000-7000-8000-000000000003",
@@ -407,7 +407,7 @@
               "id": 4,
               "uuid": "00000000-0000-7000-8000-000000000002",
               "model_id": 5,
-              "owner_id": 1,
+              "owner_id": 6,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -415,120 +415,12 @@
                 "title": "First light"
               },
               "disabled": false,
-              "created_by": 1,
-              "created_at": "2026-01-01T00:00:01.000000Z",
-              "updated_at": "2026-01-01T00:00:01.000000Z"
-            },
-            {
-              "model_uuid": "00000000-0000-7000-8000-000000000003",
-              "model_name": "@std/article",
-              "can": {
-                "edit": true,
-                "delete": true,
-                "share": true,
-                "if_elevated": {
-                  "edit": true,
-                  "delete": true,
-                  "share": true
-                }
-              },
-              "via": "owner",
-              "id": 8,
-              "uuid": "00000000-0000-7000-8000-000000000006",
-              "model_id": 5,
-              "owner_id": 1,
-              "unit_id": null,
-              "sort_date": null,
-              "brief": {
-                "date": "2026-02-10",
-                "tags": [
-                  "research",
-                  "bamboo",
-                  "climate"
-                ],
-                "image": "/static/asset/dist/9744188b45b0a1599e30321d7d20bb2cb5e5695185cb978c244f8331c305672b/base.webp",
-                "title": "Understanding Bamboo Cycles",
-                "excerpt": "How climate change affects panda food sources and what we can do about it."
-              },
-              "disabled": false,
-              "created_by": 1,
-              "created_at": "2026-01-01T00:00:00.000000Z",
-              "updated_at": "2026-01-01T00:00:00.000000Z"
-            },
-            {
-              "model_uuid": "00000000-0000-7000-8000-000000000003",
-              "model_name": "@std/article",
-              "can": {
-                "edit": true,
-                "delete": true,
-                "share": true,
-                "if_elevated": {
-                  "edit": true,
-                  "delete": true,
-                  "share": true
-                }
-              },
-              "via": "owner",
-              "id": 9,
-              "uuid": "00000000-0000-7000-8000-000000000007",
-              "model_id": 5,
-              "owner_id": 1,
-              "unit_id": null,
-              "sort_date": null,
-              "brief": {
-                "date": "2026-01-20",
-                "tags": [
-                  "community",
-                  "partnerships",
-                  "sustainable"
-                ],
-                "image": "/static/asset/dist/6a334a353f091a13c93f6752633373c9960f9f7200c88b02f7672ff447a0922c/base.webp",
-                "title": "Community-Led Conservation Success",
-                "excerpt": "Local communities driving panda protection through sustainable partnerships."
-              },
-              "disabled": false,
-              "created_by": 1,
-              "created_at": "2026-01-01T00:00:00.000000Z",
-              "updated_at": "2026-01-01T00:00:00.000000Z"
-            },
-            {
-              "model_uuid": "00000000-0000-7000-8000-000000000003",
-              "model_name": "@std/article",
-              "can": {
-                "edit": true,
-                "delete": true,
-                "share": true,
-                "if_elevated": {
-                  "edit": true,
-                  "delete": true,
-                  "share": true
-                }
-              },
-              "via": "owner",
-              "id": 10,
-              "uuid": "00000000-0000-7000-8000-000000000008",
-              "model_id": 5,
-              "owner_id": 1,
-              "unit_id": null,
-              "sort_date": null,
-              "brief": {
-                "date": "2026-03-15",
-                "tags": [
-                  "habitat",
-                  "sichuan",
-                  "conservation"
-                ],
-                "image": "/static/asset/dist/88cc7ffb9fe4e4301a9955e6f08b94996920a42603ae32c9cbde8583e49de0be/base.webp",
-                "title": "Protecting Panda Habitats in Sichuan",
-                "excerpt": "New corridors connect fragmented bamboo forests across mountain ranges."
-              },
-              "disabled": false,
-              "created_by": 1,
+              "created_by": 6,
               "created_at": "2026-01-01T00:00:00.000000Z",
               "updated_at": "2026-01-01T00:00:00.000000Z"
             }
           ],
-          "matched": 6
+          "matched": 3
         }
       }
     },
@@ -565,10 +457,10 @@
                 }
               },
               "via": "owner",
-              "id": 7,
+              "id": 8,
               "uuid": "00000000-0000-7000-8000-000000000005",
               "model_id": 5,
-              "owner_id": 1,
+              "owner_id": 6,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -576,9 +468,9 @@
                 "title": "Third loaf"
               },
               "disabled": false,
-              "created_by": 1,
-              "created_at": "2026-01-01T00:00:03.000000Z",
-              "updated_at": "2026-01-01T00:00:03.000000Z"
+              "created_by": 6,
+              "created_at": "2026-01-01T00:00:02.000000Z",
+              "updated_at": "2026-01-01T00:00:02.000000Z"
             },
             {
               "model_uuid": "00000000-0000-7000-8000-000000000003",
@@ -594,10 +486,10 @@
                 }
               },
               "via": "owner",
-              "id": 6,
+              "id": 7,
               "uuid": "00000000-0000-7000-8000-000000000004",
               "model_id": 5,
-              "owner_id": 1,
+              "owner_id": 6,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -605,9 +497,9 @@
                 "title": "Second rise"
               },
               "disabled": false,
-              "created_by": 1,
-              "created_at": "2026-01-01T00:00:02.000000Z",
-              "updated_at": "2026-01-01T00:00:02.000000Z"
+              "created_by": 6,
+              "created_at": "2026-01-01T00:00:01.000000Z",
+              "updated_at": "2026-01-01T00:00:01.000000Z"
             },
             {
               "model_uuid": "00000000-0000-7000-8000-000000000003",
@@ -626,7 +518,7 @@
               "id": 4,
               "uuid": "00000000-0000-7000-8000-000000000002",
               "model_id": 5,
-              "owner_id": 1,
+              "owner_id": 6,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -634,120 +526,12 @@
                 "title": "First light"
               },
               "disabled": false,
-              "created_by": 1,
-              "created_at": "2026-01-01T00:00:01.000000Z",
-              "updated_at": "2026-01-01T00:00:01.000000Z"
-            },
-            {
-              "model_uuid": "00000000-0000-7000-8000-000000000003",
-              "model_name": "@std/article",
-              "can": {
-                "edit": true,
-                "delete": true,
-                "share": true,
-                "if_elevated": {
-                  "edit": true,
-                  "delete": true,
-                  "share": true
-                }
-              },
-              "via": "owner",
-              "id": 8,
-              "uuid": "00000000-0000-7000-8000-000000000006",
-              "model_id": 5,
-              "owner_id": 1,
-              "unit_id": null,
-              "sort_date": null,
-              "brief": {
-                "date": "2026-02-10",
-                "tags": [
-                  "research",
-                  "bamboo",
-                  "climate"
-                ],
-                "image": "/static/asset/dist/9744188b45b0a1599e30321d7d20bb2cb5e5695185cb978c244f8331c305672b/base.webp",
-                "title": "Understanding Bamboo Cycles",
-                "excerpt": "How climate change affects panda food sources and what we can do about it."
-              },
-              "disabled": false,
-              "created_by": 1,
-              "created_at": "2026-01-01T00:00:00.000000Z",
-              "updated_at": "2026-01-01T00:00:00.000000Z"
-            },
-            {
-              "model_uuid": "00000000-0000-7000-8000-000000000003",
-              "model_name": "@std/article",
-              "can": {
-                "edit": true,
-                "delete": true,
-                "share": true,
-                "if_elevated": {
-                  "edit": true,
-                  "delete": true,
-                  "share": true
-                }
-              },
-              "via": "owner",
-              "id": 9,
-              "uuid": "00000000-0000-7000-8000-000000000007",
-              "model_id": 5,
-              "owner_id": 1,
-              "unit_id": null,
-              "sort_date": null,
-              "brief": {
-                "date": "2026-01-20",
-                "tags": [
-                  "community",
-                  "partnerships",
-                  "sustainable"
-                ],
-                "image": "/static/asset/dist/6a334a353f091a13c93f6752633373c9960f9f7200c88b02f7672ff447a0922c/base.webp",
-                "title": "Community-Led Conservation Success",
-                "excerpt": "Local communities driving panda protection through sustainable partnerships."
-              },
-              "disabled": false,
-              "created_by": 1,
-              "created_at": "2026-01-01T00:00:00.000000Z",
-              "updated_at": "2026-01-01T00:00:00.000000Z"
-            },
-            {
-              "model_uuid": "00000000-0000-7000-8000-000000000003",
-              "model_name": "@std/article",
-              "can": {
-                "edit": true,
-                "delete": true,
-                "share": true,
-                "if_elevated": {
-                  "edit": true,
-                  "delete": true,
-                  "share": true
-                }
-              },
-              "via": "owner",
-              "id": 10,
-              "uuid": "00000000-0000-7000-8000-000000000008",
-              "model_id": 5,
-              "owner_id": 1,
-              "unit_id": null,
-              "sort_date": null,
-              "brief": {
-                "date": "2026-03-15",
-                "tags": [
-                  "habitat",
-                  "sichuan",
-                  "conservation"
-                ],
-                "image": "/static/asset/dist/88cc7ffb9fe4e4301a9955e6f08b94996920a42603ae32c9cbde8583e49de0be/base.webp",
-                "title": "Protecting Panda Habitats in Sichuan",
-                "excerpt": "New corridors connect fragmented bamboo forests across mountain ranges."
-              },
-              "disabled": false,
-              "created_by": 1,
+              "created_by": 6,
               "created_at": "2026-01-01T00:00:00.000000Z",
               "updated_at": "2026-01-01T00:00:00.000000Z"
             }
           ],
-          "matched": 6
+          "matched": 3
         }
       }
     },
@@ -785,10 +569,10 @@
                 }
               },
               "via": "owner",
-              "id": 7,
+              "id": 8,
               "uuid": "00000000-0000-7000-8000-000000000005",
               "model_id": 5,
-              "owner_id": 1,
+              "owner_id": 6,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -796,9 +580,9 @@
                 "title": "Third loaf"
               },
               "disabled": false,
-              "created_by": 1,
-              "created_at": "2026-01-01T00:00:03.000000Z",
-              "updated_at": "2026-01-01T00:00:03.000000Z"
+              "created_by": 6,
+              "created_at": "2026-01-01T00:00:02.000000Z",
+              "updated_at": "2026-01-01T00:00:02.000000Z"
             },
             {
               "model_uuid": "00000000-0000-7000-8000-000000000003",
@@ -814,10 +598,10 @@
                 }
               },
               "via": "owner",
-              "id": 6,
+              "id": 7,
               "uuid": "00000000-0000-7000-8000-000000000004",
               "model_id": 5,
-              "owner_id": 1,
+              "owner_id": 6,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -825,9 +609,9 @@
                 "title": "Second rise"
               },
               "disabled": false,
-              "created_by": 1,
-              "created_at": "2026-01-01T00:00:02.000000Z",
-              "updated_at": "2026-01-01T00:00:02.000000Z"
+              "created_by": 6,
+              "created_at": "2026-01-01T00:00:01.000000Z",
+              "updated_at": "2026-01-01T00:00:01.000000Z"
             },
             {
               "model_uuid": "00000000-0000-7000-8000-000000000003",
@@ -846,7 +630,7 @@
               "id": 4,
               "uuid": "00000000-0000-7000-8000-000000000002",
               "model_id": 5,
-              "owner_id": 1,
+              "owner_id": 6,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -854,120 +638,12 @@
                 "title": "First light"
               },
               "disabled": false,
-              "created_by": 1,
-              "created_at": "2026-01-01T00:00:01.000000Z",
-              "updated_at": "2026-01-01T00:00:01.000000Z"
-            },
-            {
-              "model_uuid": "00000000-0000-7000-8000-000000000003",
-              "model_name": "@std/article",
-              "can": {
-                "edit": true,
-                "delete": true,
-                "share": true,
-                "if_elevated": {
-                  "edit": true,
-                  "delete": true,
-                  "share": true
-                }
-              },
-              "via": "owner",
-              "id": 8,
-              "uuid": "00000000-0000-7000-8000-000000000006",
-              "model_id": 5,
-              "owner_id": 1,
-              "unit_id": null,
-              "sort_date": null,
-              "brief": {
-                "date": "2026-02-10",
-                "tags": [
-                  "research",
-                  "bamboo",
-                  "climate"
-                ],
-                "image": "/static/asset/dist/9744188b45b0a1599e30321d7d20bb2cb5e5695185cb978c244f8331c305672b/base.webp",
-                "title": "Understanding Bamboo Cycles",
-                "excerpt": "How climate change affects panda food sources and what we can do about it."
-              },
-              "disabled": false,
-              "created_by": 1,
-              "created_at": "2026-01-01T00:00:00.000000Z",
-              "updated_at": "2026-01-01T00:00:00.000000Z"
-            },
-            {
-              "model_uuid": "00000000-0000-7000-8000-000000000003",
-              "model_name": "@std/article",
-              "can": {
-                "edit": true,
-                "delete": true,
-                "share": true,
-                "if_elevated": {
-                  "edit": true,
-                  "delete": true,
-                  "share": true
-                }
-              },
-              "via": "owner",
-              "id": 9,
-              "uuid": "00000000-0000-7000-8000-000000000007",
-              "model_id": 5,
-              "owner_id": 1,
-              "unit_id": null,
-              "sort_date": null,
-              "brief": {
-                "date": "2026-01-20",
-                "tags": [
-                  "community",
-                  "partnerships",
-                  "sustainable"
-                ],
-                "image": "/static/asset/dist/6a334a353f091a13c93f6752633373c9960f9f7200c88b02f7672ff447a0922c/base.webp",
-                "title": "Community-Led Conservation Success",
-                "excerpt": "Local communities driving panda protection through sustainable partnerships."
-              },
-              "disabled": false,
-              "created_by": 1,
-              "created_at": "2026-01-01T00:00:00.000000Z",
-              "updated_at": "2026-01-01T00:00:00.000000Z"
-            },
-            {
-              "model_uuid": "00000000-0000-7000-8000-000000000003",
-              "model_name": "@std/article",
-              "can": {
-                "edit": true,
-                "delete": true,
-                "share": true,
-                "if_elevated": {
-                  "edit": true,
-                  "delete": true,
-                  "share": true
-                }
-              },
-              "via": "owner",
-              "id": 10,
-              "uuid": "00000000-0000-7000-8000-000000000008",
-              "model_id": 5,
-              "owner_id": 1,
-              "unit_id": null,
-              "sort_date": null,
-              "brief": {
-                "date": "2026-03-15",
-                "tags": [
-                  "habitat",
-                  "sichuan",
-                  "conservation"
-                ],
-                "image": "/static/asset/dist/88cc7ffb9fe4e4301a9955e6f08b94996920a42603ae32c9cbde8583e49de0be/base.webp",
-                "title": "Protecting Panda Habitats in Sichuan",
-                "excerpt": "New corridors connect fragmented bamboo forests across mountain ranges."
-              },
-              "disabled": false,
-              "created_by": 1,
+              "created_by": 6,
               "created_at": "2026-01-01T00:00:00.000000Z",
               "updated_at": "2026-01-01T00:00:00.000000Z"
             }
           ],
-          "matched": 6
+          "matched": 3
         }
       }
     },
@@ -1028,10 +704,10 @@
                 }
               },
               "via": "owner",
-              "id": 7,
+              "id": 8,
               "uuid": "00000000-0000-7000-8000-000000000005",
               "model_id": 5,
-              "owner_id": 1,
+              "owner_id": 6,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -1039,9 +715,9 @@
                 "title": "Troisième miche"
               },
               "disabled": false,
-              "created_by": 1,
-              "created_at": "2026-01-01T00:00:03.000000Z",
-              "updated_at": "2026-01-01T00:00:03.000000Z"
+              "created_by": 6,
+              "created_at": "2026-01-01T00:00:02.000000Z",
+              "updated_at": "2026-01-01T00:00:02.000000Z"
             },
             {
               "model_uuid": "00000000-0000-7000-8000-000000000003",
@@ -1057,10 +733,10 @@
                 }
               },
               "via": "owner",
-              "id": 6,
+              "id": 7,
               "uuid": "00000000-0000-7000-8000-000000000004",
               "model_id": 5,
-              "owner_id": 1,
+              "owner_id": 6,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -1068,9 +744,9 @@
                 "title": "Deuxième levée"
               },
               "disabled": false,
-              "created_by": 1,
-              "created_at": "2026-01-01T00:00:02.000000Z",
-              "updated_at": "2026-01-01T00:00:02.000000Z"
+              "created_by": 6,
+              "created_at": "2026-01-01T00:00:01.000000Z",
+              "updated_at": "2026-01-01T00:00:01.000000Z"
             },
             {
               "model_uuid": "00000000-0000-7000-8000-000000000003",
@@ -1089,7 +765,7 @@
               "id": 4,
               "uuid": "00000000-0000-7000-8000-000000000002",
               "model_id": 5,
-              "owner_id": 1,
+              "owner_id": 6,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -1097,120 +773,12 @@
                 "title": "Première lumière"
               },
               "disabled": false,
-              "created_by": 1,
-              "created_at": "2026-01-01T00:00:01.000000Z",
-              "updated_at": "2026-01-01T00:00:01.000000Z"
-            },
-            {
-              "model_uuid": "00000000-0000-7000-8000-000000000003",
-              "model_name": "@std/article",
-              "can": {
-                "edit": true,
-                "delete": true,
-                "share": true,
-                "if_elevated": {
-                  "edit": true,
-                  "delete": true,
-                  "share": true
-                }
-              },
-              "via": "owner",
-              "id": 8,
-              "uuid": "00000000-0000-7000-8000-000000000006",
-              "model_id": 5,
-              "owner_id": 1,
-              "unit_id": null,
-              "sort_date": null,
-              "brief": {
-                "date": "2026-02-10",
-                "tags": [
-                  "research",
-                  "bamboo",
-                  "climate"
-                ],
-                "image": "/static/asset/dist/9744188b45b0a1599e30321d7d20bb2cb5e5695185cb978c244f8331c305672b/base.webp",
-                "title": "Comprendre les cycles du bambou",
-                "excerpt": "Comment le changement climatique affecte l’alimentation du panda, et ce que nous pouvons y faire."
-              },
-              "disabled": false,
-              "created_by": 1,
-              "created_at": "2026-01-01T00:00:00.000000Z",
-              "updated_at": "2026-01-01T00:00:00.000000Z"
-            },
-            {
-              "model_uuid": "00000000-0000-7000-8000-000000000003",
-              "model_name": "@std/article",
-              "can": {
-                "edit": true,
-                "delete": true,
-                "share": true,
-                "if_elevated": {
-                  "edit": true,
-                  "delete": true,
-                  "share": true
-                }
-              },
-              "via": "owner",
-              "id": 9,
-              "uuid": "00000000-0000-7000-8000-000000000007",
-              "model_id": 5,
-              "owner_id": 1,
-              "unit_id": null,
-              "sort_date": null,
-              "brief": {
-                "date": "2026-01-20",
-                "tags": [
-                  "community",
-                  "partnerships",
-                  "sustainable"
-                ],
-                "image": "/static/asset/dist/6a334a353f091a13c93f6752633373c9960f9f7200c88b02f7672ff447a0922c/base.webp",
-                "title": "La réussite d’une conservation portée par les communautés",
-                "excerpt": "Des communautés locales à l’avant-garde de la protection du panda, grâce à des partenariats durables."
-              },
-              "disabled": false,
-              "created_by": 1,
-              "created_at": "2026-01-01T00:00:00.000000Z",
-              "updated_at": "2026-01-01T00:00:00.000000Z"
-            },
-            {
-              "model_uuid": "00000000-0000-7000-8000-000000000003",
-              "model_name": "@std/article",
-              "can": {
-                "edit": true,
-                "delete": true,
-                "share": true,
-                "if_elevated": {
-                  "edit": true,
-                  "delete": true,
-                  "share": true
-                }
-              },
-              "via": "owner",
-              "id": 10,
-              "uuid": "00000000-0000-7000-8000-000000000008",
-              "model_id": 5,
-              "owner_id": 1,
-              "unit_id": null,
-              "sort_date": null,
-              "brief": {
-                "date": "2026-03-15",
-                "tags": [
-                  "habitat",
-                  "sichuan",
-                  "conservation"
-                ],
-                "image": "/static/asset/dist/88cc7ffb9fe4e4301a9955e6f08b94996920a42603ae32c9cbde8583e49de0be/base.webp",
-                "title": "Protéger l’habitat du panda au Sichuan",
-                "excerpt": "De nouveaux corridors relient des forêts de bambous fragmentées à travers les massifs montagneux."
-              },
-              "disabled": false,
-              "created_by": 1,
+              "created_by": 6,
               "created_at": "2026-01-01T00:00:00.000000Z",
               "updated_at": "2026-01-01T00:00:00.000000Z"
             }
           ],
-          "matched": 6
+          "matched": 3
         }
       }
     },

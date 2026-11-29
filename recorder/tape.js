@@ -6,7 +6,8 @@
  *
  * - **Stand-ins for what changes between recordings**, so that recording again shows only what
  *   the engine changed: each uuid, each instant (kept in order), each row id, wherever it is,
- *   a request's path among them, each page's cursor, and the engine's own origin.
+ *   a request's path among them, each page's cursor, and the engine's own origin. A row id's
+ *   stand-in is its kind's: an account and an entry with the same id get two.
  * - **No secret.** No request header is kept, a cookie only by its name, and a password, a code
  *   or a token by a placeholder.
  */
@@ -22,8 +23,6 @@ const ROW_ID = /^(?:id|after|.+_id|.+_by)$/
 const isRowId = (key, value) => key != null && ROW_ID.test(key) && Number.isInteger(value) && value >= 0
 /** A key whose value is a page's cursor: opaque, and made from what changes between recordings. */
 const CURSOR = /^(?:next_cursor|cursor)$/
-/** A row id as a segment of a request's path: `/notifications/1796/read`. */
-const PATH_ROW_ID = /(?<=\/)(\d+)(?=\/|$)/g
 /** A row id the engine names in prose, after the noun it identifies: `entity 1796`, `section 55`. */
 const ROW_ID_IN_PROSE = /\b(entity|section|item|model|unit|account|owner|team) (\d+)(?![\w-])/g
 
@@ -51,34 +50,72 @@ function keptHeaders(headers) {
   return out
 }
 
-/** Every string and every row id in `value`, in the order a reader meets them. */
-function visit(value, onString, onRowId, key = null, onCursor = () => {}) {
-  if (typeof value === 'string') {
-    if (key !== null && CURSOR.test(key)) return onCursor(value)
-    if (key === 'path') for (const [, n] of value.matchAll(PATH_ROW_ID)) onRowId(Number(n))
-    return onString(value)
+/** Account ids, under whatever key: an owner, a granter, an actor, a recipient. */
+const ACCOUNT_KEY = /^(?:owner_id|account_id|actor_account_id|recipient_account_id|.+_by)$/
+
+/**
+ * The kind of row an id names, so that two kinds of row whose ids are the same number get their own
+ * stand-ins: by its key (`owner_id`, `item_id`), and a bare `id` by what holds it.
+ */
+function familyOf(key, holder) {
+  if (ACCOUNT_KEY.test(key)) return 'account'
+  if (key === 'after' || key === 'item_id' || key === 'parent_item_id') return 'item'
+  if (key === 'section_id' || key === 'parent_section_id') return 'section'
+  if (key === 'referent_id') return holder?.referent_kind ?? 'referent'
+  if (key !== 'id') return key.replace(/_id$/, '')
+  if (holder) {
+    if ('section_id' in holder && 'data' in holder) return 'item'
+    if ('recipient_account_id' in holder) return 'notification'
+    if ('is_brief' in holder || 'parent_section_id' in holder) return 'section'
+    if ('depth' in holder && 'handle' in holder) return 'unit'
+    if ('brief' in holder || 'model_name' in holder) return 'entity'
+    if ('version' in holder && 'name' in holder) return 'model'
   }
-  if (typeof value === 'number') {
-    if (isRowId(key, value)) onRowId(value)
-    return
-  }
-  if (Array.isArray(value)) return value.forEach((v) => visit(v, onString, onRowId, key, onCursor))
-  if (isMap(value)) for (const [k, v] of Object.entries(value)) visit(v, onString, onRowId, k, onCursor)
+  return 'row'
 }
 
-function rewrite(value, onString, onRowId, key = null, onCursor = (v) => v) {
+/** The kind of row a path's id names, by the segment before it: `/notifications/7/read`, `/grants/{entry}/7`. */
+function pathFamilyOf(segments, at) {
+  const before = segments[at - 1]
+  if (before === 'notifications') return 'notification'
+  if (before === 'teams') return 'team'
+  if (segments[at - 2] === 'grants') return 'account'
+  return 'row'
+}
+
+/** The kind of row a noun in prose names: `entity 1796`. */
+const proseFamilyOf = (noun) => (noun === 'owner' ? 'account' : noun)
+
+/** A path with each row id among its segments replaced by `swap(id, family)`. */
+function pathIds(path, swap) {
+  const segments = path.split('/')
+  return segments.map((segment, at) => (/^\d+$/.test(segment) && at > 0 ? swap(Number(segment), pathFamilyOf(segments, at)) : segment))
+}
+
+/** Every string, row id and cursor in `value`, in the order a reader meets them. */
+function visit(value, on, key = null, holder = null) {
   if (typeof value === 'string') {
-    if (key !== null && CURSOR.test(key)) return onCursor(value)
-    const out = onString(value)
-    return key === 'path' ? out.replace(PATH_ROW_ID, (n) => String(onRowId(Number(n)))) : out
+    if (key !== null && CURSOR.test(key)) return on.cursor(value)
+    if (key === 'path') pathIds(value, (n, family) => on.rowId(n, family))
+    return on.string(value)
   }
   if (typeof value === 'number') {
-    return isRowId(key, value) ? onRowId(value) : value
+    if (isRowId(key, value)) on.rowId(value, familyOf(key, holder))
+    return
   }
-  if (Array.isArray(value)) return value.map((v) => rewrite(v, onString, onRowId, key, onCursor))
-  if (isMap(value)) {
-    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, rewrite(v, onString, onRowId, k, onCursor)]))
+  if (Array.isArray(value)) return value.forEach((v) => visit(v, on, key, holder))
+  if (isMap(value)) for (const [k, v] of Object.entries(value)) visit(v, on, k, value)
+}
+
+function rewrite(value, on, key = null, holder = null) {
+  if (typeof value === 'string') {
+    if (key !== null && CURSOR.test(key)) return on.cursor(value)
+    const out = on.string(value)
+    return key === 'path' ? pathIds(out, (n, family) => String(on.rowId(n, family))).join('/') : out
   }
+  if (typeof value === 'number') return isRowId(key, value) ? on.rowId(value, familyOf(key, holder)) : value
+  if (Array.isArray(value)) return value.map((v) => rewrite(v, on, key, holder))
+  if (isMap(value)) return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, rewrite(v, on, k, value)]))
   return value
 }
 
@@ -89,14 +126,18 @@ function uuidStandIn(n) {
   return `00000000-0000-7000-8000-${pad(n.toString(16), 12)}`
 }
 
-/** The stand-in for an instant, `rank` seconds after the start of 2026, in the original's shape. */
+/**
+ * The stand-in for an instant, `rank` seconds after the start of 2026, in the original's shape: its
+ * zone as written, and a fraction of six digits where it has one, since an engine trims a
+ * fraction's trailing zeros and its width says nothing.
+ */
 function instantStandIn(original, rank) {
   const at = new Date(Date.UTC(2026, 0, 1) + rank * 1000)
   const date = `${at.getUTCFullYear()}-${pad(at.getUTCMonth() + 1, 2)}-${pad(at.getUTCDate(), 2)}`
   const time = `${pad(at.getUTCHours(), 2)}:${pad(at.getUTCMinutes(), 2)}:${pad(at.getUTCSeconds(), 2)}`
   const fraction = original.match(/\.(\d+)/)?.[1]
   const zone = original.match(/(Z|[+-]\d{2}:\d{2})$/)[1]
-  return `${date}T${time}${fraction ? `.${'0'.repeat(fraction.length)}` : ''}${zone}`
+  return `${date}T${time}${fraction ? '.000000' : ''}${zone}`
 }
 
 /**
@@ -124,42 +165,40 @@ export function tapeOf(steps, { origin }) {
   const instants = new Map()
   const rowIds = new Map()
   const cursors = new Map()
-  const onCursor = (c) => {
-    if (!cursors.has(c)) cursors.set(c, `cursor-${cursors.size + 1}`)
-  }
+  const idKey = (n, family) => `${family}:${n}`
   const withOrigin = (s) => (origin ? s.split(origin).join('{origin}') : s)
-  visit(
-    cleaned,
-    (s) => {
+  const note = (n, family) => {
+    if (!rowIds.has(idKey(n, family))) rowIds.set(idKey(n, family), rowIds.size + 1)
+  }
+  visit(cleaned, {
+    string: (s) => {
       for (const u of withOrigin(s).match(UUID) || []) {
         const lower = u.toLowerCase()
         if (!uuids.has(lower)) uuids.set(lower, uuidStandIn(uuids.size + 1))
       }
       for (const i of s.match(INSTANT) || []) instants.set(i, null)
-      for (const [, , n] of s.matchAll(ROW_ID_IN_PROSE)) {
-        if (!rowIds.has(Number(n))) rowIds.set(Number(n), rowIds.size + 1)
-      }
+      for (const [, noun, n] of s.matchAll(ROW_ID_IN_PROSE)) note(Number(n), proseFamilyOf(noun))
     },
-    (n) => {
-      if (!rowIds.has(n)) rowIds.set(n, rowIds.size + 1)
+    rowId: note,
+    cursor: (c) => {
+      if (!cursors.has(c)) cursors.set(c, `cursor-${cursors.size + 1}`)
     },
-    null,
-    onCursor,
-  )
+  })
   // Instants keep their order: the earliest gets the first stand-in.
   ;[...instants.keys()]
     .sort((a, b) => Date.parse(a) - Date.parse(b) || (a < b ? -1 : a > b ? 1 : 0))
     .forEach((original, rank) => instants.set(original, instantStandIn(original, rank)))
 
-  return rewrite(
-    cleaned,
-    (s) =>
+  return rewrite(cleaned, {
+    string: (s) =>
       withOrigin(s)
         .replace(UUID, (u) => uuids.get(u.toLowerCase()))
         .replace(INSTANT, (i) => instants.get(i))
-        .replace(ROW_ID_IN_PROSE, (all, noun, n) => (rowIds.has(Number(n)) ? `${noun} ${rowIds.get(Number(n))}` : all)),
-    (n) => rowIds.get(n),
-    null,
-    (c) => cursors.get(c),
-  )
+        .replace(ROW_ID_IN_PROSE, (all, noun, n) => {
+          const key = idKey(Number(n), proseFamilyOf(noun))
+          return rowIds.has(key) ? `${noun} ${rowIds.get(key)}` : all
+        }),
+    rowId: (n, family) => rowIds.get(idKey(n, family)),
+    cursor: (c) => cursors.get(c),
+  })
 }

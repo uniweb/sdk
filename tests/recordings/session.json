@@ -63,14 +63,7 @@
           "cache-control": "no-store"
         },
         "body": {
-          "providers": [
-            {
-              "id": "google"
-            },
-            {
-              "id": "microsoft"
-            }
-          ],
+          "providers": [],
           "signup": "open",
           "email": true,
           "email_sign_in": true,
@@ -140,14 +133,7 @@
           "cache-control": "no-store"
         },
         "body": {
-          "providers": [
-            {
-              "id": "google"
-            },
-            {
-              "id": "microsoft"
-            }
-          ],
+          "providers": [],
           "signup": "open",
           "email": true,
           "email_sign_in": true,

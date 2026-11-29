@@ -55,7 +55,7 @@ describe('listing entries', () => {
     const all = await listEntities({ schema: ARTICLE, all: true })
     expect(all.hasMore).toBe(false)
     expect(all.matched).toBe(all.entities.length)
-    expect(all.entities.length).toBeGreaterThan(3)
+    expect(all.entities.map((row) => row.brief.title)).toEqual(expect.arrayContaining(['Third loaf', 'Second rise', 'First light']))
   })
 
   it("lists the viewer's own, and in the page's languages", async () => {
