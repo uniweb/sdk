@@ -1186,7 +1186,7 @@
       }
     },
     {
-      "label": "two items of a single section in one create",
+      "label": "two items in one create, where a max_items rule takes one",
       "request": {
         "method": "POST",
         "path": "/entities",
@@ -1229,7 +1229,7 @@
       }
     },
     {
-      "label": "an item of a single section, added",
+      "label": "an item where a max_items rule takes one, added",
       "request": {
         "method": "POST",
         "path": "/entities/00000000-0000-7000-8000-000000000003/items",
@@ -1274,7 +1274,7 @@
       }
     },
     {
-      "label": "a second item of that single section",
+      "label": "a second item, where a max_items rule takes one",
       "request": {
         "method": "POST",
         "path": "/entities/00000000-0000-7000-8000-000000000003/items",

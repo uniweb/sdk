@@ -1125,6 +1125,50 @@
       }
     },
     {
+      "label": "a second item of a single section",
+      "request": {
+        "method": "POST",
+        "path": "/entities/00000000-0000-7000-8000-000000000002/items",
+        "query": {
+          "model": "@std/article"
+        },
+        "body": {
+          "kind": "create",
+          "section_id": 5,
+          "data": {
+            "content": {
+              "en": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "A second body."
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 409,
+          "title": "Schema Rule Violation",
+          "detail": "section 5 (kind=single) already has an item for entity 6 (design §5.3 cardinality)"
+        }
+      }
+    },
+    {
       "label": "the delete",
       "request": {
         "method": "DELETE",

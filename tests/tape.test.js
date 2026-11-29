@@ -98,3 +98,23 @@ describe('a tape', () => {
     expect(s.response.headers.location).toBe('{origin}/admin')
   })
 })
+
+describe('a row id the engine names in prose', () => {
+  it('takes the stand-in its value has, and leaves a uuid after the same noun whole', () => {
+    const entity = '01929453-7c3e-7a10-9b2d-1a2b3c4d5e6f'
+    const tape = tapeOf(
+      [
+        step({ method: 'POST', path: '/entities' }, { status: 201, body: { id: 1796, uuid: entity } }),
+        step(
+          { method: 'POST', path: '/entities/x/items' },
+          { status: 409, body: { detail: 'section 55 (kind=single) already has an item for entity 1796 (max_items=1)' } },
+        ),
+        step({ method: 'GET', path: '/entities/x' }, { status: 404, body: { detail: `entity ${entity} not found` } }),
+      ],
+      { origin: ORIGIN },
+    )
+    expect(tape[0].response.body.id).toBe(1)
+    expect(tape[1].response.body.detail).toBe('section 2 (kind=single) already has an item for entity 1 (max_items=1)')
+    expect(tape[2].response.body.detail).toBe('entity 00000000-0000-7000-8000-000000000001 not found')
+  })
+})

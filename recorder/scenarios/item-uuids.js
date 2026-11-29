@@ -1,8 +1,9 @@
 /**
  * Items named by uuid on a create, and what a write is refused for: the parent named both ways,
  * before its item, in another entry; one uuid twice, one that is no UUID, one an item has; a
- * second item of a single section; and a part that breaks a rule. On `@std/conversation`, whose
- * messages hold parts, whose `setup` takes one item, and whose parts carry `required_when` rules.
+ * second item where a rule takes one; and a part that breaks a rule. On `@std/conversation`, whose
+ * messages hold parts, whose `setup` a `max_items` rule holds to one item, and whose parts carry
+ * `required_when` rules.
  */
 const MODEL = '@std/conversation'
 const AT = '2026-11-29T12:00:00Z'
@@ -48,16 +49,16 @@ export default {
     await create('a parent in another entry', [part(0, { parent_item_uuid: m1 })])
 
     const setup = { model: 'a-model', instructions_version: 1 }
-    await create('two items of a single section in one create', [
+    await create('two items in one create, where a max_items rule takes one', [
       { section: 'setup', data: setup },
       { section: 'setup', data: setup },
     ])
     const items = `/entities/${entry}/items`
-    await t.call('an item of a single section, added', 'POST', items, {
+    await t.call('an item where a max_items rule takes one, added', 'POST', items, {
       query: { model: MODEL },
       body: { kind: 'create', section_id: sectionId('setup'), data: setup },
     })
-    await t.call('a second item of that single section', 'POST', items, {
+    await t.call('a second item, where a max_items rule takes one', 'POST', items, {
       query: { model: MODEL },
       body: { kind: 'create', section_id: sectionId('setup'), data: setup },
     })

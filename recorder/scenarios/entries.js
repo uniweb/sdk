@@ -61,6 +61,10 @@ export default {
       })
       await t.call('the same write, now stale', 'POST', `/entities/${uuid}/items`, { query: { model: MODEL }, body: write })
     }
+    await t.call('a second item of a single section', 'POST', `/entities/${uuid}/items`, {
+      query: { model: MODEL },
+      body: { kind: 'create', section_id: sectionId('body'), data: { content: { en: doc('A second body.') } } },
+    })
 
     await t.call('the delete', 'DELETE', `/entities/${uuid}`)
     await t.call('a read after the delete', 'GET', `/entities/${uuid}`, { query: { model: MODEL } })

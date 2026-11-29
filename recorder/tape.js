@@ -17,6 +17,8 @@ const INSTANT = /\b\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\
 /** A key whose integer value is one of the engine's own row ids: `id`, `…_id` or `…_by`. */
 const ROW_ID = /^(?:id|.+_id|.+_by)$/
 const isRowId = (key, value) => key != null && ROW_ID.test(key) && Number.isInteger(value) && value >= 0
+/** A row id the engine names in prose, after the noun it identifies: `entity 1796`, `section 55`. */
+const ROW_ID_IN_PROSE = /\b(entity|section|item|model|unit|account|owner|team) (\d+)(?![\w-])/g
 
 /** What a request to a sign-in route may carry that no tape keeps. */
 const REQUEST_SECRETS = new Set(['password', 'new_password', 'current_password', 'code', 'token'])
@@ -114,6 +116,9 @@ export function tapeOf(steps, { origin }) {
         if (!uuids.has(lower)) uuids.set(lower, uuidStandIn(uuids.size + 1))
       }
       for (const i of s.match(INSTANT) || []) instants.set(i, null)
+      for (const [, , n] of s.matchAll(ROW_ID_IN_PROSE)) {
+        if (!rowIds.has(Number(n))) rowIds.set(Number(n), rowIds.size + 1)
+      }
     },
     (n) => {
       if (!rowIds.has(n)) rowIds.set(n, rowIds.size + 1)
@@ -129,7 +134,8 @@ export function tapeOf(steps, { origin }) {
     (s) =>
       withOrigin(s)
         .replace(UUID, (u) => uuids.get(u.toLowerCase()))
-        .replace(INSTANT, (i) => instants.get(i)),
+        .replace(INSTANT, (i) => instants.get(i))
+        .replace(ROW_ID_IN_PROSE, (all, noun, n) => (rowIds.has(Number(n)) ? `${noun} ${rowIds.get(Number(n))}` : all)),
     (n) => rowIds.get(n),
   )
 }
