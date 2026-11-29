@@ -28,13 +28,15 @@ describe.each([
   ['photo.heic', 'image/heic'],
   ['photo.avif', 'image/avif'],
 ])('%s', (name, type) => {
-  it('⭐ loses its camera data, every size kept and only zeros written', async () => {
+  it('⭐ loses its camera data and its XMP, every size kept and only zeros written', async () => {
     const before = read(name)
     expect(latin1(before)).toContain('TestCam')
+    expect(latin1(before)).toContain('<x:xmpmeta') // ImageIO writes an XMP item beside the EXIF one
     const after = await bytesOf(await zeroHeifFile(new File([before], name, { type })))
     expect(after.length).toBe(before.length)
     expect(latin1(after)).not.toContain('TestCam')
     expect(latin1(after)).not.toContain('Test Lens')
+    expect(latin1(after)).not.toContain('xmpmeta')
     for (let i = 0; i < before.length; i++) if (after[i] !== before[i]) expect(after[i]).toBe(0)
   })
 
@@ -67,8 +69,9 @@ const str = (s) => Buffer.from(s, 'latin1')
 describe("an item placed in `meta`'s own `idat` (construction method 1)", () => {
   // Built by hand, since neither fixture uses it: an `Exif` item (id 1) and an XMP item (id 2, `mime`
   // `application/rdf+xml`) whose bytes sit in `idat`, and a picture item (id 3) that is neither, whose
-  // byte must stay.
-  const infe = (id, type, extra = []) => box('infe', [2, 0, 0, 0], u16(id), u16(0), str(type), extra)
+  // byte must stay. An `infe` holds the item's name, empty here as writers leave it, and a `mime`
+  // item's content type after it.
+  const infe = (id, type, extra = []) => box('infe', [2, 0, 0, 0], u16(id), u16(0), str(type), [0], extra)
   const meta = box(
     'meta',
     [0, 0, 0, 0],

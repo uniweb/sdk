@@ -51,14 +51,20 @@ export function isAnimatedPng(buf) {
 }
 
 /**
- * The orientation a PNG's `eXIf` states.
+ * The orientation a PNG's `eXIf` states ahead of its image data. A decoder reads the orientation
+ * before it decodes the picture, so an `eXIf` after the image data turns nothing (libvips, for one,
+ * ignores it), and its orientation is not kept: keeping it would turn a picture that was drawn
+ * upright.
  *
  * @param {Uint8Array} buf
- * @returns {number} 1–8; 1 when it states none
+ * @returns {number} 1–8; 1 when it states none ahead of its image data
  */
 export function pngOrientation(buf) {
-  const exif = (chunks(buf) ?? []).find((c) => c.type === 'eXIf')
-  return exif ? orientationIn(tiffOf(buf.subarray(exif.data, exif.end - 4))) : 1
+  for (const c of chunks(buf) ?? []) {
+    if (c.type === 'IDAT') return 1
+    if (c.type === 'eXIf') return orientationIn(tiffOf(buf.subarray(c.data, c.end - 4)))
+  }
+  return 1
 }
 
 // CRC-32 (IEEE), as a PNG chunk carries it.

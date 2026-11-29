@@ -21,10 +21,11 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { crc32 } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
-import { orientationIn, tiffOf } from '../src/media/exif.js'
+import { orientationIn, orientationOnly, tiffOf } from '../src/media/exif.js'
 import { gifFrameCount, stripGif } from '../src/media/gif.js'
 import { jpegOrientation, stripJpeg } from '../src/media/jpeg.js'
 import { isAnimatedPng, pngOrientation, stripPng } from '../src/media/png.js'
+import { orientationOf, withoutPrivateData } from '../src/media/private-data.js'
 import { stripWebp, webpInfo } from '../src/media/webp.js'
 
 const DIR = join(dirname(fileURLToPath(import.meta.url)), 'fixtures', 'media')
@@ -85,6 +86,34 @@ function webpChunks(b) {
   return out
 }
 
+/** A WebP made of these chunks, in order. */
+function webpOf(chunks) {
+  const body = Buffer.concat(
+    chunks.map(({ fourcc, data }) => {
+      const head = Buffer.alloc(8)
+      head.write(fourcc, 0, 'latin1')
+      head.writeUInt32LE(data.length, 4)
+      return Buffer.concat([head, Buffer.from(data), Buffer.alloc(data.length & 1)])
+    }),
+  )
+  const riff = Buffer.alloc(12)
+  riff.write('RIFF', 0, 'latin1')
+  riff.writeUInt32LE(body.length + 4, 4)
+  riff.write('WEBP', 8, 'latin1')
+  return new Uint8Array(Buffer.concat([riff, body]))
+}
+
+/** A PNG with one more chunk, put before IEND, its CRC computed. */
+function withChunkAtEnd(png, type, data) {
+  const iend = png.length - 12
+  const length = Buffer.alloc(4)
+  length.writeUInt32BE(data.length)
+  const body = Buffer.concat([Buffer.from(type, 'latin1'), Buffer.from(data)])
+  const crc = Buffer.alloc(4)
+  crc.writeUInt32BE(crc32(body) >>> 0)
+  return new Uint8Array(Buffer.concat([png.subarray(0, iend), length, body, crc, png.subarray(iend)]))
+}
+
 describe('JPEG', () => {
   const original = read('photo.jpg')
 
@@ -140,6 +169,16 @@ describe('PNG', () => {
     expect(pngOrientation(out)).toBe(6)
   })
 
+  it('⭐ takes no turn from an eXIf after the image data, which no decoder applies, and drops it', () => {
+    const late = withChunkAtEnd(stripPng(original), 'eXIf', orientationOnly(6))
+    expect(orientationOf(late, 'png')).toBe(1)
+    expect(pngChunks(withoutPrivateData(late, 'png')).map((c) => c.type)).not.toContain('eXIf')
+    // CONTROL — the same eXIf ahead of the image data turns the picture, and stays.
+    const early = stripPng(original, { orientation: 6 })
+    expect(orientationOf(early, 'png')).toBe(6)
+    expect(pngChunks(withoutPrivateData(early, 'png')).map((c) => c.type)).toContain('eXIf')
+  })
+
   it('tells an animated PNG apart, and keeps its frames', () => {
     expect(isAnimatedPng(read('anim.png'))).toBe(true)
     expect(isAnimatedPng(original)).toBe(false)
@@ -179,6 +218,18 @@ describe('WebP', () => {
     expect(webpInfo(out).orientation).toBe(6)
     expect(webpChunks(out)[0].data[0] & 0x08).toBe(0x08)
     expect(carriesPrivate(out)).toEqual([])
+  })
+
+  it("⭐ keeps the orientation in the form the file's EXIF had: writers differ on a leading Exif\\0\\0", () => {
+    const chunks = webpChunks(original)
+    const raw = tiffOf(chunks.find((c) => c.fourcc === 'EXIF').data)
+    const prefixed = Uint8Array.from([...Buffer.from('Exif\0\0', 'latin1'), ...raw])
+    for (const [form, data] of [['raw', raw], ['prefixed', prefixed]]) {
+      const file = webpOf(chunks.map((c) => (c.fourcc === 'EXIF' ? { fourcc: 'EXIF', data } : c)))
+      const kept = webpChunks(withoutPrivateData(file, 'webp')).find((c) => c.fourcc === 'EXIF').data
+      expect(latin1(kept).startsWith('Exif\0\0'), form).toBe(form === 'prefixed')
+      expect(orientationIn(tiffOf(kept)), form).toBe(6)
+    }
   })
 })
 

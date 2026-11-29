@@ -8,8 +8,8 @@
  *
  * @module @uniweb/sdk/media/webp
  */
-import { ascii, concat, latin1, u32le } from './bytes.js'
-import { orientationIn, orientationOnly, tiffOf } from './exif.js'
+import { ascii, concat, holds, latin1, u32le } from './bytes.js'
+import { EXIF_ID, orientationIn, orientationOnly, tiffOf } from './exif.js'
 
 const KEPT = new Set(['VP8X', 'ICCP', 'ANIM', 'ANMF', 'ALPH', 'VP8 ', 'VP8L'])
 const ICC_FLAG = 0x20
@@ -68,8 +68,10 @@ function riffChunk(fourcc, data) {
  * @param {Uint8Array} buf
  * @param {{ orientation?: number, profile?: boolean }} [options] - an orientation other than 1 is
  *   written back as an `EXIF` chunk that states only it (only the extended form carries EXIF, and a
- *   WebP with an orientation to keep has that form). `profile: false` drops the colour profile too,
- *   for a WebP a canvas made in sRGB, never for a kept upload.
+ *   WebP with an orientation to keep has that form), with the `Exif\0\0` the file's own EXIF began
+ *   with, if it did: writers differ on it, so the form is kept for whatever turned the picture by it.
+ *   `profile: false` drops the colour profile too, for a WebP a canvas made in sRGB, never for a kept
+ *   upload.
  * @returns {Uint8Array|null} null when the bytes don't parse
  */
 export function stripWebp(buf, { orientation = 1, profile = true } = {}) {
@@ -77,6 +79,8 @@ export function stripWebp(buf, { orientation = 1, profile = true } = {}) {
   if (!list) return null
   const extended = list.some((c) => c.fourcc === 'VP8X')
   const addExif = orientation !== 1 && extended
+  const exif = list.find((c) => c.fourcc === 'EXIF')
+  const prefixed = Boolean(exif) && holds(buf, exif.data, 'Exif\0\0')
   const dropped = EXIF_FLAG | XMP_FLAG | (profile ? 0 : ICC_FLAG)
   const parts = []
   for (const c of list) {
@@ -90,7 +94,7 @@ export function stripWebp(buf, { orientation = 1, profile = true } = {}) {
     parts.push(buf.subarray(c.start, c.end))
   }
   // Metadata chunks follow the image data.
-  if (addExif) parts.push(riffChunk('EXIF', orientationOnly(orientation)))
+  if (addExif) parts.push(riffChunk('EXIF', prefixed ? concat([EXIF_ID, orientationOnly(orientation)]) : orientationOnly(orientation)))
   const body = concat(parts)
   const out = new Uint8Array(12 + body.length)
   out.set(ascii('RIFF'), 0)

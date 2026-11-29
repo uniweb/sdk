@@ -44,9 +44,12 @@ function privateItems(buf, iinf) {
     p += 4
     if (type === 'Exif') ids.add(id)
     if (type === 'mime') {
-      let end = p
+      // The item's name comes first, then its content type, each ending in a zero.
+      let name = p
+      while (name < infe.end && buf[name] !== 0) name++
+      let end = name + 1
       while (end < infe.end && buf[end] !== 0) end++
-      if (latin1(buf, p, end - p) === 'application/rdf+xml') ids.add(id)
+      if (/xmp|rdf\+xml/i.test(latin1(buf, name + 1, end - name - 1))) ids.add(id)
     }
   }
   return ids
