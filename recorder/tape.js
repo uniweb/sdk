@@ -6,13 +6,16 @@
  *
  * - **Stand-ins for what changes between recordings**, so that recording again shows only what
  *   the engine changed: each uuid, each instant (kept in order), each row id, wherever it is,
- *   a request's path among them, each page's cursor, and the engine's own origin. A row id's
- *   stand-in is its kind's: an account and an entry with the same id get two.
+ *   a request's path among them, each page's cursor, an address a scenario made for one
+ *   recording, and the engine's own origin. A row id's stand-in is its kind's: an account and an
+ *   entry with the same id get two.
  * - **No secret.** No request header is kept, a cookie only by its name, and a password, a code
  *   or a token by a placeholder.
  */
 
 const UUID = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi
+/** An address a scenario made for one recording (`address`), and the names an engine makes from it. */
+const MADE_ADDRESS = /\bsdk-([a-z]+)-[0-9a-f]{8}(@example\.com)?\b/g
 const INSTANT = /\b\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})/g
 
 /**
@@ -192,6 +195,7 @@ export function tapeOf(steps, { origin }) {
   return rewrite(cleaned, {
     string: (s) =>
       withOrigin(s)
+        .replace(MADE_ADDRESS, (all, tag, domain) => `${tag}${domain ?? ''}`)
         .replace(UUID, (u) => uuids.get(u.toLowerCase()))
         .replace(INSTANT, (i) => instants.get(i))
         .replace(ROW_ID_IN_PROSE, (all, noun, n) => {

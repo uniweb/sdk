@@ -1,0 +1,663 @@
+{
+  "scenario": "members",
+  "about": "A visitor signs up with a password, confirms the address and signs in; by an emailed code and by its link; and resets the password",
+  "engine": "a site's engine, local",
+  "recorded": "2026-11-29",
+  "notes": [
+    "The link that confirms an address: the site's / with ?verify=<token>",
+    "The link beside a sign-in code: the site's / with ?signin=<token>",
+    "The link that resets a password: the site's / with ?reset=<token>"
+  ],
+  "steps": [
+    {
+      "label": "the sign-in options",
+      "request": {
+        "method": "GET",
+        "path": "/auth/providers",
+        "as": "anonymous"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "providers": [],
+          "signup": "open",
+          "email": true,
+          "email_sign_in": true,
+          "password": {
+            "min_length": 8
+          },
+          "email_code": {
+            "length": 8,
+            "lifetime_minutes": 10
+          }
+        }
+      }
+    },
+    {
+      "label": "a sign-up with a password too short",
+      "request": {
+        "method": "POST",
+        "path": "/auth/register",
+        "body": {
+          "email": "member@example.com",
+          "password": "<redacted>"
+        },
+        "as": "visitor"
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 400,
+          "title": "Bad Request",
+          "detail": "the password must be at least 8 characters",
+          "reason": "password_too_short",
+          "min_length": 8
+        }
+      }
+    },
+    {
+      "label": "a sign-up",
+      "request": {
+        "method": "POST",
+        "path": "/auth/register",
+        "body": {
+          "email": "member@example.com",
+          "password": "<redacted>"
+        },
+        "as": "visitor"
+      },
+      "response": {
+        "status": 202,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": "verification_required",
+          "email": "member@example.com"
+        }
+      }
+    },
+    {
+      "label": "a sign-in before the address is confirmed",
+      "request": {
+        "method": "POST",
+        "path": "/auth/login",
+        "body": {
+          "username": "member@example.com",
+          "password": "<redacted>"
+        },
+        "as": "visitor"
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 403,
+          "title": "Email Not Verified",
+          "detail": "verify your email address before signing in",
+          "reason": "email_not_verified"
+        }
+      }
+    },
+    {
+      "label": "the confirmation mailed again",
+      "request": {
+        "method": "POST",
+        "path": "/auth/verify/request",
+        "body": {
+          "username": "member@example.com",
+          "password": "<redacted>"
+        },
+        "as": "visitor"
+      },
+      "response": {
+        "status": 202,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": "verification_requested"
+        }
+      }
+    },
+    {
+      "label": "the address confirmed",
+      "request": {
+        "method": "GET",
+        "path": "/auth/verify",
+        "query": {
+          "token": "<redacted>"
+        },
+        "as": "visitor"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "verified": true
+        }
+      }
+    },
+    {
+      "label": "the same link again",
+      "request": {
+        "method": "GET",
+        "path": "/auth/verify",
+        "query": {
+          "token": "<redacted>"
+        },
+        "as": "visitor"
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 400,
+          "title": "Validation",
+          "detail": "invalid or expired verification token"
+        }
+      }
+    },
+    {
+      "label": "a sign-in with a wrong password",
+      "request": {
+        "method": "POST",
+        "path": "/auth/login",
+        "body": {
+          "username": "member@example.com",
+          "password": "<redacted>"
+        },
+        "as": "visitor"
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 401,
+          "title": "Unauthorized"
+        }
+      }
+    },
+    {
+      "label": "a sign-in",
+      "request": {
+        "method": "POST",
+        "path": "/auth/login",
+        "body": {
+          "username": "member@example.com",
+          "password": "<redacted>"
+        },
+        "as": "visitor"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store",
+          "set-cookie": [
+            "uw_session"
+          ]
+        },
+        "body": {
+          "expires_at": "2026-01-01T00:00:02.000000Z",
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "username": "00000000-0000-7000-8000-000000000002",
+            "handle": "member"
+          }
+        }
+      }
+    },
+    {
+      "label": "the viewer",
+      "request": {
+        "method": "GET",
+        "path": "/auth/me",
+        "as": "visitor"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "username": "00000000-0000-7000-8000-000000000002",
+            "handle": "member",
+            "email": "member@example.com"
+          },
+          "roles": [],
+          "workspace": {
+            "unit_uuid": "00000000-0000-7000-8000-000000000003",
+            "handle": "home"
+          },
+          "capabilities": {
+            "admin_app": false
+          },
+          "elevation": {
+            "available": false,
+            "has_password": true,
+            "email_code": true
+          }
+        }
+      }
+    },
+    {
+      "label": "signed out",
+      "request": {
+        "method": "POST",
+        "path": "/auth/logout",
+        "as": "visitor"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "cache-control": "no-store",
+          "set-cookie": [
+            "uw_session"
+          ]
+        }
+      }
+    },
+    {
+      "label": "a code to sign in, asked",
+      "request": {
+        "method": "POST",
+        "path": "/auth/email-code/request",
+        "body": {
+          "email": "member@example.com"
+        },
+        "as": "visitor"
+      },
+      "response": {
+        "status": 202,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "challenge_token": "<redacted>",
+          "expires_at": "2026-01-01T00:00:00.000000Z",
+          "resend_after_seconds": 60
+        }
+      }
+    },
+    {
+      "label": "a wrong code",
+      "request": {
+        "method": "POST",
+        "path": "/auth/email-code/confirm",
+        "body": {
+          "challenge_token": "<redacted>",
+          "code": "<redacted>"
+        },
+        "as": "visitor"
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 400,
+          "title": "Validation",
+          "detail": "that is not the code we sent; 4 tries left",
+          "reason": "email_code_wrong",
+          "tries_left": 4
+        }
+      }
+    },
+    {
+      "label": "the code",
+      "request": {
+        "method": "POST",
+        "path": "/auth/email-code/confirm",
+        "body": {
+          "challenge_token": "<redacted>",
+          "code": "<redacted>"
+        },
+        "as": "visitor"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store",
+          "set-cookie": [
+            "uw_session"
+          ]
+        },
+        "body": {
+          "expires_at": "2026-01-01T00:00:03.000000Z",
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "username": "00000000-0000-7000-8000-000000000002",
+            "handle": "member"
+          }
+        }
+      }
+    },
+    {
+      "label": "the viewer, signed in by a code",
+      "request": {
+        "method": "GET",
+        "path": "/auth/me",
+        "as": "visitor"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "username": "00000000-0000-7000-8000-000000000002",
+            "handle": "member",
+            "email": "member@example.com"
+          },
+          "roles": [],
+          "workspace": {
+            "unit_uuid": "00000000-0000-7000-8000-000000000003",
+            "handle": "home"
+          },
+          "capabilities": {
+            "admin_app": false
+          },
+          "elevation": {
+            "available": false,
+            "has_password": true,
+            "email_code": true
+          }
+        }
+      }
+    },
+    {
+      "label": "signed out after the code",
+      "request": {
+        "method": "POST",
+        "path": "/auth/logout",
+        "as": "visitor"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "cache-control": "no-store",
+          "set-cookie": [
+            "uw_session"
+          ]
+        }
+      }
+    },
+    {
+      "label": "a code asked again, for its link",
+      "request": {
+        "method": "POST",
+        "path": "/auth/email-code/request",
+        "body": {
+          "email": "member@example.com"
+        },
+        "as": "visitor"
+      },
+      "response": {
+        "status": 202,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "challenge_token": "<redacted>",
+          "expires_at": "2026-01-01T00:00:01.000000Z",
+          "resend_after_seconds": 60
+        }
+      }
+    },
+    {
+      "label": "signed in by the mailed link",
+      "request": {
+        "method": "POST",
+        "path": "/auth/email-link/confirm",
+        "body": {
+          "token": "<redacted>"
+        },
+        "as": "visitor"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store",
+          "set-cookie": [
+            "uw_session"
+          ]
+        },
+        "body": {
+          "expires_at": "2026-01-01T00:00:04.000000Z",
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "username": "00000000-0000-7000-8000-000000000002",
+            "handle": "member"
+          }
+        }
+      }
+    },
+    {
+      "label": "the viewer, signed in by the link",
+      "request": {
+        "method": "GET",
+        "path": "/auth/me",
+        "as": "visitor"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "username": "00000000-0000-7000-8000-000000000002",
+            "handle": "member",
+            "email": "member@example.com"
+          },
+          "roles": [],
+          "workspace": {
+            "unit_uuid": "00000000-0000-7000-8000-000000000003",
+            "handle": "home"
+          },
+          "capabilities": {
+            "admin_app": false
+          },
+          "elevation": {
+            "available": false,
+            "has_password": true,
+            "email_code": true
+          }
+        }
+      }
+    },
+    {
+      "label": "signed out after the link",
+      "request": {
+        "method": "POST",
+        "path": "/auth/logout",
+        "as": "visitor"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "cache-control": "no-store",
+          "set-cookie": [
+            "uw_session"
+          ]
+        }
+      }
+    },
+    {
+      "label": "a reset, asked",
+      "request": {
+        "method": "POST",
+        "path": "/auth/reset/request",
+        "body": {
+          "email": "member@example.com"
+        },
+        "as": "visitor"
+      },
+      "response": {
+        "status": 202,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": "reset_requested"
+        }
+      }
+    },
+    {
+      "label": "a reset to a password too short",
+      "request": {
+        "method": "POST",
+        "path": "/auth/reset/confirm",
+        "body": {
+          "token": "<redacted>",
+          "new_password": "<redacted>"
+        },
+        "as": "visitor"
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 400,
+          "title": "Bad Request",
+          "detail": "the password must be at least 8 characters",
+          "reason": "password_too_short",
+          "min_length": 8
+        }
+      }
+    },
+    {
+      "label": "the reset",
+      "request": {
+        "method": "POST",
+        "path": "/auth/reset/confirm",
+        "body": {
+          "token": "<redacted>",
+          "new_password": "<redacted>"
+        },
+        "as": "visitor"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "reset": true
+        }
+      }
+    },
+    {
+      "label": "a sign-in with the old password",
+      "request": {
+        "method": "POST",
+        "path": "/auth/login",
+        "body": {
+          "username": "member@example.com",
+          "password": "<redacted>"
+        },
+        "as": "visitor"
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 401,
+          "title": "Unauthorized"
+        }
+      }
+    },
+    {
+      "label": "a sign-in with the new one",
+      "request": {
+        "method": "POST",
+        "path": "/auth/login",
+        "body": {
+          "username": "member@example.com",
+          "password": "<redacted>"
+        },
+        "as": "visitor"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store",
+          "set-cookie": [
+            "uw_session"
+          ]
+        },
+        "body": {
+          "expires_at": "2026-01-01T00:00:05.000000Z",
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "username": "00000000-0000-7000-8000-000000000002",
+            "handle": "member"
+          }
+        }
+      }
+    },
+    {
+      "label": "signed out at the end",
+      "request": {
+        "method": "POST",
+        "path": "/auth/logout",
+        "as": "visitor"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "cache-control": "no-store",
+          "set-cookie": [
+            "uw_session"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -94,14 +94,17 @@ export async function signIn(jar, { url, login, code, base, mailbox }) {
 export function scenarioContext({ base, jars, mailbox = null, scope = null, addresses = {} }) {
   const steps = []
   const notes = []
+  /** A visitor the scenario signs up or in itself: a jar of their own, made when first used. */
+  const persona = (name) => (jars[name] ??= cookieJar())
   async function call(label, method, path, { query, body, as = 'member', csrf = true } = {}) {
     const url = new URL(base + path)
     for (const [k, v] of Object.entries(query || {})) url.searchParams.set(k, String(v))
     const headers = { accept: 'application/json' }
     if (body !== undefined) headers['content-type'] = 'application/json'
     if (csrf && UNSAFE.has(method)) headers[CSRF_HEADER] = '1'
-    const jar = as === 'anonymous' ? null : jars[as]
-    if (as !== 'anonymous' && !jar) throw new Error(`no ${as} account to call as`)
+    const accountsGiven = as === 'member' || as === 'second'
+    const jar = as === 'anonymous' ? null : accountsGiven ? jars[as] : persona(as)
+    if (accountsGiven && !jar) throw new Error(`no ${as} account to call as`)
     const init = { method, headers, body: body === undefined ? undefined : JSON.stringify(body), redirect: 'manual' }
     const res = await (jar ? jar.send(url, init) : fetch(url, init))
     const text = await res.text()
@@ -122,5 +125,7 @@ export function scenarioContext({ base, jars, mailbox = null, scope = null, addr
     })
     return { status: res.status, body: parsed }
   }
-  return { call, note: (text) => notes.push(text), uuid: uuidv7, steps, notes, mailbox, scope, addresses }
+  /** An address no account holds yet, new each recording; a tape names it `<tag>@example.com`. */
+  const address = (tag) => `sdk-${tag}-${uuidv7().slice(-8)}@example.com`
+  return { call, note: (text) => notes.push(text), uuid: uuidv7, steps, notes, mailbox, scope, addresses, address }
 }
