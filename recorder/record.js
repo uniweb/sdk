@@ -95,7 +95,9 @@ for (const scenario of chosen) {
       if (accounts[who].code) byCode[who] = jars[who]
     }
     const addresses = Object.fromEntries(people.filter((who) => accounts[who].code).map((who) => [who, accounts[who].code]))
-    const t = scenarioContext({ base, jars, mailbox, scope: values.scope ?? null, addresses })
+    // A sign-in body's fields, for a scenario that confirms who an account is by its password.
+    const logins = Object.fromEntries(people.filter((who) => accounts[who].login).map((who) => [who, accounts[who].login]))
+    const t = scenarioContext({ base, jars, mailbox, scope: values.scope ?? null, addresses, logins })
     await scenario.run(t)
     const tape = {
       scenario: scenario.name,

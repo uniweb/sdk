@@ -91,7 +91,7 @@ export async function signIn(jar, { url, login, code, base, mailbox }) {
  *
  * @param {{ base: string, jars: Record<string, ReturnType<typeof cookieJar>> }} engine
  */
-export function scenarioContext({ base, jars, mailbox = null, scope = null, addresses = {} }) {
+export function scenarioContext({ base, jars, mailbox = null, scope = null, addresses = {}, logins = {} }) {
   const steps = []
   const notes = []
   /** A visitor the scenario signs up or in itself: a jar of their own, made when first used. */
@@ -127,5 +127,5 @@ export function scenarioContext({ base, jars, mailbox = null, scope = null, addr
   }
   /** An address no account holds yet, new each recording; a tape names it `<tag>@example.com`. */
   const address = (tag) => `sdk-${tag}-${uuidv7().slice(-8)}@example.com`
-  return { call, note: (text) => notes.push(text), uuid: uuidv7, steps, notes, mailbox, scope, addresses, address }
+  return { call, note: (text) => notes.push(text), uuid: uuidv7, steps, notes, mailbox, scope, addresses, address, logins }
 }

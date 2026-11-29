@@ -24,3 +24,14 @@ pnpm record --base https://<site>/_api --scope @<org> --mailbox '<url with {to}>
 The second account signs in by a code because it has no password, which is what the team
 scenario measures. An engine mails an address only so many codes in an hour, and a recording
 spends two of the second account's and one of the member's, so the member signs in by password.
+
+`password-elevation` and `account-name` run as an account with a password that is in the team
+`editors` too, signed in by its sign-in body, whose password the first confirms with:
+
+```bash
+SDK_RECORD_LOGIN='{"username":"<third>","password":"<password>"}' \
+pnpm record --base https://<site>/_api --scope @<org> password-elevation account-name
+```
+
+`members` makes a visitor of its own each recording, at a new address, and needs only the
+mailbox: `pnpm record --base https://<site>/_api --mailbox '<url with {to}>' members`.

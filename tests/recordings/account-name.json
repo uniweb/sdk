@@ -1,0 +1,108 @@
+{
+  "scenario": "account-name",
+  "about": "The member's own name set, and refused empty and too long",
+  "engine": "a site's engine, local",
+  "recorded": "2026-11-29",
+  "steps": [
+    {
+      "label": "a name",
+      "request": {
+        "method": "PUT",
+        "path": "/account/name",
+        "body": {
+          "display_name": "Cy Young"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "display_name": "Cy Young"
+        }
+      }
+    },
+    {
+      "label": "the viewer, named",
+      "request": {
+        "method": "GET",
+        "path": "/auth/me"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "username": "cy",
+            "handle": "cy251ecd4a",
+            "email": "cy@example.com",
+            "display_name": "Cy Young"
+          },
+          "roles": [],
+          "workspace": {
+            "unit_uuid": "00000000-0000-7000-8000-000000000002",
+            "handle": "home"
+          },
+          "capabilities": {
+            "admin_app": false
+          },
+          "elevation": {
+            "available": true,
+            "has_password": true,
+            "email_code": true
+          }
+        }
+      }
+    },
+    {
+      "label": "an empty name",
+      "request": {
+        "method": "PUT",
+        "path": "/account/name",
+        "body": {
+          "display_name": "   "
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 400,
+          "title": "Validation",
+          "detail": "a name is 1 to 100 characters"
+        }
+      }
+    },
+    {
+      "label": "a name too long",
+      "request": {
+        "method": "PUT",
+        "path": "/account/name",
+        "body": {
+          "display_name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 400,
+          "title": "Validation",
+          "detail": "a name is 1 to 100 characters"
+        }
+      }
+    }
+  ]
+}
