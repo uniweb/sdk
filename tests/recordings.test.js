@@ -22,7 +22,9 @@ describe('the recordings', () => {
       for (const step of tape.steps) {
         expect(typeof step.label).toBe('string')
         expect(step.request.method).toMatch(/^(GET|POST|PUT|PATCH|DELETE)$/)
-        expect(step.request.path.startsWith('/')).toBe(true)
+        // A route under the base, or an address the engine gave, such as where a file's bytes go.
+        if (step.request.url !== undefined) expect(step.request.url.startsWith('{origin')).toBe(true)
+        else expect(step.request.path.startsWith('/')).toBe(true)
         expect(Number.isInteger(step.response.status)).toBe(true)
       }
     })
@@ -31,6 +33,7 @@ describe('the recordings', () => {
       expect(text).not.toMatch(/"cookie"/i)
       expect(text).not.toMatch(/=[A-Za-z0-9%._-]{16,};/)
       expect(text).not.toMatch(/https?:\/\/(localhost|127\.0\.0\.1)/)
+      expect(text).not.toMatch(/\.localhost\b/)
       for (const step of tape.steps) {
         for (const name of step.response.headers['set-cookie'] || []) expect(name).not.toContain('=')
       }

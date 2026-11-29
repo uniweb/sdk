@@ -14,9 +14,10 @@ import teamAccess from './team-access.js'
 import translations from './translations.js'
 import types from './types.js'
 import units from './units.js'
+import uploads from './uploads.js'
 
 /**
- * Every scenario, in the order a full recording runs them. The last eight need a site's own engine
+ * Every scenario, in the order a full recording runs them. The last nine need a site's own engine
  * made from the fixture (`recorder/fixture/`).
  */
-export const scenarios = [session, account, definitions, entries, lists, itemUuids, itemOps, access, translations, members, teamAccess, passwordElevation, accountName, inbox, units, types]
+export const scenarios = [session, account, definitions, entries, lists, itemUuids, itemOps, access, translations, members, teamAccess, passwordElevation, accountName, inbox, units, types, uploads]

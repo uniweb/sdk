@@ -6,14 +6,18 @@
  *
  * - **Stand-ins for what changes between recordings**, so that recording again shows only what
  *   the engine changed: each uuid, each instant (kept in order), each row id, wherever it is,
- *   a request's path among them, each page's cursor, an address a scenario made for one
- *   recording, and the engine's own origin. A row id's stand-in is its kind's: an account and an
+ *   a request's path among them, each page's cursor, a file's hash, an address a scenario made
+ *   for one recording, and each origin: the engine's own, and any other an answer names. A row id's stand-in is its kind's: an account and an
  *   entry with the same id get two.
  * - **No secret.** No request header is kept, a cookie only by its name, and a password, a code
  *   or a token by a placeholder.
  */
 
 const UUID = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi
+/** A file's hash, which is its id among an engine's files. */
+const SHA256 = /\b[0-9a-f]{64}\b/g
+/** An origin, in an address the engine gave, such as where it serves a file. */
+const ORIGIN = /\bhttps?:\/\/[a-z0-9.-]+(?::\d+)?/gi
 /** An address a scenario made for one recording (`address`), and the names an engine makes from it. */
 const MADE_ADDRESS = /\bsdk-([a-z]+)-[0-9a-f]{8}(@example\.com)?\b/g
 const INSTANT = /\b\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})/g
@@ -153,8 +157,19 @@ function instantStandIn(original, rank) {
  */
 export function tapeOf(steps, { origin }) {
   const cleaned = steps.map(({ label, request, response }) => {
-    const signIn = request.path.startsWith('/auth')
-    const req = { method: request.method, path: request.path }
+    const signIn = request.path?.startsWith('/auth') ?? false
+    const req = { method: request.method }
+    if (request.path !== undefined) req.path = request.path
+    if (request.url !== undefined) {
+      // An address the engine gave: a signature or a credential in its query is the bearer's alone.
+      const url = new URL(request.url)
+      for (const key of [...url.searchParams.keys()]) {
+        if (/signature|credential|token|security|key/i.test(key)) url.searchParams.set(key, REDACTED)
+      }
+      req.url = url.href
+      if (request.bytes !== undefined) req.bytes = request.bytes
+      if (request.headers?.length) req.headers = request.headers
+    }
     if (request.query && Object.keys(request.query).length) req.query = redact(request.query, new Set(['token']))
     if (request.body !== undefined) req.body = signIn ? redact(request.body, REQUEST_SECRETS) : request.body
     if (request.as) req.as = request.as
@@ -169,12 +184,20 @@ export function tapeOf(steps, { origin }) {
   const rowIds = new Map()
   const cursors = new Map()
   const idKey = (n, family) => `${family}:${n}`
-  const withOrigin = (s) => (origin ? s.split(origin).join('{origin}') : s)
+  const hashes = new Map()
+  const origins = new Map()
+  // The engine's own origin is `{origin}`; every other one it names is `{origin-2}`, `{origin-3}`.
+  const withOrigin = (s) =>
+    (origin ? s.split(origin).join('{origin}') : s).replace(ORIGIN, (found) => {
+      if (!origins.has(found)) origins.set(found, `{origin-${origins.size + 2}}`)
+      return origins.get(found)
+    })
   const note = (n, family) => {
     if (!rowIds.has(idKey(n, family))) rowIds.set(idKey(n, family), rowIds.size + 1)
   }
   visit(cleaned, {
     string: (s) => {
+      for (const h of s.match(SHA256) || []) if (!hashes.has(h)) hashes.set(h, pad((hashes.size + 1).toString(16), 64))
       for (const u of withOrigin(s).match(UUID) || []) {
         const lower = u.toLowerCase()
         if (!uuids.has(lower)) uuids.set(lower, uuidStandIn(uuids.size + 1))
@@ -196,6 +219,7 @@ export function tapeOf(steps, { origin }) {
     string: (s) =>
       withOrigin(s)
         .replace(MADE_ADDRESS, (all, tag, domain) => `${tag}${domain ?? ''}`)
+        .replace(SHA256, (h) => hashes.get(h) ?? h)
         .replace(UUID, (u) => uuids.get(u.toLowerCase()))
         .replace(INSTANT, (i) => instants.get(i))
         .replace(ROW_ID_IN_PROSE, (all, noun, n) => {

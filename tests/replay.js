@@ -42,13 +42,16 @@ export function answering(recording, ...labels) {
     const u = new URL(url, 'https://site.test')
     const path = u.pathname.slice(BASE.length)
     const query = Object.fromEntries(u.searchParams)
-    calls.push({ method, path, query, headers: init.headers ?? {}, body: init.body ? JSON.parse(init.body) : undefined })
+    const sent = typeof init.body === 'string' ? JSON.parse(init.body) : init.body
+    calls.push({ method, path, query, headers: init.headers ?? {}, body: sent })
     if (!step) throw new Error(`replay: no step left for ${method} ${path}`)
     const want = step.request
+    // A step sent to an address the engine gave, such as a file's bytes, is matched by that address's path.
+    const wantPath = want.url !== undefined ? new URL(want.url.replace(/\{origin[^}]*\}/, 'https://site.test')).pathname.slice(BASE.length) : want.path
     const wantQuery = Object.fromEntries(Object.entries(want.query ?? {}).map(([k, v]) => [k, String(v)]))
-    if (want.method !== method || want.path !== path || canonical(wantQuery) !== canonical(query)) {
+    if (want.method !== method || wantPath !== path || canonical(wantQuery) !== canonical(query)) {
       throw new Error(
-        `replay: "${step.label}" recorded ${want.method} ${want.path} ${JSON.stringify(wantQuery)}, ` +
+        `replay: "${step.label}" recorded ${want.method} ${wantPath} ${JSON.stringify(wantQuery)}, ` +
           `and the client asked ${method} ${path} ${JSON.stringify(query)}`,
       )
     }

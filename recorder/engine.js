@@ -96,16 +96,21 @@ export function scenarioContext({ base, jars, mailbox = null, scope = null, addr
   const notes = []
   /** A visitor the scenario signs up or in itself: a jar of their own, made when first used. */
   const persona = (name) => (jars[name] ??= cookieJar())
-  async function call(label, method, path, { query, body, as = 'member', csrf = true } = {}) {
-    const url = new URL(base + path)
+  /**
+   * One request, recorded. `path` is a route of the engine's, under the base. A file's bytes go as
+   * `bytes`, to `url`, an address the engine gave, with the `headers` it named: the tape keeps the
+   * address, how many bytes, and the headers' names.
+   */
+  async function call(label, method, path, { query, body, bytes, url: given, headers: named, as = 'member', csrf = true } = {}) {
+    const url = given ? new URL(given, base) : new URL(base + path)
     for (const [k, v] of Object.entries(query || {})) url.searchParams.set(k, String(v))
-    const headers = { accept: 'application/json' }
+    const headers = { accept: 'application/json', ...(named || {}) }
     if (body !== undefined) headers['content-type'] = 'application/json'
     if (csrf && UNSAFE.has(method)) headers[CSRF_HEADER] = '1'
     const accountsGiven = as === 'member' || as === 'second'
     const jar = as === 'anonymous' ? null : accountsGiven ? jars[as] : persona(as)
     if (accountsGiven && !jar) throw new Error(`no ${as} account to call as`)
-    const init = { method, headers, body: body === undefined ? undefined : JSON.stringify(body), redirect: 'manual' }
+    const init = { method, headers, body: bytes ?? (body === undefined ? undefined : JSON.stringify(body)), redirect: 'manual' }
     const res = await (jar ? jar.send(url, init) : fetch(url, init))
     const text = await res.text()
     let parsed
@@ -120,7 +125,12 @@ export function scenarioContext({ base, jars, mailbox = null, scope = null, addr
     answerHeaders['set-cookie'] = res.headers.getSetCookie?.() ?? []
     steps.push({
       label,
-      request: { method, path, query, body, as: as === 'member' ? undefined : as, csrf: csrf ? undefined : false },
+      request: {
+        method,
+        ...(given ? { url: url.href, bytes: bytes?.length, headers: Object.keys(named || {}) } : { path, query, body }),
+        as: as === 'member' ? undefined : as,
+        csrf: csrf ? undefined : false,
+      },
       response: { status: res.status, headers: answerHeaders, body: parsed },
     })
     return { status: res.status, body: parsed }
