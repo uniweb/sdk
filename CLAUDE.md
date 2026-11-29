@@ -1,7 +1,8 @@
 # CLAUDE.md
 
-`@uniweb/sdk` is a package in the framework scope. See `../CLAUDE.md` for the scope's rules: the
-public-repo boundary, ESM with no TypeScript, and releases, which only the maintainers run.
+`@uniweb/sdk` is one of the Uniweb framework's packages. It is ESM only, with no TypeScript and no
+build step: it ships its `src` as written, so every export carries complete JSDoc. It runs on Node
+22.12 or later, and its tests run with `pnpm test`.
 
 ## What this package is
 
@@ -21,9 +22,11 @@ It holds no mock engine, no wire in its exports, no screens, and no site editing
    engine sends it (an entry's data, a type's definition, a row as the engine lists it), so a field
    the engine adds reaches a foundation with no release, and nothing a developer's schema named is
    renamed. What the SDK itself makes is camelCase: options, a hook's answer, its states.
-2. **Every engine fact lives in one internal module, beside the recorded answer that shows it.** A
-   route, parameter, body key, response field or refusal reason used anywhere else is imported from
-   there, and nothing in it is exported.
+2. **Every engine fact lives in one internal module, `src/engine.js`, beside the recorded answer
+   that shows it.** A route, parameter, body key, response field or refusal reason used anywhere
+   else is imported from there, and nothing in it is exported. The words of a refusal a page puts to
+   a person (`ACCOUNT_REASON`, `STORE_REASON`, `COUPON_REASON`) are exported from `src/reasons.js`,
+   built from it.
 3. **With no engine, nothing happens.** No request leaves, the session is `anonymous` at once, every
    read answers `absent`, and every action refuses with `disabled`.
 4. **The address is read, never made.** `resolveService(website, 'backend')` is its only source, and
@@ -60,27 +63,39 @@ It holds no mock engine, no wire in its exports, no screens, and no site editing
 
 ## Tests
 
-There is no mock. Unit tests replay answers recorded from an engine through the client's `fetch`,
-and a recorded answer is the provenance of an engine fact (rule 2). The client's own logic runs
-against stubbed answers, and hooks run with React Testing Library over the recorded answers. A live
-suite runs the same scenarios against an engine an environment variable names, and is skipped unless
-one is named.
+There is no mock. Unit tests replay answers recorded from an engine through the client's `fetch`
+(`tests/replay.js`), each request checked against the one the tape recorded, and a recorded answer
+is the provenance of an engine fact (rule 2): `tests/reasons.test.js` holds each exported reason to
+a tape. Hooks run with React Testing Library over the same answers. What an engine answers today is
+measured by recording again (below): a tape that changes is the engine's change.
 
 ## Recording
 
-`pnpm record --base <url> --session <url> [--second <url>] [scenario …]` runs the scenarios in
-`recorder/scenarios/` against an engine and writes each one's tape to `tests/recordings/`. `--base`
-is the engine's API route space, as a site is handed it for its `backend` service; `--session` is a
-URL whose answer signs in the account the scenarios act as (or `SDK_RECORD_LOGIN`, a sign-in body),
-and `--second` the same for the account the access scenarios share an entry with.
+`pnpm record --base <url> [options] [scenario …]` runs the scenarios in `recorder/scenarios/`
+against an engine and writes each one's tape to `tests/recordings/`. `recorder/record.js` describes
+every option:
+
+- `--base`: the engine's API route space, as a site is handed it for its `backend` service.
+- `--session` (a URL whose answer signs the account in), `--session-code` (its address, signed in by
+  the code the engine mails it) or `SDK_RECORD_LOGIN` (a sign-in body): the account the scenarios
+  act as. `--second`, `--second-code` and `SDK_RECORD_SECOND_LOGIN` give the second account, which
+  entries are shared with.
+- `--mailbox`: where the engine's mail is read, `{to}` standing for the address.
+- `--scope`: the organization the fixture's foundation is registered in, for the scenarios that
+  write its types. `recorder/fixture/README.md` says how to make the fixture and what each scenario
+  needs of it.
+- `--engine`: what was recorded against, in words, kept on each tape.
+
+Every tape and scenario keeps four rules:
 
 - **A tape keeps no secret.** No request header, a cookie by its name only, and a password, a code
   or a token by a placeholder (`recorder/tape.js`).
 - **Recording again shows only what the engine changed.** Each uuid, instant, row id and the
   engine's origin is a stable stand-in, so a tape recorded twice against one engine is the same
   file, and a diff after recording against a newer engine is the engine's change.
-- **A scenario leaves the engine as it found it**, deleting what it made. A refusal is recorded like
-  any other answer: it is evidence too.
+- **A scenario leaves the engine as it found it**, deleting what it made, in a `finally` where a
+  step may fail. An account it signs up stays, since an account can't be deleted. A refusal is
+  recorded like any other answer: it is evidence too.
 - **A new engine fact gets a scenario first.** The SDK's code reads a route, a field or a refusal
   only once a tape shows the engine answering it.
 

@@ -9,8 +9,6 @@ inbox. Your foundation builds every screen they use with this package and the si
 handles no cookies. On a site without an engine the package does nothing, so the same foundation
 serves a site that has one and a site that doesn't.
 
-The first release is in development and not on npm yet.
-
 ```jsx
 import { SignedIn, SignedOut, useEntities } from '@uniweb/sdk'
 
