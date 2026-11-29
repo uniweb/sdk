@@ -113,8 +113,9 @@ export async function listEntities(options) {
  * another is `absent`.
  *
  * A reference to another entry reads `{ model, entity, brief }`, the entry named and its brief.
- * One whose entry was deleted reads as its bare uuid, since a delete never waits for what points
- * at the entry: draw a reference only where it reads with its `brief`.
+ * One whose entry was deleted reads without its brief, as the bare uuid for a field of one type,
+ * since a delete never waits for what points at the entry: draw a reference only where it reads
+ * with its `brief`.
  *
  * `absent` is one answer for an entry that isn't there and one the viewer may not read: never
  * say "deleted". An entry deleted during the visit reads as `absent` with nothing asked. The read
@@ -256,7 +257,7 @@ async function madeAlready(client, schema, uuid, signal) {
  * Delete an entry, and its items with it. From then on it reads as `absent`, with nothing asked,
  * and every kept read that holds it is read again: its own, and each list it is in, or every list
  * of its type when `schema` names it. An entry that points at it keeps its reference, which then
- * reads as the deleted entry's bare uuid.
+ * reads without its brief, as the bare uuid for a field of one type.
  *
  * @param {object} options
  * @param {string} options.uuid

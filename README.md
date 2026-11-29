@@ -223,8 +223,9 @@ by its current version; whether to write again, over their change, is yours to d
 means telling the person. A write the type's rules refuse is `rule` or `invalid`, never `conflict`.
 
 `deleteEntity({ uuid, schema })` deletes an entry and its items. From then on it reads as `absent`.
-A delete never waits for what points at the entry: another entry's reference to it then reads as
-its bare uuid, so draw a reference only where it reads with its `brief`.
+A delete never waits for what points at the entry: another entry's reference to it then reads
+without its brief, as the bare uuid for a field of one type, so draw a reference only where it reads
+with its `brief`.
 
 ### Translated fields
 
