@@ -2,6 +2,9 @@
  * An entry's items written several to a request: made, one under another by its uuid, moved,
  * rewritten and deleted, each guarded by its token, and a write whose one stale op stops the rest.
  * On `@std/nav`, whose `items` section repeats and nests.
+ *
+ * Each write is guarded by the token the read just before it showed, as the SDK guards a write by
+ * what the viewer was last shown, and each read asks as the SDK asks on an English site.
  */
 const MODEL = '@std/nav'
 
@@ -13,6 +16,7 @@ export default {
     const definition = await t.call('the definition', 'GET', `/models/${MODEL}`)
     const section = definition.body?.sections?.find((s) => s.name === 'items')
     if (!section) return
+    await t.call('the definition in English', 'GET', `/models/${MODEL}`, { query: { locale: 'en' } })
 
     const uuid = t.uuid()
     const made = await t.call('an entry with no items', 'POST', '/entities', { query: { model: MODEL }, body: { uuid } })
@@ -36,12 +40,11 @@ export default {
       ],
     })
 
-    const items = async (label) => {
-      const read = await t.call(label, 'GET', `/entities/${uuid}`, { query })
-      const byLabel = (name) => read.body?.hydrated?.items?.find((i) => i.data?.label === name)
-      return byLabel
+    const read = async (label) => {
+      const answer = await t.call(label, 'GET', `/entities/${uuid}`, { query: { ...query, locale: 'en' } })
+      return (name) => answer.body?.hydrated?.items?.find((i) => i.data?.label === name)
     }
-    let item = await items('the entry read back')
+    let item = await read('the entry read back')
     const team = item('Team')
     if (!team) return
     await t.call('an item moved to the top level, first, guarded', 'POST', route, {
@@ -49,22 +52,29 @@ export default {
       body: { kind: 'move', item_id: team.id, position: 'first', parent_item_id: null, if_unmodified_since: team.updated_at },
     })
 
-    item = await items('the entry after the move')
+    item = await read('the entry after the move')
     const home = item('Home')
-    const about = item('About')
     const moved = item('Team')
-    if (!home || !about || !moved) return
+    if (!home || !moved) return
     await t.call('an item moved after another, guarded', 'POST', route, {
       query,
       body: { kind: 'move', item_id: home.id, position: { after: moved.id }, if_unmodified_since: home.updated_at },
     })
 
-    item = await items('the entry after both moves')
+    item = await read('the entry after both moves')
+    const placed = item('Home')
+    if (!placed) return
+    await t.call('a rewrite, asked to answer with the entry', 'POST', route, {
+      query: { ...query, readback: true },
+      body: { kind: 'update', item_id: placed.id, data: { label: 'Home', href: '/home' }, if_unmodified_since: placed.updated_at },
+    })
+
+    item = await read('the entry after the rewrite')
     const start = item('Home')
     const gone = item('About')
     if (!start || !gone) return
-    await t.call('a rewrite and a delete in one write, answered with the entry', 'POST', route, {
-      query: { ...query, readback: true },
+    await t.call('a rewrite and a delete in one write', 'POST', route, {
+      query,
       body: [
         { kind: 'update', item_id: start.id, data: { label: 'Start', href: '/' }, if_unmodified_since: start.updated_at },
         { kind: 'delete', item_id: gone.id, if_unmodified_since: gone.updated_at },
@@ -77,7 +87,7 @@ export default {
         { kind: 'update', item_id: start.id, data: { label: 'Home again', href: '/' }, if_unmodified_since: start.updated_at },
       ],
     })
-    await items('the entry after the stale write')
+    await read('the entry after the stale write')
     await t.call('an item moved, unguarded', 'POST', route, {
       query,
       body: { kind: 'move', item_id: start.id, position: 'last' },

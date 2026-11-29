@@ -20,6 +20,9 @@ export const WITH_ENGINE = { config: { services: { backend: { endpoint: BASE } }
 /** A site with no engine, the ordinary case. */
 export const WITHOUT_ENGINE = { config: {} }
 
+/** A query in one order: the order of its parameters means nothing. */
+const canonical = (query) => JSON.stringify(Object.entries(query).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
+
 /**
  * @param {object} recording - a tape
  * @param {...string} labels - the steps to answer with, in the order they are asked
@@ -43,7 +46,7 @@ export function answering(recording, ...labels) {
     if (!step) throw new Error(`replay: no step left for ${method} ${path}`)
     const want = step.request
     const wantQuery = Object.fromEntries(Object.entries(want.query ?? {}).map(([k, v]) => [k, String(v)]))
-    if (want.method !== method || want.path !== path || JSON.stringify(wantQuery) !== JSON.stringify(query)) {
+    if (want.method !== method || want.path !== path || canonical(wantQuery) !== canonical(query)) {
       throw new Error(
         `replay: "${step.label}" recorded ${want.method} ${want.path} ${JSON.stringify(wantQuery)}, ` +
           `and the client asked ${method} ${path} ${JSON.stringify(query)}`,

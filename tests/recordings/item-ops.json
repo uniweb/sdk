@@ -181,6 +181,185 @@
       }
     },
     {
+      "label": "the definition in English",
+      "request": {
+        "method": "GET",
+        "path": "/models/@std/nav",
+        "query": {
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model": {
+            "id": 1,
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "name": "@std/nav",
+            "data": {
+              "icon": "lu-menu",
+              "plural": "Navigation menus",
+              "linkable": false,
+              "grantable": true,
+              "description": "Navigation menu or hierarchical link structure"
+            },
+            "version": 1,
+            "owner_id": 2,
+            "unit_id": 3,
+            "owned": true,
+            "owner_cardinality": "unbounded",
+            "unit_cardinality": "unbounded",
+            "role": "content",
+            "created_at": "2026-01-01T00:00:00.000000Z",
+            "updated_at": "2026-01-01T00:00:00.000000Z"
+          },
+          "sections": [
+            {
+              "id": 4,
+              "model_id": 1,
+              "name": "items",
+              "kind": "multi",
+              "is_brief": false,
+              "parent_section_id": null,
+              "fields": [
+                {
+                  "key": "icon",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "icon",
+                      "kind": "string",
+                      "description": "Icon (library ref like lu-home, or a path)"
+                    }
+                  }
+                },
+                {
+                  "key": "label",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "label",
+                      "kind": "string",
+                      "required": true,
+                      "localized": true,
+                      "description": "Primary text label"
+                    }
+                  }
+                },
+                {
+                  "key": "text",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "text",
+                      "kind": "string",
+                      "localized": true,
+                      "description": "Secondary text (description, subtitle)"
+                    }
+                  }
+                },
+                {
+                  "key": "href",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "href",
+                      "kind": "string",
+                      "description": "Link destination (URL or path)"
+                    }
+                  }
+                },
+                {
+                  "key": "target",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "target",
+                      "kind": "string",
+                      "description": "Link target (_self, _blank)"
+                    }
+                  }
+                },
+                {
+                  "key": "order",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "int",
+                    "kind": "int",
+                    "data": {
+                      "key": "order",
+                      "kind": "int",
+                      "description": "Display order"
+                    }
+                  }
+                },
+                {
+                  "key": "hidden",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "bool",
+                    "kind": "bool",
+                    "data": {
+                      "key": "hidden",
+                      "kind": "bool",
+                      "description": "Hide this item from display"
+                    }
+                  }
+                },
+                {
+                  "key": "current",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "bool",
+                    "kind": "bool",
+                    "data": {
+                      "key": "current",
+                      "kind": "bool",
+                      "description": "Mark as current/active page"
+                    }
+                  }
+                }
+              ],
+              "other_data": {
+                "allow_self_nesting": true
+              },
+              "constraints": {}
+            }
+          ]
+        }
+      }
+    },
+    {
       "label": "an entry with no items",
       "request": {
         "method": "POST",
@@ -302,7 +481,8 @@
         "method": "GET",
         "path": "/entities/00000000-0000-7000-8000-000000000002",
         "query": {
-          "model": "@std/nav"
+          "model": "@std/nav",
+          "locale": "en"
         }
       },
       "response": {
@@ -431,7 +611,8 @@
         "method": "GET",
         "path": "/entities/00000000-0000-7000-8000-000000000002",
         "query": {
-          "model": "@std/nav"
+          "model": "@std/nav",
+          "locale": "en"
         }
       },
       "response": {
@@ -561,7 +742,8 @@
         "method": "GET",
         "path": "/entities/00000000-0000-7000-8000-000000000002",
         "query": {
-          "model": "@std/nav"
+          "model": "@std/nav",
+          "locale": "en"
         }
       },
       "response": {
@@ -641,7 +823,7 @@
       }
     },
     {
-      "label": "a rewrite and a delete in one write, answered with the entry",
+      "label": "a rewrite, asked to answer with the entry",
       "request": {
         "method": "POST",
         "path": "/entities/00000000-0000-7000-8000-000000000002/items",
@@ -649,22 +831,15 @@
           "model": "@std/nav",
           "readback": true
         },
-        "body": [
-          {
-            "kind": "update",
-            "item_id": 7,
-            "data": {
-              "label": "Start",
-              "href": "/"
-            },
-            "if_unmodified_since": "2026-01-01T00:00:04.000000Z"
+        "body": {
+          "kind": "update",
+          "item_id": 7,
+          "data": {
+            "label": "Home",
+            "href": "/home"
           },
-          {
-            "kind": "delete",
-            "item_id": 8,
-            "if_unmodified_since": "2026-01-01T00:00:02.000000Z"
-          }
-        ]
+          "if_unmodified_since": "2026-01-01T00:00:04.000000Z"
+        }
       },
       "response": {
         "status": 200,
@@ -686,73 +861,22 @@
             "created_at": "2026-01-01T00:00:01.000000Z",
             "updated_at": "2026-01-01T00:00:05.000000Z"
           },
-          "results": [
-            {
-              "item_id": 7,
-              "item_uuid": null,
-              "item_updated_at": "2026-01-01T00:00:05.000000Z"
-            },
-            {
-              "item_id": null,
-              "item_uuid": null,
-              "item_updated_at": null
-            }
-          ],
+          "item_id": 7,
+          "item_uuid": null,
+          "item_updated_at": "2026-01-01T00:00:05.000000Z",
           "version_before": "2026-01-01T00:00:04.000000Z",
           "version": "2026-01-01T00:00:05.000000Z"
         }
       }
     },
     {
-      "label": "a write whose second op is stale",
-      "request": {
-        "method": "POST",
-        "path": "/entities/00000000-0000-7000-8000-000000000002/items",
-        "query": {
-          "model": "@std/nav"
-        },
-        "body": [
-          {
-            "kind": "create",
-            "section_id": 4,
-            "data": {
-              "label": "Contact",
-              "href": "/contact"
-            }
-          },
-          {
-            "kind": "update",
-            "item_id": 7,
-            "data": {
-              "label": "Home again",
-              "href": "/"
-            },
-            "if_unmodified_since": "2026-01-01T00:00:04.000000Z"
-          }
-        ]
-      },
-      "response": {
-        "status": 409,
-        "headers": {
-          "content-type": "application/problem+json",
-          "cache-control": "no-store"
-        },
-        "body": {
-          "status": 409,
-          "title": "Conflict",
-          "detail": "item changed since your last read — refetch and retry",
-          "item_id": 7,
-          "current_updated_at": "2026-01-01T00:00:05.000000Z"
-        }
-      }
-    },
-    {
-      "label": "the entry after the stale write",
+      "label": "the entry after the rewrite",
       "request": {
         "method": "GET",
         "path": "/entities/00000000-0000-7000-8000-000000000002",
         "query": {
-          "model": "@std/nav"
+          "model": "@std/nav",
+          "locale": "en"
         }
       },
       "response": {
@@ -807,12 +931,203 @@
                 "section_id": 4,
                 "parent_item_id": null,
                 "data": {
+                  "href": "/home",
+                  "label": "Home"
+                },
+                "item_date": null,
+                "order_number": 1000000,
+                "updated_at": "2026-01-01T00:00:05.000000Z"
+              },
+              {
+                "id": 8,
+                "section_id": 4,
+                "parent_item_id": null,
+                "data": {
+                  "href": "/about",
+                  "label": "About"
+                },
+                "item_date": null,
+                "order_number": 2000000,
+                "updated_at": "2026-01-01T00:00:02.000000Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "a rewrite and a delete in one write",
+      "request": {
+        "method": "POST",
+        "path": "/entities/00000000-0000-7000-8000-000000000002/items",
+        "query": {
+          "model": "@std/nav"
+        },
+        "body": [
+          {
+            "kind": "update",
+            "item_id": 7,
+            "data": {
+              "label": "Start",
+              "href": "/"
+            },
+            "if_unmodified_since": "2026-01-01T00:00:05.000000Z"
+          },
+          {
+            "kind": "delete",
+            "item_id": 8,
+            "if_unmodified_since": "2026-01-01T00:00:02.000000Z"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entity": {
+            "id": 5,
+            "uuid": "00000000-0000-7000-8000-000000000002",
+            "model_id": 1,
+            "owner_id": 6,
+            "unit_id": null,
+            "sort_date": null,
+            "brief": {},
+            "disabled": false,
+            "created_by": 6,
+            "created_at": "2026-01-01T00:00:01.000000Z",
+            "updated_at": "2026-01-01T00:00:06.000000Z"
+          },
+          "results": [
+            {
+              "item_id": 7,
+              "item_uuid": null,
+              "item_updated_at": "2026-01-01T00:00:06.000000Z"
+            },
+            {
+              "item_id": null,
+              "item_uuid": null,
+              "item_updated_at": null
+            }
+          ],
+          "version_before": "2026-01-01T00:00:05.000000Z",
+          "version": "2026-01-01T00:00:06.000000Z"
+        }
+      }
+    },
+    {
+      "label": "a write whose second op is stale",
+      "request": {
+        "method": "POST",
+        "path": "/entities/00000000-0000-7000-8000-000000000002/items",
+        "query": {
+          "model": "@std/nav"
+        },
+        "body": [
+          {
+            "kind": "create",
+            "section_id": 4,
+            "data": {
+              "label": "Contact",
+              "href": "/contact"
+            }
+          },
+          {
+            "kind": "update",
+            "item_id": 7,
+            "data": {
+              "label": "Home again",
+              "href": "/"
+            },
+            "if_unmodified_since": "2026-01-01T00:00:05.000000Z"
+          }
+        ]
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 409,
+          "title": "Conflict",
+          "detail": "item changed since your last read — refetch and retry",
+          "item_id": 7,
+          "current_updated_at": "2026-01-01T00:00:06.000000Z"
+        }
+      }
+    },
+    {
+      "label": "the entry after the stale write",
+      "request": {
+        "method": "GET",
+        "path": "/entities/00000000-0000-7000-8000-000000000002",
+        "query": {
+          "model": "@std/nav",
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000001",
+          "model_name": "@std/nav",
+          "can_edit": true,
+          "can": {
+            "edit": true,
+            "delete": true,
+            "share": true,
+            "if_elevated": {
+              "edit": true,
+              "delete": true,
+              "share": true
+            }
+          },
+          "hydrated": {
+            "entity": {
+              "id": 5,
+              "uuid": "00000000-0000-7000-8000-000000000002",
+              "model_id": 1,
+              "owner_id": 6,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {},
+              "disabled": false,
+              "created_by": 6,
+              "created_at": "2026-01-01T00:00:01.000000Z",
+              "updated_at": "2026-01-01T00:00:06.000000Z"
+            },
+            "items": [
+              {
+                "id": 9,
+                "section_id": 4,
+                "parent_item_id": null,
+                "data": {
+                  "href": "/about/team",
+                  "label": "Team"
+                },
+                "item_date": null,
+                "order_number": 0,
+                "updated_at": "2026-01-01T00:00:03.000000Z"
+              },
+              {
+                "id": 7,
+                "section_id": 4,
+                "parent_item_id": null,
+                "data": {
                   "href": "/",
                   "label": "Start"
                 },
                 "item_date": null,
                 "order_number": 1000000,
-                "updated_at": "2026-01-01T00:00:05.000000Z"
+                "updated_at": "2026-01-01T00:00:06.000000Z"
               }
             ]
           }
@@ -851,13 +1166,13 @@
             "disabled": false,
             "created_by": 6,
             "created_at": "2026-01-01T00:00:01.000000Z",
-            "updated_at": "2026-01-01T00:00:06.000000Z"
+            "updated_at": "2026-01-01T00:00:07.000000Z"
           },
           "item_id": 7,
           "item_uuid": null,
-          "item_updated_at": "2026-01-01T00:00:06.000000Z",
-          "version_before": "2026-01-01T00:00:05.000000Z",
-          "version": "2026-01-01T00:00:06.000000Z"
+          "item_updated_at": "2026-01-01T00:00:07.000000Z",
+          "version_before": "2026-01-01T00:00:06.000000Z",
+          "version": "2026-01-01T00:00:07.000000Z"
         }
       }
     },

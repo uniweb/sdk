@@ -30,6 +30,7 @@ export default {
 
     const definition = await t.call('the definition', 'GET', `/models/${MODEL}`)
     const sectionId = (name) => definition.body?.sections?.find((s) => s.name === name)?.id
+    await t.call('the definition in English', 'GET', `/models/${MODEL}`, { query: { locale: 'en' } })
 
     const m1 = t.uuid()
     const { uuid: entry } = await create('a message and its part, the part naming its parent by uuid', [
@@ -37,6 +38,7 @@ export default {
       part(0, { uuid: t.uuid(), parent_item_uuid: m1 }),
     ])
     const read = await t.call('the entry read back', 'GET', `/entities/${entry}`, { query: { model: MODEL } })
+    await t.call('the entry read back in English', 'GET', `/entities/${entry}`, { query: { model: MODEL, locale: 'en' } })
 
     const m2 = t.uuid()
     await create('a parent named both ways', [message(0, { uuid: m2 }), part(0, { parent_item_uuid: m2, parent_item_id: 1 })])
@@ -45,7 +47,9 @@ export default {
     const twice = t.uuid()
     await create('one uuid given twice', [message(0, { uuid: twice }), message(1, { uuid: twice })])
     await create('a uuid that is no UUID', [message(0, { uuid: 'not-a-uuid' })])
-    await create('a uuid an item already has', [message(0, { uuid: m1 })])
+    const { uuid: refused } = await create('a uuid an item already has', [message(0, { uuid: m1 })])
+    // A create refused 409 that named its uuid is read back, in case an earlier send of it made the entry.
+    await t.call('the entry that create would have made', 'GET', `/entities/${refused}`, { query: { model: MODEL } })
     await create('a parent in another entry', [part(0, { parent_item_uuid: m1 })])
 
     const setup = { model: 'a-model', instructions_version: 1 }

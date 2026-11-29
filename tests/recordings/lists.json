@@ -170,7 +170,8 @@
         "path": "/entities",
         "query": {
           "model": "@std/article",
-          "limit": 1
+          "limit": 1,
+          "locale": "en"
         }
       },
       "response": {
@@ -203,10 +204,7 @@
               "sort_date": null,
               "brief": {
                 "date": "2026-11-03",
-                "title": {
-                  "en": "Third loaf",
-                  "fr": "Troisième miche"
-                }
+                "title": "Third loaf"
               },
               "disabled": false,
               "created_by": 3,
@@ -226,7 +224,8 @@
         "query": {
           "model": "@std/article",
           "limit": 1,
-          "offset": 1
+          "offset": 1,
+          "locale": "en"
         }
       },
       "response": {
@@ -259,10 +258,7 @@
               "sort_date": null,
               "brief": {
                 "date": "2026-11-02",
-                "title": {
-                  "en": "Second rise",
-                  "fr": "Deuxième levée"
-                }
+                "title": "Second rise"
               },
               "disabled": false,
               "created_by": 3,
@@ -281,7 +277,8 @@
         "path": "/entities",
         "query": {
           "model": "@std/article",
-          "paginate": false
+          "paginate": false,
+          "locale": "en"
         }
       },
       "response": {
@@ -314,10 +311,7 @@
               "sort_date": null,
               "brief": {
                 "date": "2026-11-03",
-                "title": {
-                  "en": "Third loaf",
-                  "fr": "Troisième miche"
-                }
+                "title": "Third loaf"
               },
               "disabled": false,
               "created_by": 3,
@@ -346,10 +340,7 @@
               "sort_date": null,
               "brief": {
                 "date": "2026-11-02",
-                "title": {
-                  "en": "Second rise",
-                  "fr": "Deuxième levée"
-                }
+                "title": "Second rise"
               },
               "disabled": false,
               "created_by": 3,
@@ -378,10 +369,7 @@
               "sort_date": null,
               "brief": {
                 "date": "2026-11-01",
-                "title": {
-                  "en": "First light",
-                  "fr": "Première lumière"
-                }
+                "title": "First light"
               },
               "disabled": false,
               "created_by": 3,
@@ -416,16 +404,8 @@
                   "climate"
                 ],
                 "image": "/static/asset/dist/9744188b45b0a1599e30321d7d20bb2cb5e5695185cb978c244f8331c305672b/base.webp",
-                "title": {
-                  "en": "Understanding Bamboo Cycles",
-                  "es": "Comprender los ciclos del bambú",
-                  "fr": "Comprendre les cycles du bambou"
-                },
-                "excerpt": {
-                  "en": "How climate change affects panda food sources and what we can do about it.",
-                  "es": "Cómo afecta el cambio climático a la alimentación del panda y qué podemos hacer al respecto.",
-                  "fr": "Comment le changement climatique affecte l’alimentation du panda, et ce que nous pouvons y faire."
-                }
+                "title": "Understanding Bamboo Cycles",
+                "excerpt": "How climate change affects panda food sources and what we can do about it."
               },
               "disabled": false,
               "created_by": 3,
@@ -460,16 +440,8 @@
                   "sustainable"
                 ],
                 "image": "/static/asset/dist/6a334a353f091a13c93f6752633373c9960f9f7200c88b02f7672ff447a0922c/base.webp",
-                "title": {
-                  "en": "Community-Led Conservation Success",
-                  "es": "El éxito de la conservación liderada por las comunidades",
-                  "fr": "La réussite d’une conservation portée par les communautés"
-                },
-                "excerpt": {
-                  "en": "Local communities driving panda protection through sustainable partnerships.",
-                  "es": "Comunidades locales que impulsan la protección del panda mediante alianzas sostenibles.",
-                  "fr": "Des communautés locales à l’avant-garde de la protection du panda, grâce à des partenariats durables."
-                }
+                "title": "Community-Led Conservation Success",
+                "excerpt": "Local communities driving panda protection through sustainable partnerships."
               },
               "disabled": false,
               "created_by": 3,
@@ -504,16 +476,8 @@
                   "conservation"
                 ],
                 "image": "/static/asset/dist/88cc7ffb9fe4e4301a9955e6f08b94996920a42603ae32c9cbde8583e49de0be/base.webp",
-                "title": {
-                  "en": "Protecting Panda Habitats in Sichuan",
-                  "es": "Protección del hábitat del panda en Sichuan",
-                  "fr": "Protéger l’habitat du panda au Sichuan"
-                },
-                "excerpt": {
-                  "en": "New corridors connect fragmented bamboo forests across mountain ranges.",
-                  "es": "Nuevos corredores conectan bosques de bambú fragmentados a lo largo de varias cordilleras.",
-                  "fr": "De nouveaux corridors relient des forêts de bambous fragmentées à travers les massifs montagneux."
-                }
+                "title": "Protecting Panda Habitats in Sichuan",
+                "excerpt": "New corridors connect fragmented bamboo forests across mountain ranges."
               },
               "disabled": false,
               "created_by": 3,
@@ -526,12 +490,14 @@
       }
     },
     {
-      "label": "a list with no limit",
+      "label": "a page of fifty",
       "request": {
         "method": "GET",
         "path": "/entities",
         "query": {
-          "model": "@std/article"
+          "model": "@std/article",
+          "limit": 50,
+          "locale": "en"
         }
       },
       "response": {
@@ -564,10 +530,7 @@
               "sort_date": null,
               "brief": {
                 "date": "2026-11-03",
-                "title": {
-                  "en": "Third loaf",
-                  "fr": "Troisième miche"
-                }
+                "title": "Third loaf"
               },
               "disabled": false,
               "created_by": 3,
@@ -596,10 +559,7 @@
               "sort_date": null,
               "brief": {
                 "date": "2026-11-02",
-                "title": {
-                  "en": "Second rise",
-                  "fr": "Deuxième levée"
-                }
+                "title": "Second rise"
               },
               "disabled": false,
               "created_by": 3,
@@ -628,10 +588,7 @@
               "sort_date": null,
               "brief": {
                 "date": "2026-11-01",
-                "title": {
-                  "en": "First light",
-                  "fr": "Première lumière"
-                }
+                "title": "First light"
               },
               "disabled": false,
               "created_by": 3,
@@ -666,16 +623,8 @@
                   "climate"
                 ],
                 "image": "/static/asset/dist/9744188b45b0a1599e30321d7d20bb2cb5e5695185cb978c244f8331c305672b/base.webp",
-                "title": {
-                  "en": "Understanding Bamboo Cycles",
-                  "es": "Comprender los ciclos del bambú",
-                  "fr": "Comprendre les cycles du bambou"
-                },
-                "excerpt": {
-                  "en": "How climate change affects panda food sources and what we can do about it.",
-                  "es": "Cómo afecta el cambio climático a la alimentación del panda y qué podemos hacer al respecto.",
-                  "fr": "Comment le changement climatique affecte l’alimentation du panda, et ce que nous pouvons y faire."
-                }
+                "title": "Understanding Bamboo Cycles",
+                "excerpt": "How climate change affects panda food sources and what we can do about it."
               },
               "disabled": false,
               "created_by": 3,
@@ -710,16 +659,8 @@
                   "sustainable"
                 ],
                 "image": "/static/asset/dist/6a334a353f091a13c93f6752633373c9960f9f7200c88b02f7672ff447a0922c/base.webp",
-                "title": {
-                  "en": "Community-Led Conservation Success",
-                  "es": "El éxito de la conservación liderada por las comunidades",
-                  "fr": "La réussite d’une conservation portée par les communautés"
-                },
-                "excerpt": {
-                  "en": "Local communities driving panda protection through sustainable partnerships.",
-                  "es": "Comunidades locales que impulsan la protección del panda mediante alianzas sostenibles.",
-                  "fr": "Des communautés locales à l’avant-garde de la protection du panda, grâce à des partenariats durables."
-                }
+                "title": "Community-Led Conservation Success",
+                "excerpt": "Local communities driving panda protection through sustainable partnerships."
               },
               "disabled": false,
               "created_by": 3,
@@ -754,16 +695,8 @@
                   "conservation"
                 ],
                 "image": "/static/asset/dist/88cc7ffb9fe4e4301a9955e6f08b94996920a42603ae32c9cbde8583e49de0be/base.webp",
-                "title": {
-                  "en": "Protecting Panda Habitats in Sichuan",
-                  "es": "Protección del hábitat del panda en Sichuan",
-                  "fr": "Protéger l’habitat du panda au Sichuan"
-                },
-                "excerpt": {
-                  "en": "New corridors connect fragmented bamboo forests across mountain ranges.",
-                  "es": "Nuevos corredores conectan bosques de bambú fragmentados a lo largo de varias cordilleras.",
-                  "fr": "De nouveaux corridors relient des forêts de bambous fragmentées à travers les massifs montagneux."
-                }
+                "title": "Protecting Panda Habitats in Sichuan",
+                "excerpt": "New corridors connect fragmented bamboo forests across mountain ranges."
               },
               "disabled": false,
               "created_by": 3,
@@ -783,7 +716,8 @@
         "query": {
           "model": "@std/article",
           "scope": "mine",
-          "limit": 10
+          "limit": 50,
+          "locale": "en"
         }
       },
       "response": {
@@ -816,10 +750,7 @@
               "sort_date": null,
               "brief": {
                 "date": "2026-11-03",
-                "title": {
-                  "en": "Third loaf",
-                  "fr": "Troisième miche"
-                }
+                "title": "Third loaf"
               },
               "disabled": false,
               "created_by": 3,
@@ -848,10 +779,7 @@
               "sort_date": null,
               "brief": {
                 "date": "2026-11-02",
-                "title": {
-                  "en": "Second rise",
-                  "fr": "Deuxième levée"
-                }
+                "title": "Second rise"
               },
               "disabled": false,
               "created_by": 3,
@@ -880,10 +808,7 @@
               "sort_date": null,
               "brief": {
                 "date": "2026-11-01",
-                "title": {
-                  "en": "First light",
-                  "fr": "Première lumière"
-                }
+                "title": "First light"
               },
               "disabled": false,
               "created_by": 3,
@@ -918,16 +843,8 @@
                   "climate"
                 ],
                 "image": "/static/asset/dist/9744188b45b0a1599e30321d7d20bb2cb5e5695185cb978c244f8331c305672b/base.webp",
-                "title": {
-                  "en": "Understanding Bamboo Cycles",
-                  "es": "Comprender los ciclos del bambú",
-                  "fr": "Comprendre les cycles du bambou"
-                },
-                "excerpt": {
-                  "en": "How climate change affects panda food sources and what we can do about it.",
-                  "es": "Cómo afecta el cambio climático a la alimentación del panda y qué podemos hacer al respecto.",
-                  "fr": "Comment le changement climatique affecte l’alimentation du panda, et ce que nous pouvons y faire."
-                }
+                "title": "Understanding Bamboo Cycles",
+                "excerpt": "How climate change affects panda food sources and what we can do about it."
               },
               "disabled": false,
               "created_by": 3,
@@ -962,16 +879,8 @@
                   "sustainable"
                 ],
                 "image": "/static/asset/dist/6a334a353f091a13c93f6752633373c9960f9f7200c88b02f7672ff447a0922c/base.webp",
-                "title": {
-                  "en": "Community-Led Conservation Success",
-                  "es": "El éxito de la conservación liderada por las comunidades",
-                  "fr": "La réussite d’une conservation portée par les communautés"
-                },
-                "excerpt": {
-                  "en": "Local communities driving panda protection through sustainable partnerships.",
-                  "es": "Comunidades locales que impulsan la protección del panda mediante alianzas sostenibles.",
-                  "fr": "Des communautés locales à l’avant-garde de la protection du panda, grâce à des partenariats durables."
-                }
+                "title": "Community-Led Conservation Success",
+                "excerpt": "Local communities driving panda protection through sustainable partnerships."
               },
               "disabled": false,
               "created_by": 3,
@@ -1006,16 +915,8 @@
                   "conservation"
                 ],
                 "image": "/static/asset/dist/88cc7ffb9fe4e4301a9955e6f08b94996920a42603ae32c9cbde8583e49de0be/base.webp",
-                "title": {
-                  "en": "Protecting Panda Habitats in Sichuan",
-                  "es": "Protección del hábitat del panda en Sichuan",
-                  "fr": "Protéger l’habitat du panda au Sichuan"
-                },
-                "excerpt": {
-                  "en": "New corridors connect fragmented bamboo forests across mountain ranges.",
-                  "es": "Nuevos corredores conectan bosques de bambú fragmentados a lo largo de varias cordilleras.",
-                  "fr": "De nouveaux corridors relient des forêts de bambous fragmentées à travers les massifs montagneux."
-                }
+                "title": "Protecting Panda Habitats in Sichuan",
+                "excerpt": "New corridors connect fragmented bamboo forests across mountain ranges."
               },
               "disabled": false,
               "created_by": 3,
@@ -1035,7 +936,8 @@
         "query": {
           "model": "@std/article",
           "scope": "all",
-          "limit": 10
+          "limit": 50,
+          "locale": "en"
         }
       },
       "response": {
@@ -1051,14 +953,14 @@
       }
     },
     {
-      "label": "a page in French",
+      "label": "a page in French, then English",
       "request": {
         "method": "GET",
         "path": "/entities",
         "query": {
           "model": "@std/article",
-          "limit": 3,
-          "locale": "fr"
+          "limit": 50,
+          "locale": "fr,en"
         }
       },
       "response": {
@@ -1155,9 +1057,117 @@
               "created_by": 3,
               "created_at": "2026-01-01T00:00:01.000000Z",
               "updated_at": "2026-01-01T00:00:01.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000002",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 6,
+              "uuid": "00000000-0000-7000-8000-000000000005",
+              "model_id": 2,
+              "owner_id": 3,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-02-10",
+                "tags": [
+                  "research",
+                  "bamboo",
+                  "climate"
+                ],
+                "image": "/static/asset/dist/9744188b45b0a1599e30321d7d20bb2cb5e5695185cb978c244f8331c305672b/base.webp",
+                "title": "Comprendre les cycles du bambou",
+                "excerpt": "Comment le changement climatique affecte l’alimentation du panda, et ce que nous pouvons y faire."
+              },
+              "disabled": false,
+              "created_by": 3,
+              "created_at": "2026-01-01T00:00:00.000000Z",
+              "updated_at": "2026-01-01T00:00:00.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000002",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 7,
+              "uuid": "00000000-0000-7000-8000-000000000006",
+              "model_id": 2,
+              "owner_id": 3,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-01-20",
+                "tags": [
+                  "community",
+                  "partnerships",
+                  "sustainable"
+                ],
+                "image": "/static/asset/dist/6a334a353f091a13c93f6752633373c9960f9f7200c88b02f7672ff447a0922c/base.webp",
+                "title": "La réussite d’une conservation portée par les communautés",
+                "excerpt": "Des communautés locales à l’avant-garde de la protection du panda, grâce à des partenariats durables."
+              },
+              "disabled": false,
+              "created_by": 3,
+              "created_at": "2026-01-01T00:00:00.000000Z",
+              "updated_at": "2026-01-01T00:00:00.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000002",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 8,
+              "uuid": "00000000-0000-7000-8000-000000000007",
+              "model_id": 2,
+              "owner_id": 3,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-03-15",
+                "tags": [
+                  "habitat",
+                  "sichuan",
+                  "conservation"
+                ],
+                "image": "/static/asset/dist/88cc7ffb9fe4e4301a9955e6f08b94996920a42603ae32c9cbde8583e49de0be/base.webp",
+                "title": "Protéger l’habitat du panda au Sichuan",
+                "excerpt": "De nouveaux corridors relient des forêts de bambous fragmentées à travers les massifs montagneux."
+              },
+              "disabled": false,
+              "created_by": 3,
+              "created_at": "2026-01-01T00:00:00.000000Z",
+              "updated_at": "2026-01-01T00:00:00.000000Z"
             }
           ],
-          "matched": 3
+          "matched": 6
         }
       }
     },
@@ -1210,7 +1220,8 @@
         "path": "/entities",
         "query": {
           "model": "@std/article",
-          "limit": 1
+          "limit": 50,
+          "locale": "en"
         },
         "as": "anonymous"
       },

@@ -1,11 +1,8 @@
 /**
  * The recorder's side of an engine: who it signs in as, and each call a scenario makes.
  */
-import { randomBytes } from 'node:crypto'
-
-/** Methods that change state, which a cookie-authenticated engine takes only with its CSRF header. */
-const UNSAFE = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
-const CSRF_HEADER = 'x-uniweb-csrf'
+import { CSRF_HEADER, UNSAFE } from '../src/engine.js'
+import { uuidv7 } from '../src/uuid.js'
 
 /** A `fetch` that keeps the cookies an engine sets, as a browser does for its own origin. */
 export function cookieJar() {
@@ -38,17 +35,6 @@ export async function signIn(jar, { url, login, base }) {
     })
   }
   if (!jar.holds()) throw new Error('signing in set no cookie')
-}
-
-/** A UUIDv7, as a caller mints an entry's or an item's own uuid. */
-export function uuidv7() {
-  const bytes = randomBytes(16)
-  const ms = BigInt(Date.now())
-  for (let i = 0; i < 6; i++) bytes[i] = Number((ms >> BigInt(8 * (5 - i))) & 0xffn)
-  bytes[6] = (bytes[6] & 0x0f) | 0x70
-  bytes[8] = (bytes[8] & 0x3f) | 0x80
-  const hex = bytes.toString('hex')
-  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`
 }
 
 /**
