@@ -1,0 +1,110 @@
+{
+  "scenario": "account",
+  "about": "The viewer's units, inbox and what they may create",
+  "engine": "a local backend",
+  "recorded": "2026-11-29",
+  "steps": [
+    {
+      "label": "the units the viewer is placed in",
+      "request": {
+        "method": "GET",
+        "path": "/unit/mine"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "units": []
+        }
+      }
+    },
+    {
+      "label": "the inbox",
+      "request": {
+        "method": "GET",
+        "path": "/notifications"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "notifications": [],
+          "next_cursor": null
+        }
+      }
+    },
+    {
+      "label": "the inbox, unread only",
+      "request": {
+        "method": "GET",
+        "path": "/notifications",
+        "query": {
+          "unread": "true"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "notifications": [],
+          "next_cursor": null
+        }
+      }
+    },
+    {
+      "label": "the inbox, counted",
+      "request": {
+        "method": "GET",
+        "path": "/notifications/count"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "unread": 0
+        }
+      }
+    },
+    {
+      "label": "what the viewer may create",
+      "request": {
+        "method": "GET",
+        "path": "/capabilities",
+        "query": {
+          "models": "@std/article,@std/conversation,@std/nothing-by-this-name"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "types": {
+            "@std/article": {
+              "create": true,
+              "create_if_elevated": true
+            },
+            "@std/conversation": {
+              "create": true,
+              "create_if_elevated": true
+            }
+          }
+        }
+      }
+    }
+  ]
+}

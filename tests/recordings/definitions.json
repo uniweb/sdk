@@ -1,0 +1,1855 @@
+{
+  "scenario": "definitions",
+  "about": "Definitions read whole and in a language, and two names that reach none",
+  "engine": "a local backend",
+  "recorded": "2026-11-29",
+  "notes": [
+    "definition-in-declared-order: @std/conversation's sections answer as brief about setup tools< messages parts< content< (< marks a nested one)"
+  ],
+  "steps": [
+    {
+      "label": "a definition with nested sections",
+      "request": {
+        "method": "GET",
+        "path": "/models/@std/conversation"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model": {
+            "id": 1,
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "name": "@std/conversation",
+            "data": {
+              "icon": "lu-messages-square",
+              "plural": "Conversations",
+              "linkable": false,
+              "grantable": true,
+              "description": "A person’s conversation with an AI agent: what they asked, what it answered and what its tools returned",
+              "open_to_members": false
+            },
+            "version": 1,
+            "owner_id": 2,
+            "unit_id": 3,
+            "owned": true,
+            "owner_cardinality": "unbounded",
+            "unit_cardinality": "unbounded",
+            "role": "content",
+            "created_at": "2026-01-01T00:00:01.000000Z",
+            "updated_at": "2026-01-01T00:00:01.000000Z"
+          },
+          "sections": [
+            {
+              "id": 4,
+              "model_id": 1,
+              "name": "brief",
+              "kind": "single",
+              "is_brief": true,
+              "parent_section_id": null,
+              "fields": [
+                {
+                  "key": "title",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "title",
+                      "kind": "string",
+                      "max_length": 200,
+                      "description": "What it is about, in a few words, which the agent names it by after its first exchange"
+                    }
+                  }
+                }
+              ],
+              "other_data": {},
+              "constraints": {}
+            },
+            {
+              "id": 5,
+              "model_id": 1,
+              "name": "about",
+              "kind": "multi",
+              "is_brief": false,
+              "parent_section_id": null,
+              "fields": [
+                {
+                  "key": "site",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "entity_ref",
+                    "kind": "entity_ref",
+                    "data": {
+                      "key": "site",
+                      "kind": "entity_ref",
+                      "required": true,
+                      "model_uuid": "00000000-0000-7000-8000-000000000002",
+                      "description": "A site it worked on, which it opened or made"
+                    }
+                  }
+                }
+              ],
+              "other_data": {
+                "append_only": true
+              },
+              "constraints": {
+                "rules": [
+                  {
+                    "kind": "unique_field",
+                    "field": "site"
+                  }
+                ]
+              }
+            },
+            {
+              "id": 6,
+              "model_id": 1,
+              "name": "setup",
+              "kind": "multi",
+              "is_brief": false,
+              "parent_section_id": null,
+              "fields": [
+                {
+                  "key": "model",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "model",
+                      "kind": "string",
+                      "required": true,
+                      "description": "The model it is held with, from its first message to its last"
+                    }
+                  }
+                },
+                {
+                  "key": "instructions_version",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "int",
+                    "kind": "int",
+                    "data": {
+                      "key": "instructions_version",
+                      "min": 1,
+                      "kind": "int",
+                      "required": true,
+                      "description": "The version of the platform’s own instructions it began with, which each of its calls names"
+                    }
+                  }
+                },
+                {
+                  "key": "system",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "text",
+                    "kind": "text",
+                    "data": {
+                      "key": "system",
+                      "kind": "text",
+                      "description": "The agent’s system prompt, as first sent"
+                    }
+                  }
+                }
+              ],
+              "other_data": {
+                "append_only": true
+              },
+              "constraints": {
+                "rules": [
+                  {
+                    "kind": "max_items",
+                    "value": 1
+                  }
+                ]
+              }
+            },
+            {
+              "id": 7,
+              "model_id": 1,
+              "name": "tools",
+              "kind": "multi",
+              "is_brief": false,
+              "parent_section_id": 6,
+              "fields": [
+                {
+                  "key": "name",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "name",
+                      "kind": "string",
+                      "required": true,
+                      "description": "The tool’s name, which its calls name"
+                    }
+                  }
+                },
+                {
+                  "key": "description",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "text",
+                    "kind": "text",
+                    "data": {
+                      "key": "description",
+                      "kind": "text",
+                      "description": "What the model is told the tool does"
+                    }
+                  }
+                },
+                {
+                  "key": "input_schema",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "json",
+                    "kind": "json",
+                    "data": {
+                      "key": "input_schema",
+                      "kind": "json",
+                      "required": true,
+                      "description": "The JSON Schema of what a call to it takes"
+                    }
+                  }
+                },
+                {
+                  "key": "strict",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "bool",
+                    "kind": "bool",
+                    "data": {
+                      "key": "strict",
+                      "kind": "bool",
+                      "description": "Its calls are held to its input schema"
+                    }
+                  }
+                },
+                {
+                  "key": "eager_input_streaming",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "bool",
+                    "kind": "bool",
+                    "data": {
+                      "key": "eager_input_streaming",
+                      "kind": "bool",
+                      "description": "A call’s input streams as the model writes it"
+                    }
+                  }
+                }
+              ],
+              "other_data": {
+                "append_only": true
+              },
+              "constraints": {
+                "rules": [
+                  {
+                    "kind": "unique_field",
+                    "field": "name"
+                  }
+                ]
+              }
+            },
+            {
+              "id": 8,
+              "model_id": 1,
+              "name": "messages",
+              "kind": "multi",
+              "is_brief": false,
+              "parent_section_id": null,
+              "fields": [
+                {
+                  "key": "index",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "int",
+                    "kind": "int",
+                    "data": {
+                      "key": "index",
+                      "min": 0,
+                      "kind": "int",
+                      "required": true,
+                      "description": "Its place in the conversation, from 0"
+                    }
+                  }
+                },
+                {
+                  "key": "role",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "role",
+                      "kind": "string",
+                      "required": true,
+                      "description": "Who it is from: user for what the person sent and what the tools returned, assistant for the model, system for an instruction added partway"
+                    }
+                  }
+                },
+                {
+                  "key": "at",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "datetime",
+                    "kind": "datetime",
+                    "data": {
+                      "key": "at",
+                      "kind": "datetime",
+                      "required": true,
+                      "description": "When it was added"
+                    }
+                  }
+                },
+                {
+                  "key": "stop_reason",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "stop_reason",
+                      "kind": "string",
+                      "description": "For one from the model, why it stopped, as the provider says it, such as end_turn, tool_use, max_tokens or refusal"
+                    }
+                  }
+                }
+              ],
+              "other_data": {
+                "append_only": true
+              },
+              "constraints": {
+                "rules": [
+                  {
+                    "kind": "unique_field",
+                    "field": "index"
+                  },
+                  {
+                    "kind": "one_of",
+                    "field": "role",
+                    "values": [
+                      "user",
+                      "assistant",
+                      "system"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": 9,
+              "model_id": 1,
+              "name": "parts",
+              "kind": "multi",
+              "is_brief": false,
+              "parent_section_id": 8,
+              "fields": [
+                {
+                  "key": "index",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "int",
+                    "kind": "int",
+                    "data": {
+                      "key": "index",
+                      "min": 0,
+                      "kind": "int",
+                      "required": true,
+                      "description": "Its place in its message, from 0"
+                    }
+                  }
+                },
+                {
+                  "key": "kind",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "kind",
+                      "kind": "string",
+                      "required": true,
+                      "description": "The content block it is, as the provider names its type"
+                    }
+                  }
+                },
+                {
+                  "key": "text",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "text",
+                    "kind": "text",
+                    "data": {
+                      "key": "text",
+                      "kind": "text",
+                      "description": "A text part’s text, as it was sent, empty if it was"
+                    }
+                  }
+                },
+                {
+                  "key": "image",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "file",
+                    "kind": "file",
+                    "data": {
+                      "key": "image",
+                      "kind": "file",
+                      "mime_types": [
+                        "image/*"
+                      ],
+                      "description": "An image part’s picture"
+                    }
+                  }
+                },
+                {
+                  "key": "document",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "file",
+                    "kind": "file",
+                    "data": {
+                      "key": "document",
+                      "kind": "file",
+                      "mime_types": [
+                        "application/pdf",
+                        "text/*"
+                      ],
+                      "description": "A document part’s file, a PDF or a text"
+                    }
+                  }
+                },
+                {
+                  "key": "thinking",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "text",
+                    "kind": "text",
+                    "data": {
+                      "key": "thinking",
+                      "kind": "text",
+                      "description": "A thinking part’s reasoning, as the provider shows it, empty where it shows none"
+                    }
+                  }
+                },
+                {
+                  "key": "signature",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "text",
+                    "kind": "text",
+                    "data": {
+                      "key": "signature",
+                      "kind": "text",
+                      "description": "A thinking part’s signature, which binds it to the conversation that produced it"
+                    }
+                  }
+                },
+                {
+                  "key": "redacted",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "text",
+                    "kind": "text",
+                    "data": {
+                      "key": "redacted",
+                      "kind": "text",
+                      "description": "A redacted_thinking part’s reasoning, which the provider encrypted"
+                    }
+                  }
+                },
+                {
+                  "key": "tool_use_id",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "tool_use_id",
+                      "kind": "string",
+                      "description": "The call a tool_use part makes, and the call a tool_result part answers"
+                    }
+                  }
+                },
+                {
+                  "key": "tool",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "tool",
+                      "kind": "string",
+                      "description": "The tool a tool_use part calls"
+                    }
+                  }
+                },
+                {
+                  "key": "input",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "json",
+                    "kind": "json",
+                    "data": {
+                      "key": "input",
+                      "kind": "json",
+                      "description": "What a tool_use part passes its tool, shaped by the tool’s input schema"
+                    }
+                  }
+                },
+                {
+                  "key": "is_error",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "bool",
+                    "kind": "bool",
+                    "data": {
+                      "key": "is_error",
+                      "kind": "bool",
+                      "description": "A tool_result part answers with an error"
+                    }
+                  }
+                }
+              ],
+              "other_data": {
+                "append_only": true
+              },
+              "constraints": {
+                "rules": [
+                  {
+                    "kind": "unique_field",
+                    "field": "index",
+                    "scope": "siblings"
+                  },
+                  {
+                    "kind": "required_when",
+                    "when": {
+                      "field": "kind",
+                      "equals": "image"
+                    },
+                    "field": "image"
+                  },
+                  {
+                    "kind": "required_when",
+                    "when": {
+                      "field": "kind",
+                      "equals": "document"
+                    },
+                    "field": "document"
+                  },
+                  {
+                    "kind": "required_when",
+                    "when": {
+                      "field": "kind",
+                      "equals": "thinking"
+                    },
+                    "field": "signature"
+                  },
+                  {
+                    "kind": "required_when",
+                    "when": {
+                      "field": "kind",
+                      "equals": "redacted_thinking"
+                    },
+                    "field": "redacted"
+                  },
+                  {
+                    "kind": "required_when",
+                    "when": {
+                      "field": "kind",
+                      "equals": "tool_use"
+                    },
+                    "field": "tool_use_id"
+                  },
+                  {
+                    "kind": "required_when",
+                    "when": {
+                      "field": "kind",
+                      "equals": "tool_use"
+                    },
+                    "field": "tool"
+                  },
+                  {
+                    "kind": "required_when",
+                    "when": {
+                      "field": "kind",
+                      "equals": "tool_use"
+                    },
+                    "field": "input"
+                  },
+                  {
+                    "kind": "required_when",
+                    "when": {
+                      "field": "kind",
+                      "equals": "tool_result"
+                    },
+                    "field": "tool_use_id"
+                  },
+                  {
+                    "kind": "unique_field",
+                    "when": {
+                      "field": "kind",
+                      "equals": "tool_use"
+                    },
+                    "field": "tool_use_id"
+                  },
+                  {
+                    "kind": "unique_field",
+                    "when": {
+                      "field": "kind",
+                      "equals": "tool_result"
+                    },
+                    "field": "tool_use_id"
+                  },
+                  {
+                    "kind": "one_of",
+                    "field": "kind",
+                    "values": [
+                      "text",
+                      "image",
+                      "document",
+                      "thinking",
+                      "redacted_thinking",
+                      "tool_use",
+                      "tool_result"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": 10,
+              "model_id": 1,
+              "name": "content",
+              "kind": "multi",
+              "is_brief": false,
+              "parent_section_id": 9,
+              "fields": [
+                {
+                  "key": "index",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "int",
+                    "kind": "int",
+                    "data": {
+                      "key": "index",
+                      "min": 0,
+                      "kind": "int",
+                      "required": true,
+                      "description": "Its place in its tool result, from 0"
+                    }
+                  }
+                },
+                {
+                  "key": "kind",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "kind",
+                      "kind": "string",
+                      "required": true,
+                      "description": "The content block it is, as the provider names its type"
+                    }
+                  }
+                },
+                {
+                  "key": "text",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "text",
+                    "kind": "text",
+                    "data": {
+                      "key": "text",
+                      "kind": "text",
+                      "description": "A text part’s text, as it was sent, empty if it was"
+                    }
+                  }
+                },
+                {
+                  "key": "image",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "file",
+                    "kind": "file",
+                    "data": {
+                      "key": "image",
+                      "kind": "file",
+                      "mime_types": [
+                        "image/*"
+                      ],
+                      "description": "An image part’s picture"
+                    }
+                  }
+                },
+                {
+                  "key": "document",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "file",
+                    "kind": "file",
+                    "data": {
+                      "key": "document",
+                      "kind": "file",
+                      "mime_types": [
+                        "application/pdf",
+                        "text/*"
+                      ],
+                      "description": "A document part’s file, a PDF or a text"
+                    }
+                  }
+                }
+              ],
+              "other_data": {
+                "append_only": true
+              },
+              "constraints": {
+                "rules": [
+                  {
+                    "kind": "unique_field",
+                    "field": "index",
+                    "scope": "siblings"
+                  },
+                  {
+                    "kind": "required_when",
+                    "when": {
+                      "field": "kind",
+                      "equals": "image"
+                    },
+                    "field": "image"
+                  },
+                  {
+                    "kind": "required_when",
+                    "when": {
+                      "field": "kind",
+                      "equals": "document"
+                    },
+                    "field": "document"
+                  },
+                  {
+                    "kind": "one_of",
+                    "field": "kind",
+                    "values": [
+                      "text",
+                      "image",
+                      "document"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "the same definition in French",
+      "request": {
+        "method": "GET",
+        "path": "/models/@std/conversation",
+        "query": {
+          "locale": "fr"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model": {
+            "id": 1,
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "name": "@std/conversation",
+            "data": {
+              "icon": "lu-messages-square",
+              "plural": "Conversations",
+              "linkable": false,
+              "grantable": true,
+              "description": "A person’s conversation with an AI agent: what they asked, what it answered and what its tools returned",
+              "open_to_members": false
+            },
+            "version": 1,
+            "owner_id": 2,
+            "unit_id": 3,
+            "owned": true,
+            "owner_cardinality": "unbounded",
+            "unit_cardinality": "unbounded",
+            "role": "content",
+            "created_at": "2026-01-01T00:00:01.000000Z",
+            "updated_at": "2026-01-01T00:00:01.000000Z"
+          },
+          "sections": [
+            {
+              "id": 4,
+              "model_id": 1,
+              "name": "brief",
+              "kind": "single",
+              "is_brief": true,
+              "parent_section_id": null,
+              "fields": [
+                {
+                  "key": "title",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "title",
+                      "kind": "string",
+                      "max_length": 200,
+                      "description": "What it is about, in a few words, which the agent names it by after its first exchange"
+                    }
+                  }
+                }
+              ],
+              "other_data": {},
+              "constraints": {}
+            },
+            {
+              "id": 5,
+              "model_id": 1,
+              "name": "about",
+              "kind": "multi",
+              "is_brief": false,
+              "parent_section_id": null,
+              "fields": [
+                {
+                  "key": "site",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "entity_ref",
+                    "kind": "entity_ref",
+                    "data": {
+                      "key": "site",
+                      "kind": "entity_ref",
+                      "required": true,
+                      "model_uuid": "00000000-0000-7000-8000-000000000002",
+                      "description": "A site it worked on, which it opened or made"
+                    }
+                  }
+                }
+              ],
+              "other_data": {
+                "append_only": true
+              },
+              "constraints": {
+                "rules": [
+                  {
+                    "kind": "unique_field",
+                    "field": "site"
+                  }
+                ]
+              }
+            },
+            {
+              "id": 6,
+              "model_id": 1,
+              "name": "setup",
+              "kind": "multi",
+              "is_brief": false,
+              "parent_section_id": null,
+              "fields": [
+                {
+                  "key": "model",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "model",
+                      "kind": "string",
+                      "required": true,
+                      "description": "The model it is held with, from its first message to its last"
+                    }
+                  }
+                },
+                {
+                  "key": "instructions_version",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "int",
+                    "kind": "int",
+                    "data": {
+                      "key": "instructions_version",
+                      "min": 1,
+                      "kind": "int",
+                      "required": true,
+                      "description": "The version of the platform’s own instructions it began with, which each of its calls names"
+                    }
+                  }
+                },
+                {
+                  "key": "system",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "text",
+                    "kind": "text",
+                    "data": {
+                      "key": "system",
+                      "kind": "text",
+                      "description": "The agent’s system prompt, as first sent"
+                    }
+                  }
+                }
+              ],
+              "other_data": {
+                "append_only": true
+              },
+              "constraints": {
+                "rules": [
+                  {
+                    "kind": "max_items",
+                    "value": 1
+                  }
+                ]
+              }
+            },
+            {
+              "id": 7,
+              "model_id": 1,
+              "name": "tools",
+              "kind": "multi",
+              "is_brief": false,
+              "parent_section_id": 6,
+              "fields": [
+                {
+                  "key": "name",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "name",
+                      "kind": "string",
+                      "required": true,
+                      "description": "The tool’s name, which its calls name"
+                    }
+                  }
+                },
+                {
+                  "key": "description",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "text",
+                    "kind": "text",
+                    "data": {
+                      "key": "description",
+                      "kind": "text",
+                      "description": "What the model is told the tool does"
+                    }
+                  }
+                },
+                {
+                  "key": "input_schema",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "json",
+                    "kind": "json",
+                    "data": {
+                      "key": "input_schema",
+                      "kind": "json",
+                      "required": true,
+                      "description": "The JSON Schema of what a call to it takes"
+                    }
+                  }
+                },
+                {
+                  "key": "strict",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "bool",
+                    "kind": "bool",
+                    "data": {
+                      "key": "strict",
+                      "kind": "bool",
+                      "description": "Its calls are held to its input schema"
+                    }
+                  }
+                },
+                {
+                  "key": "eager_input_streaming",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "bool",
+                    "kind": "bool",
+                    "data": {
+                      "key": "eager_input_streaming",
+                      "kind": "bool",
+                      "description": "A call’s input streams as the model writes it"
+                    }
+                  }
+                }
+              ],
+              "other_data": {
+                "append_only": true
+              },
+              "constraints": {
+                "rules": [
+                  {
+                    "kind": "unique_field",
+                    "field": "name"
+                  }
+                ]
+              }
+            },
+            {
+              "id": 8,
+              "model_id": 1,
+              "name": "messages",
+              "kind": "multi",
+              "is_brief": false,
+              "parent_section_id": null,
+              "fields": [
+                {
+                  "key": "index",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "int",
+                    "kind": "int",
+                    "data": {
+                      "key": "index",
+                      "min": 0,
+                      "kind": "int",
+                      "required": true,
+                      "description": "Its place in the conversation, from 0"
+                    }
+                  }
+                },
+                {
+                  "key": "role",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "role",
+                      "kind": "string",
+                      "required": true,
+                      "description": "Who it is from: user for what the person sent and what the tools returned, assistant for the model, system for an instruction added partway"
+                    }
+                  }
+                },
+                {
+                  "key": "at",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "datetime",
+                    "kind": "datetime",
+                    "data": {
+                      "key": "at",
+                      "kind": "datetime",
+                      "required": true,
+                      "description": "When it was added"
+                    }
+                  }
+                },
+                {
+                  "key": "stop_reason",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "stop_reason",
+                      "kind": "string",
+                      "description": "For one from the model, why it stopped, as the provider says it, such as end_turn, tool_use, max_tokens or refusal"
+                    }
+                  }
+                }
+              ],
+              "other_data": {
+                "append_only": true
+              },
+              "constraints": {
+                "rules": [
+                  {
+                    "kind": "unique_field",
+                    "field": "index"
+                  },
+                  {
+                    "kind": "one_of",
+                    "field": "role",
+                    "values": [
+                      "user",
+                      "assistant",
+                      "system"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": 9,
+              "model_id": 1,
+              "name": "parts",
+              "kind": "multi",
+              "is_brief": false,
+              "parent_section_id": 8,
+              "fields": [
+                {
+                  "key": "index",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "int",
+                    "kind": "int",
+                    "data": {
+                      "key": "index",
+                      "min": 0,
+                      "kind": "int",
+                      "required": true,
+                      "description": "Its place in its message, from 0"
+                    }
+                  }
+                },
+                {
+                  "key": "kind",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "kind",
+                      "kind": "string",
+                      "required": true,
+                      "description": "The content block it is, as the provider names its type"
+                    }
+                  }
+                },
+                {
+                  "key": "text",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "text",
+                    "kind": "text",
+                    "data": {
+                      "key": "text",
+                      "kind": "text",
+                      "description": "A text part’s text, as it was sent, empty if it was"
+                    }
+                  }
+                },
+                {
+                  "key": "image",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "file",
+                    "kind": "file",
+                    "data": {
+                      "key": "image",
+                      "kind": "file",
+                      "mime_types": [
+                        "image/*"
+                      ],
+                      "description": "An image part’s picture"
+                    }
+                  }
+                },
+                {
+                  "key": "document",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "file",
+                    "kind": "file",
+                    "data": {
+                      "key": "document",
+                      "kind": "file",
+                      "mime_types": [
+                        "application/pdf",
+                        "text/*"
+                      ],
+                      "description": "A document part’s file, a PDF or a text"
+                    }
+                  }
+                },
+                {
+                  "key": "thinking",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "text",
+                    "kind": "text",
+                    "data": {
+                      "key": "thinking",
+                      "kind": "text",
+                      "description": "A thinking part’s reasoning, as the provider shows it, empty where it shows none"
+                    }
+                  }
+                },
+                {
+                  "key": "signature",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "text",
+                    "kind": "text",
+                    "data": {
+                      "key": "signature",
+                      "kind": "text",
+                      "description": "A thinking part’s signature, which binds it to the conversation that produced it"
+                    }
+                  }
+                },
+                {
+                  "key": "redacted",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "text",
+                    "kind": "text",
+                    "data": {
+                      "key": "redacted",
+                      "kind": "text",
+                      "description": "A redacted_thinking part’s reasoning, which the provider encrypted"
+                    }
+                  }
+                },
+                {
+                  "key": "tool_use_id",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "tool_use_id",
+                      "kind": "string",
+                      "description": "The call a tool_use part makes, and the call a tool_result part answers"
+                    }
+                  }
+                },
+                {
+                  "key": "tool",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "tool",
+                      "kind": "string",
+                      "description": "The tool a tool_use part calls"
+                    }
+                  }
+                },
+                {
+                  "key": "input",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "json",
+                    "kind": "json",
+                    "data": {
+                      "key": "input",
+                      "kind": "json",
+                      "description": "What a tool_use part passes its tool, shaped by the tool’s input schema"
+                    }
+                  }
+                },
+                {
+                  "key": "is_error",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "bool",
+                    "kind": "bool",
+                    "data": {
+                      "key": "is_error",
+                      "kind": "bool",
+                      "description": "A tool_result part answers with an error"
+                    }
+                  }
+                }
+              ],
+              "other_data": {
+                "append_only": true
+              },
+              "constraints": {
+                "rules": [
+                  {
+                    "kind": "unique_field",
+                    "field": "index",
+                    "scope": "siblings"
+                  },
+                  {
+                    "kind": "required_when",
+                    "when": {
+                      "field": "kind",
+                      "equals": "image"
+                    },
+                    "field": "image"
+                  },
+                  {
+                    "kind": "required_when",
+                    "when": {
+                      "field": "kind",
+                      "equals": "document"
+                    },
+                    "field": "document"
+                  },
+                  {
+                    "kind": "required_when",
+                    "when": {
+                      "field": "kind",
+                      "equals": "thinking"
+                    },
+                    "field": "signature"
+                  },
+                  {
+                    "kind": "required_when",
+                    "when": {
+                      "field": "kind",
+                      "equals": "redacted_thinking"
+                    },
+                    "field": "redacted"
+                  },
+                  {
+                    "kind": "required_when",
+                    "when": {
+                      "field": "kind",
+                      "equals": "tool_use"
+                    },
+                    "field": "tool_use_id"
+                  },
+                  {
+                    "kind": "required_when",
+                    "when": {
+                      "field": "kind",
+                      "equals": "tool_use"
+                    },
+                    "field": "tool"
+                  },
+                  {
+                    "kind": "required_when",
+                    "when": {
+                      "field": "kind",
+                      "equals": "tool_use"
+                    },
+                    "field": "input"
+                  },
+                  {
+                    "kind": "required_when",
+                    "when": {
+                      "field": "kind",
+                      "equals": "tool_result"
+                    },
+                    "field": "tool_use_id"
+                  },
+                  {
+                    "kind": "unique_field",
+                    "when": {
+                      "field": "kind",
+                      "equals": "tool_use"
+                    },
+                    "field": "tool_use_id"
+                  },
+                  {
+                    "kind": "unique_field",
+                    "when": {
+                      "field": "kind",
+                      "equals": "tool_result"
+                    },
+                    "field": "tool_use_id"
+                  },
+                  {
+                    "kind": "one_of",
+                    "field": "kind",
+                    "values": [
+                      "text",
+                      "image",
+                      "document",
+                      "thinking",
+                      "redacted_thinking",
+                      "tool_use",
+                      "tool_result"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": 10,
+              "model_id": 1,
+              "name": "content",
+              "kind": "multi",
+              "is_brief": false,
+              "parent_section_id": 9,
+              "fields": [
+                {
+                  "key": "index",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "int",
+                    "kind": "int",
+                    "data": {
+                      "key": "index",
+                      "min": 0,
+                      "kind": "int",
+                      "required": true,
+                      "description": "Its place in its tool result, from 0"
+                    }
+                  }
+                },
+                {
+                  "key": "kind",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "kind",
+                      "kind": "string",
+                      "required": true,
+                      "description": "The content block it is, as the provider names its type"
+                    }
+                  }
+                },
+                {
+                  "key": "text",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "text",
+                    "kind": "text",
+                    "data": {
+                      "key": "text",
+                      "kind": "text",
+                      "description": "A text part’s text, as it was sent, empty if it was"
+                    }
+                  }
+                },
+                {
+                  "key": "image",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "file",
+                    "kind": "file",
+                    "data": {
+                      "key": "image",
+                      "kind": "file",
+                      "mime_types": [
+                        "image/*"
+                      ],
+                      "description": "An image part’s picture"
+                    }
+                  }
+                },
+                {
+                  "key": "document",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "file",
+                    "kind": "file",
+                    "data": {
+                      "key": "document",
+                      "kind": "file",
+                      "mime_types": [
+                        "application/pdf",
+                        "text/*"
+                      ],
+                      "description": "A document part’s file, a PDF or a text"
+                    }
+                  }
+                }
+              ],
+              "other_data": {
+                "append_only": true
+              },
+              "constraints": {
+                "rules": [
+                  {
+                    "kind": "unique_field",
+                    "field": "index",
+                    "scope": "siblings"
+                  },
+                  {
+                    "kind": "required_when",
+                    "when": {
+                      "field": "kind",
+                      "equals": "image"
+                    },
+                    "field": "image"
+                  },
+                  {
+                    "kind": "required_when",
+                    "when": {
+                      "field": "kind",
+                      "equals": "document"
+                    },
+                    "field": "document"
+                  },
+                  {
+                    "kind": "one_of",
+                    "field": "kind",
+                    "values": [
+                      "text",
+                      "image",
+                      "document"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "a definition in Canadian French",
+      "request": {
+        "method": "GET",
+        "path": "/models/@std/article",
+        "query": {
+          "locale": "fr-CA"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model": {
+            "id": 11,
+            "uuid": "00000000-0000-7000-8000-000000000003",
+            "name": "@std/article",
+            "data": {
+              "icon": "lu-newspaper",
+              "plural": "Articles",
+              "grantable": true,
+              "description": "A blog post, news item, or documentation page"
+            },
+            "version": 1,
+            "owner_id": 2,
+            "unit_id": 3,
+            "owned": true,
+            "owner_cardinality": "unbounded",
+            "unit_cardinality": "unbounded",
+            "role": "content",
+            "created_at": "2026-01-01T00:00:00.000000Z",
+            "updated_at": "2026-01-01T00:00:00.000000Z"
+          },
+          "sections": [
+            {
+              "id": 12,
+              "model_id": 11,
+              "name": "brief",
+              "kind": "single",
+              "is_brief": true,
+              "parent_section_id": null,
+              "fields": [
+                {
+                  "key": "title",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "title",
+                      "kind": "string",
+                      "required": true,
+                      "localized": true,
+                      "description": "Article title"
+                    }
+                  }
+                },
+                {
+                  "key": "excerpt",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "excerpt",
+                      "kind": "string",
+                      "localized": true,
+                      "description": "Short summary or teaser"
+                    }
+                  }
+                },
+                {
+                  "key": "author",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "author",
+                      "kind": "string",
+                      "description": "Author, as the byline shows it"
+                    }
+                  }
+                },
+                {
+                  "key": "date",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "date",
+                    "kind": "date",
+                    "data": {
+                      "key": "date",
+                      "kind": "date",
+                      "description": "Publication date"
+                    }
+                  }
+                },
+                {
+                  "key": "updated",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "date",
+                    "kind": "date",
+                    "data": {
+                      "key": "updated",
+                      "kind": "date",
+                      "description": "Date of the last substantive revision"
+                    }
+                  }
+                },
+                {
+                  "key": "image",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "file",
+                    "kind": "file",
+                    "data": {
+                      "key": "image",
+                      "kind": "file",
+                      "description": "Featured image — the article's picture in a list, on its page and on a shared link"
+                    }
+                  }
+                },
+                {
+                  "key": "tags",
+                  "required": false,
+                  "multi": true,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "tags",
+                      "kind": "string",
+                      "multi": true,
+                      "description": "Tags or keywords"
+                    }
+                  }
+                }
+              ],
+              "other_data": {},
+              "constraints": {}
+            },
+            {
+              "id": 13,
+              "model_id": 11,
+              "name": "body",
+              "kind": "single",
+              "is_brief": false,
+              "parent_section_id": null,
+              "fields": [
+                {
+                  "key": "content",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "json",
+                    "kind": "json",
+                    "data": {
+                      "key": "content",
+                      "kind": "json",
+                      "format": "richtext",
+                      "localized": true,
+                      "description": "Full article content"
+                    }
+                  }
+                }
+              ],
+              "other_data": {},
+              "constraints": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "a type that does not exist",
+      "request": {
+        "method": "GET",
+        "path": "/models/@std/nothing-by-this-name"
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 404,
+          "title": "Not Found",
+          "detail": "model @std/nothing-by-this-name not found",
+          "kind": "model",
+          "key": "@std/nothing-by-this-name"
+        }
+      }
+    },
+    {
+      "label": "a type named with its @ percent-encoded",
+      "request": {
+        "method": "GET",
+        "path": "/models/%40std/article"
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 404,
+          "title": "Not Found",
+          "detail": "model %40std/article not found",
+          "kind": "model",
+          "key": "%40std/article"
+        }
+      }
+    }
+  ]
+}

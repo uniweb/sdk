@@ -24,5 +24,13 @@
   "homepage": "https://github.com/uniweb/sdk#readme",
   "engines": {
     "node": ">=22.12"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "record": "node recorder/record.js"
+  },
+  "devDependencies": {
+    "vitest": "^4.1.7"
   }
 }

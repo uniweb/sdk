@@ -1,0 +1,199 @@
+{
+  "scenario": "session",
+  "about": "The session anonymous, signed in and signed out, and the sign-in options both ways",
+  "engine": "a local backend",
+  "recorded": "2026-11-29",
+  "notes": [
+    "sign-in-options-are-the-same-for-everyone: the answer signed in equals the anonymous one"
+  ],
+  "steps": [
+    {
+      "label": "the session, anonymous",
+      "request": {
+        "method": "GET",
+        "path": "/auth/me",
+        "as": "anonymous"
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 401,
+          "title": "Unauthorized"
+        }
+      }
+    },
+    {
+      "label": "the session, with a parameter the route does not take",
+      "request": {
+        "method": "GET",
+        "path": "/auth/me",
+        "query": {
+          "locale": "en"
+        },
+        "as": "anonymous"
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 400,
+          "title": "Bad Request",
+          "detail": "Unexpected parameters: locale"
+        }
+      }
+    },
+    {
+      "label": "the sign-in options, anonymous",
+      "request": {
+        "method": "GET",
+        "path": "/auth/providers",
+        "as": "anonymous"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "providers": [
+            {
+              "id": "google"
+            },
+            {
+              "id": "microsoft"
+            }
+          ],
+          "signup": "open",
+          "email": true,
+          "email_sign_in": true,
+          "password": {
+            "min_length": 8
+          },
+          "email_code": {
+            "length": 8,
+            "lifetime_minutes": 10
+          }
+        }
+      }
+    },
+    {
+      "label": "the session, signed in",
+      "request": {
+        "method": "GET",
+        "path": "/auth/me"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "username": "alice",
+            "handle": "alice",
+            "email": "alice@example.com"
+          },
+          "roles": [
+            {
+              "role": "unit_admin",
+              "scope_unit_id": 1
+            },
+            {
+              "role": "unit_admin",
+              "scope_unit_id": 2
+            },
+            {
+              "role": "unit_admin",
+              "scope_unit_id": 3
+            }
+          ],
+          "workspace": {
+            "unit_uuid": null,
+            "handle": null
+          },
+          "capabilities": {
+            "admin_app": false
+          }
+        }
+      }
+    },
+    {
+      "label": "the sign-in options, signed in",
+      "request": {
+        "method": "GET",
+        "path": "/auth/providers"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "providers": [
+            {
+              "id": "google"
+            },
+            {
+              "id": "microsoft"
+            }
+          ],
+          "signup": "open",
+          "email": true,
+          "email_sign_in": true,
+          "password": {
+            "min_length": 8
+          },
+          "email_code": {
+            "length": 8,
+            "lifetime_minutes": 10
+          }
+        }
+      }
+    },
+    {
+      "label": "signing out",
+      "request": {
+        "method": "POST",
+        "path": "/auth/logout"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "cache-control": "no-store",
+          "set-cookie": [
+            "uw_session"
+          ]
+        }
+      }
+    },
+    {
+      "label": "the session, after signing out",
+      "request": {
+        "method": "GET",
+        "path": "/auth/me"
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 401,
+          "title": "Unauthorized"
+        }
+      }
+    }
+  ]
+}

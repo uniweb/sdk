@@ -1,0 +1,413 @@
+{
+  "scenario": "access",
+  "about": "An entry of @std/article shared with a second account, read by it, changed and taken back",
+  "engine": "a local backend",
+  "recorded": "2026-11-29",
+  "steps": [
+    {
+      "label": "who the second account is",
+      "request": {
+        "method": "GET",
+        "path": "/auth/me",
+        "as": "second"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "username": "bob",
+            "handle": "bob",
+            "email": "bob@example.com"
+          },
+          "roles": [],
+          "workspace": {
+            "unit_uuid": null,
+            "handle": null
+          },
+          "capabilities": {
+            "admin_app": false
+          }
+        }
+      }
+    },
+    {
+      "label": "an entry to share",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000002",
+          "items": [
+            {
+              "section": "brief",
+              "data": {
+                "title": {
+                  "en": "Shared notes"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000003",
+          "model_name": "@std/article",
+          "id": 1,
+          "uuid": "00000000-0000-7000-8000-000000000002",
+          "model_id": 2,
+          "owner_id": 3,
+          "unit_id": null,
+          "sort_date": null,
+          "brief": {
+            "title": {
+              "en": "Shared notes"
+            }
+          },
+          "disabled": false,
+          "created_by": 3,
+          "created_at": "2026-01-01T00:00:00.000000Z",
+          "updated_at": "2026-01-01T00:00:00.000000Z"
+        }
+      }
+    },
+    {
+      "label": "read by the second account, before sharing",
+      "request": {
+        "method": "GET",
+        "path": "/entities/00000000-0000-7000-8000-000000000002",
+        "query": {
+          "model": "@std/article"
+        },
+        "as": "second"
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 404,
+          "title": "Not Found",
+          "detail": "entity 00000000-0000-7000-8000-000000000002 not found",
+          "kind": "entity",
+          "key": "00000000-0000-7000-8000-000000000002"
+        }
+      }
+    },
+    {
+      "label": "the people it can be shared with",
+      "request": {
+        "method": "GET",
+        "path": "/grants/00000000-0000-7000-8000-000000000002/candidates",
+        "query": {
+          "model": "@std/article"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": []
+      }
+    },
+    {
+      "label": "shared with the second account, to read",
+      "request": {
+        "method": "POST",
+        "path": "/grants/00000000-0000-7000-8000-000000000002/share",
+        "query": {
+          "model": "@std/article"
+        },
+        "body": {
+          "handle": "bob",
+          "permission": "read"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "outcome": "grant",
+          "entity_id": 1,
+          "account_id": 4,
+          "team_id": null,
+          "permission": "read",
+          "granted_by": 3,
+          "granted_at": "2026-01-01T00:00:01.000000Z"
+        }
+      }
+    },
+    {
+      "label": "read by the second account, shared",
+      "request": {
+        "method": "GET",
+        "path": "/entities/00000000-0000-7000-8000-000000000002",
+        "query": {
+          "model": "@std/article"
+        },
+        "as": "second"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000003",
+          "model_name": "@std/article",
+          "can_edit": false,
+          "can": {
+            "edit": false,
+            "delete": false,
+            "share": false,
+            "if_elevated": {
+              "edit": false,
+              "delete": false,
+              "share": false
+            }
+          },
+          "hydrated": {
+            "entity": {
+              "id": 1,
+              "uuid": "00000000-0000-7000-8000-000000000002",
+              "model_id": 2,
+              "owner_id": 3,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "title": {
+                  "en": "Shared notes"
+                }
+              },
+              "disabled": false,
+              "created_by": 3,
+              "created_at": "2026-01-01T00:00:00.000000Z",
+              "updated_at": "2026-01-01T00:00:00.000000Z"
+            },
+            "items": [
+              {
+                "id": 5,
+                "section_id": 6,
+                "parent_item_id": null,
+                "data": {
+                  "title": {
+                    "en": "Shared notes"
+                  }
+                },
+                "item_date": null,
+                "order_number": 1000000,
+                "updated_at": "2026-01-01T00:00:00.000000Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "listed by the second account",
+      "request": {
+        "method": "GET",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article",
+          "limit": 5
+        },
+        "as": "second"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entities": [
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000003",
+              "model_name": "@std/article",
+              "can": {
+                "edit": false,
+                "delete": false,
+                "share": false,
+                "if_elevated": {
+                  "edit": false,
+                  "delete": false,
+                  "share": false
+                }
+              },
+              "via": "grant",
+              "id": 1,
+              "uuid": "00000000-0000-7000-8000-000000000002",
+              "model_id": 2,
+              "owner_id": 3,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "title": {
+                  "en": "Shared notes"
+                }
+              },
+              "disabled": false,
+              "created_by": 3,
+              "created_at": "2026-01-01T00:00:00.000000Z",
+              "updated_at": "2026-01-01T00:00:00.000000Z"
+            }
+          ],
+          "matched": 1
+        }
+      }
+    },
+    {
+      "label": "who has access",
+      "request": {
+        "method": "GET",
+        "path": "/grants/00000000-0000-7000-8000-000000000002/access",
+        "query": {
+          "model": "@std/article"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "owner": {
+            "account_id": 3,
+            "uuid": "00000000-0000-7000-8000-000000000004",
+            "handle": "alice",
+            "brief": null
+          },
+          "grants": [
+            {
+              "entity_id": 1,
+              "account_id": 4,
+              "team_id": null,
+              "permission": "read",
+              "granted_by": 3,
+              "granted_at": "2026-01-01T00:00:01.000000Z",
+              "account": {
+                "account_id": 4,
+                "uuid": "00000000-0000-7000-8000-000000000001",
+                "handle": "bob",
+                "brief": null
+              },
+              "granted_by_account": {
+                "account_id": 3,
+                "uuid": "00000000-0000-7000-8000-000000000004",
+                "handle": "alice",
+                "brief": null
+              }
+            }
+          ],
+          "pending": []
+        }
+      }
+    },
+    {
+      "label": "changed to edit",
+      "request": {
+        "method": "PUT",
+        "path": "/grants/00000000-0000-7000-8000-000000000002/4",
+        "query": {
+          "model": "@std/article"
+        },
+        "body": {
+          "permission": "edit"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entity_id": 1,
+          "account_id": 4,
+          "team_id": null,
+          "permission": "edit",
+          "granted_by": 3,
+          "granted_at": "2026-01-01T00:00:02.000000Z"
+        }
+      }
+    },
+    {
+      "label": "taken back",
+      "request": {
+        "method": "DELETE",
+        "path": "/grants/00000000-0000-7000-8000-000000000002/4",
+        "query": {
+          "model": "@std/article"
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "cache-control": "no-store"
+        }
+      }
+    },
+    {
+      "label": "read by the second account, after",
+      "request": {
+        "method": "GET",
+        "path": "/entities/00000000-0000-7000-8000-000000000002",
+        "query": {
+          "model": "@std/article"
+        },
+        "as": "second"
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 404,
+          "title": "Not Found",
+          "detail": "entity 00000000-0000-7000-8000-000000000002 not found",
+          "kind": "entity",
+          "key": "00000000-0000-7000-8000-000000000002"
+        }
+      }
+    },
+    {
+      "label": "the delete",
+      "request": {
+        "method": "DELETE",
+        "path": "/entities/00000000-0000-7000-8000-000000000002"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        }
+      }
+    }
+  ]
+}

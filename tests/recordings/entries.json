@@ -1,0 +1,1166 @@
+{
+  "scenario": "entries",
+  "about": "An entry of @std/article made, listed, read in each language, written, written stale and deleted",
+  "engine": "a local backend",
+  "recorded": "2026-11-29",
+  "steps": [
+    {
+      "label": "the definition",
+      "request": {
+        "method": "GET",
+        "path": "/models/@std/article"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model": {
+            "id": 1,
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "name": "@std/article",
+            "data": {
+              "icon": "lu-newspaper",
+              "plural": "Articles",
+              "grantable": true,
+              "description": "A blog post, news item, or documentation page"
+            },
+            "version": 1,
+            "owner_id": 2,
+            "unit_id": 3,
+            "owned": true,
+            "owner_cardinality": "unbounded",
+            "unit_cardinality": "unbounded",
+            "role": "content",
+            "created_at": "2026-01-01T00:00:00.000000Z",
+            "updated_at": "2026-01-01T00:00:00.000000Z"
+          },
+          "sections": [
+            {
+              "id": 4,
+              "model_id": 1,
+              "name": "brief",
+              "kind": "single",
+              "is_brief": true,
+              "parent_section_id": null,
+              "fields": [
+                {
+                  "key": "title",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "title",
+                      "kind": "string",
+                      "required": true,
+                      "localized": true,
+                      "description": "Article title"
+                    }
+                  }
+                },
+                {
+                  "key": "excerpt",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "excerpt",
+                      "kind": "string",
+                      "localized": true,
+                      "description": "Short summary or teaser"
+                    }
+                  }
+                },
+                {
+                  "key": "author",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "author",
+                      "kind": "string",
+                      "description": "Author, as the byline shows it"
+                    }
+                  }
+                },
+                {
+                  "key": "date",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "date",
+                    "kind": "date",
+                    "data": {
+                      "key": "date",
+                      "kind": "date",
+                      "description": "Publication date"
+                    }
+                  }
+                },
+                {
+                  "key": "updated",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "date",
+                    "kind": "date",
+                    "data": {
+                      "key": "updated",
+                      "kind": "date",
+                      "description": "Date of the last substantive revision"
+                    }
+                  }
+                },
+                {
+                  "key": "image",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "file",
+                    "kind": "file",
+                    "data": {
+                      "key": "image",
+                      "kind": "file",
+                      "description": "Featured image — the article's picture in a list, on its page and on a shared link"
+                    }
+                  }
+                },
+                {
+                  "key": "tags",
+                  "required": false,
+                  "multi": true,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "tags",
+                      "kind": "string",
+                      "multi": true,
+                      "description": "Tags or keywords"
+                    }
+                  }
+                }
+              ],
+              "other_data": {},
+              "constraints": {}
+            },
+            {
+              "id": 5,
+              "model_id": 1,
+              "name": "body",
+              "kind": "single",
+              "is_brief": false,
+              "parent_section_id": null,
+              "fields": [
+                {
+                  "key": "content",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "json",
+                    "kind": "json",
+                    "data": {
+                      "key": "content",
+                      "kind": "json",
+                      "format": "richtext",
+                      "localized": true,
+                      "description": "Full article content"
+                    }
+                  }
+                }
+              ],
+              "other_data": {},
+              "constraints": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "a create with its items, naming its own uuid",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000002",
+          "items": [
+            {
+              "section": "brief",
+              "data": {
+                "title": {
+                  "en": "Fresh bread",
+                  "fr": "Pain frais"
+                },
+                "excerpt": {
+                  "en": "Every morning"
+                },
+                "author": "Alice",
+                "date": "2026-11-29"
+              }
+            },
+            {
+              "section": "body",
+              "data": {
+                "content": {
+                  "en": {
+                    "type": "doc",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Baked before dawn."
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "fr": {
+                    "type": "doc",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Cuit avant l’aube."
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000001",
+          "model_name": "@std/article",
+          "id": 6,
+          "uuid": "00000000-0000-7000-8000-000000000002",
+          "model_id": 1,
+          "owner_id": 7,
+          "unit_id": null,
+          "sort_date": null,
+          "brief": {
+            "date": "2026-11-29",
+            "title": {
+              "en": "Fresh bread",
+              "fr": "Pain frais"
+            },
+            "author": "Alice",
+            "excerpt": {
+              "en": "Every morning"
+            }
+          },
+          "disabled": false,
+          "created_by": 7,
+          "created_at": "2026-01-01T00:00:02.000000Z",
+          "updated_at": "2026-01-01T00:00:02.000000Z"
+        }
+      }
+    },
+    {
+      "label": "the same create again",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000002",
+          "items": []
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 409,
+          "title": "Schema Rule Violation",
+          "detail": "entity uniqueness violated: duplicate key value violates unique constraint \"entity_uuid_key\""
+        }
+      }
+    },
+    {
+      "label": "the list, one page of two",
+      "request": {
+        "method": "GET",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article",
+          "limit": 2
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entities": [
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000001",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 6,
+              "uuid": "00000000-0000-7000-8000-000000000002",
+              "model_id": 1,
+              "owner_id": 7,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-29",
+                "title": {
+                  "en": "Fresh bread",
+                  "fr": "Pain frais"
+                },
+                "author": "Alice",
+                "excerpt": {
+                  "en": "Every morning"
+                }
+              },
+              "disabled": false,
+              "created_by": 7,
+              "created_at": "2026-01-01T00:00:02.000000Z",
+              "updated_at": "2026-01-01T00:00:02.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000001",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 8,
+              "uuid": "00000000-0000-7000-8000-000000000003",
+              "model_id": 1,
+              "owner_id": 7,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-02-10",
+                "tags": [
+                  "research",
+                  "bamboo",
+                  "climate"
+                ],
+                "image": "/static/asset/dist/9744188b45b0a1599e30321d7d20bb2cb5e5695185cb978c244f8331c305672b/base.webp",
+                "title": {
+                  "en": "Understanding Bamboo Cycles",
+                  "es": "Comprender los ciclos del bambú",
+                  "fr": "Comprendre les cycles du bambou"
+                },
+                "excerpt": {
+                  "en": "How climate change affects panda food sources and what we can do about it.",
+                  "es": "Cómo afecta el cambio climático a la alimentación del panda y qué podemos hacer al respecto.",
+                  "fr": "Comment le changement climatique affecte l’alimentation du panda, et ce que nous pouvons y faire."
+                }
+              },
+              "disabled": false,
+              "created_by": 7,
+              "created_at": "2026-01-01T00:00:01.000000Z",
+              "updated_at": "2026-01-01T00:00:01.000000Z"
+            }
+          ],
+          "matched": 2
+        }
+      }
+    },
+    {
+      "label": "a batch read",
+      "request": {
+        "method": "POST",
+        "path": "/entities/batch",
+        "body": {
+          "uuids": [
+            "00000000-0000-7000-8000-000000000002"
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entities": [
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000001",
+              "model_name": "@std/article",
+              "hydrated": {
+                "entity": {
+                  "id": 6,
+                  "uuid": "00000000-0000-7000-8000-000000000002",
+                  "model_id": 1,
+                  "owner_id": 7,
+                  "unit_id": null,
+                  "sort_date": null,
+                  "brief": {
+                    "date": "2026-11-29",
+                    "title": {
+                      "en": "Fresh bread",
+                      "fr": "Pain frais"
+                    },
+                    "author": "Alice",
+                    "excerpt": {
+                      "en": "Every morning"
+                    }
+                  },
+                  "disabled": false,
+                  "created_by": 7,
+                  "created_at": "2026-01-01T00:00:02.000000Z",
+                  "updated_at": "2026-01-01T00:00:02.000000Z"
+                },
+                "items": [
+                  {
+                    "id": 9,
+                    "section_id": 4,
+                    "parent_item_id": null,
+                    "data": {
+                      "date": "2026-11-29",
+                      "title": {
+                        "en": "Fresh bread",
+                        "fr": "Pain frais"
+                      },
+                      "author": "Alice",
+                      "excerpt": {
+                        "en": "Every morning"
+                      }
+                    },
+                    "item_date": null,
+                    "order_number": 1000000,
+                    "updated_at": "2026-01-01T00:00:02.000000Z"
+                  },
+                  {
+                    "id": 10,
+                    "section_id": 5,
+                    "parent_item_id": null,
+                    "data": {
+                      "content": {
+                        "en": {
+                          "type": "doc",
+                          "content": [
+                            {
+                              "type": "paragraph",
+                              "content": [
+                                {
+                                  "text": "Baked before dawn.",
+                                  "type": "text"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        "fr": {
+                          "type": "doc",
+                          "content": [
+                            {
+                              "type": "paragraph",
+                              "content": [
+                                {
+                                  "text": "Cuit avant l’aube.",
+                                  "type": "text"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "item_date": null,
+                    "order_number": 1000000,
+                    "updated_at": "2026-01-01T00:00:02.000000Z"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "a read with no language",
+      "request": {
+        "method": "GET",
+        "path": "/entities/00000000-0000-7000-8000-000000000002",
+        "query": {
+          "model": "@std/article"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000001",
+          "model_name": "@std/article",
+          "can_edit": true,
+          "can": {
+            "edit": true,
+            "delete": true,
+            "share": true,
+            "if_elevated": {
+              "edit": true,
+              "delete": true,
+              "share": true
+            }
+          },
+          "hydrated": {
+            "entity": {
+              "id": 6,
+              "uuid": "00000000-0000-7000-8000-000000000002",
+              "model_id": 1,
+              "owner_id": 7,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-29",
+                "title": {
+                  "en": "Fresh bread",
+                  "fr": "Pain frais"
+                },
+                "author": "Alice",
+                "excerpt": {
+                  "en": "Every morning"
+                }
+              },
+              "disabled": false,
+              "created_by": 7,
+              "created_at": "2026-01-01T00:00:02.000000Z",
+              "updated_at": "2026-01-01T00:00:02.000000Z"
+            },
+            "items": [
+              {
+                "id": 9,
+                "section_id": 4,
+                "parent_item_id": null,
+                "data": {
+                  "date": "2026-11-29",
+                  "title": {
+                    "en": "Fresh bread",
+                    "fr": "Pain frais"
+                  },
+                  "author": "Alice",
+                  "excerpt": {
+                    "en": "Every morning"
+                  }
+                },
+                "item_date": null,
+                "order_number": 1000000,
+                "updated_at": "2026-01-01T00:00:02.000000Z"
+              },
+              {
+                "id": 10,
+                "section_id": 5,
+                "parent_item_id": null,
+                "data": {
+                  "content": {
+                    "en": {
+                      "type": "doc",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "text": "Baked before dawn.",
+                              "type": "text"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    "fr": {
+                      "type": "doc",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "text": "Cuit avant l’aube.",
+                              "type": "text"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                },
+                "item_date": null,
+                "order_number": 1000000,
+                "updated_at": "2026-01-01T00:00:02.000000Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "a read in French",
+      "request": {
+        "method": "GET",
+        "path": "/entities/00000000-0000-7000-8000-000000000002",
+        "query": {
+          "model": "@std/article",
+          "locale": "fr"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000001",
+          "model_name": "@std/article",
+          "can_edit": true,
+          "can": {
+            "edit": true,
+            "delete": true,
+            "share": true,
+            "if_elevated": {
+              "edit": true,
+              "delete": true,
+              "share": true
+            }
+          },
+          "hydrated": {
+            "entity": {
+              "id": 6,
+              "uuid": "00000000-0000-7000-8000-000000000002",
+              "model_id": 1,
+              "owner_id": 7,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-29",
+                "title": "Pain frais",
+                "author": "Alice"
+              },
+              "disabled": false,
+              "created_by": 7,
+              "created_at": "2026-01-01T00:00:02.000000Z",
+              "updated_at": "2026-01-01T00:00:02.000000Z"
+            },
+            "items": [
+              {
+                "id": 9,
+                "section_id": 4,
+                "parent_item_id": null,
+                "data": {
+                  "date": "2026-11-29",
+                  "title": "Pain frais",
+                  "author": "Alice"
+                },
+                "item_date": null,
+                "order_number": 1000000,
+                "updated_at": "2026-01-01T00:00:02.000000Z"
+              },
+              {
+                "id": 10,
+                "section_id": 5,
+                "parent_item_id": null,
+                "data": {
+                  "content": {
+                    "type": "doc",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Cuit avant l’aube.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "item_date": null,
+                "order_number": 1000000,
+                "updated_at": "2026-01-01T00:00:02.000000Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "a read in Canadian French",
+      "request": {
+        "method": "GET",
+        "path": "/entities/00000000-0000-7000-8000-000000000002",
+        "query": {
+          "model": "@std/article",
+          "locale": "fr-CA"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000001",
+          "model_name": "@std/article",
+          "can_edit": true,
+          "can": {
+            "edit": true,
+            "delete": true,
+            "share": true,
+            "if_elevated": {
+              "edit": true,
+              "delete": true,
+              "share": true
+            }
+          },
+          "hydrated": {
+            "entity": {
+              "id": 6,
+              "uuid": "00000000-0000-7000-8000-000000000002",
+              "model_id": 1,
+              "owner_id": 7,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-29",
+                "title": "Pain frais",
+                "author": "Alice"
+              },
+              "disabled": false,
+              "created_by": 7,
+              "created_at": "2026-01-01T00:00:02.000000Z",
+              "updated_at": "2026-01-01T00:00:02.000000Z"
+            },
+            "items": [
+              {
+                "id": 9,
+                "section_id": 4,
+                "parent_item_id": null,
+                "data": {
+                  "date": "2026-11-29",
+                  "title": "Pain frais",
+                  "author": "Alice"
+                },
+                "item_date": null,
+                "order_number": 1000000,
+                "updated_at": "2026-01-01T00:00:02.000000Z"
+              },
+              {
+                "id": 10,
+                "section_id": 5,
+                "parent_item_id": null,
+                "data": {
+                  "content": {
+                    "type": "doc",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Cuit avant l’aube.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "item_date": null,
+                "order_number": 1000000,
+                "updated_at": "2026-01-01T00:00:02.000000Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "a read in German, which the entry lacks",
+      "request": {
+        "method": "GET",
+        "path": "/entities/00000000-0000-7000-8000-000000000002",
+        "query": {
+          "model": "@std/article",
+          "locale": "de"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000001",
+          "model_name": "@std/article",
+          "can_edit": true,
+          "can": {
+            "edit": true,
+            "delete": true,
+            "share": true,
+            "if_elevated": {
+              "edit": true,
+              "delete": true,
+              "share": true
+            }
+          },
+          "hydrated": {
+            "entity": {
+              "id": 6,
+              "uuid": "00000000-0000-7000-8000-000000000002",
+              "model_id": 1,
+              "owner_id": 7,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-29",
+                "author": "Alice"
+              },
+              "disabled": false,
+              "created_by": 7,
+              "created_at": "2026-01-01T00:00:02.000000Z",
+              "updated_at": "2026-01-01T00:00:02.000000Z"
+            },
+            "items": [
+              {
+                "id": 9,
+                "section_id": 4,
+                "parent_item_id": null,
+                "data": {
+                  "date": "2026-11-29",
+                  "author": "Alice"
+                },
+                "item_date": null,
+                "order_number": 1000000,
+                "updated_at": "2026-01-01T00:00:02.000000Z"
+              },
+              {
+                "id": 10,
+                "section_id": 5,
+                "parent_item_id": null,
+                "data": {},
+                "item_date": null,
+                "order_number": 1000000,
+                "updated_at": "2026-01-01T00:00:02.000000Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "a read in German, then English",
+      "request": {
+        "method": "GET",
+        "path": "/entities/00000000-0000-7000-8000-000000000002",
+        "query": {
+          "model": "@std/article",
+          "locale": "de,en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000001",
+          "model_name": "@std/article",
+          "can_edit": true,
+          "can": {
+            "edit": true,
+            "delete": true,
+            "share": true,
+            "if_elevated": {
+              "edit": true,
+              "delete": true,
+              "share": true
+            }
+          },
+          "hydrated": {
+            "entity": {
+              "id": 6,
+              "uuid": "00000000-0000-7000-8000-000000000002",
+              "model_id": 1,
+              "owner_id": 7,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-29",
+                "title": "Fresh bread",
+                "author": "Alice",
+                "excerpt": "Every morning"
+              },
+              "disabled": false,
+              "created_by": 7,
+              "created_at": "2026-01-01T00:00:02.000000Z",
+              "updated_at": "2026-01-01T00:00:02.000000Z"
+            },
+            "items": [
+              {
+                "id": 9,
+                "section_id": 4,
+                "parent_item_id": null,
+                "data": {
+                  "date": "2026-11-29",
+                  "title": "Fresh bread",
+                  "author": "Alice",
+                  "excerpt": "Every morning"
+                },
+                "item_date": null,
+                "order_number": 1000000,
+                "updated_at": "2026-01-01T00:00:02.000000Z"
+              },
+              {
+                "id": 10,
+                "section_id": 5,
+                "parent_item_id": null,
+                "data": {
+                  "content": {
+                    "type": "doc",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Baked before dawn.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "item_date": null,
+                "order_number": 1000000,
+                "updated_at": "2026-01-01T00:00:02.000000Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "a read naming another type",
+      "request": {
+        "method": "GET",
+        "path": "/entities/00000000-0000-7000-8000-000000000002",
+        "query": {
+          "model": "@std/event"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 404,
+          "title": "Not Found",
+          "detail": "entity 00000000-0000-7000-8000-000000000002 not found",
+          "kind": "entity",
+          "key": "00000000-0000-7000-8000-000000000002"
+        }
+      }
+    },
+    {
+      "label": "an item written, guarded by its token",
+      "request": {
+        "method": "POST",
+        "path": "/entities/00000000-0000-7000-8000-000000000002/items",
+        "query": {
+          "model": "@std/article"
+        },
+        "body": {
+          "kind": "update",
+          "item_id": 9,
+          "data": {
+            "title": {
+              "en": "Fresh bread, daily",
+              "fr": "Pain frais, chaque jour"
+            },
+            "excerpt": {
+              "en": "Every morning"
+            },
+            "author": "Alice",
+            "date": "2026-11-29"
+          },
+          "if_unmodified_since": "2026-01-01T00:00:02.000000Z"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entity": {
+            "id": 6,
+            "uuid": "00000000-0000-7000-8000-000000000002",
+            "model_id": 1,
+            "owner_id": 7,
+            "unit_id": null,
+            "sort_date": null,
+            "brief": {
+              "date": "2026-11-29",
+              "title": {
+                "en": "Fresh bread, daily",
+                "fr": "Pain frais, chaque jour"
+              },
+              "author": "Alice",
+              "excerpt": {
+                "en": "Every morning"
+              }
+            },
+            "disabled": false,
+            "created_by": 7,
+            "created_at": "2026-01-01T00:00:02.000000Z",
+            "updated_at": "2026-01-01T00:00:03.000000Z"
+          },
+          "item_id": 9,
+          "item_uuid": null,
+          "item_updated_at": "2026-01-01T00:00:03.000000Z",
+          "version_before": "2026-01-01T00:00:02.000000Z",
+          "version": "2026-01-01T00:00:03.000000Z"
+        }
+      }
+    },
+    {
+      "label": "the same write, now stale",
+      "request": {
+        "method": "POST",
+        "path": "/entities/00000000-0000-7000-8000-000000000002/items",
+        "query": {
+          "model": "@std/article"
+        },
+        "body": {
+          "kind": "update",
+          "item_id": 9,
+          "data": {
+            "title": {
+              "en": "Fresh bread, daily",
+              "fr": "Pain frais, chaque jour"
+            },
+            "excerpt": {
+              "en": "Every morning"
+            },
+            "author": "Alice",
+            "date": "2026-11-29"
+          },
+          "if_unmodified_since": "2026-01-01T00:00:02.000000Z"
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 409,
+          "title": "Conflict",
+          "detail": "item changed since your last read — refetch and retry",
+          "item_id": 9,
+          "current_updated_at": "2026-01-01T00:00:03.000000Z"
+        }
+      }
+    },
+    {
+      "label": "the delete",
+      "request": {
+        "method": "DELETE",
+        "path": "/entities/00000000-0000-7000-8000-000000000002"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        }
+      }
+    },
+    {
+      "label": "a read after the delete",
+      "request": {
+        "method": "GET",
+        "path": "/entities/00000000-0000-7000-8000-000000000002",
+        "query": {
+          "model": "@std/article"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 404,
+          "title": "Not Found",
+          "detail": "entity 00000000-0000-7000-8000-000000000002 not found",
+          "kind": "entity",
+          "key": "00000000-0000-7000-8000-000000000002"
+        }
+      }
+    }
+  ]
+}

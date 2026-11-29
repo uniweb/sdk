@@ -1,0 +1,100 @@
+import { describe, expect, it } from 'vitest'
+import { tapeOf } from '../recorder/tape.js'
+
+const ORIGIN = 'http://localhost:8080'
+const step = (request, response, label = 'a step') => ({ label, request, response: { headers: {}, ...response } })
+
+describe('a tape', () => {
+  it('keeps no secret: no request header, a cookie by its name, a password and a token by a placeholder', () => {
+    const [s] = tapeOf(
+      [
+        step(
+          { method: 'POST', path: '/auth/login', body: { username: 'alice', password: 'hunter22' } },
+          {
+            status: 200,
+            headers: {
+              'content-type': 'application/json',
+              'set-cookie': ['uw_session=abc123; Path=/; HttpOnly'],
+              'x-request-id': 'r-1',
+            },
+            body: { token: 't0ken', ok: true },
+          },
+        ),
+      ],
+      { origin: ORIGIN },
+    )
+    expect(s.request).toEqual({ method: 'POST', path: '/auth/login', body: { username: 'alice', password: '<redacted>' } })
+    expect(s.response.headers).toEqual({ 'content-type': 'application/json', 'set-cookie': ['uw_session'] })
+    expect(s.response.body).toEqual({ token: '<redacted>', ok: true })
+  })
+
+  it('keeps a code outside the sign-in routes, where it is no secret', () => {
+    const [s] = tapeOf([step({ method: 'POST', path: '/store/coupons/preview', body: { code: 'SPRING' } }, { status: 200 })], {
+      origin: ORIGIN,
+    })
+    expect(s.request.body).toEqual({ code: 'SPRING' })
+  })
+
+  it('gives each uuid one stand-in, in the order a reader meets them, wherever it appears', () => {
+    const a = '0192f5a1-7c3e-7a10-9b2d-1a2b3c4d5e6f'
+    const b = '0192f5a1-7c3e-7a10-9b2d-ffffffffffff'
+    const tape = tapeOf(
+      [
+        step({ method: 'POST', path: '/entities', body: { uuid: a } }, { status: 201, body: { uuid: a, model_uuid: b } }),
+        step({ method: 'GET', path: `/entities/${a.toUpperCase()}` }, { status: 404, body: { detail: `entity ${a} not found` } }),
+      ],
+      { origin: ORIGIN },
+    )
+    const first = '00000000-0000-7000-8000-000000000001'
+    const second = '00000000-0000-7000-8000-000000000002'
+    expect(tape[0].request.body.uuid).toBe(first)
+    expect(tape[0].response.body).toEqual({ uuid: first, model_uuid: second })
+    expect(tape[1].request.path).toBe(`/entities/${first}`)
+    expect(tape[1].response.body.detail).toBe(`entity ${first} not found`)
+  })
+
+  it('keeps instants in their order and their shape', () => {
+    const [s] = tapeOf(
+      [
+        step(
+          { method: 'GET', path: '/entities' },
+          {
+            status: 200,
+            body: { later: '2026-11-29T05:12:33.123456Z', earlier: '2026-11-28T23:00:00Z', again: '2026-11-29T05:12:33.123456Z' },
+          },
+        ),
+      ],
+      { origin: ORIGIN },
+    )
+    expect(s.response.body).toEqual({
+      later: '2026-01-01T00:00:01.000000Z',
+      earlier: '2026-01-01T00:00:00Z',
+      again: '2026-01-01T00:00:01.000000Z',
+    })
+  })
+
+  it('renumbers the row ids, and no other number', () => {
+    const [s] = tapeOf(
+      [
+        step(
+          { method: 'POST', path: '/entities/x/items', body: { kind: 'update', item_id: 1785 } },
+          {
+            status: 200,
+            body: { id: 1785, owner_id: 3, granted_by: 3, matched: 1785, index: 3, type: { id: -1 } },
+          },
+        ),
+      ],
+      { origin: ORIGIN },
+    )
+    expect(s.request.body.item_id).toBe(1)
+    expect(s.response.body).toEqual({ id: 1, owner_id: 2, granted_by: 2, matched: 1785, index: 3, type: { id: -1 } })
+  })
+
+  it("names the engine's origin rather than holding it", () => {
+    const [s] = tapeOf(
+      [step({ method: 'GET', path: '/auth/member-handoff' }, { status: 302, headers: { location: `${ORIGIN}/admin` } })],
+      { origin: ORIGIN },
+    )
+    expect(s.response.headers.location).toBe('{origin}/admin')
+  })
+})

@@ -65,6 +65,24 @@ against stubbed answers, and hooks run with React Testing Library over the recor
 suite runs the same scenarios against an engine an environment variable names, and is skipped unless
 one is named.
 
+## Recording
+
+`pnpm record --base <url> --session <url> [--second <url>] [scenario …]` runs the scenarios in
+`recorder/scenarios/` against an engine and writes each one's tape to `tests/recordings/`. `--base`
+is the engine's API route space, as a site is handed it for its `backend` service; `--session` is a
+URL whose answer signs in the account the scenarios act as (or `SDK_RECORD_LOGIN`, a sign-in body),
+and `--second` the same for the account the access scenarios share an entry with.
+
+- **A tape keeps no secret.** No request header, a cookie by its name only, and a password, a code
+  or a token by a placeholder (`recorder/tape.js`).
+- **Recording again shows only what the engine changed.** Each uuid, instant, row id and the
+  engine's origin is a stable stand-in, so a tape recorded twice against one engine is the same
+  file, and a diff after recording against a newer engine is the engine's change.
+- **A scenario leaves the engine as it found it**, deleting what it made. A refusal is recorded like
+  any other answer: it is evidence too.
+- **A new engine fact gets a scenario first.** The SDK's code reads a route, a field or a refusal
+  only once a tape shows the engine answering it.
+
 ## Releasing
 
 Don't bump `version` and don't publish from here. The package is released with the other framework
