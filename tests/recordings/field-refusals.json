@@ -1,0 +1,163 @@
+{
+  "scenario": "field-refusals",
+  "about": "Writes the engine refuses for a field: required and missing, of the wrong kind, outside its choices, not of the type",
+  "engine": "a local backend",
+  "recorded": "2026-11-29",
+  "steps": [
+    {
+      "label": "an article missing its required title",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000001",
+          "items": [
+            {
+              "section": "brief",
+              "data": {
+                "excerpt": {
+                  "en": "No title"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 400,
+          "title": "Validation",
+          "detail": "item.data.title is required",
+          "reason": "invalid_field",
+          "field": "data.title",
+          "rule": "required"
+        }
+      }
+    },
+    {
+      "label": "an article whose date is no date",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000002",
+          "items": [
+            {
+              "section": "brief",
+              "data": {
+                "title": {
+                  "en": "Dated"
+                },
+                "date": "next tuesday"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 400,
+          "title": "Validation",
+          "detail": "item.data.date is not a valid date (`next tuesday`)",
+          "reason": "invalid_field",
+          "field": "data.date",
+          "rule": "format",
+          "format": "date"
+        }
+      }
+    },
+    {
+      "label": "a message whose role is none of its choices",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@std/conversation"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000003",
+          "items": [
+            {
+              "section": "messages",
+              "data": {
+                "index": 0,
+                "role": "narrator",
+                "at": "2026-01-01T00:00:00Z"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 400,
+          "title": "Validation",
+          "detail": "item.role = \"narrator\" is not one of the allowed values (one_of, §4.5)",
+          "reason": "invalid_field",
+          "field": "data.role",
+          "rule": "one_of"
+        }
+      }
+    },
+    {
+      "label": "an article with a field its type does not have",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000004",
+          "items": [
+            {
+              "section": "brief",
+              "data": {
+                "title": {
+                  "en": "Extra"
+                },
+                "mood": "sunny"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 400,
+          "title": "Validation",
+          "detail": "item.data has unknown field `mood` for section 1 (`brief`)",
+          "reason": "invalid_field",
+          "field": "data.mood",
+          "rule": "unknown_field"
+        }
+      }
+    }
+  ]
+}

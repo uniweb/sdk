@@ -6,6 +6,7 @@ import choices from './choices.js'
 import definitions from './definitions.js'
 import entries from './entries.js'
 import feedback from './feedback.js'
+import fieldRefusals from './field-refusals.js'
 import inbox from './inbox.js'
 import itemOps from './item-ops.js'
 import itemUuids from './item-uuids.js'
@@ -23,4 +24,4 @@ import uploads from './uploads.js'
  * Every scenario, in the order a full recording runs them. The last twelve need a site's own engine
  * made from the fixture (`recorder/fixture/`).
  */
-export const scenarios = [session, account, definitions, entries, lists, itemUuids, itemOps, access, translations, members, teamAccess, passwordElevation, accountName, inbox, units, types, uploads, choices, feedback, adminLink]
+export const scenarios = [session, account, definitions, entries, lists, itemUuids, itemOps, access, translations, fieldRefusals, members, teamAccess, passwordElevation, accountName, inbox, units, types, uploads, choices, feedback, adminLink]
