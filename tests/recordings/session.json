@@ -162,6 +162,26 @@
       }
     },
     {
+      "label": "a write without the CSRF header",
+      "request": {
+        "method": "POST",
+        "path": "/auth/logout",
+        "csrf": false
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 403,
+          "title": "CSRF Header Required",
+          "detail": "a cookie-authenticated POST/PUT/DELETE/PATCH must also send the `X-Uniweb-Csrf` header (any value); the session cookie alone is refused"
+        }
+      }
+    },
+    {
       "label": "signing out",
       "request": {
         "method": "POST",

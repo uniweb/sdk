@@ -1,0 +1,180 @@
+/**
+ * The site's one client, and the request every operation makes through it. No React.
+ *
+ * The client holds the site's state for the whole visit: the session and who is listening to it,
+ * the requests in flight, the cache keys written for the current viewer, and each type's
+ * definition. It lives in `uniweb.api`, the slot `@uniweb/core` declares on the site's singleton,
+ * so every copy of the SDK on the page finds the same one, and a host that renders several sites
+ * in one process has one for each. Every operation is a function of its own module, so a
+ * foundation bundles only the operations it uses.
+ */
+import { getUniweb, resolveService } from '@uniweb/core'
+import { CSRF_HEADER, UNSAFE } from './engine.js'
+import { UniwebError } from './errors.js'
+import { composeUrl, isCrossOrigin, readBody } from './http.js'
+
+/**
+ * The site service the engine is reached through, its address the host's to give. Declared beside
+ * the call that resolves it: a foundation's build claims `backend` from that call, reading a name
+ * held in a constant only where the module that calls declares it (`derive-supports.js`,
+ * `@uniweb/build`).
+ */
+const SERVICE = 'backend'
+
+export const ANONYMOUS = Object.freeze({ status: 'anonymous', viewer: null, error: null })
+export const LOADING = Object.freeze({ status: 'loading', viewer: null, error: null })
+
+/**
+ * The base every request is made against: the engine's route space, as the host gives it for the
+ * site's `backend` service, else as the site names it itself. `null` for a site with no engine,
+ * the ordinary case.
+ *
+ * @param {object|null} website
+ * @returns {string|null}
+ */
+export function engineBase(website) {
+  return website ? resolveService(website, SERVICE).url || null : null
+}
+
+/** The site's state, shared by every copy of the SDK on the page. */
+class Client {
+  constructor(uniweb) {
+    this.uniweb = uniweb
+    /** A `fetch` to use instead of the global one: a test's, or a tool's with a cookie jar. */
+    this.fetchFn = null
+    this.session = engineBase(uniweb.activeWebsite) ? LOADING : ANONYMOUS
+    this.probing = null
+    this.listeners = new Set()
+    this.inflight = new Map()
+    /** The cache keys written for the current viewer, each with what it holds. */
+    this.keys = new Map()
+    /** Each type's definition, by its full name. */
+    this.definitions = new Map()
+  }
+
+  /** The site, read at use, so the editor's rebuild of it needs nothing here. */
+  get website() {
+    return this.uniweb.activeWebsite ?? null
+  }
+
+  get base() {
+    return engineBase(this.website)
+  }
+}
+
+/**
+ * The site's client, made the first time one is needed. `null` with no runtime, which every
+ * operation reads as a site with no engine.
+ *
+ * @returns {Client|null}
+ */
+export function getClient() {
+  const uniweb = getUniweb()
+  if (!uniweb) return null
+  uniweb.api ??= new Client(uniweb)
+  return uniweb.api
+}
+
+/** The site's client, or the error an operation throws on a page with no runtime. */
+export function requireClient() {
+  const client = getClient()
+  if (!client) throw UniwebError.disabled()
+  return client
+}
+
+/** Replace the session and wake whoever listens. The same snapshot again changes nothing. */
+export function setSession(client, next) {
+  const current = client.session
+  const viewer = next.viewer ?? null
+  const error = next.error ?? null
+  if (current.status === next.status && current.viewer === viewer && current.error === error) return current
+  client.session = Object.freeze({ status: next.status, viewer, error })
+  for (const listener of client.listeners) listener()
+  return client.session
+}
+
+/** Listen to the session; the answer stops listening. */
+export function subscribe(client, listener) {
+  client.listeners.add(listener)
+  return () => client.listeners.delete(listener)
+}
+
+/** What scopes a cache key to the current viewer. */
+export function viewerKey(client) {
+  return client.session.viewer?.account?.uuid ?? 'anonymous'
+}
+
+/** Drop every cache entry written for the current viewer: their reads leave memory. */
+export function forgetViewer(client) {
+  const store = client.website?.dataStore
+  for (const key of client.keys.keys()) {
+    store?.delete(key)
+    client.inflight.delete(key)
+  }
+  client.keys.clear()
+}
+
+/**
+ * One request to the site's engine, and the only place a URL is made.
+ *
+ * It sends `Accept: application/json`, a JSON body when one is given, and the CSRF header on a
+ * write; credentials go with it only to another origin. An answer that isn't a success becomes a
+ * `UniwebError`, and a `401` means the session ended, unless the caller says it is an answer about
+ * credentials offered (`onUnauthorized: 'ignore'`).
+ *
+ * @param {Client} client
+ * @param {string} method
+ * @param {string} path - a route of the engine's (`/entities`)
+ * @param {object} [options]
+ * @param {object} [options.query]
+ * @param {*} [options.body]
+ * @param {AbortSignal} [options.signal]
+ * @param {'session-lost'|'ignore'} [options.onUnauthorized]
+ * @returns {Promise<*>} the answer's body
+ * @throws {UniwebError}
+ */
+export async function send(client, method, path, { query, body, signal, onUnauthorized = 'session-lost' } = {}) {
+  const base = client.base
+  if (base === null) throw UniwebError.disabled()
+  const fetchFn = client.fetchFn ?? globalThis.fetch
+  const init = {
+    method,
+    signal,
+    credentials: isCrossOrigin(base) ? 'include' : 'same-origin',
+    headers: { accept: 'application/json' },
+  }
+  if (UNSAFE.has(method)) init.headers[CSRF_HEADER] = '1'
+  if (body !== undefined) {
+    init.headers['content-type'] = 'application/json'
+    init.body = JSON.stringify(body)
+  }
+  let res
+  try {
+    res = await fetchFn(composeUrl(base, path, query), init)
+  } catch (cause) {
+    if (signal?.aborted) throw cause
+    throw UniwebError.unreachable(cause)
+  }
+  const answer = await readBody(res)
+  if (res.ok) return answer
+  if (res.status === 401 && onUnauthorized === 'session-lost' && client.session.status === 'authenticated') {
+    forgetViewer(client)
+    setSession(client, ANONYMOUS)
+  }
+  throw UniwebError.fromAnswer(res.status, answer)
+}
+
+/**
+ * Reach what the SDK doesn't wrap yet: one request to the site's engine, by its route. Discouraged,
+ * never forbidden: a named function is what a page should call, and this is for when the engine
+ * offers something the SDK has no function for yet.
+ *
+ * @param {string} method
+ * @param {string} path - the engine's route, such as `/entities`
+ * @param {{ query?: object, body?: *, signal?: AbortSignal }} [options]
+ * @returns {Promise<*>} the answer's body
+ * @throws {UniwebError}
+ */
+export function request(method, path, { query, body, signal } = {}) {
+  return send(requireClient(), method, path, { query, body, signal })
+}

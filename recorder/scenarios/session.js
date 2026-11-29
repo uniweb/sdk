@@ -17,6 +17,7 @@ export default {
         JSON.stringify(anonymous.body) === JSON.stringify(signedIn.body) ? 'equals' : 'differs from'
       } the anonymous one`,
     )
+    await t.call('a write without the CSRF header', 'POST', '/auth/logout', { csrf: false })
     await t.call('signing out', 'POST', '/auth/logout')
     await t.call('the session, after signing out', 'GET', '/auth/me')
   },

@@ -38,13 +38,14 @@ It holds no mock engine, no wire in its exports, no screens, and no site editing
    `@uniweb/core` declares for it. Whichever copy of this package needs it first makes it, and every
    other copy on the page uses it. It lasts the whole visit, since the singleton is made once and
    every page renders on it. A host that renders several sites in one process has a singleton for
-   each. Nothing is held in a module variable.
+   each. Nothing is held in a module variable. The client holds the site's state and the request;
+   every operation is a function of its own module, so a foundation bundles only what it imports.
 7. **The page a visit lands on is prerendered with its signed-in parts as `loading`.** No read runs
    on the host. The browser asks once the page is live, and the client keeps the answers for the
    pages after.
 8. **One word for each state.** A read answers `loading`, `ready`, `absent`, `forbidden`, `none` or
-   `error`. An action answers `idle`, `working`, `done` or `error`. The session is `anonymous` or
-   `authenticated`.
+   `error`. An action answers `idle`, `working`, `done` or `error`. The session is `loading` until
+   the engine answers, then `anonymous` or `authenticated`.
 9. **One error.** Every failure is a `UniwebError` with a `kind`, a `reason` when the engine names
    one, and the values it carries in `extensions`. A developer branches on `kind` and `reason`,
    never on `detail`, which is prose.

@@ -99,6 +99,7 @@ export function tapeOf(steps, { origin }) {
     if (request.query && Object.keys(request.query).length) req.query = redact(request.query, new Set(['token']))
     if (request.body !== undefined) req.body = signIn ? redact(request.body, REQUEST_SECRETS) : request.body
     if (request.as) req.as = request.as
+    if (request.csrf === false) req.csrf = false
     const res = { status: response.status, headers: keptHeaders(response.headers) }
     if (response.body !== undefined) res.body = redact(response.body, ANSWER_SECRETS)
     return { label, request: req, response: res }

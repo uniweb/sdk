@@ -60,12 +60,12 @@ export function uuidv7() {
 export function scenarioContext({ base, jars }) {
   const steps = []
   const notes = []
-  async function call(label, method, path, { query, body, as = 'member' } = {}) {
+  async function call(label, method, path, { query, body, as = 'member', csrf = true } = {}) {
     const url = new URL(base + path)
     for (const [k, v] of Object.entries(query || {})) url.searchParams.set(k, String(v))
     const headers = { accept: 'application/json' }
     if (body !== undefined) headers['content-type'] = 'application/json'
-    if (UNSAFE.has(method)) headers[CSRF_HEADER] = '1'
+    if (csrf && UNSAFE.has(method)) headers[CSRF_HEADER] = '1'
     const jar = as === 'anonymous' ? null : jars[as]
     if (as !== 'anonymous' && !jar) throw new Error(`no ${as} account to call as`)
     const init = { method, headers, body: body === undefined ? undefined : JSON.stringify(body), redirect: 'manual' }
@@ -83,7 +83,7 @@ export function scenarioContext({ base, jars }) {
     answerHeaders['set-cookie'] = res.headers.getSetCookie?.() ?? []
     steps.push({
       label,
-      request: { method, path, query, body, as: as === 'member' ? undefined : as },
+      request: { method, path, query, body, as: as === 'member' ? undefined : as, csrf: csrf ? undefined : false },
       response: { status: res.status, headers: answerHeaders, body: parsed },
     })
     return { status: res.status, body: parsed }
