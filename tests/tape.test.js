@@ -28,6 +28,13 @@ describe('a tape', () => {
     expect(s.response.body).toEqual({ token: '<redacted>', ok: true })
   })
 
+  it("gives an object store's bucket a stand-in in an address signed for it", () => {
+    const signed = 'https://store.example.net/a-deployments-bucket/assets/abc/base.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Signature=deadbeef'
+    const [step] = tapeOf([{ label: 'a plan', request: { method: 'POST', path: '/assets' }, response: { status: 200, headers: {}, body: { url: signed } } }], { origin: ORIGIN })
+    expect(step.response.body.url).toMatch(/^\{origin-2\}\/\{bucket\}\/assets\/abc\/base\.png\?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Signature=/)
+    expect(JSON.stringify(step)).not.toContain('a-deployments-bucket')
+  })
+
   it('keeps a code outside the sign-in routes, where it is no secret', () => {
     const [s] = tapeOf([step({ method: 'POST', path: '/store/coupons/preview', body: { code: 'SPRING' } }, { status: 200 })], {
       origin: ORIGIN,

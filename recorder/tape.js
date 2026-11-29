@@ -41,6 +41,8 @@ const REQUEST_SECRETS = new Set(['password', 'new_password', 'current_password',
 const ANYWHERE_SECRETS = new Set(['password', 'new_password', 'current_password', 'token', 'challenge_token', 'two_factor_code'])
 /** What an answer may carry that no tape keeps. */
 const ANSWER_SECRETS = new Set(['token', 'access_token', 'refresh_token', 'csrf_token', 'secret', 'challenge_token'])
+/** An address on another origin signed for an object store, its bucket the first segment of its path. */
+const SIGNED_IN_A_BUCKET = /(\{origin-\d+\})\/[^/?#\s"]+(\/[^\s"]*[?&]X-Amz-)/g
 const KEPT_HEADERS = ['content-type', 'cache-control', 'location', 'content-disposition', 'x-uniweb-error']
 const REDACTED = '<redacted>'
 
@@ -231,12 +233,16 @@ export function tapeOf(steps, { origin }) {
   const idKey = (n, family) => `${family}:${n}`
   const hashes = new Map()
   const origins = new Map()
-  // The engine's own origin is `{origin}`; every other one it names is `{origin-2}`, `{origin-3}`.
+  // The engine's own origin is `{origin}`; every other one it names is `{origin-2}`, `{origin-3}`. An
+  // address signed for an object store names its bucket first in its path: `{bucket}`, as the origin
+  // is a stand-in, since a bucket is where a deployment keeps files and no tape's concern.
   const withOrigin = (s) =>
-    (origin ? s.split(origin).join('{origin}') : s).replace(ORIGIN, (found) => {
-      if (!origins.has(found)) origins.set(found, `{origin-${origins.size + 2}}`)
-      return origins.get(found)
-    })
+    (origin ? s.split(origin).join('{origin}') : s)
+      .replace(ORIGIN, (found) => {
+        if (!origins.has(found)) origins.set(found, `{origin-${origins.size + 2}}`)
+        return origins.get(found)
+      })
+      .replace(SIGNED_IN_A_BUCKET, '$1/{bucket}$2')
   const note = (n, family) => {
     if (!rowIds.has(idKey(n, family))) rowIds.set(idKey(n, family), rowIds.size + 1)
   }

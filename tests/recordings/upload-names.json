@@ -62,7 +62,7 @@
               "present": false,
               "serve_url": "{origin-2}/assets/0000000000000000000000000000000000000000000000000000000000000001/base.png",
               "method": "PUT",
-              "url": "{origin-3}/manor-test-local-sites/assets/0000000000000000000000000000000000000000000000000000000000000001/base.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=%3Credacted%3E&X-Amz-Date=%3Credacted%3E&X-Amz-Expires=%3Credacted%3E&X-Amz-SignedHeaders=host%3Bx-amz-checksum-sha256&X-Amz-Signature=%3Credacted%3E",
+              "url": "{origin-3}/{bucket}/assets/0000000000000000000000000000000000000000000000000000000000000001/base.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=%3Credacted%3E&X-Amz-Date=%3Credacted%3E&X-Amz-Expires=%3Credacted%3E&X-Amz-SignedHeaders=host%3Bx-amz-checksum-sha256&X-Amz-Signature=%3Credacted%3E",
               "headers": {
                 "content-type": "image/png",
                 "cache-control": "public, max-age=31536000, immutable",
@@ -76,7 +76,7 @@
               "present": false,
               "serve_url": "{origin-2}/assets/0000000000000000000000000000000000000000000000000000000000000002/base.pdf",
               "method": "PUT",
-              "url": "{origin-3}/manor-test-local-sites/assets/0000000000000000000000000000000000000000000000000000000000000002/base.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=%3Credacted%3E&X-Amz-Date=%3Credacted%3E&X-Amz-Expires=%3Credacted%3E&X-Amz-SignedHeaders=host%3Bx-amz-checksum-sha256&X-Amz-Signature=%3Credacted%3E",
+              "url": "{origin-3}/{bucket}/assets/0000000000000000000000000000000000000000000000000000000000000002/base.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=%3Credacted%3E&X-Amz-Date=%3Credacted%3E&X-Amz-Expires=%3Credacted%3E&X-Amz-SignedHeaders=host%3Bx-amz-checksum-sha256&X-Amz-Signature=%3Credacted%3E",
               "headers": {
                 "content-type": "application/pdf",
                 "cache-control": "public, max-age=31536000, immutable",
@@ -90,7 +90,7 @@
               "present": false,
               "serve_url": "{origin-2}/assets/0000000000000000000000000000000000000000000000000000000000000003/base.jpg",
               "method": "PUT",
-              "url": "{origin-3}/manor-test-local-sites/assets/0000000000000000000000000000000000000000000000000000000000000003/base.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=%3Credacted%3E&X-Amz-Date=%3Credacted%3E&X-Amz-Expires=%3Credacted%3E&X-Amz-SignedHeaders=host%3Bx-amz-checksum-sha256&X-Amz-Signature=%3Credacted%3E",
+              "url": "{origin-3}/{bucket}/assets/0000000000000000000000000000000000000000000000000000000000000003/base.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=%3Credacted%3E&X-Amz-Date=%3Credacted%3E&X-Amz-Expires=%3Credacted%3E&X-Amz-SignedHeaders=host%3Bx-amz-checksum-sha256&X-Amz-Signature=%3Credacted%3E",
               "headers": {
                 "content-type": "image/jpeg",
                 "cache-control": "public, max-age=31536000, immutable",
@@ -104,7 +104,7 @@
               "present": false,
               "serve_url": "{origin-2}/assets/0000000000000000000000000000000000000000000000000000000000000004/base.pdf",
               "method": "PUT",
-              "url": "{origin-3}/manor-test-local-sites/assets/0000000000000000000000000000000000000000000000000000000000000004/base.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=%3Credacted%3E&X-Amz-Date=%3Credacted%3E&X-Amz-Expires=%3Credacted%3E&X-Amz-SignedHeaders=host%3Bx-amz-checksum-sha256&X-Amz-Signature=%3Credacted%3E",
+              "url": "{origin-3}/{bucket}/assets/0000000000000000000000000000000000000000000000000000000000000004/base.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=%3Credacted%3E&X-Amz-Date=%3Credacted%3E&X-Amz-Expires=%3Credacted%3E&X-Amz-SignedHeaders=host%3Bx-amz-checksum-sha256&X-Amz-Signature=%3Credacted%3E",
               "headers": {
                 "content-type": "application/pdf",
                 "cache-control": "public, max-age=31536000, immutable",
@@ -118,7 +118,7 @@
               "present": false,
               "serve_url": "{origin-2}/assets/0000000000000000000000000000000000000000000000000000000000000005/base.png",
               "method": "PUT",
-              "url": "{origin-3}/manor-test-local-sites/assets/0000000000000000000000000000000000000000000000000000000000000005/base.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=%3Credacted%3E&X-Amz-Date=%3Credacted%3E&X-Amz-Expires=%3Credacted%3E&X-Amz-SignedHeaders=host%3Bx-amz-checksum-sha256&X-Amz-Signature=%3Credacted%3E",
+              "url": "{origin-3}/{bucket}/assets/0000000000000000000000000000000000000000000000000000000000000005/base.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=%3Credacted%3E&X-Amz-Date=%3Credacted%3E&X-Amz-Expires=%3Credacted%3E&X-Amz-SignedHeaders=host%3Bx-amz-checksum-sha256&X-Amz-Signature=%3Credacted%3E",
               "headers": {
                 "content-type": "image/png",
                 "cache-control": "public, max-age=31536000, immutable",
