@@ -31,3 +31,4 @@ export {
 export { mayDo, readMayCreate } from './may.js'
 export { uploadFiles } from './uploads.js'
 export { UPLOAD_NOTE } from './media/prepare.js'
+export { listChoices } from './choices.js'

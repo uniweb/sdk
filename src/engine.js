@@ -371,3 +371,25 @@ export const ASSETS = {
   id: 'id',
   ext: 'ext',
 }
+
+/**
+ * A field's choices. A field of kind `item_ref` names the section its choices are in by
+ * `section_uuid`, in its declaration (choices › the note's definition, in English). `GET
+ * /sections/{uuid}/items` answers `{ items: [{ uuid, entity, data }], next_cursor }`: every item of
+ * the section the viewer may read, or one entry's with `entity`, and those whose field `field` holds
+ * `q`, ignoring case (choices › the colours to choose from · the colours a search finds · one
+ * list's colours · a page of one colour). A field stores the chosen item's uuid, and reads back as
+ * `{ item, brief }`; a value that is no item of the section is `409 Bad Reference` (choices › the note
+ * read back · a note with a colour that is no choice).
+ */
+export const CHOICES = {
+  route: (uuid) => `/sections/${encodeURIComponent(uuid)}/items`,
+  section: 'section_uuid',
+  items: 'items',
+  next: 'next_cursor',
+  entity: 'entity',
+  field: 'field',
+  q: 'q',
+  cursor: 'cursor',
+  limit: 'limit',
+}
