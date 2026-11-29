@@ -8,7 +8,7 @@
  * On a site whose owner set up two `file` integrations over the fixture's note, both switched on:
  * "Notes from a file" imports a CSV (`id`, `title`, `body`), and "Notes to a file" exports one
  * (`recorder/fixture/`). The member is any member of the site's engine, with nothing shared with
- * them: every member is offered every integration its owner switched on.
+ * them: every member is offered each integration a person runs by hand that its owner switched on.
  */
 const CSV = 'text/csv'
 

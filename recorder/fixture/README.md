@@ -58,7 +58,7 @@ on a developer's machine with no payment account connected.
 Owner Console they make two mappings over `note`: one that brings notes in from a CSV (`id`, the
 key, then `title` and `body` into `brief.title` and `brief.body`), and one that writes them out to
 a CSV (each field read in English). Over each, an integration on the `file` channel, run `manual`,
-switched on. Every member of the site's engine is then offered both.
+switched on. Both are run by hand, so every member of the site's engine is then offered both.
 
 `second-factor` signs in an account with a TOTP second factor: one with a password that has
 enrolled a factor and confirmed it with its first code. Give it as `SDK_RECORD_FACTOR`, its

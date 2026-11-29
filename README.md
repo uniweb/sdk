@@ -373,10 +373,12 @@ function Offer({ offering }) {
 
 ## Integrations
 
-A site's owner connects it to other systems in the Solution Owner Console: a file of a vendor's
-inventory to import, a spreadsheet of entries to export. Every member is offered every integration
-the owner switched on, and a run acts as the member: an import adds only entries of a type they may
-add, and an export reads only what they may read. Which button to show is yours to decide, with
+A site's owner connects it to other systems in the Solution Owner Console. Most integrations run
+on their own, when something happens: a feed a vendor fetches, a message sent when an entry is
+made. A few are a person's to run by hand, and those are what a page offers: a vendor's file to
+import, entries to export to a file. Every signed-in member is offered each of these the owner
+switched on, and a run acts as the member: an import adds only entries of a type they may add, and
+an export reads only what they may read. Which button to show is yours to decide, with
 `useMayCreate` for an import's type.
 
 ```jsx
