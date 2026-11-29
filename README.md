@@ -248,7 +248,7 @@ Without a `uuid`, `save` makes a new entry, once, however often it is saved; wit
 entry's items. It checks what each field declares first (`checkEntityForm`, also for drawing an
 error as the member types), uploads the files the member picked, and puts the engine's own refusal
 of a field beside that field in `errors`, keyed `section.field` and holding the engine's `rule`
-(`required`, `format`, `one_of`, …). `formOfType` and `itemsOfEntityForm` are the same steps
+(`required`, `format`, `one_of`, …). `formOfType` and `checkEntityForm` make the form and check it
 outside React.
 
 ### Files
