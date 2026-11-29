@@ -541,8 +541,8 @@
         "body": {
           "status": 404,
           "title": "Not Found",
-          "detail": "entity 00000000-0000-7000-8000-000000000008 not found",
-          "kind": "entity",
+          "detail": "integration 00000000-0000-7000-8000-000000000008 not found",
+          "kind": "integration",
           "key": "00000000-0000-7000-8000-000000000008"
         }
       }

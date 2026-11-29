@@ -287,6 +287,17 @@ entry stores: `url`, the address the file is served from, with `assetId` and `as
 names the entry the files are for, which the member must be able to edit. `keepFormat: true` keeps
 pictures in their format, for other software that fetches them by their address.
 
+A file that went up other than as the rule would make it carries a `note` (`UPLOAD_NOTE`):
+`unconverted` for a TIFF or HEIC this browser couldn't make into a WebP, which a page's picture needs
+exported as a JPEG, and `unreduced` for a video outside the rule, since a browser encodes no video.
+A video's result also carries `video`: its `codec`, `width`, `height`, `seconds` and `bitsPerSecond`,
+and `outside`, which of `codec`, `size` and `bitrate` are outside the rule.
+
+`@uniweb/sdk/media` gives the preparation alone, with no engine and no React, for a page that sends
+files its own way: `prepareUpload(file, { keepFormat })` answers with the `file` to send and the
+`name` and `type` to send it as, and `formatOf(file)` says what a file's bytes are (`'jpeg'`,
+`'heic'`, `'mp4'`… or `null`), whatever its name says.
+
 ### A field's choices
 
 A field that takes its value from a list, such as a country, offers that list's items:
@@ -363,8 +374,10 @@ function Offer({ offering }) {
 ## Integrations
 
 A site's owner connects it to other systems in the Solution Owner Console: a file of a vendor's
-inventory to import, a spreadsheet of entries to export. A page offers a button for each integration
-the member may run, which are those the owner shares with them.
+inventory to import, a spreadsheet of entries to export. Every member is offered every integration
+the owner switched on, and a run acts as the member: an import adds only entries of a type they may
+add, and an export reads only what they may read. Which button to show is yours to decide, with
+`useMayCreate` for an import's type.
 
 ```jsx
 const { integrations } = useIntegrations()

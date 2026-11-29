@@ -3,8 +3,10 @@
  * (previewed first, then applied), and entries exported to a file. No React.
  *
  * Which integrations a site has, and how each is set up, is its owner's, in the Solution Owner
- * Console. A page runs one for the signed-in member, who is offered it once the owner shares it
- * with them. Each run acts as the member, so an import writes only what they may write.
+ * Console, and every member is offered every one the owner switched on. Each run acts as the
+ * member, so an import adds only entries of a type they may add, and an export reads only what they
+ * may read. Which button a page shows is the page's to decide: `readMayCreate` says whether the
+ * member may add entries of an import's type.
  */
 import { INTEGRATIONS } from './engine.js'
 import { readingClient, receiveFile, requireClient, send } from './client.js'

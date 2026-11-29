@@ -541,8 +541,8 @@ export const STORE = {
  *
  * - `GET /integrations` answers `{ integrations: [{ uuid, name, direction, model, shape,
  *   needs_target, max_bytes, media_type, extension }] }`: those the member may run, `direction`
- *   `import` or `export` (the integrations the member may run). A member is offered one only when
- *   they may read the integration and its mapping, which its owner shares.
+ *   `import` or `export` (the integrations the member may run): every integration its owner
+ *   switched on, to every member of the site's engine, with nothing shared with them.
  * - `POST /integrations/{integration}/imports[?entity=]` takes the vendor's file as it is and
  *   answers a run, `status: 'previewed'`, whose `changeset` holds `counts` and each entry's `key`,
  *   `action` (`new`, `changed`, `unchanged`, `invalid`, `refused`, `missing`) and `entity` (a file of
