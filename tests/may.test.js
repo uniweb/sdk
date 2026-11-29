@@ -1,0 +1,46 @@
+import { createUniweb } from '@uniweb/core'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { getClient } from '../src/client.js'
+import { mayDo, readMayCreate } from '../src/index.js'
+import { answering, tape, WITH_ENGINE, WITHOUT_ENGINE } from './replay.js'
+
+const account = tape('account')
+const team = tape('team-access')
+const entries = tape('entries')
+
+beforeEach(() => {
+  vi.stubGlobal('__FOUNDATION_SCOPE__', null)
+})
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
+describe('what the viewer may do', () => {
+  it('to an entry: now, once they confirm who they are, or not', () => {
+    const own = entries.steps.find((s) => s.label === 'the list, one page of two').response.body.entities[0]
+    const teams = team.steps.find((s) => s.label === "the member's note, read by the team").response.body
+    expect(mayDo(own, 'delete')).toBe('now')
+    expect(mayDo(teams, 'edit')).toBe('once-elevated')
+    expect(mayDo(teams, 'delete')).toBe('no')
+    expect(mayDo({ uuid: 'x' })).toBeNull()
+    expect(() => mayDo(own, 'publish')).toThrow(/edit, delete or share/)
+  })
+
+  it('create: by type, null for a type the engine does not have', async () => {
+    globalThis.uniweb = undefined
+    createUniweb(WITH_ENGINE)
+    getClient().fetchFn = answering(account, 'what the viewer may create')
+    const { status, types } = await readMayCreate({ schemas: ['@std/article', '@std/conversation', '@std/nothing-by-this-name'] })
+    expect(status).toBe('ready')
+    expect(types).toEqual({ '@std/article': 'now', '@std/conversation': 'now', '@std/nothing-by-this-name': null })
+  })
+
+  it('create: absent with no engine, asking nothing', async () => {
+    globalThis.uniweb = undefined
+    createUniweb(WITHOUT_ENGINE)
+    const fetchFn = answering(account)
+    getClient().fetchFn = fetchFn
+    expect((await readMayCreate({ schemas: ['@std/article'] })).types).toEqual({ '@std/article': null })
+    expect(fetchFn.calls).toHaveLength(0)
+  })
+})

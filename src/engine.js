@@ -317,3 +317,16 @@ export const GRANTS = {
   grants: 'grants',
   pending: 'pending',
 }
+
+/**
+ * What the viewer may create: `GET /capabilities?models=a,b` answers `{ types: { <name>: { create,
+ * create_if_elevated } } }`, a name no type bears left out (account › what the viewer may create).
+ */
+export const CAPABILITIES = { route: '/capabilities', models: 'models', types: 'types', create: 'create', ifElevated: 'create_if_elevated' }
+
+/**
+ * What the viewer may do to an entry, on its row and its read: `can: { edit, delete, share,
+ * if_elevated: { edit, delete, share } }`, now and once they confirm who they are (entries ›
+ * the list, one page of two; team-access › the member's note, read by the team).
+ */
+export const CAN = { field: 'can', ifElevated: 'if_elevated', verbs: new Set(['edit', 'delete', 'share']) }

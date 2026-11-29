@@ -28,3 +28,4 @@ export {
   signUp,
   verifyEmail,
 } from './members.js'
+export { mayDo, readMayCreate } from './may.js'

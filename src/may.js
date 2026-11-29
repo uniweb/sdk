@@ -1,0 +1,60 @@
+/**
+ * What the viewer may do: create an entry of a type, and edit, delete or share one. A hint to draw
+ * a control by, never a guard: the action's own answer decides. No React.
+ */
+import { CAN, CAPABILITIES } from './engine.js'
+import { readingClient, send } from './client.js'
+import { typeName } from './types.js'
+import { UniwebError } from './errors.js'
+
+/**
+ * What the viewer may do to an entry they read, from what its row or its read says.
+ *
+ * @param {object} entry - a row of `listEntities`, or `readEntity`'s entity
+ * @param {'edit'|'delete'|'share'} [verb]
+ * @returns {'now'|'once-elevated'|'no'|null} `once-elevated` once they confirm who they are
+ *   (`useElevation`), and `null` where the entry says nothing
+ */
+export function mayDo(entry, verb = 'edit') {
+  if (!CAN.verbs.has(verb)) throw UniwebError.invalid('Verb', `mayDo asks about edit, delete or share; got ${JSON.stringify(verb)}`)
+  const can = entry?.[CAN.field]
+  if (!can || typeof can !== 'object') return null
+  if (can[verb] === true) return 'now'
+  return can[CAN.ifElevated]?.[verb] === true ? 'once-elevated' : 'no'
+}
+
+/**
+ * Whether the viewer may create an entry of each type named: `now`, `once-elevated` once they
+ * confirm who they are, `no`, or `null` for a type the engine doesn't have.
+ *
+ * @param {{ schemas: string[], signal?: AbortSignal }} options - the types, `@/x` for the foundation's own
+ * @returns {Promise<{ status: 'ready'|'absent', types: Record<string, 'now'|'once-elevated'|'no'|null> }>}
+ */
+export async function readMayCreate({ schemas, signal } = {}) {
+  const asked = [...new Set((Array.isArray(schemas) ? schemas : []).map((name) => typeName(name, 'readMayCreate')))].filter(
+    (name) => typeof name === 'string' && name,
+  )
+  if (!asked.length) throw UniwebError.invalid('No Types', 'readMayCreate needs the types to ask about')
+  const client = readingClient()
+  const none = { status: 'absent', types: Object.fromEntries(asked.map((name) => [name, null])) }
+  if (!client) return none
+  let answer
+  try {
+    answer = await send(client, 'GET', CAPABILITIES.route, { query: { [CAPABILITIES.models]: asked.join(',') }, signal })
+  } catch (error) {
+    if (error.kind === 'auth') return none
+    throw error
+  }
+  const types = answer?.[CAPABILITIES.types] ?? {}
+  return {
+    status: 'ready',
+    types: Object.fromEntries(
+      asked.map((name) => {
+        const type = types[name]
+        if (!type || typeof type !== 'object') return [name, null]
+        if (type[CAPABILITIES.create] === true) return [name, 'now']
+        return [name, type[CAPABILITIES.ifElevated] === true ? 'once-elevated' : 'no']
+      }),
+    ),
+  }
+}
