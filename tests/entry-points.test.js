@@ -34,6 +34,17 @@ describe('the entry points', () => {
     expect(packagesOf(manifest.exports['.'])).toEqual(['@uniweb/core', '@uniweb/schemas/refs', 'react'])
   })
 
+  it('give the rich-text editor at @uniweb/sdk/rich-text alone, over TipTap and the stored vocabulary', () => {
+    expect(packagesOf(manifest.exports['./rich-text'])).toEqual([
+      '@tiptap/core',
+      '@tiptap/react',
+      '@tiptap/starter-kit',
+      '@uniweb/content-reader/vocabulary',
+      '@uniweb/schemas/rich-text-length',
+      'react',
+    ])
+  })
+
   it('reach core by its bare name only, so a foundation bundles no second core', () => {
     const everything = [...graph(manifest.exports['.']).values()].flat()
     expect(everything.filter((name) => name.startsWith('@uniweb/core/'))).toEqual([])
