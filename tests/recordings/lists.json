@@ -1,0 +1,1272 @@
+{
+  "scenario": "lists",
+  "about": "Entries of @std/article listed a page at a time, whole, by whose they are and in a language",
+  "engine": "a local backend",
+  "recorded": "2026-11-29",
+  "steps": [
+    {
+      "label": "entry 1 of 3 made",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000001",
+          "items": [
+            {
+              "section": "brief",
+              "data": {
+                "title": {
+                  "en": "First light",
+                  "fr": "Première lumière"
+                },
+                "date": "2026-11-01"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000002",
+          "model_name": "@std/article",
+          "id": 1,
+          "uuid": "00000000-0000-7000-8000-000000000001",
+          "model_id": 2,
+          "owner_id": 3,
+          "unit_id": null,
+          "sort_date": null,
+          "brief": {
+            "date": "2026-11-01",
+            "title": {
+              "en": "First light",
+              "fr": "Première lumière"
+            }
+          },
+          "disabled": false,
+          "created_by": 3,
+          "created_at": "2026-01-01T00:00:01.000000Z",
+          "updated_at": "2026-01-01T00:00:01.000000Z"
+        }
+      }
+    },
+    {
+      "label": "entry 2 of 3 made",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000003",
+          "items": [
+            {
+              "section": "brief",
+              "data": {
+                "title": {
+                  "en": "Second rise",
+                  "fr": "Deuxième levée"
+                },
+                "date": "2026-11-02"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000002",
+          "model_name": "@std/article",
+          "id": 4,
+          "uuid": "00000000-0000-7000-8000-000000000003",
+          "model_id": 2,
+          "owner_id": 3,
+          "unit_id": null,
+          "sort_date": null,
+          "brief": {
+            "date": "2026-11-02",
+            "title": {
+              "en": "Second rise",
+              "fr": "Deuxième levée"
+            }
+          },
+          "disabled": false,
+          "created_by": 3,
+          "created_at": "2026-01-01T00:00:02.000000Z",
+          "updated_at": "2026-01-01T00:00:02.000000Z"
+        }
+      }
+    },
+    {
+      "label": "entry 3 of 3 made",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000004",
+          "items": [
+            {
+              "section": "brief",
+              "data": {
+                "title": {
+                  "en": "Third loaf",
+                  "fr": "Troisième miche"
+                },
+                "date": "2026-11-03"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000002",
+          "model_name": "@std/article",
+          "id": 5,
+          "uuid": "00000000-0000-7000-8000-000000000004",
+          "model_id": 2,
+          "owner_id": 3,
+          "unit_id": null,
+          "sort_date": null,
+          "brief": {
+            "date": "2026-11-03",
+            "title": {
+              "en": "Third loaf",
+              "fr": "Troisième miche"
+            }
+          },
+          "disabled": false,
+          "created_by": 3,
+          "created_at": "2026-01-01T00:00:03.000000Z",
+          "updated_at": "2026-01-01T00:00:03.000000Z"
+        }
+      }
+    },
+    {
+      "label": "a page of one",
+      "request": {
+        "method": "GET",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article",
+          "limit": 1
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entities": [
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000002",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 5,
+              "uuid": "00000000-0000-7000-8000-000000000004",
+              "model_id": 2,
+              "owner_id": 3,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-03",
+                "title": {
+                  "en": "Third loaf",
+                  "fr": "Troisième miche"
+                }
+              },
+              "disabled": false,
+              "created_by": 3,
+              "created_at": "2026-01-01T00:00:03.000000Z",
+              "updated_at": "2026-01-01T00:00:03.000000Z"
+            }
+          ],
+          "matched": 1
+        }
+      }
+    },
+    {
+      "label": "the page after it",
+      "request": {
+        "method": "GET",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article",
+          "limit": 1,
+          "offset": 1
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entities": [
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000002",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 4,
+              "uuid": "00000000-0000-7000-8000-000000000003",
+              "model_id": 2,
+              "owner_id": 3,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-02",
+                "title": {
+                  "en": "Second rise",
+                  "fr": "Deuxième levée"
+                }
+              },
+              "disabled": false,
+              "created_by": 3,
+              "created_at": "2026-01-01T00:00:02.000000Z",
+              "updated_at": "2026-01-01T00:00:02.000000Z"
+            }
+          ],
+          "matched": 1
+        }
+      }
+    },
+    {
+      "label": "the whole list in one answer",
+      "request": {
+        "method": "GET",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article",
+          "paginate": false
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entities": [
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000002",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 5,
+              "uuid": "00000000-0000-7000-8000-000000000004",
+              "model_id": 2,
+              "owner_id": 3,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-03",
+                "title": {
+                  "en": "Third loaf",
+                  "fr": "Troisième miche"
+                }
+              },
+              "disabled": false,
+              "created_by": 3,
+              "created_at": "2026-01-01T00:00:03.000000Z",
+              "updated_at": "2026-01-01T00:00:03.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000002",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 4,
+              "uuid": "00000000-0000-7000-8000-000000000003",
+              "model_id": 2,
+              "owner_id": 3,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-02",
+                "title": {
+                  "en": "Second rise",
+                  "fr": "Deuxième levée"
+                }
+              },
+              "disabled": false,
+              "created_by": 3,
+              "created_at": "2026-01-01T00:00:02.000000Z",
+              "updated_at": "2026-01-01T00:00:02.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000002",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 1,
+              "uuid": "00000000-0000-7000-8000-000000000001",
+              "model_id": 2,
+              "owner_id": 3,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-01",
+                "title": {
+                  "en": "First light",
+                  "fr": "Première lumière"
+                }
+              },
+              "disabled": false,
+              "created_by": 3,
+              "created_at": "2026-01-01T00:00:01.000000Z",
+              "updated_at": "2026-01-01T00:00:01.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000002",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 6,
+              "uuid": "00000000-0000-7000-8000-000000000005",
+              "model_id": 2,
+              "owner_id": 3,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-02-10",
+                "tags": [
+                  "research",
+                  "bamboo",
+                  "climate"
+                ],
+                "image": "/static/asset/dist/9744188b45b0a1599e30321d7d20bb2cb5e5695185cb978c244f8331c305672b/base.webp",
+                "title": {
+                  "en": "Understanding Bamboo Cycles",
+                  "es": "Comprender los ciclos del bambú",
+                  "fr": "Comprendre les cycles du bambou"
+                },
+                "excerpt": {
+                  "en": "How climate change affects panda food sources and what we can do about it.",
+                  "es": "Cómo afecta el cambio climático a la alimentación del panda y qué podemos hacer al respecto.",
+                  "fr": "Comment le changement climatique affecte l’alimentation du panda, et ce que nous pouvons y faire."
+                }
+              },
+              "disabled": false,
+              "created_by": 3,
+              "created_at": "2026-01-01T00:00:00.000000Z",
+              "updated_at": "2026-01-01T00:00:00.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000002",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 7,
+              "uuid": "00000000-0000-7000-8000-000000000006",
+              "model_id": 2,
+              "owner_id": 3,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-01-20",
+                "tags": [
+                  "community",
+                  "partnerships",
+                  "sustainable"
+                ],
+                "image": "/static/asset/dist/6a334a353f091a13c93f6752633373c9960f9f7200c88b02f7672ff447a0922c/base.webp",
+                "title": {
+                  "en": "Community-Led Conservation Success",
+                  "es": "El éxito de la conservación liderada por las comunidades",
+                  "fr": "La réussite d’une conservation portée par les communautés"
+                },
+                "excerpt": {
+                  "en": "Local communities driving panda protection through sustainable partnerships.",
+                  "es": "Comunidades locales que impulsan la protección del panda mediante alianzas sostenibles.",
+                  "fr": "Des communautés locales à l’avant-garde de la protection du panda, grâce à des partenariats durables."
+                }
+              },
+              "disabled": false,
+              "created_by": 3,
+              "created_at": "2026-01-01T00:00:00.000000Z",
+              "updated_at": "2026-01-01T00:00:00.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000002",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 8,
+              "uuid": "00000000-0000-7000-8000-000000000007",
+              "model_id": 2,
+              "owner_id": 3,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-03-15",
+                "tags": [
+                  "habitat",
+                  "sichuan",
+                  "conservation"
+                ],
+                "image": "/static/asset/dist/88cc7ffb9fe4e4301a9955e6f08b94996920a42603ae32c9cbde8583e49de0be/base.webp",
+                "title": {
+                  "en": "Protecting Panda Habitats in Sichuan",
+                  "es": "Protección del hábitat del panda en Sichuan",
+                  "fr": "Protéger l’habitat du panda au Sichuan"
+                },
+                "excerpt": {
+                  "en": "New corridors connect fragmented bamboo forests across mountain ranges.",
+                  "es": "Nuevos corredores conectan bosques de bambú fragmentados a lo largo de varias cordilleras.",
+                  "fr": "De nouveaux corridors relient des forêts de bambous fragmentées à travers les massifs montagneux."
+                }
+              },
+              "disabled": false,
+              "created_by": 3,
+              "created_at": "2026-01-01T00:00:00.000000Z",
+              "updated_at": "2026-01-01T00:00:00.000000Z"
+            }
+          ],
+          "matched": 6
+        }
+      }
+    },
+    {
+      "label": "a list with no limit",
+      "request": {
+        "method": "GET",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entities": [
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000002",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 5,
+              "uuid": "00000000-0000-7000-8000-000000000004",
+              "model_id": 2,
+              "owner_id": 3,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-03",
+                "title": {
+                  "en": "Third loaf",
+                  "fr": "Troisième miche"
+                }
+              },
+              "disabled": false,
+              "created_by": 3,
+              "created_at": "2026-01-01T00:00:03.000000Z",
+              "updated_at": "2026-01-01T00:00:03.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000002",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 4,
+              "uuid": "00000000-0000-7000-8000-000000000003",
+              "model_id": 2,
+              "owner_id": 3,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-02",
+                "title": {
+                  "en": "Second rise",
+                  "fr": "Deuxième levée"
+                }
+              },
+              "disabled": false,
+              "created_by": 3,
+              "created_at": "2026-01-01T00:00:02.000000Z",
+              "updated_at": "2026-01-01T00:00:02.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000002",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 1,
+              "uuid": "00000000-0000-7000-8000-000000000001",
+              "model_id": 2,
+              "owner_id": 3,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-01",
+                "title": {
+                  "en": "First light",
+                  "fr": "Première lumière"
+                }
+              },
+              "disabled": false,
+              "created_by": 3,
+              "created_at": "2026-01-01T00:00:01.000000Z",
+              "updated_at": "2026-01-01T00:00:01.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000002",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 6,
+              "uuid": "00000000-0000-7000-8000-000000000005",
+              "model_id": 2,
+              "owner_id": 3,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-02-10",
+                "tags": [
+                  "research",
+                  "bamboo",
+                  "climate"
+                ],
+                "image": "/static/asset/dist/9744188b45b0a1599e30321d7d20bb2cb5e5695185cb978c244f8331c305672b/base.webp",
+                "title": {
+                  "en": "Understanding Bamboo Cycles",
+                  "es": "Comprender los ciclos del bambú",
+                  "fr": "Comprendre les cycles du bambou"
+                },
+                "excerpt": {
+                  "en": "How climate change affects panda food sources and what we can do about it.",
+                  "es": "Cómo afecta el cambio climático a la alimentación del panda y qué podemos hacer al respecto.",
+                  "fr": "Comment le changement climatique affecte l’alimentation du panda, et ce que nous pouvons y faire."
+                }
+              },
+              "disabled": false,
+              "created_by": 3,
+              "created_at": "2026-01-01T00:00:00.000000Z",
+              "updated_at": "2026-01-01T00:00:00.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000002",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 7,
+              "uuid": "00000000-0000-7000-8000-000000000006",
+              "model_id": 2,
+              "owner_id": 3,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-01-20",
+                "tags": [
+                  "community",
+                  "partnerships",
+                  "sustainable"
+                ],
+                "image": "/static/asset/dist/6a334a353f091a13c93f6752633373c9960f9f7200c88b02f7672ff447a0922c/base.webp",
+                "title": {
+                  "en": "Community-Led Conservation Success",
+                  "es": "El éxito de la conservación liderada por las comunidades",
+                  "fr": "La réussite d’une conservation portée par les communautés"
+                },
+                "excerpt": {
+                  "en": "Local communities driving panda protection through sustainable partnerships.",
+                  "es": "Comunidades locales que impulsan la protección del panda mediante alianzas sostenibles.",
+                  "fr": "Des communautés locales à l’avant-garde de la protection du panda, grâce à des partenariats durables."
+                }
+              },
+              "disabled": false,
+              "created_by": 3,
+              "created_at": "2026-01-01T00:00:00.000000Z",
+              "updated_at": "2026-01-01T00:00:00.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000002",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 8,
+              "uuid": "00000000-0000-7000-8000-000000000007",
+              "model_id": 2,
+              "owner_id": 3,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-03-15",
+                "tags": [
+                  "habitat",
+                  "sichuan",
+                  "conservation"
+                ],
+                "image": "/static/asset/dist/88cc7ffb9fe4e4301a9955e6f08b94996920a42603ae32c9cbde8583e49de0be/base.webp",
+                "title": {
+                  "en": "Protecting Panda Habitats in Sichuan",
+                  "es": "Protección del hábitat del panda en Sichuan",
+                  "fr": "Protéger l’habitat du panda au Sichuan"
+                },
+                "excerpt": {
+                  "en": "New corridors connect fragmented bamboo forests across mountain ranges.",
+                  "es": "Nuevos corredores conectan bosques de bambú fragmentados a lo largo de varias cordilleras.",
+                  "fr": "De nouveaux corridors relient des forêts de bambous fragmentées à travers les massifs montagneux."
+                }
+              },
+              "disabled": false,
+              "created_by": 3,
+              "created_at": "2026-01-01T00:00:00.000000Z",
+              "updated_at": "2026-01-01T00:00:00.000000Z"
+            }
+          ],
+          "matched": 6
+        }
+      }
+    },
+    {
+      "label": "the viewer's own",
+      "request": {
+        "method": "GET",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article",
+          "scope": "mine",
+          "limit": 10
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entities": [
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000002",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 5,
+              "uuid": "00000000-0000-7000-8000-000000000004",
+              "model_id": 2,
+              "owner_id": 3,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-03",
+                "title": {
+                  "en": "Third loaf",
+                  "fr": "Troisième miche"
+                }
+              },
+              "disabled": false,
+              "created_by": 3,
+              "created_at": "2026-01-01T00:00:03.000000Z",
+              "updated_at": "2026-01-01T00:00:03.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000002",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 4,
+              "uuid": "00000000-0000-7000-8000-000000000003",
+              "model_id": 2,
+              "owner_id": 3,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-02",
+                "title": {
+                  "en": "Second rise",
+                  "fr": "Deuxième levée"
+                }
+              },
+              "disabled": false,
+              "created_by": 3,
+              "created_at": "2026-01-01T00:00:02.000000Z",
+              "updated_at": "2026-01-01T00:00:02.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000002",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 1,
+              "uuid": "00000000-0000-7000-8000-000000000001",
+              "model_id": 2,
+              "owner_id": 3,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-01",
+                "title": {
+                  "en": "First light",
+                  "fr": "Première lumière"
+                }
+              },
+              "disabled": false,
+              "created_by": 3,
+              "created_at": "2026-01-01T00:00:01.000000Z",
+              "updated_at": "2026-01-01T00:00:01.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000002",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 6,
+              "uuid": "00000000-0000-7000-8000-000000000005",
+              "model_id": 2,
+              "owner_id": 3,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-02-10",
+                "tags": [
+                  "research",
+                  "bamboo",
+                  "climate"
+                ],
+                "image": "/static/asset/dist/9744188b45b0a1599e30321d7d20bb2cb5e5695185cb978c244f8331c305672b/base.webp",
+                "title": {
+                  "en": "Understanding Bamboo Cycles",
+                  "es": "Comprender los ciclos del bambú",
+                  "fr": "Comprendre les cycles du bambou"
+                },
+                "excerpt": {
+                  "en": "How climate change affects panda food sources and what we can do about it.",
+                  "es": "Cómo afecta el cambio climático a la alimentación del panda y qué podemos hacer al respecto.",
+                  "fr": "Comment le changement climatique affecte l’alimentation du panda, et ce que nous pouvons y faire."
+                }
+              },
+              "disabled": false,
+              "created_by": 3,
+              "created_at": "2026-01-01T00:00:00.000000Z",
+              "updated_at": "2026-01-01T00:00:00.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000002",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 7,
+              "uuid": "00000000-0000-7000-8000-000000000006",
+              "model_id": 2,
+              "owner_id": 3,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-01-20",
+                "tags": [
+                  "community",
+                  "partnerships",
+                  "sustainable"
+                ],
+                "image": "/static/asset/dist/6a334a353f091a13c93f6752633373c9960f9f7200c88b02f7672ff447a0922c/base.webp",
+                "title": {
+                  "en": "Community-Led Conservation Success",
+                  "es": "El éxito de la conservación liderada por las comunidades",
+                  "fr": "La réussite d’une conservation portée par les communautés"
+                },
+                "excerpt": {
+                  "en": "Local communities driving panda protection through sustainable partnerships.",
+                  "es": "Comunidades locales que impulsan la protección del panda mediante alianzas sostenibles.",
+                  "fr": "Des communautés locales à l’avant-garde de la protection du panda, grâce à des partenariats durables."
+                }
+              },
+              "disabled": false,
+              "created_by": 3,
+              "created_at": "2026-01-01T00:00:00.000000Z",
+              "updated_at": "2026-01-01T00:00:00.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000002",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 8,
+              "uuid": "00000000-0000-7000-8000-000000000007",
+              "model_id": 2,
+              "owner_id": 3,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-03-15",
+                "tags": [
+                  "habitat",
+                  "sichuan",
+                  "conservation"
+                ],
+                "image": "/static/asset/dist/88cc7ffb9fe4e4301a9955e6f08b94996920a42603ae32c9cbde8583e49de0be/base.webp",
+                "title": {
+                  "en": "Protecting Panda Habitats in Sichuan",
+                  "es": "Protección del hábitat del panda en Sichuan",
+                  "fr": "Protéger l’habitat du panda au Sichuan"
+                },
+                "excerpt": {
+                  "en": "New corridors connect fragmented bamboo forests across mountain ranges.",
+                  "es": "Nuevos corredores conectan bosques de bambú fragmentados a lo largo de varias cordilleras.",
+                  "fr": "De nouveaux corridors relient des forêts de bambous fragmentées à travers les massifs montagneux."
+                }
+              },
+              "disabled": false,
+              "created_by": 3,
+              "created_at": "2026-01-01T00:00:00.000000Z",
+              "updated_at": "2026-01-01T00:00:00.000000Z"
+            }
+          ],
+          "matched": 6
+        }
+      }
+    },
+    {
+      "label": "every entry of the type",
+      "request": {
+        "method": "GET",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article",
+          "scope": "all",
+          "limit": 10
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entities": [],
+          "matched": 0
+        }
+      }
+    },
+    {
+      "label": "a page in French",
+      "request": {
+        "method": "GET",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article",
+          "limit": 3,
+          "locale": "fr"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entities": [
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000002",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 5,
+              "uuid": "00000000-0000-7000-8000-000000000004",
+              "model_id": 2,
+              "owner_id": 3,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-03",
+                "title": "Troisième miche"
+              },
+              "disabled": false,
+              "created_by": 3,
+              "created_at": "2026-01-01T00:00:03.000000Z",
+              "updated_at": "2026-01-01T00:00:03.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000002",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 4,
+              "uuid": "00000000-0000-7000-8000-000000000003",
+              "model_id": 2,
+              "owner_id": 3,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-02",
+                "title": "Deuxième levée"
+              },
+              "disabled": false,
+              "created_by": 3,
+              "created_at": "2026-01-01T00:00:02.000000Z",
+              "updated_at": "2026-01-01T00:00:02.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000002",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 1,
+              "uuid": "00000000-0000-7000-8000-000000000001",
+              "model_id": 2,
+              "owner_id": 3,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-01",
+                "title": "Première lumière"
+              },
+              "disabled": false,
+              "created_by": 3,
+              "created_at": "2026-01-01T00:00:01.000000Z",
+              "updated_at": "2026-01-01T00:00:01.000000Z"
+            }
+          ],
+          "matched": 3
+        }
+      }
+    },
+    {
+      "label": "a list naming no type",
+      "request": {
+        "method": "GET",
+        "path": "/entities"
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 400,
+          "title": "Bad Request",
+          "detail": "Missing required parameter: model"
+        }
+      }
+    },
+    {
+      "label": "a list with a parameter it does not take",
+      "request": {
+        "method": "GET",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article",
+          "include_disabled": true
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 400,
+          "title": "Bad Request",
+          "detail": "Unexpected parameters: include_disabled"
+        }
+      }
+    },
+    {
+      "label": "a list asked signed out",
+      "request": {
+        "method": "GET",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article",
+          "limit": 1
+        },
+        "as": "anonymous"
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 401,
+          "title": "Unauthorized"
+        }
+      }
+    },
+    {
+      "label": "entry 1 of 3 deleted",
+      "request": {
+        "method": "DELETE",
+        "path": "/entities/00000000-0000-7000-8000-000000000001"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        }
+      }
+    },
+    {
+      "label": "entry 2 of 3 deleted",
+      "request": {
+        "method": "DELETE",
+        "path": "/entities/00000000-0000-7000-8000-000000000003"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        }
+      }
+    },
+    {
+      "label": "entry 3 of 3 deleted",
+      "request": {
+        "method": "DELETE",
+        "path": "/entities/00000000-0000-7000-8000-000000000004"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        }
+      }
+    }
+  ]
+}
