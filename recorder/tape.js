@@ -61,6 +61,28 @@ function tokenAddresses(value) {
   )
 }
 
+/** A query parameter of an address the engine signed, such as a presigned upload's: its signing. */
+const SIGNING = /signature|credential|token|security|key|date|expires/i
+
+/**
+ * An answer's signed addresses, their signing taken out: it is the bearer's alone, and new each
+ * recording, as a request's is (`tapeOf`).
+ */
+function signedAddresses(value) {
+  if (Array.isArray(value)) return value.map(signedAddresses)
+  if (isMap(value)) return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, signedAddresses(v)]))
+  if (typeof value !== 'string' || !/^https?:\/\/[^?#\s]+\?/i.test(value)) return value
+  const url = new URL(value)
+  let signed = false
+  for (const key of [...url.searchParams.keys()]) {
+    if (SIGNING.test(key)) {
+      url.searchParams.set(key, REDACTED)
+      signed = true
+    }
+  }
+  return signed ? url.href : value
+}
+
 function keptHeaders(headers) {
   const out = {}
   for (const name of KEPT_HEADERS) if (headers[name] != null) out[name] = headers[name]
@@ -194,7 +216,7 @@ export function tapeOf(steps, { origin }) {
     if (request.as) req.as = request.as
     if (request.csrf === false) req.csrf = false
     const res = { status: response.status, headers: keptHeaders(response.headers) }
-    if (response.body !== undefined) res.body = tokenAddresses(redact(response.body, ANSWER_SECRETS))
+    if (response.body !== undefined) res.body = signedAddresses(tokenAddresses(redact(response.body, ANSWER_SECRETS)))
     return { label, request: req, response: res }
   })
 

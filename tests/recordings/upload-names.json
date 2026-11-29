@@ -1,0 +1,133 @@
+{
+  "scenario": "upload-names",
+  "about": "Files planned under names in other scripts, decomposed and long, each answered by its name as sent",
+  "engine": "a local engine",
+  "recorded": "2026-11-29",
+  "steps": [
+    {
+      "label": "files named in other scripts",
+      "request": {
+        "method": "POST",
+        "path": "/assets",
+        "body": {
+          "files": [
+            {
+              "path": "写真 2026.png",
+              "sha256": "0000000000000000000000000000000000000000000000000000000000000001",
+              "size": 32,
+              "content_type": "image/png"
+            },
+            {
+              "path": "Résumé 2026.pdf",
+              "sha256": "0000000000000000000000000000000000000000000000000000000000000002",
+              "size": 32,
+              "content_type": "application/pdf"
+            },
+            {
+              "path": "صورة.jpg",
+              "sha256": "0000000000000000000000000000000000000000000000000000000000000003",
+              "size": 32,
+              "content_type": "image/jpeg"
+            },
+            {
+              "path": "Résumé 2026.pdf",
+              "sha256": "0000000000000000000000000000000000000000000000000000000000000004",
+              "size": 32,
+              "content_type": "application/pdf"
+            },
+            {
+              "path": "写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写.png",
+              "sha256": "0000000000000000000000000000000000000000000000000000000000000005",
+              "size": 32,
+              "content_type": "image/png"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "mode": "presigned",
+          "expires_in": 900,
+          "serve_base": null,
+          "uploads": [
+            {
+              "path": "写真 2026.png",
+              "id": "0000000000000000000000000000000000000000000000000000000000000001",
+              "ext": "png",
+              "present": false,
+              "serve_url": "{origin-2}/assets/0000000000000000000000000000000000000000000000000000000000000001/base.png",
+              "method": "PUT",
+              "url": "{origin-3}/manor-test-local-sites/assets/0000000000000000000000000000000000000000000000000000000000000001/base.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=%3Credacted%3E&X-Amz-Date=%3Credacted%3E&X-Amz-Expires=%3Credacted%3E&X-Amz-SignedHeaders=host%3Bx-amz-checksum-sha256&X-Amz-Signature=%3Credacted%3E",
+              "headers": {
+                "content-type": "image/png",
+                "cache-control": "public, max-age=31536000, immutable",
+                "x-amz-checksum-sha256": "B8NvEcgdBL2DIiBLkWXe+C5aX6DWhEP/l46kYSQd9aI="
+              }
+            },
+            {
+              "path": "Résumé 2026.pdf",
+              "id": "0000000000000000000000000000000000000000000000000000000000000002",
+              "ext": "pdf",
+              "present": false,
+              "serve_url": "{origin-2}/assets/0000000000000000000000000000000000000000000000000000000000000002/base.pdf",
+              "method": "PUT",
+              "url": "{origin-3}/manor-test-local-sites/assets/0000000000000000000000000000000000000000000000000000000000000002/base.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=%3Credacted%3E&X-Amz-Date=%3Credacted%3E&X-Amz-Expires=%3Credacted%3E&X-Amz-SignedHeaders=host%3Bx-amz-checksum-sha256&X-Amz-Signature=%3Credacted%3E",
+              "headers": {
+                "content-type": "application/pdf",
+                "cache-control": "public, max-age=31536000, immutable",
+                "x-amz-checksum-sha256": "aVtjAsBjTg3kiboqXC1U+FvEKfeBicJRO3UMmftFqnE="
+              }
+            },
+            {
+              "path": "صورة.jpg",
+              "id": "0000000000000000000000000000000000000000000000000000000000000003",
+              "ext": "jpg",
+              "present": false,
+              "serve_url": "{origin-2}/assets/0000000000000000000000000000000000000000000000000000000000000003/base.jpg",
+              "method": "PUT",
+              "url": "{origin-3}/manor-test-local-sites/assets/0000000000000000000000000000000000000000000000000000000000000003/base.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=%3Credacted%3E&X-Amz-Date=%3Credacted%3E&X-Amz-Expires=%3Credacted%3E&X-Amz-SignedHeaders=host%3Bx-amz-checksum-sha256&X-Amz-Signature=%3Credacted%3E",
+              "headers": {
+                "content-type": "image/jpeg",
+                "cache-control": "public, max-age=31536000, immutable",
+                "x-amz-checksum-sha256": "BFXsDRq/eoDNSYDUusH3X90yqDNwFn9DjFjj6k9FnM4="
+              }
+            },
+            {
+              "path": "Résumé 2026.pdf",
+              "id": "0000000000000000000000000000000000000000000000000000000000000004",
+              "ext": "pdf",
+              "present": false,
+              "serve_url": "{origin-2}/assets/0000000000000000000000000000000000000000000000000000000000000004/base.pdf",
+              "method": "PUT",
+              "url": "{origin-3}/manor-test-local-sites/assets/0000000000000000000000000000000000000000000000000000000000000004/base.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=%3Credacted%3E&X-Amz-Date=%3Credacted%3E&X-Amz-Expires=%3Credacted%3E&X-Amz-SignedHeaders=host%3Bx-amz-checksum-sha256&X-Amz-Signature=%3Credacted%3E",
+              "headers": {
+                "content-type": "application/pdf",
+                "cache-control": "public, max-age=31536000, immutable",
+                "x-amz-checksum-sha256": "imSAMm0nKG3jRBo7UeFfEIi/Y5AaOSn6xk3ahVeMcaM="
+              }
+            },
+            {
+              "path": "写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写写.png",
+              "id": "0000000000000000000000000000000000000000000000000000000000000005",
+              "ext": "png",
+              "present": false,
+              "serve_url": "{origin-2}/assets/0000000000000000000000000000000000000000000000000000000000000005/base.png",
+              "method": "PUT",
+              "url": "{origin-3}/manor-test-local-sites/assets/0000000000000000000000000000000000000000000000000000000000000005/base.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=%3Credacted%3E&X-Amz-Date=%3Credacted%3E&X-Amz-Expires=%3Credacted%3E&X-Amz-SignedHeaders=host%3Bx-amz-checksum-sha256&X-Amz-Signature=%3Credacted%3E",
+              "headers": {
+                "content-type": "image/png",
+                "cache-control": "public, max-age=31536000, immutable",
+                "x-amz-checksum-sha256": "yib0q/9Gl6lXHP9AtK+tRyqynry2iZDuV3FuyJcipoo="
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

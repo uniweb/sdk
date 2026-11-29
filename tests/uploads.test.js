@@ -42,6 +42,26 @@ describe("a member's upload", () => {
     expect(fetchFn.calls[2].body).toBe('Bread, milk and eggs.\n')
   })
 
+  it("⭐ plans each file under the member's own name, as written", async () => {
+    const fetchFn = site(WITH_ENGINE, 'a plan for two files', 'the bytes of dot.png', 'the bytes of list.txt')
+    const named = [new File([PNG], '写真 2026.png', { type: 'image/png' }), new File(['Bread, milk and eggs.\n'], 'list.txt', { type: 'text/plain' })]
+    const [picture] = await uploadFiles(named, { entity: NOTE })
+    expect(fetchFn.calls[0].body.files.map((f) => f.path)).toEqual(['写真 2026.png', 'list.txt'])
+    expect(picture).toMatchObject({ name: '写真 2026.png', assetExt: 'png' })
+  })
+
+  it('the engine answers each file by its name as sent, in any script, decomposed or long, and takes its extension from it', () => {
+    const [step] = tape('upload-names').steps
+    const sent = step.request.body.files
+    const answered = step.response.body.uploads
+    expect(answered.map((u) => u.path)).toEqual(sent.map((f) => f.path))
+    for (const [i, u] of answered.entries()) expect(u.ext).toBe(sent[i].path.split('.').pop())
+    // The premise: two names that read alike, one composed and one decomposed, each answered as it was sent.
+    expect(sent[3].path).not.toBe(sent[1].path)
+    expect(sent[3].path.normalize('NFC')).toBe(sent[1].path)
+    expect(new TextEncoder().encode(sent[4].path).length).toBe(253)
+  })
+
   it('sends nothing the engine already holds', async () => {
     const fetchFn = site(WITH_ENGINE, 'the same plan again')
     const answered = await uploadFiles(files(), { entity: NOTE })

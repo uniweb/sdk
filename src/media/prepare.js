@@ -84,9 +84,15 @@ function extFor(file, format) {
   return own === 'jpeg' ? 'jpg' : own
 }
 
-/** A name the engine can store a file under: a plain stem and the extension it is typed by. */
+/**
+ * The name a file goes up under: the member's own, as they wrote it, with the extension of what goes
+ * up, since the engine takes a file's extension from its name and serves the file under it
+ * (`photo.jpg` made a WebP goes up as `photo.webp`). The engine stores and serves a file by its hash,
+ * never by its name, and takes a name in any script and of any length. A file with no name of its
+ * own is `file`.
+ */
 function nameOf(file, ext) {
-  const stem = String(file?.name || 'file').replace(/\.[^.]*$/, '').replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60)
+  const stem = String(file?.name || '').replace(/\.[^.]*$/, '')
   return `${stem || 'file'}.${ext}`
 }
 

@@ -88,6 +88,27 @@ describe('prepareUpload where the browser cannot convert', () => {
     expect(leaks(await bytes(p.file))).toEqual([])
   })
 
+  it("⭐ keeps the member's own name as written, in any script and at any length: only its extension follows what goes up", async () => {
+    const decomposed = 'Résumé 2026'
+    const long = 'a'.repeat(200)
+    for (const [as, name] of [
+      ['写真 2026.jpg', '写真 2026.jpg'],
+      ['صورة (1).JPG', 'صورة (1).jpg'],
+      [`${decomposed}.jpg`, `${decomposed}.jpg`],
+      [`${long}.jpg`, `${long}.jpg`],
+      ['Résumé.photo.jpeg', 'Résumé.photo.jpg'], // the extension is what goes up, in its usual spelling
+    ]) {
+      const p = await prepareUpload(fixture('photo.jpg', 'image/jpeg', as))
+      expect(p.name).toBe(name)
+      expect(p.file.name).toBe(name)
+    }
+    // A misnamed file keeps its own name, under the extension of what it is.
+    expect((await prepareUpload(fixture('photo.png', 'image/jpeg', '写真.jpg'))).name).toBe('写真.png')
+    // CONTROL — a file with no name of its own gets one.
+    const nameless = new Blob([readFileSync(join(DIR, 'photo.jpg'))], { type: 'image/jpeg' })
+    expect((await prepareUpload(nameless)).name).toBe('file.jpg')
+  })
+
   it('leaves anything else alone: the same file', async () => {
     const pdf = new File([new TextEncoder().encode('%PDF-1.7\n')], 'a.pdf', { type: 'application/pdf' })
     const p = await prepareUpload(pdf)

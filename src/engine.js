@@ -379,7 +379,10 @@ export const ACCOUNT = { name: '/account/name', displayName: 'display_name' }
  * A member's upload, a plan for the files and then each file's bytes where the plan says (uploads).
  * `POST /assets { entity?, files: [{ path, sha256, size, content_type }] }` answers `{ mode,
  * serve_base, uploads: [{ path, id, ext, present, serve_url, method, url, headers }] }`, a slot for
- * each file by its `path`. `id` is the file's SHA-256, so a file the engine holds is `present` and
+ * each file by its `path`: the file's name, which the engine takes as sent, in any script, its accents
+ * decomposed or not, and as long as a file system allows, and answers with as sent; the slot's `ext`
+ * is the name's (upload names › files named in other scripts). `id` is the file's SHA-256, so a file
+ * the engine holds is `present` and
  * sent no more (uploads › the same plan again). `url` is where its bytes go: through a site, a path
  * under the site's own route space, with the session and the CSRF header (uploads › a plan for two
  * files). Sending them, with the slot's `headers`, answers `{ id, size, deduped }`. `serve_url` is
