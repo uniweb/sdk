@@ -180,6 +180,11 @@ const lessons = entity?.hydrated.items.filter((item) => item.section === 'lesson
   `all: true` reads the whole list in one answer. `scope: 'mine'` lists the viewer's own.
 - **An entry** comes with its items, each `{ id, section, data, … }`. `section` is its section's
   name, or a nested one's path (`steps/notes`), which is the name a write takes.
+- **Through an entry the viewer holds:** `useEntity({ schema: '@/lesson', uuid, via: course })`
+  reads a lesson through the course a buyer holds, along a reference the course's type marks
+  `sold_with`. Without `via`, such an entry is `absent` to them.
+- **A reference to another entry** reads `{ model, entity, brief }`: the entry named, and its brief
+  to draw it by.
 - **Its type's definition**, `useDefinition({ schema })`, gives the sections, their fields and the
   rules the engine applies to every write, as a form reads them, its labels in the page's language
   where the type translates them.
@@ -220,6 +225,8 @@ by its current version; whether to write again, over their change, is yours to d
 means telling the person. A write the type's rules refuse is `rule` or `invalid`, never `conflict`.
 
 `deleteEntity({ uuid, schema })` deletes an entry and its items. From then on it reads as `absent`.
+A delete never waits for what points at the entry: another entry's reference to it then reads as
+its bare uuid, so draw a reference only where it reads with its `brief`.
 
 ### Translated fields
 

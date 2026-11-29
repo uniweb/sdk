@@ -191,6 +191,13 @@ export const PARAM = {
   paginate: 'paginate',
   /** Whose entries: `accessible`, the default; `mine` (lists › the viewer's own); `all` (lists › every entry of the type). */
   scope: 'scope',
+  /**
+   * An entry the viewer holds, through which they read one it points at: a pack's note is absent
+   * to its buyer without it, read with it, and an entry it doesn't point at stays absent (store › a
+   * note in the pack, read without naming the pack · read through it · a note read through a pack
+   * it is not in).
+   */
+  via: 'via',
 }
 
 /** The size of a page the SDK asks for when the caller names none: what the engine answers with none. */

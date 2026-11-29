@@ -65,13 +65,17 @@ export function useEntities(options) {
  * if (status === 'absent') return <NotYours />
  * ```
  *
- * @param {{ schema: string, uuid: string, languages?: 'all' } | null} options
+ * `via` reads it through an entry the viewer holds that points at it, as a course's lesson is read
+ * through the course its buyer holds.
+ *
+ * @param {{ schema: string, uuid: string, languages?: 'all', via?: string } | null} options
  * @returns {{ status: string, entity: object|null, error: Error|null, refreshing: boolean, refresh: () => void }}
  */
 export function useEntity(options) {
   const { schema, refused } = named(options?.schema, 'useEntity')
   const uuid = options?.uuid ?? null
   const languages = options?.languages
+  const via = options?.via ?? undefined
   const wanted = Boolean(options?.schema && uuid)
   const read = useRead({
     keyOf: (client) =>
@@ -79,9 +83,10 @@ export function useEntity(options) {
         ? cacheKey(client, ENTRIES.one(uuid), {
             schema,
             languages: languages === 'all' ? 'all' : readLanguages(client.website).join(','),
+            via,
           })
         : null,
-    run: () => readEntity({ schema, uuid, languages }),
+    run: () => readEntity({ schema, uuid, languages, via }),
     spec: { schema, uuid },
   })
   return stateOf(read, refused, wanted, { entity: null })

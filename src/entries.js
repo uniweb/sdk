@@ -108,6 +108,14 @@ export async function listEntities(options) {
  * it, another of the site's. `languages: 'all'` reads each one whole, a value for each language,
  * which is the read to edit translations from.
  *
+ * `via` names an entry the viewer holds that points at this one, through which they read it: a
+ * course's lesson, for the course's buyer. Without it, an entry the viewer may read only through
+ * another is `absent`.
+ *
+ * A reference to another entry reads `{ model, entity, brief }`, the entry named and its brief.
+ * One whose entry was deleted reads as its bare uuid, since a delete never waits for what points
+ * at the entry: draw a reference only where it reads with its `brief`.
+ *
  * `absent` is one answer for an entry that isn't there and one the viewer may not read: never
  * say "deleted". An entry deleted during the visit reads as `absent` with nothing asked. The read
  * is what guards the viewer's next write of each item, so a write never overwrites a change made
@@ -117,12 +125,13 @@ export async function listEntities(options) {
  * @param {string} options.schema - the entry's type, `@/x` for the foundation's own
  * @param {string} options.uuid
  * @param {'all'} [options.languages]
+ * @param {string} [options.via] - an entry the viewer holds that points at this one
  * @param {AbortSignal} [options.signal]
  * @returns {Promise<{ status: 'ready'|'absent'|'forbidden', entity: object|null }>}
  * @throws {UniwebError} for any other failure
  */
 export async function readEntity(options) {
-  const { schema, uuid, languages, signal } = withTypeName(options, 'readEntity')
+  const { schema, uuid, languages, via, signal } = withTypeName(options, 'readEntity')
   needs(uuid, 'readEntity', 'a uuid, the entry to read', 'No Entry')
   needs(schema, 'readEntity', "a schema, the entry's type, by which the engine reads it", 'No Type')
   const client = readingClient()
@@ -132,7 +141,7 @@ export async function readEntity(options) {
   const mark = ledger.mark()
   try {
     const [entity, definition] = await Promise.all([
-      send(client, 'GET', ENTRIES.one(uuid), { query: { [PARAM.type]: schema, [PARAM.locale]: locale }, signal }),
+      send(client, 'GET', ENTRIES.one(uuid), { query: { [PARAM.type]: schema, [PARAM.locale]: locale, [PARAM.via]: via || undefined }, signal }),
       // A label, never a condition of the read: a definition that can't be read leaves the items unlabelled.
       definitionOf(client, schema, signal).catch(() => null),
     ])
@@ -246,7 +255,8 @@ async function madeAlready(client, schema, uuid, signal) {
 /**
  * Delete an entry, and its items with it. From then on it reads as `absent`, with nothing asked,
  * and every kept read that holds it is read again: its own, and each list it is in, or every list
- * of its type when `schema` names it.
+ * of its type when `schema` names it. An entry that points at it keeps its reference, which then
+ * reads as the deleted entry's bare uuid.
  *
  * @param {object} options
  * @param {string} options.uuid

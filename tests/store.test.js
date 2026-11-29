@@ -6,6 +6,7 @@ import { getClient } from '../src/client.js'
 import {
   cancelSubscription,
   checkout,
+  readEntity,
   couponReason,
   listEntitlements,
   listHolders,
@@ -48,7 +49,7 @@ describe("the site's store", () => {
     site(store, 'the store')
     const { status, store: read } = await readStore()
     expect(status).toBe('ready')
-    expect(read.offerings.map((o) => offeringState(o, read))).toEqual(['buy', 'take', 'not-eligible'])
+    expect(read.offerings.map((o) => offeringState(o, read))).toEqual(['buy', 'take', 'not-eligible', 'take'])
     expect(read.offerings[2]).toMatchObject({ can_buy_reason: 'not_eligible', who_may_buy: 'Editors only' })
     expect(offeringState({ ...PRICED, can_buy: false }, read)).toBe('not-eligible')
     expect(offeringState(PRICED, { ...read, payments_ready: false })).toBe('not-ready')
@@ -122,7 +123,7 @@ describe('buying', () => {
     expect(typeof url).toBe('string')
     expect((await listEntitlements()).entitlements).toHaveLength(2)
     const after = (await readStore()).store
-    expect(after.offerings.map((o) => offeringState(o, after))).toEqual(['owned', 'owned', 'not-eligible'])
+    expect(after.offerings.map((o) => offeringState(o, after))).toEqual(['owned', 'owned', 'not-eligible', 'take'])
   })
 
   it('comes back to this page by default, and to an address relative to it', async () => {
@@ -162,6 +163,22 @@ describe('buying', () => {
   })
 })
 
+describe('an entry read through one the buyer holds', () => {
+  const PACK = STORE.offerings[3]
+  const lessonOf = () => stepOf(store, 'the pack read').response.body.hydrated.items[0].data.notes[0].entity
+
+  it('is absent without naming it, read through it, and absent through one it is not in', async () => {
+    const fetchFn = site(store, 'a note in the pack, read without naming the pack', "the note's definition, in English", 'a note in the pack, read through it', 'a note read through a pack it is not in')
+    const lesson = lessonOf()
+    expect((await readEntity({ schema: NOTE, uuid: lesson })).status).toBe('absent')
+    const through = await readEntity({ schema: NOTE, uuid: lesson, via: PACK.entry.uuid })
+    expect(through.status).toBe('ready')
+    expect(through.entity.hydrated.items[0].data.title).toBe('Lesson one')
+    expect(fetchFn.calls[2].query).toMatchObject({ via: PACK.entry.uuid })
+    expect((await readEntity({ schema: NOTE, uuid: THEIRS.entry.uuid, via: PACK.entry.uuid })).status).toBe('absent')
+  })
+})
+
 describe('the hooks', () => {
   it('useStore takes a free offering, and what the viewer holds reads again', async () => {
     const fetchFn = site(
@@ -176,7 +193,7 @@ describe('the hooks', () => {
     const { result } = renderHook(() => ({ store: useStore(), held: useEntitlements() }))
     await waitFor(() => expect(result.current.store.status).toBe('ready'))
     await waitFor(() => expect(result.current.held.status).toBe('ready'))
-    expect(result.current.store.offerings.map(result.current.store.stateOf)).toEqual(['buy', 'take', 'not-eligible'])
+    expect(result.current.store.offerings.map(result.current.store.stateOf)).toEqual(['buy', 'take', 'not-eligible', 'take'])
     expect(result.current.held.entitlements).toEqual([])
     await act(() => result.current.store.buy(FREE, { coupon: 'NO-SUCH-CODE', ...RETURNS }))
     await waitFor(() => expect(result.current.held.entitlements).toHaveLength(1))
