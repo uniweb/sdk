@@ -16,6 +16,7 @@ export default {
   about: `An entry of ${MODEL} made, listed, read in each language, written, written stale and deleted`,
   needs: ['member'],
   async run(t) {
+    await t.call('the viewer', 'GET', '/auth/me')
     const definition = await t.call('the definition', 'GET', `/models/${MODEL}`)
     const sectionId = (name) => definition.body?.sections?.find((s) => s.name === name)?.id
     await t.call('the definition in English', 'GET', `/models/${MODEL}`, { query: { locale: 'en' } })
@@ -62,6 +63,7 @@ export default {
       const daily = { ...brief, title: { en: 'Fresh bread, daily', fr: 'Pain frais, chaque jour' } }
       const write = { kind: 'update', item_id: item.id, data: daily, if_unmodified_since: item.updated_at }
       const first = await t.call('an item written, guarded by its token', 'POST', route, { query: { model: MODEL }, body: write })
+      await read('a read in English, after the first write', 'en')
       const stale = await t.call('the same write, now stale', 'POST', route, { query: { model: MODEL }, body: write })
       const current = stale.body?.current_updated_at ?? first.body?.item_updated_at
       await t.call('the write again, guarded by the current token', 'POST', route, {

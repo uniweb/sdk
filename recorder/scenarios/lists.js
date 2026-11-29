@@ -17,6 +17,7 @@ export default {
   about: `Entries of ${MODEL} listed a page at a time, whole, by whose they are and in a language`,
   needs: ['member'],
   async run(t) {
+    await t.call('the viewer', 'GET', '/auth/me')
     const made = []
     for (const [i, { en, fr, date }] of ENTRIES.entries()) {
       const uuid = t.uuid()

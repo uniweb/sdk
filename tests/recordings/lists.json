@@ -5,6 +5,49 @@
   "recorded": "2026-11-29",
   "steps": [
     {
+      "label": "the viewer",
+      "request": {
+        "method": "GET",
+        "path": "/auth/me"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "username": "alice",
+            "handle": "alice",
+            "email": "alice@example.com"
+          },
+          "roles": [
+            {
+              "role": "unit_admin",
+              "scope_unit_id": 1
+            },
+            {
+              "role": "unit_admin",
+              "scope_unit_id": 2
+            },
+            {
+              "role": "unit_admin",
+              "scope_unit_id": 3
+            }
+          ],
+          "workspace": {
+            "unit_uuid": null,
+            "handle": null
+          },
+          "capabilities": {
+            "admin_app": false
+          }
+        }
+      }
+    },
+    {
       "label": "entry 1 of 3 made",
       "request": {
         "method": "POST",
@@ -13,7 +56,7 @@
           "model": "@std/article"
         },
         "body": {
-          "uuid": "00000000-0000-7000-8000-000000000001",
+          "uuid": "00000000-0000-7000-8000-000000000002",
           "items": [
             {
               "section": "brief",
@@ -35,12 +78,12 @@
           "cache-control": "no-store"
         },
         "body": {
-          "model_uuid": "00000000-0000-7000-8000-000000000002",
+          "model_uuid": "00000000-0000-7000-8000-000000000003",
           "model_name": "@std/article",
-          "id": 1,
-          "uuid": "00000000-0000-7000-8000-000000000001",
-          "model_id": 2,
-          "owner_id": 3,
+          "id": 4,
+          "uuid": "00000000-0000-7000-8000-000000000002",
+          "model_id": 5,
+          "owner_id": 1,
           "unit_id": null,
           "sort_date": null,
           "brief": {
@@ -51,7 +94,7 @@
             }
           },
           "disabled": false,
-          "created_by": 3,
+          "created_by": 1,
           "created_at": "2026-01-01T00:00:01.000000Z",
           "updated_at": "2026-01-01T00:00:01.000000Z"
         }
@@ -66,7 +109,7 @@
           "model": "@std/article"
         },
         "body": {
-          "uuid": "00000000-0000-7000-8000-000000000003",
+          "uuid": "00000000-0000-7000-8000-000000000004",
           "items": [
             {
               "section": "brief",
@@ -88,12 +131,12 @@
           "cache-control": "no-store"
         },
         "body": {
-          "model_uuid": "00000000-0000-7000-8000-000000000002",
+          "model_uuid": "00000000-0000-7000-8000-000000000003",
           "model_name": "@std/article",
-          "id": 4,
-          "uuid": "00000000-0000-7000-8000-000000000003",
-          "model_id": 2,
-          "owner_id": 3,
+          "id": 6,
+          "uuid": "00000000-0000-7000-8000-000000000004",
+          "model_id": 5,
+          "owner_id": 1,
           "unit_id": null,
           "sort_date": null,
           "brief": {
@@ -104,7 +147,7 @@
             }
           },
           "disabled": false,
-          "created_by": 3,
+          "created_by": 1,
           "created_at": "2026-01-01T00:00:02.000000Z",
           "updated_at": "2026-01-01T00:00:02.000000Z"
         }
@@ -119,7 +162,7 @@
           "model": "@std/article"
         },
         "body": {
-          "uuid": "00000000-0000-7000-8000-000000000004",
+          "uuid": "00000000-0000-7000-8000-000000000005",
           "items": [
             {
               "section": "brief",
@@ -141,12 +184,12 @@
           "cache-control": "no-store"
         },
         "body": {
-          "model_uuid": "00000000-0000-7000-8000-000000000002",
+          "model_uuid": "00000000-0000-7000-8000-000000000003",
           "model_name": "@std/article",
-          "id": 5,
-          "uuid": "00000000-0000-7000-8000-000000000004",
-          "model_id": 2,
-          "owner_id": 3,
+          "id": 7,
+          "uuid": "00000000-0000-7000-8000-000000000005",
+          "model_id": 5,
+          "owner_id": 1,
           "unit_id": null,
           "sort_date": null,
           "brief": {
@@ -157,7 +200,7 @@
             }
           },
           "disabled": false,
-          "created_by": 3,
+          "created_by": 1,
           "created_at": "2026-01-01T00:00:03.000000Z",
           "updated_at": "2026-01-01T00:00:03.000000Z"
         }
@@ -183,7 +226,7 @@
         "body": {
           "entities": [
             {
-              "model_uuid": "00000000-0000-7000-8000-000000000002",
+              "model_uuid": "00000000-0000-7000-8000-000000000003",
               "model_name": "@std/article",
               "can": {
                 "edit": true,
@@ -196,10 +239,10 @@
                 }
               },
               "via": "owner",
-              "id": 5,
-              "uuid": "00000000-0000-7000-8000-000000000004",
-              "model_id": 2,
-              "owner_id": 3,
+              "id": 7,
+              "uuid": "00000000-0000-7000-8000-000000000005",
+              "model_id": 5,
+              "owner_id": 1,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -207,7 +250,7 @@
                 "title": "Third loaf"
               },
               "disabled": false,
-              "created_by": 3,
+              "created_by": 1,
               "created_at": "2026-01-01T00:00:03.000000Z",
               "updated_at": "2026-01-01T00:00:03.000000Z"
             }
@@ -237,7 +280,7 @@
         "body": {
           "entities": [
             {
-              "model_uuid": "00000000-0000-7000-8000-000000000002",
+              "model_uuid": "00000000-0000-7000-8000-000000000003",
               "model_name": "@std/article",
               "can": {
                 "edit": true,
@@ -250,10 +293,10 @@
                 }
               },
               "via": "owner",
-              "id": 4,
-              "uuid": "00000000-0000-7000-8000-000000000003",
-              "model_id": 2,
-              "owner_id": 3,
+              "id": 6,
+              "uuid": "00000000-0000-7000-8000-000000000004",
+              "model_id": 5,
+              "owner_id": 1,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -261,7 +304,7 @@
                 "title": "Second rise"
               },
               "disabled": false,
-              "created_by": 3,
+              "created_by": 1,
               "created_at": "2026-01-01T00:00:02.000000Z",
               "updated_at": "2026-01-01T00:00:02.000000Z"
             }
@@ -290,7 +333,7 @@
         "body": {
           "entities": [
             {
-              "model_uuid": "00000000-0000-7000-8000-000000000002",
+              "model_uuid": "00000000-0000-7000-8000-000000000003",
               "model_name": "@std/article",
               "can": {
                 "edit": true,
@@ -303,10 +346,10 @@
                 }
               },
               "via": "owner",
-              "id": 5,
-              "uuid": "00000000-0000-7000-8000-000000000004",
-              "model_id": 2,
-              "owner_id": 3,
+              "id": 7,
+              "uuid": "00000000-0000-7000-8000-000000000005",
+              "model_id": 5,
+              "owner_id": 1,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -314,70 +357,12 @@
                 "title": "Third loaf"
               },
               "disabled": false,
-              "created_by": 3,
+              "created_by": 1,
               "created_at": "2026-01-01T00:00:03.000000Z",
               "updated_at": "2026-01-01T00:00:03.000000Z"
             },
             {
-              "model_uuid": "00000000-0000-7000-8000-000000000002",
-              "model_name": "@std/article",
-              "can": {
-                "edit": true,
-                "delete": true,
-                "share": true,
-                "if_elevated": {
-                  "edit": true,
-                  "delete": true,
-                  "share": true
-                }
-              },
-              "via": "owner",
-              "id": 4,
-              "uuid": "00000000-0000-7000-8000-000000000003",
-              "model_id": 2,
-              "owner_id": 3,
-              "unit_id": null,
-              "sort_date": null,
-              "brief": {
-                "date": "2026-11-02",
-                "title": "Second rise"
-              },
-              "disabled": false,
-              "created_by": 3,
-              "created_at": "2026-01-01T00:00:02.000000Z",
-              "updated_at": "2026-01-01T00:00:02.000000Z"
-            },
-            {
-              "model_uuid": "00000000-0000-7000-8000-000000000002",
-              "model_name": "@std/article",
-              "can": {
-                "edit": true,
-                "delete": true,
-                "share": true,
-                "if_elevated": {
-                  "edit": true,
-                  "delete": true,
-                  "share": true
-                }
-              },
-              "via": "owner",
-              "id": 1,
-              "uuid": "00000000-0000-7000-8000-000000000001",
-              "model_id": 2,
-              "owner_id": 3,
-              "unit_id": null,
-              "sort_date": null,
-              "brief": {
-                "date": "2026-11-01",
-                "title": "First light"
-              },
-              "disabled": false,
-              "created_by": 3,
-              "created_at": "2026-01-01T00:00:01.000000Z",
-              "updated_at": "2026-01-01T00:00:01.000000Z"
-            },
-            {
-              "model_uuid": "00000000-0000-7000-8000-000000000002",
+              "model_uuid": "00000000-0000-7000-8000-000000000003",
               "model_name": "@std/article",
               "can": {
                 "edit": true,
@@ -391,9 +376,67 @@
               },
               "via": "owner",
               "id": 6,
-              "uuid": "00000000-0000-7000-8000-000000000005",
-              "model_id": 2,
-              "owner_id": 3,
+              "uuid": "00000000-0000-7000-8000-000000000004",
+              "model_id": 5,
+              "owner_id": 1,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-02",
+                "title": "Second rise"
+              },
+              "disabled": false,
+              "created_by": 1,
+              "created_at": "2026-01-01T00:00:02.000000Z",
+              "updated_at": "2026-01-01T00:00:02.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000003",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 4,
+              "uuid": "00000000-0000-7000-8000-000000000002",
+              "model_id": 5,
+              "owner_id": 1,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-01",
+                "title": "First light"
+              },
+              "disabled": false,
+              "created_by": 1,
+              "created_at": "2026-01-01T00:00:01.000000Z",
+              "updated_at": "2026-01-01T00:00:01.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000003",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 8,
+              "uuid": "00000000-0000-7000-8000-000000000006",
+              "model_id": 5,
+              "owner_id": 1,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -408,12 +451,12 @@
                 "excerpt": "How climate change affects panda food sources and what we can do about it."
               },
               "disabled": false,
-              "created_by": 3,
+              "created_by": 1,
               "created_at": "2026-01-01T00:00:00.000000Z",
               "updated_at": "2026-01-01T00:00:00.000000Z"
             },
             {
-              "model_uuid": "00000000-0000-7000-8000-000000000002",
+              "model_uuid": "00000000-0000-7000-8000-000000000003",
               "model_name": "@std/article",
               "can": {
                 "edit": true,
@@ -426,10 +469,10 @@
                 }
               },
               "via": "owner",
-              "id": 7,
-              "uuid": "00000000-0000-7000-8000-000000000006",
-              "model_id": 2,
-              "owner_id": 3,
+              "id": 9,
+              "uuid": "00000000-0000-7000-8000-000000000007",
+              "model_id": 5,
+              "owner_id": 1,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -444,12 +487,12 @@
                 "excerpt": "Local communities driving panda protection through sustainable partnerships."
               },
               "disabled": false,
-              "created_by": 3,
+              "created_by": 1,
               "created_at": "2026-01-01T00:00:00.000000Z",
               "updated_at": "2026-01-01T00:00:00.000000Z"
             },
             {
-              "model_uuid": "00000000-0000-7000-8000-000000000002",
+              "model_uuid": "00000000-0000-7000-8000-000000000003",
               "model_name": "@std/article",
               "can": {
                 "edit": true,
@@ -462,10 +505,10 @@
                 }
               },
               "via": "owner",
-              "id": 8,
-              "uuid": "00000000-0000-7000-8000-000000000007",
-              "model_id": 2,
-              "owner_id": 3,
+              "id": 10,
+              "uuid": "00000000-0000-7000-8000-000000000008",
+              "model_id": 5,
+              "owner_id": 1,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -480,7 +523,7 @@
                 "excerpt": "New corridors connect fragmented bamboo forests across mountain ranges."
               },
               "disabled": false,
-              "created_by": 3,
+              "created_by": 1,
               "created_at": "2026-01-01T00:00:00.000000Z",
               "updated_at": "2026-01-01T00:00:00.000000Z"
             }
@@ -509,7 +552,7 @@
         "body": {
           "entities": [
             {
-              "model_uuid": "00000000-0000-7000-8000-000000000002",
+              "model_uuid": "00000000-0000-7000-8000-000000000003",
               "model_name": "@std/article",
               "can": {
                 "edit": true,
@@ -522,10 +565,10 @@
                 }
               },
               "via": "owner",
-              "id": 5,
-              "uuid": "00000000-0000-7000-8000-000000000004",
-              "model_id": 2,
-              "owner_id": 3,
+              "id": 7,
+              "uuid": "00000000-0000-7000-8000-000000000005",
+              "model_id": 5,
+              "owner_id": 1,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -533,70 +576,12 @@
                 "title": "Third loaf"
               },
               "disabled": false,
-              "created_by": 3,
+              "created_by": 1,
               "created_at": "2026-01-01T00:00:03.000000Z",
               "updated_at": "2026-01-01T00:00:03.000000Z"
             },
             {
-              "model_uuid": "00000000-0000-7000-8000-000000000002",
-              "model_name": "@std/article",
-              "can": {
-                "edit": true,
-                "delete": true,
-                "share": true,
-                "if_elevated": {
-                  "edit": true,
-                  "delete": true,
-                  "share": true
-                }
-              },
-              "via": "owner",
-              "id": 4,
-              "uuid": "00000000-0000-7000-8000-000000000003",
-              "model_id": 2,
-              "owner_id": 3,
-              "unit_id": null,
-              "sort_date": null,
-              "brief": {
-                "date": "2026-11-02",
-                "title": "Second rise"
-              },
-              "disabled": false,
-              "created_by": 3,
-              "created_at": "2026-01-01T00:00:02.000000Z",
-              "updated_at": "2026-01-01T00:00:02.000000Z"
-            },
-            {
-              "model_uuid": "00000000-0000-7000-8000-000000000002",
-              "model_name": "@std/article",
-              "can": {
-                "edit": true,
-                "delete": true,
-                "share": true,
-                "if_elevated": {
-                  "edit": true,
-                  "delete": true,
-                  "share": true
-                }
-              },
-              "via": "owner",
-              "id": 1,
-              "uuid": "00000000-0000-7000-8000-000000000001",
-              "model_id": 2,
-              "owner_id": 3,
-              "unit_id": null,
-              "sort_date": null,
-              "brief": {
-                "date": "2026-11-01",
-                "title": "First light"
-              },
-              "disabled": false,
-              "created_by": 3,
-              "created_at": "2026-01-01T00:00:01.000000Z",
-              "updated_at": "2026-01-01T00:00:01.000000Z"
-            },
-            {
-              "model_uuid": "00000000-0000-7000-8000-000000000002",
+              "model_uuid": "00000000-0000-7000-8000-000000000003",
               "model_name": "@std/article",
               "can": {
                 "edit": true,
@@ -610,9 +595,67 @@
               },
               "via": "owner",
               "id": 6,
-              "uuid": "00000000-0000-7000-8000-000000000005",
-              "model_id": 2,
-              "owner_id": 3,
+              "uuid": "00000000-0000-7000-8000-000000000004",
+              "model_id": 5,
+              "owner_id": 1,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-02",
+                "title": "Second rise"
+              },
+              "disabled": false,
+              "created_by": 1,
+              "created_at": "2026-01-01T00:00:02.000000Z",
+              "updated_at": "2026-01-01T00:00:02.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000003",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 4,
+              "uuid": "00000000-0000-7000-8000-000000000002",
+              "model_id": 5,
+              "owner_id": 1,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-01",
+                "title": "First light"
+              },
+              "disabled": false,
+              "created_by": 1,
+              "created_at": "2026-01-01T00:00:01.000000Z",
+              "updated_at": "2026-01-01T00:00:01.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000003",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 8,
+              "uuid": "00000000-0000-7000-8000-000000000006",
+              "model_id": 5,
+              "owner_id": 1,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -627,12 +670,12 @@
                 "excerpt": "How climate change affects panda food sources and what we can do about it."
               },
               "disabled": false,
-              "created_by": 3,
+              "created_by": 1,
               "created_at": "2026-01-01T00:00:00.000000Z",
               "updated_at": "2026-01-01T00:00:00.000000Z"
             },
             {
-              "model_uuid": "00000000-0000-7000-8000-000000000002",
+              "model_uuid": "00000000-0000-7000-8000-000000000003",
               "model_name": "@std/article",
               "can": {
                 "edit": true,
@@ -645,10 +688,10 @@
                 }
               },
               "via": "owner",
-              "id": 7,
-              "uuid": "00000000-0000-7000-8000-000000000006",
-              "model_id": 2,
-              "owner_id": 3,
+              "id": 9,
+              "uuid": "00000000-0000-7000-8000-000000000007",
+              "model_id": 5,
+              "owner_id": 1,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -663,12 +706,12 @@
                 "excerpt": "Local communities driving panda protection through sustainable partnerships."
               },
               "disabled": false,
-              "created_by": 3,
+              "created_by": 1,
               "created_at": "2026-01-01T00:00:00.000000Z",
               "updated_at": "2026-01-01T00:00:00.000000Z"
             },
             {
-              "model_uuid": "00000000-0000-7000-8000-000000000002",
+              "model_uuid": "00000000-0000-7000-8000-000000000003",
               "model_name": "@std/article",
               "can": {
                 "edit": true,
@@ -681,10 +724,10 @@
                 }
               },
               "via": "owner",
-              "id": 8,
-              "uuid": "00000000-0000-7000-8000-000000000007",
-              "model_id": 2,
-              "owner_id": 3,
+              "id": 10,
+              "uuid": "00000000-0000-7000-8000-000000000008",
+              "model_id": 5,
+              "owner_id": 1,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -699,7 +742,7 @@
                 "excerpt": "New corridors connect fragmented bamboo forests across mountain ranges."
               },
               "disabled": false,
-              "created_by": 3,
+              "created_by": 1,
               "created_at": "2026-01-01T00:00:00.000000Z",
               "updated_at": "2026-01-01T00:00:00.000000Z"
             }
@@ -729,7 +772,7 @@
         "body": {
           "entities": [
             {
-              "model_uuid": "00000000-0000-7000-8000-000000000002",
+              "model_uuid": "00000000-0000-7000-8000-000000000003",
               "model_name": "@std/article",
               "can": {
                 "edit": true,
@@ -742,10 +785,10 @@
                 }
               },
               "via": "owner",
-              "id": 5,
-              "uuid": "00000000-0000-7000-8000-000000000004",
-              "model_id": 2,
-              "owner_id": 3,
+              "id": 7,
+              "uuid": "00000000-0000-7000-8000-000000000005",
+              "model_id": 5,
+              "owner_id": 1,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -753,70 +796,12 @@
                 "title": "Third loaf"
               },
               "disabled": false,
-              "created_by": 3,
+              "created_by": 1,
               "created_at": "2026-01-01T00:00:03.000000Z",
               "updated_at": "2026-01-01T00:00:03.000000Z"
             },
             {
-              "model_uuid": "00000000-0000-7000-8000-000000000002",
-              "model_name": "@std/article",
-              "can": {
-                "edit": true,
-                "delete": true,
-                "share": true,
-                "if_elevated": {
-                  "edit": true,
-                  "delete": true,
-                  "share": true
-                }
-              },
-              "via": "owner",
-              "id": 4,
-              "uuid": "00000000-0000-7000-8000-000000000003",
-              "model_id": 2,
-              "owner_id": 3,
-              "unit_id": null,
-              "sort_date": null,
-              "brief": {
-                "date": "2026-11-02",
-                "title": "Second rise"
-              },
-              "disabled": false,
-              "created_by": 3,
-              "created_at": "2026-01-01T00:00:02.000000Z",
-              "updated_at": "2026-01-01T00:00:02.000000Z"
-            },
-            {
-              "model_uuid": "00000000-0000-7000-8000-000000000002",
-              "model_name": "@std/article",
-              "can": {
-                "edit": true,
-                "delete": true,
-                "share": true,
-                "if_elevated": {
-                  "edit": true,
-                  "delete": true,
-                  "share": true
-                }
-              },
-              "via": "owner",
-              "id": 1,
-              "uuid": "00000000-0000-7000-8000-000000000001",
-              "model_id": 2,
-              "owner_id": 3,
-              "unit_id": null,
-              "sort_date": null,
-              "brief": {
-                "date": "2026-11-01",
-                "title": "First light"
-              },
-              "disabled": false,
-              "created_by": 3,
-              "created_at": "2026-01-01T00:00:01.000000Z",
-              "updated_at": "2026-01-01T00:00:01.000000Z"
-            },
-            {
-              "model_uuid": "00000000-0000-7000-8000-000000000002",
+              "model_uuid": "00000000-0000-7000-8000-000000000003",
               "model_name": "@std/article",
               "can": {
                 "edit": true,
@@ -830,9 +815,67 @@
               },
               "via": "owner",
               "id": 6,
-              "uuid": "00000000-0000-7000-8000-000000000005",
-              "model_id": 2,
-              "owner_id": 3,
+              "uuid": "00000000-0000-7000-8000-000000000004",
+              "model_id": 5,
+              "owner_id": 1,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-02",
+                "title": "Second rise"
+              },
+              "disabled": false,
+              "created_by": 1,
+              "created_at": "2026-01-01T00:00:02.000000Z",
+              "updated_at": "2026-01-01T00:00:02.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000003",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 4,
+              "uuid": "00000000-0000-7000-8000-000000000002",
+              "model_id": 5,
+              "owner_id": 1,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-01",
+                "title": "First light"
+              },
+              "disabled": false,
+              "created_by": 1,
+              "created_at": "2026-01-01T00:00:01.000000Z",
+              "updated_at": "2026-01-01T00:00:01.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000003",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 8,
+              "uuid": "00000000-0000-7000-8000-000000000006",
+              "model_id": 5,
+              "owner_id": 1,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -847,12 +890,12 @@
                 "excerpt": "How climate change affects panda food sources and what we can do about it."
               },
               "disabled": false,
-              "created_by": 3,
+              "created_by": 1,
               "created_at": "2026-01-01T00:00:00.000000Z",
               "updated_at": "2026-01-01T00:00:00.000000Z"
             },
             {
-              "model_uuid": "00000000-0000-7000-8000-000000000002",
+              "model_uuid": "00000000-0000-7000-8000-000000000003",
               "model_name": "@std/article",
               "can": {
                 "edit": true,
@@ -865,10 +908,10 @@
                 }
               },
               "via": "owner",
-              "id": 7,
-              "uuid": "00000000-0000-7000-8000-000000000006",
-              "model_id": 2,
-              "owner_id": 3,
+              "id": 9,
+              "uuid": "00000000-0000-7000-8000-000000000007",
+              "model_id": 5,
+              "owner_id": 1,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -883,12 +926,12 @@
                 "excerpt": "Local communities driving panda protection through sustainable partnerships."
               },
               "disabled": false,
-              "created_by": 3,
+              "created_by": 1,
               "created_at": "2026-01-01T00:00:00.000000Z",
               "updated_at": "2026-01-01T00:00:00.000000Z"
             },
             {
-              "model_uuid": "00000000-0000-7000-8000-000000000002",
+              "model_uuid": "00000000-0000-7000-8000-000000000003",
               "model_name": "@std/article",
               "can": {
                 "edit": true,
@@ -901,10 +944,10 @@
                 }
               },
               "via": "owner",
-              "id": 8,
-              "uuid": "00000000-0000-7000-8000-000000000007",
-              "model_id": 2,
-              "owner_id": 3,
+              "id": 10,
+              "uuid": "00000000-0000-7000-8000-000000000008",
+              "model_id": 5,
+              "owner_id": 1,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -919,7 +962,7 @@
                 "excerpt": "New corridors connect fragmented bamboo forests across mountain ranges."
               },
               "disabled": false,
-              "created_by": 3,
+              "created_by": 1,
               "created_at": "2026-01-01T00:00:00.000000Z",
               "updated_at": "2026-01-01T00:00:00.000000Z"
             }
@@ -972,7 +1015,7 @@
         "body": {
           "entities": [
             {
-              "model_uuid": "00000000-0000-7000-8000-000000000002",
+              "model_uuid": "00000000-0000-7000-8000-000000000003",
               "model_name": "@std/article",
               "can": {
                 "edit": true,
@@ -985,10 +1028,10 @@
                 }
               },
               "via": "owner",
-              "id": 5,
-              "uuid": "00000000-0000-7000-8000-000000000004",
-              "model_id": 2,
-              "owner_id": 3,
+              "id": 7,
+              "uuid": "00000000-0000-7000-8000-000000000005",
+              "model_id": 5,
+              "owner_id": 1,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -996,70 +1039,12 @@
                 "title": "Troisième miche"
               },
               "disabled": false,
-              "created_by": 3,
+              "created_by": 1,
               "created_at": "2026-01-01T00:00:03.000000Z",
               "updated_at": "2026-01-01T00:00:03.000000Z"
             },
             {
-              "model_uuid": "00000000-0000-7000-8000-000000000002",
-              "model_name": "@std/article",
-              "can": {
-                "edit": true,
-                "delete": true,
-                "share": true,
-                "if_elevated": {
-                  "edit": true,
-                  "delete": true,
-                  "share": true
-                }
-              },
-              "via": "owner",
-              "id": 4,
-              "uuid": "00000000-0000-7000-8000-000000000003",
-              "model_id": 2,
-              "owner_id": 3,
-              "unit_id": null,
-              "sort_date": null,
-              "brief": {
-                "date": "2026-11-02",
-                "title": "Deuxième levée"
-              },
-              "disabled": false,
-              "created_by": 3,
-              "created_at": "2026-01-01T00:00:02.000000Z",
-              "updated_at": "2026-01-01T00:00:02.000000Z"
-            },
-            {
-              "model_uuid": "00000000-0000-7000-8000-000000000002",
-              "model_name": "@std/article",
-              "can": {
-                "edit": true,
-                "delete": true,
-                "share": true,
-                "if_elevated": {
-                  "edit": true,
-                  "delete": true,
-                  "share": true
-                }
-              },
-              "via": "owner",
-              "id": 1,
-              "uuid": "00000000-0000-7000-8000-000000000001",
-              "model_id": 2,
-              "owner_id": 3,
-              "unit_id": null,
-              "sort_date": null,
-              "brief": {
-                "date": "2026-11-01",
-                "title": "Première lumière"
-              },
-              "disabled": false,
-              "created_by": 3,
-              "created_at": "2026-01-01T00:00:01.000000Z",
-              "updated_at": "2026-01-01T00:00:01.000000Z"
-            },
-            {
-              "model_uuid": "00000000-0000-7000-8000-000000000002",
+              "model_uuid": "00000000-0000-7000-8000-000000000003",
               "model_name": "@std/article",
               "can": {
                 "edit": true,
@@ -1073,9 +1058,67 @@
               },
               "via": "owner",
               "id": 6,
-              "uuid": "00000000-0000-7000-8000-000000000005",
-              "model_id": 2,
-              "owner_id": 3,
+              "uuid": "00000000-0000-7000-8000-000000000004",
+              "model_id": 5,
+              "owner_id": 1,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-02",
+                "title": "Deuxième levée"
+              },
+              "disabled": false,
+              "created_by": 1,
+              "created_at": "2026-01-01T00:00:02.000000Z",
+              "updated_at": "2026-01-01T00:00:02.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000003",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 4,
+              "uuid": "00000000-0000-7000-8000-000000000002",
+              "model_id": 5,
+              "owner_id": 1,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-01",
+                "title": "Première lumière"
+              },
+              "disabled": false,
+              "created_by": 1,
+              "created_at": "2026-01-01T00:00:01.000000Z",
+              "updated_at": "2026-01-01T00:00:01.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000003",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 8,
+              "uuid": "00000000-0000-7000-8000-000000000006",
+              "model_id": 5,
+              "owner_id": 1,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -1090,12 +1133,12 @@
                 "excerpt": "Comment le changement climatique affecte l’alimentation du panda, et ce que nous pouvons y faire."
               },
               "disabled": false,
-              "created_by": 3,
+              "created_by": 1,
               "created_at": "2026-01-01T00:00:00.000000Z",
               "updated_at": "2026-01-01T00:00:00.000000Z"
             },
             {
-              "model_uuid": "00000000-0000-7000-8000-000000000002",
+              "model_uuid": "00000000-0000-7000-8000-000000000003",
               "model_name": "@std/article",
               "can": {
                 "edit": true,
@@ -1108,10 +1151,10 @@
                 }
               },
               "via": "owner",
-              "id": 7,
-              "uuid": "00000000-0000-7000-8000-000000000006",
-              "model_id": 2,
-              "owner_id": 3,
+              "id": 9,
+              "uuid": "00000000-0000-7000-8000-000000000007",
+              "model_id": 5,
+              "owner_id": 1,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -1126,12 +1169,12 @@
                 "excerpt": "Des communautés locales à l’avant-garde de la protection du panda, grâce à des partenariats durables."
               },
               "disabled": false,
-              "created_by": 3,
+              "created_by": 1,
               "created_at": "2026-01-01T00:00:00.000000Z",
               "updated_at": "2026-01-01T00:00:00.000000Z"
             },
             {
-              "model_uuid": "00000000-0000-7000-8000-000000000002",
+              "model_uuid": "00000000-0000-7000-8000-000000000003",
               "model_name": "@std/article",
               "can": {
                 "edit": true,
@@ -1144,10 +1187,10 @@
                 }
               },
               "via": "owner",
-              "id": 8,
-              "uuid": "00000000-0000-7000-8000-000000000007",
-              "model_id": 2,
-              "owner_id": 3,
+              "id": 10,
+              "uuid": "00000000-0000-7000-8000-000000000008",
+              "model_id": 5,
+              "owner_id": 1,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -1162,7 +1205,7 @@
                 "excerpt": "De nouveaux corridors relient des forêts de bambous fragmentées à travers les massifs montagneux."
               },
               "disabled": false,
-              "created_by": 3,
+              "created_by": 1,
               "created_at": "2026-01-01T00:00:00.000000Z",
               "updated_at": "2026-01-01T00:00:00.000000Z"
             }
@@ -1241,7 +1284,7 @@
       "label": "entry 1 of 3 deleted",
       "request": {
         "method": "DELETE",
-        "path": "/entities/00000000-0000-7000-8000-000000000001"
+        "path": "/entities/00000000-0000-7000-8000-000000000002"
       },
       "response": {
         "status": 204,
@@ -1255,7 +1298,7 @@
       "label": "entry 2 of 3 deleted",
       "request": {
         "method": "DELETE",
-        "path": "/entities/00000000-0000-7000-8000-000000000003"
+        "path": "/entities/00000000-0000-7000-8000-000000000004"
       },
       "response": {
         "status": 204,
@@ -1269,7 +1312,7 @@
       "label": "entry 3 of 3 deleted",
       "request": {
         "method": "DELETE",
-        "path": "/entities/00000000-0000-7000-8000-000000000004"
+        "path": "/entities/00000000-0000-7000-8000-000000000005"
       },
       "response": {
         "status": 204,

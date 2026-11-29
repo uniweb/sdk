@@ -5,6 +5,49 @@
   "recorded": "2026-11-29",
   "steps": [
     {
+      "label": "the viewer",
+      "request": {
+        "method": "GET",
+        "path": "/auth/me"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "username": "alice",
+            "handle": "alice",
+            "email": "alice@example.com"
+          },
+          "roles": [
+            {
+              "role": "unit_admin",
+              "scope_unit_id": 1
+            },
+            {
+              "role": "unit_admin",
+              "scope_unit_id": 2
+            },
+            {
+              "role": "unit_admin",
+              "scope_unit_id": 3
+            }
+          ],
+          "workspace": {
+            "unit_uuid": null,
+            "handle": null
+          },
+          "capabilities": {
+            "admin_app": false
+          }
+        }
+      }
+    },
+    {
       "label": "the definition",
       "request": {
         "method": "GET",
@@ -18,8 +61,8 @@
         },
         "body": {
           "model": {
-            "id": 1,
-            "uuid": "00000000-0000-7000-8000-000000000001",
+            "id": 4,
+            "uuid": "00000000-0000-7000-8000-000000000002",
             "name": "@std/article",
             "data": {
               "icon": "lu-newspaper",
@@ -28,8 +71,8 @@
               "description": "A blog post, news item, or documentation page"
             },
             "version": 1,
-            "owner_id": 2,
-            "unit_id": 3,
+            "owner_id": 5,
+            "unit_id": 6,
             "owned": true,
             "owner_cardinality": "unbounded",
             "unit_cardinality": "unbounded",
@@ -39,8 +82,8 @@
           },
           "sections": [
             {
-              "id": 4,
-              "model_id": 1,
+              "id": 7,
+              "model_id": 4,
               "name": "brief",
               "kind": "single",
               "is_brief": true,
@@ -160,8 +203,8 @@
               "constraints": {}
             },
             {
-              "id": 5,
-              "model_id": 1,
+              "id": 8,
+              "model_id": 4,
               "name": "body",
               "kind": "single",
               "is_brief": false,
@@ -209,8 +252,8 @@
         },
         "body": {
           "model": {
-            "id": 1,
-            "uuid": "00000000-0000-7000-8000-000000000001",
+            "id": 4,
+            "uuid": "00000000-0000-7000-8000-000000000002",
             "name": "@std/article",
             "data": {
               "icon": "lu-newspaper",
@@ -219,8 +262,8 @@
               "description": "A blog post, news item, or documentation page"
             },
             "version": 1,
-            "owner_id": 2,
-            "unit_id": 3,
+            "owner_id": 5,
+            "unit_id": 6,
             "owned": true,
             "owner_cardinality": "unbounded",
             "unit_cardinality": "unbounded",
@@ -230,8 +273,8 @@
           },
           "sections": [
             {
-              "id": 4,
-              "model_id": 1,
+              "id": 7,
+              "model_id": 4,
               "name": "brief",
               "kind": "single",
               "is_brief": true,
@@ -351,8 +394,8 @@
               "constraints": {}
             },
             {
-              "id": 5,
-              "model_id": 1,
+              "id": 8,
+              "model_id": 4,
               "name": "body",
               "kind": "single",
               "is_brief": false,
@@ -400,8 +443,8 @@
         },
         "body": {
           "model": {
-            "id": 1,
-            "uuid": "00000000-0000-7000-8000-000000000001",
+            "id": 4,
+            "uuid": "00000000-0000-7000-8000-000000000002",
             "name": "@std/article",
             "data": {
               "icon": "lu-newspaper",
@@ -410,8 +453,8 @@
               "description": "A blog post, news item, or documentation page"
             },
             "version": 1,
-            "owner_id": 2,
-            "unit_id": 3,
+            "owner_id": 5,
+            "unit_id": 6,
             "owned": true,
             "owner_cardinality": "unbounded",
             "unit_cardinality": "unbounded",
@@ -421,8 +464,8 @@
           },
           "sections": [
             {
-              "id": 4,
-              "model_id": 1,
+              "id": 7,
+              "model_id": 4,
               "name": "brief",
               "kind": "single",
               "is_brief": true,
@@ -542,8 +585,8 @@
               "constraints": {}
             },
             {
-              "id": 5,
-              "model_id": 1,
+              "id": 8,
+              "model_id": 4,
               "name": "body",
               "kind": "single",
               "is_brief": false,
@@ -583,7 +626,7 @@
           "model": "@std/article"
         },
         "body": {
-          "uuid": "00000000-0000-7000-8000-000000000002",
+          "uuid": "00000000-0000-7000-8000-000000000003",
           "items": [
             {
               "section": "brief",
@@ -644,12 +687,12 @@
           "cache-control": "no-store"
         },
         "body": {
-          "model_uuid": "00000000-0000-7000-8000-000000000001",
+          "model_uuid": "00000000-0000-7000-8000-000000000002",
           "model_name": "@std/article",
-          "id": 6,
-          "uuid": "00000000-0000-7000-8000-000000000002",
-          "model_id": 1,
-          "owner_id": 7,
+          "id": 9,
+          "uuid": "00000000-0000-7000-8000-000000000003",
+          "model_id": 4,
+          "owner_id": 1,
           "unit_id": null,
           "sort_date": null,
           "brief": {
@@ -664,7 +707,7 @@
             }
           },
           "disabled": false,
-          "created_by": 7,
+          "created_by": 1,
           "created_at": "2026-01-01T00:00:03.000000Z",
           "updated_at": "2026-01-01T00:00:03.000000Z"
         }
@@ -679,7 +722,7 @@
           "model": "@std/article"
         },
         "body": {
-          "uuid": "00000000-0000-7000-8000-000000000002",
+          "uuid": "00000000-0000-7000-8000-000000000003",
           "items": []
         }
       },
@@ -715,7 +758,7 @@
         "body": {
           "entities": [
             {
-              "model_uuid": "00000000-0000-7000-8000-000000000001",
+              "model_uuid": "00000000-0000-7000-8000-000000000002",
               "model_name": "@std/article",
               "can": {
                 "edit": true,
@@ -728,10 +771,10 @@
                 }
               },
               "via": "owner",
-              "id": 6,
-              "uuid": "00000000-0000-7000-8000-000000000002",
-              "model_id": 1,
-              "owner_id": 7,
+              "id": 9,
+              "uuid": "00000000-0000-7000-8000-000000000003",
+              "model_id": 4,
+              "owner_id": 1,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -746,12 +789,12 @@
                 }
               },
               "disabled": false,
-              "created_by": 7,
+              "created_by": 1,
               "created_at": "2026-01-01T00:00:03.000000Z",
               "updated_at": "2026-01-01T00:00:03.000000Z"
             },
             {
-              "model_uuid": "00000000-0000-7000-8000-000000000001",
+              "model_uuid": "00000000-0000-7000-8000-000000000002",
               "model_name": "@std/article",
               "can": {
                 "edit": true,
@@ -764,10 +807,10 @@
                 }
               },
               "via": "owner",
-              "id": 8,
-              "uuid": "00000000-0000-7000-8000-000000000003",
-              "model_id": 1,
-              "owner_id": 7,
+              "id": 10,
+              "uuid": "00000000-0000-7000-8000-000000000004",
+              "model_id": 4,
+              "owner_id": 1,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -790,7 +833,7 @@
                 }
               },
               "disabled": false,
-              "created_by": 7,
+              "created_by": 1,
               "created_at": "2026-01-01T00:00:02.000000Z",
               "updated_at": "2026-01-01T00:00:02.000000Z"
             }
@@ -806,7 +849,7 @@
         "path": "/entities/batch",
         "body": {
           "uuids": [
-            "00000000-0000-7000-8000-000000000002"
+            "00000000-0000-7000-8000-000000000003"
           ]
         }
       },
@@ -819,14 +862,14 @@
         "body": {
           "entities": [
             {
-              "model_uuid": "00000000-0000-7000-8000-000000000001",
+              "model_uuid": "00000000-0000-7000-8000-000000000002",
               "model_name": "@std/article",
               "hydrated": {
                 "entity": {
-                  "id": 6,
-                  "uuid": "00000000-0000-7000-8000-000000000002",
-                  "model_id": 1,
-                  "owner_id": 7,
+                  "id": 9,
+                  "uuid": "00000000-0000-7000-8000-000000000003",
+                  "model_id": 4,
+                  "owner_id": 1,
                   "unit_id": null,
                   "sort_date": null,
                   "brief": {
@@ -841,14 +884,14 @@
                     }
                   },
                   "disabled": false,
-                  "created_by": 7,
+                  "created_by": 1,
                   "created_at": "2026-01-01T00:00:03.000000Z",
                   "updated_at": "2026-01-01T00:00:03.000000Z"
                 },
                 "items": [
                   {
-                    "id": 9,
-                    "section_id": 4,
+                    "id": 11,
+                    "section_id": 7,
                     "parent_item_id": null,
                     "data": {
                       "date": "2026-11-29",
@@ -866,8 +909,8 @@
                     "updated_at": "2026-01-01T00:00:03.000000Z"
                   },
                   {
-                    "id": 10,
-                    "section_id": 5,
+                    "id": 12,
+                    "section_id": 8,
                     "parent_item_id": null,
                     "data": {
                       "content": {
@@ -916,7 +959,7 @@
       "label": "a read with no language",
       "request": {
         "method": "GET",
-        "path": "/entities/00000000-0000-7000-8000-000000000002",
+        "path": "/entities/00000000-0000-7000-8000-000000000003",
         "query": {
           "model": "@std/article"
         }
@@ -928,7 +971,7 @@
           "cache-control": "no-store"
         },
         "body": {
-          "model_uuid": "00000000-0000-7000-8000-000000000001",
+          "model_uuid": "00000000-0000-7000-8000-000000000002",
           "model_name": "@std/article",
           "can_edit": true,
           "can": {
@@ -943,10 +986,10 @@
           },
           "hydrated": {
             "entity": {
-              "id": 6,
-              "uuid": "00000000-0000-7000-8000-000000000002",
-              "model_id": 1,
-              "owner_id": 7,
+              "id": 9,
+              "uuid": "00000000-0000-7000-8000-000000000003",
+              "model_id": 4,
+              "owner_id": 1,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -961,14 +1004,14 @@
                 }
               },
               "disabled": false,
-              "created_by": 7,
+              "created_by": 1,
               "created_at": "2026-01-01T00:00:03.000000Z",
               "updated_at": "2026-01-01T00:00:03.000000Z"
             },
             "items": [
               {
-                "id": 9,
-                "section_id": 4,
+                "id": 11,
+                "section_id": 7,
                 "parent_item_id": null,
                 "data": {
                   "date": "2026-11-29",
@@ -986,8 +1029,8 @@
                 "updated_at": "2026-01-01T00:00:03.000000Z"
               },
               {
-                "id": 10,
-                "section_id": 5,
+                "id": 12,
+                "section_id": 8,
                 "parent_item_id": null,
                 "data": {
                   "content": {
@@ -1034,7 +1077,7 @@
       "label": "a read in English",
       "request": {
         "method": "GET",
-        "path": "/entities/00000000-0000-7000-8000-000000000002",
+        "path": "/entities/00000000-0000-7000-8000-000000000003",
         "query": {
           "model": "@std/article",
           "locale": "en"
@@ -1047,7 +1090,7 @@
           "cache-control": "no-store"
         },
         "body": {
-          "model_uuid": "00000000-0000-7000-8000-000000000001",
+          "model_uuid": "00000000-0000-7000-8000-000000000002",
           "model_name": "@std/article",
           "can_edit": true,
           "can": {
@@ -1062,10 +1105,10 @@
           },
           "hydrated": {
             "entity": {
-              "id": 6,
-              "uuid": "00000000-0000-7000-8000-000000000002",
-              "model_id": 1,
-              "owner_id": 7,
+              "id": 9,
+              "uuid": "00000000-0000-7000-8000-000000000003",
+              "model_id": 4,
+              "owner_id": 1,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -1075,14 +1118,14 @@
                 "excerpt": "Every morning"
               },
               "disabled": false,
-              "created_by": 7,
+              "created_by": 1,
               "created_at": "2026-01-01T00:00:03.000000Z",
               "updated_at": "2026-01-01T00:00:03.000000Z"
             },
             "items": [
               {
-                "id": 9,
-                "section_id": 4,
+                "id": 11,
+                "section_id": 7,
                 "parent_item_id": null,
                 "data": {
                   "date": "2026-11-29",
@@ -1095,8 +1138,8 @@
                 "updated_at": "2026-01-01T00:00:03.000000Z"
               },
               {
-                "id": 10,
-                "section_id": 5,
+                "id": 12,
+                "section_id": 8,
                 "parent_item_id": null,
                 "data": {
                   "content": {
@@ -1127,7 +1170,7 @@
       "label": "a read in French",
       "request": {
         "method": "GET",
-        "path": "/entities/00000000-0000-7000-8000-000000000002",
+        "path": "/entities/00000000-0000-7000-8000-000000000003",
         "query": {
           "model": "@std/article",
           "locale": "fr"
@@ -1140,7 +1183,7 @@
           "cache-control": "no-store"
         },
         "body": {
-          "model_uuid": "00000000-0000-7000-8000-000000000001",
+          "model_uuid": "00000000-0000-7000-8000-000000000002",
           "model_name": "@std/article",
           "can_edit": true,
           "can": {
@@ -1155,10 +1198,10 @@
           },
           "hydrated": {
             "entity": {
-              "id": 6,
-              "uuid": "00000000-0000-7000-8000-000000000002",
-              "model_id": 1,
-              "owner_id": 7,
+              "id": 9,
+              "uuid": "00000000-0000-7000-8000-000000000003",
+              "model_id": 4,
+              "owner_id": 1,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -1167,14 +1210,14 @@
                 "author": "Alice"
               },
               "disabled": false,
-              "created_by": 7,
+              "created_by": 1,
               "created_at": "2026-01-01T00:00:03.000000Z",
               "updated_at": "2026-01-01T00:00:03.000000Z"
             },
             "items": [
               {
-                "id": 9,
-                "section_id": 4,
+                "id": 11,
+                "section_id": 7,
                 "parent_item_id": null,
                 "data": {
                   "date": "2026-11-29",
@@ -1186,8 +1229,8 @@
                 "updated_at": "2026-01-01T00:00:03.000000Z"
               },
               {
-                "id": 10,
-                "section_id": 5,
+                "id": 12,
+                "section_id": 8,
                 "parent_item_id": null,
                 "data": {
                   "content": {
@@ -1218,7 +1261,7 @@
       "label": "a read in French, then English",
       "request": {
         "method": "GET",
-        "path": "/entities/00000000-0000-7000-8000-000000000002",
+        "path": "/entities/00000000-0000-7000-8000-000000000003",
         "query": {
           "model": "@std/article",
           "locale": "fr,en"
@@ -1231,7 +1274,7 @@
           "cache-control": "no-store"
         },
         "body": {
-          "model_uuid": "00000000-0000-7000-8000-000000000001",
+          "model_uuid": "00000000-0000-7000-8000-000000000002",
           "model_name": "@std/article",
           "can_edit": true,
           "can": {
@@ -1246,10 +1289,10 @@
           },
           "hydrated": {
             "entity": {
-              "id": 6,
-              "uuid": "00000000-0000-7000-8000-000000000002",
-              "model_id": 1,
-              "owner_id": 7,
+              "id": 9,
+              "uuid": "00000000-0000-7000-8000-000000000003",
+              "model_id": 4,
+              "owner_id": 1,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -1259,14 +1302,14 @@
                 "excerpt": "Every morning"
               },
               "disabled": false,
-              "created_by": 7,
+              "created_by": 1,
               "created_at": "2026-01-01T00:00:03.000000Z",
               "updated_at": "2026-01-01T00:00:03.000000Z"
             },
             "items": [
               {
-                "id": 9,
-                "section_id": 4,
+                "id": 11,
+                "section_id": 7,
                 "parent_item_id": null,
                 "data": {
                   "date": "2026-11-29",
@@ -1279,8 +1322,8 @@
                 "updated_at": "2026-01-01T00:00:03.000000Z"
               },
               {
-                "id": 10,
-                "section_id": 5,
+                "id": 12,
+                "section_id": 8,
                 "parent_item_id": null,
                 "data": {
                   "content": {
@@ -1311,7 +1354,7 @@
       "label": "a read in Canadian French",
       "request": {
         "method": "GET",
-        "path": "/entities/00000000-0000-7000-8000-000000000002",
+        "path": "/entities/00000000-0000-7000-8000-000000000003",
         "query": {
           "model": "@std/article",
           "locale": "fr-CA"
@@ -1324,7 +1367,7 @@
           "cache-control": "no-store"
         },
         "body": {
-          "model_uuid": "00000000-0000-7000-8000-000000000001",
+          "model_uuid": "00000000-0000-7000-8000-000000000002",
           "model_name": "@std/article",
           "can_edit": true,
           "can": {
@@ -1339,10 +1382,10 @@
           },
           "hydrated": {
             "entity": {
-              "id": 6,
-              "uuid": "00000000-0000-7000-8000-000000000002",
-              "model_id": 1,
-              "owner_id": 7,
+              "id": 9,
+              "uuid": "00000000-0000-7000-8000-000000000003",
+              "model_id": 4,
+              "owner_id": 1,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -1351,14 +1394,14 @@
                 "author": "Alice"
               },
               "disabled": false,
-              "created_by": 7,
+              "created_by": 1,
               "created_at": "2026-01-01T00:00:03.000000Z",
               "updated_at": "2026-01-01T00:00:03.000000Z"
             },
             "items": [
               {
-                "id": 9,
-                "section_id": 4,
+                "id": 11,
+                "section_id": 7,
                 "parent_item_id": null,
                 "data": {
                   "date": "2026-11-29",
@@ -1370,8 +1413,8 @@
                 "updated_at": "2026-01-01T00:00:03.000000Z"
               },
               {
-                "id": 10,
-                "section_id": 5,
+                "id": 12,
+                "section_id": 8,
                 "parent_item_id": null,
                 "data": {
                   "content": {
@@ -1402,7 +1445,7 @@
       "label": "a read in German, which the entry lacks",
       "request": {
         "method": "GET",
-        "path": "/entities/00000000-0000-7000-8000-000000000002",
+        "path": "/entities/00000000-0000-7000-8000-000000000003",
         "query": {
           "model": "@std/article",
           "locale": "de"
@@ -1415,7 +1458,7 @@
           "cache-control": "no-store"
         },
         "body": {
-          "model_uuid": "00000000-0000-7000-8000-000000000001",
+          "model_uuid": "00000000-0000-7000-8000-000000000002",
           "model_name": "@std/article",
           "can_edit": true,
           "can": {
@@ -1430,10 +1473,10 @@
           },
           "hydrated": {
             "entity": {
-              "id": 6,
-              "uuid": "00000000-0000-7000-8000-000000000002",
-              "model_id": 1,
-              "owner_id": 7,
+              "id": 9,
+              "uuid": "00000000-0000-7000-8000-000000000003",
+              "model_id": 4,
+              "owner_id": 1,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -1441,14 +1484,14 @@
                 "author": "Alice"
               },
               "disabled": false,
-              "created_by": 7,
+              "created_by": 1,
               "created_at": "2026-01-01T00:00:03.000000Z",
               "updated_at": "2026-01-01T00:00:03.000000Z"
             },
             "items": [
               {
-                "id": 9,
-                "section_id": 4,
+                "id": 11,
+                "section_id": 7,
                 "parent_item_id": null,
                 "data": {
                   "date": "2026-11-29",
@@ -1459,8 +1502,8 @@
                 "updated_at": "2026-01-01T00:00:03.000000Z"
               },
               {
-                "id": 10,
-                "section_id": 5,
+                "id": 12,
+                "section_id": 8,
                 "parent_item_id": null,
                 "data": {},
                 "item_date": null,
@@ -1476,7 +1519,7 @@
       "label": "a read in German, then English",
       "request": {
         "method": "GET",
-        "path": "/entities/00000000-0000-7000-8000-000000000002",
+        "path": "/entities/00000000-0000-7000-8000-000000000003",
         "query": {
           "model": "@std/article",
           "locale": "de,en"
@@ -1489,7 +1532,7 @@
           "cache-control": "no-store"
         },
         "body": {
-          "model_uuid": "00000000-0000-7000-8000-000000000001",
+          "model_uuid": "00000000-0000-7000-8000-000000000002",
           "model_name": "@std/article",
           "can_edit": true,
           "can": {
@@ -1504,10 +1547,10 @@
           },
           "hydrated": {
             "entity": {
-              "id": 6,
-              "uuid": "00000000-0000-7000-8000-000000000002",
-              "model_id": 1,
-              "owner_id": 7,
+              "id": 9,
+              "uuid": "00000000-0000-7000-8000-000000000003",
+              "model_id": 4,
+              "owner_id": 1,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -1517,14 +1560,14 @@
                 "excerpt": "Every morning"
               },
               "disabled": false,
-              "created_by": 7,
+              "created_by": 1,
               "created_at": "2026-01-01T00:00:03.000000Z",
               "updated_at": "2026-01-01T00:00:03.000000Z"
             },
             "items": [
               {
-                "id": 9,
-                "section_id": 4,
+                "id": 11,
+                "section_id": 7,
                 "parent_item_id": null,
                 "data": {
                   "date": "2026-11-29",
@@ -1537,8 +1580,8 @@
                 "updated_at": "2026-01-01T00:00:03.000000Z"
               },
               {
-                "id": 10,
-                "section_id": 5,
+                "id": 12,
+                "section_id": 8,
                 "parent_item_id": null,
                 "data": {
                   "content": {
@@ -1582,8 +1625,8 @@
         },
         "body": {
           "model": {
-            "id": 11,
-            "uuid": "00000000-0000-7000-8000-000000000004",
+            "id": 13,
+            "uuid": "00000000-0000-7000-8000-000000000005",
             "name": "@std/event",
             "data": {
               "icon": "lu-calendar-days",
@@ -1592,8 +1635,8 @@
               "description": "A calendar event, conference, or webinar"
             },
             "version": 1,
-            "owner_id": 2,
-            "unit_id": 3,
+            "owner_id": 5,
+            "unit_id": 6,
             "owned": true,
             "owner_cardinality": "unbounded",
             "unit_cardinality": "unbounded",
@@ -1603,8 +1646,8 @@
           },
           "sections": [
             {
-              "id": 12,
-              "model_id": 11,
+              "id": 14,
+              "model_id": 13,
               "name": "brief",
               "kind": "single",
               "is_brief": true,
@@ -1843,12 +1886,12 @@
               }
             },
             {
-              "id": 13,
-              "model_id": 11,
+              "id": 15,
+              "model_id": 13,
               "name": "location",
               "kind": "single",
               "is_brief": false,
-              "parent_section_id": 12,
+              "parent_section_id": 14,
               "fields": [
                 {
                   "key": "name",
@@ -1950,12 +1993,12 @@
               "constraints": {}
             },
             {
-              "id": 14,
-              "model_id": 11,
+              "id": 16,
+              "model_id": 13,
               "name": "registration",
               "kind": "single",
               "is_brief": false,
-              "parent_section_id": 12,
+              "parent_section_id": 14,
               "fields": [
                 {
                   "key": "required",
@@ -2040,12 +2083,12 @@
               "constraints": {}
             },
             {
-              "id": 15,
-              "model_id": 11,
+              "id": 17,
+              "model_id": 13,
               "name": "organizer",
               "kind": "single",
               "is_brief": false,
-              "parent_section_id": 12,
+              "parent_section_id": 14,
               "fields": [
                 {
                   "key": "name",
@@ -2106,7 +2149,7 @@
       "label": "a read naming another type",
       "request": {
         "method": "GET",
-        "path": "/entities/00000000-0000-7000-8000-000000000002",
+        "path": "/entities/00000000-0000-7000-8000-000000000003",
         "query": {
           "model": "@std/event",
           "locale": "en"
@@ -2121,9 +2164,9 @@
         "body": {
           "status": 404,
           "title": "Not Found",
-          "detail": "entity 00000000-0000-7000-8000-000000000002 not found",
+          "detail": "entity 00000000-0000-7000-8000-000000000003 not found",
           "kind": "entity",
-          "key": "00000000-0000-7000-8000-000000000002"
+          "key": "00000000-0000-7000-8000-000000000003"
         }
       }
     },
@@ -2131,13 +2174,13 @@
       "label": "an item written, guarded by its token",
       "request": {
         "method": "POST",
-        "path": "/entities/00000000-0000-7000-8000-000000000002/items",
+        "path": "/entities/00000000-0000-7000-8000-000000000003/items",
         "query": {
           "model": "@std/article"
         },
         "body": {
           "kind": "update",
-          "item_id": 9,
+          "item_id": 11,
           "data": {
             "title": {
               "en": "Fresh bread, daily",
@@ -2160,10 +2203,10 @@
         },
         "body": {
           "entity": {
-            "id": 6,
-            "uuid": "00000000-0000-7000-8000-000000000002",
-            "model_id": 1,
-            "owner_id": 7,
+            "id": 9,
+            "uuid": "00000000-0000-7000-8000-000000000003",
+            "model_id": 4,
+            "owner_id": 1,
             "unit_id": null,
             "sort_date": null,
             "brief": {
@@ -2178,11 +2221,11 @@
               }
             },
             "disabled": false,
-            "created_by": 7,
+            "created_by": 1,
             "created_at": "2026-01-01T00:00:03.000000Z",
             "updated_at": "2026-01-01T00:00:04.000000Z"
           },
-          "item_id": 9,
+          "item_id": 11,
           "item_uuid": null,
           "item_updated_at": "2026-01-01T00:00:04.000000Z",
           "version_before": "2026-01-01T00:00:03.000000Z",
@@ -2191,16 +2234,109 @@
       }
     },
     {
+      "label": "a read in English, after the first write",
+      "request": {
+        "method": "GET",
+        "path": "/entities/00000000-0000-7000-8000-000000000003",
+        "query": {
+          "model": "@std/article",
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000002",
+          "model_name": "@std/article",
+          "can_edit": true,
+          "can": {
+            "edit": true,
+            "delete": true,
+            "share": true,
+            "if_elevated": {
+              "edit": true,
+              "delete": true,
+              "share": true
+            }
+          },
+          "hydrated": {
+            "entity": {
+              "id": 9,
+              "uuid": "00000000-0000-7000-8000-000000000003",
+              "model_id": 4,
+              "owner_id": 1,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-29",
+                "title": "Fresh bread, daily",
+                "author": "Alice",
+                "excerpt": "Every morning"
+              },
+              "disabled": false,
+              "created_by": 1,
+              "created_at": "2026-01-01T00:00:03.000000Z",
+              "updated_at": "2026-01-01T00:00:04.000000Z"
+            },
+            "items": [
+              {
+                "id": 11,
+                "section_id": 7,
+                "parent_item_id": null,
+                "data": {
+                  "date": "2026-11-29",
+                  "title": "Fresh bread, daily",
+                  "author": "Alice",
+                  "excerpt": "Every morning"
+                },
+                "item_date": null,
+                "order_number": 1000000,
+                "updated_at": "2026-01-01T00:00:04.000000Z"
+              },
+              {
+                "id": 12,
+                "section_id": 8,
+                "parent_item_id": null,
+                "data": {
+                  "content": {
+                    "type": "doc",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Baked before dawn.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "item_date": null,
+                "order_number": 1000000,
+                "updated_at": "2026-01-01T00:00:03.000000Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
       "label": "the same write, now stale",
       "request": {
         "method": "POST",
-        "path": "/entities/00000000-0000-7000-8000-000000000002/items",
+        "path": "/entities/00000000-0000-7000-8000-000000000003/items",
         "query": {
           "model": "@std/article"
         },
         "body": {
           "kind": "update",
-          "item_id": 9,
+          "item_id": 11,
           "data": {
             "title": {
               "en": "Fresh bread, daily",
@@ -2225,7 +2361,7 @@
           "status": 409,
           "title": "Conflict",
           "detail": "item changed since your last read — refetch and retry",
-          "item_id": 9,
+          "item_id": 11,
           "current_updated_at": "2026-01-01T00:00:04.000000Z"
         }
       }
@@ -2234,13 +2370,13 @@
       "label": "the write again, guarded by the current token",
       "request": {
         "method": "POST",
-        "path": "/entities/00000000-0000-7000-8000-000000000002/items",
+        "path": "/entities/00000000-0000-7000-8000-000000000003/items",
         "query": {
           "model": "@std/article"
         },
         "body": {
           "kind": "update",
-          "item_id": 9,
+          "item_id": 11,
           "data": {
             "title": {
               "en": "Fresh bread, daily",
@@ -2263,10 +2399,10 @@
         },
         "body": {
           "entity": {
-            "id": 6,
-            "uuid": "00000000-0000-7000-8000-000000000002",
-            "model_id": 1,
-            "owner_id": 7,
+            "id": 9,
+            "uuid": "00000000-0000-7000-8000-000000000003",
+            "model_id": 4,
+            "owner_id": 1,
             "unit_id": null,
             "sort_date": null,
             "brief": {
@@ -2281,11 +2417,11 @@
               }
             },
             "disabled": false,
-            "created_by": 7,
+            "created_by": 1,
             "created_at": "2026-01-01T00:00:03.000000Z",
             "updated_at": "2026-01-01T00:00:05.000000Z"
           },
-          "item_id": 9,
+          "item_id": 11,
           "item_uuid": null,
           "item_updated_at": "2026-01-01T00:00:05.000000Z",
           "version_before": "2026-01-01T00:00:04.000000Z",
@@ -2297,7 +2433,7 @@
       "label": "a read in French, then English, after the writes",
       "request": {
         "method": "GET",
-        "path": "/entities/00000000-0000-7000-8000-000000000002",
+        "path": "/entities/00000000-0000-7000-8000-000000000003",
         "query": {
           "model": "@std/article",
           "locale": "fr,en"
@@ -2310,7 +2446,7 @@
           "cache-control": "no-store"
         },
         "body": {
-          "model_uuid": "00000000-0000-7000-8000-000000000001",
+          "model_uuid": "00000000-0000-7000-8000-000000000002",
           "model_name": "@std/article",
           "can_edit": true,
           "can": {
@@ -2325,10 +2461,10 @@
           },
           "hydrated": {
             "entity": {
-              "id": 6,
-              "uuid": "00000000-0000-7000-8000-000000000002",
-              "model_id": 1,
-              "owner_id": 7,
+              "id": 9,
+              "uuid": "00000000-0000-7000-8000-000000000003",
+              "model_id": 4,
+              "owner_id": 1,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -2338,14 +2474,14 @@
                 "excerpt": "Every morning, early"
               },
               "disabled": false,
-              "created_by": 7,
+              "created_by": 1,
               "created_at": "2026-01-01T00:00:03.000000Z",
               "updated_at": "2026-01-01T00:00:05.000000Z"
             },
             "items": [
               {
-                "id": 9,
-                "section_id": 4,
+                "id": 11,
+                "section_id": 7,
                 "parent_item_id": null,
                 "data": {
                   "date": "2026-11-29",
@@ -2358,8 +2494,8 @@
                 "updated_at": "2026-01-01T00:00:05.000000Z"
               },
               {
-                "id": 10,
-                "section_id": 5,
+                "id": 12,
+                "section_id": 8,
                 "parent_item_id": null,
                 "data": {
                   "content": {
@@ -2390,7 +2526,7 @@
       "label": "the entry read whole, for its other languages",
       "request": {
         "method": "GET",
-        "path": "/entities/00000000-0000-7000-8000-000000000002",
+        "path": "/entities/00000000-0000-7000-8000-000000000003",
         "query": {
           "model": "@std/article"
         }
@@ -2402,7 +2538,7 @@
           "cache-control": "no-store"
         },
         "body": {
-          "model_uuid": "00000000-0000-7000-8000-000000000001",
+          "model_uuid": "00000000-0000-7000-8000-000000000002",
           "model_name": "@std/article",
           "can_edit": true,
           "can": {
@@ -2417,10 +2553,10 @@
           },
           "hydrated": {
             "entity": {
-              "id": 6,
-              "uuid": "00000000-0000-7000-8000-000000000002",
-              "model_id": 1,
-              "owner_id": 7,
+              "id": 9,
+              "uuid": "00000000-0000-7000-8000-000000000003",
+              "model_id": 4,
+              "owner_id": 1,
               "unit_id": null,
               "sort_date": null,
               "brief": {
@@ -2435,14 +2571,14 @@
                 }
               },
               "disabled": false,
-              "created_by": 7,
+              "created_by": 1,
               "created_at": "2026-01-01T00:00:03.000000Z",
               "updated_at": "2026-01-01T00:00:05.000000Z"
             },
             "items": [
               {
-                "id": 9,
-                "section_id": 4,
+                "id": 11,
+                "section_id": 7,
                 "parent_item_id": null,
                 "data": {
                   "date": "2026-11-29",
@@ -2460,8 +2596,8 @@
                 "updated_at": "2026-01-01T00:00:05.000000Z"
               },
               {
-                "id": 10,
-                "section_id": 5,
+                "id": 12,
+                "section_id": 8,
                 "parent_item_id": null,
                 "data": {
                   "content": {
@@ -2508,13 +2644,13 @@
       "label": "a translated field written in one language, the others kept",
       "request": {
         "method": "POST",
-        "path": "/entities/00000000-0000-7000-8000-000000000002/items",
+        "path": "/entities/00000000-0000-7000-8000-000000000003/items",
         "query": {
           "model": "@std/article"
         },
         "body": {
           "kind": "update",
-          "item_id": 9,
+          "item_id": 11,
           "data": {
             "date": "2026-11-29",
             "title": {
@@ -2537,10 +2673,10 @@
         },
         "body": {
           "entity": {
-            "id": 6,
-            "uuid": "00000000-0000-7000-8000-000000000002",
-            "model_id": 1,
-            "owner_id": 7,
+            "id": 9,
+            "uuid": "00000000-0000-7000-8000-000000000003",
+            "model_id": 4,
+            "owner_id": 1,
             "unit_id": null,
             "sort_date": null,
             "brief": {
@@ -2555,11 +2691,11 @@
               }
             },
             "disabled": false,
-            "created_by": 7,
+            "created_by": 1,
             "created_at": "2026-01-01T00:00:03.000000Z",
             "updated_at": "2026-01-01T00:00:06.000000Z"
           },
-          "item_id": 9,
+          "item_id": 11,
           "item_uuid": null,
           "item_updated_at": "2026-01-01T00:00:06.000000Z",
           "version_before": "2026-01-01T00:00:05.000000Z",
@@ -2571,13 +2707,13 @@
       "label": "a second item of a single section",
       "request": {
         "method": "POST",
-        "path": "/entities/00000000-0000-7000-8000-000000000002/items",
+        "path": "/entities/00000000-0000-7000-8000-000000000003/items",
         "query": {
           "model": "@std/article"
         },
         "body": {
           "kind": "create",
-          "section_id": 5,
+          "section_id": 8,
           "data": {
             "content": {
               "en": {
@@ -2607,7 +2743,7 @@
         "body": {
           "status": 409,
           "title": "Schema Rule Violation",
-          "detail": "section 5 (kind=single) already has an item for entity 6 (design §5.3 cardinality)"
+          "detail": "section 8 (kind=single) already has an item for entity 9 (design §5.3 cardinality)"
         }
       }
     },
@@ -2615,7 +2751,7 @@
       "label": "the delete",
       "request": {
         "method": "DELETE",
-        "path": "/entities/00000000-0000-7000-8000-000000000002"
+        "path": "/entities/00000000-0000-7000-8000-000000000003"
       },
       "response": {
         "status": 204,
@@ -2629,7 +2765,7 @@
       "label": "a read after the delete",
       "request": {
         "method": "GET",
-        "path": "/entities/00000000-0000-7000-8000-000000000002",
+        "path": "/entities/00000000-0000-7000-8000-000000000003",
         "query": {
           "model": "@std/article",
           "locale": "en"
@@ -2644,9 +2780,9 @@
         "body": {
           "status": 404,
           "title": "Not Found",
-          "detail": "entity 00000000-0000-7000-8000-000000000002 not found",
+          "detail": "entity 00000000-0000-7000-8000-000000000003 not found",
           "kind": "entity",
-          "key": "00000000-0000-7000-8000-000000000002"
+          "key": "00000000-0000-7000-8000-000000000003"
         }
       }
     }
