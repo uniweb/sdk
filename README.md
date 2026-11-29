@@ -59,13 +59,14 @@ Every hook answers a `status`, from one set of words:
 
 | | answers |
 |---|---|
-| a read | `loading`, `ready`, `absent`, `forbidden` or `error` |
+| a read | `loading`, `ready`, `absent`, `forbidden`, `none` or `error` |
 | an action | `idle`, `working`, `done` or `error` |
 | the session | `loading`, then `anonymous` or `authenticated` |
 
 `absent` is one answer for nothing there and nothing this viewer may read, on purpose: draw your
 sign-up or your "not yours" screen on it, and never say "deleted". A read answers `absent` too for a
-visitor who isn't signed in and on a site with no engine, and asks nothing.
+visitor who isn't signed in and on a site with no engine, and asks nothing. `none` is a store on a
+site that sells nothing.
 
 The page a visit lands on is prerendered with its signed-in parts `loading`, and the browser asks
 once the page is live. A site is a single-page app: what a member reads is kept for the rest of the
@@ -89,7 +90,10 @@ one; `detail` is prose for developers and changes.
 | `rule` | the write breaks a rule of the type, such as a second item where one is allowed |
 | `rate-limited` | too many requests, such as codes mailed to one address; `extensions` says when to try again |
 | `unavailable` | the engine couldn't be reached, or failed |
+| `full` | the engine's storage is full: a new entry, item or upload is refused, while reading, editing and deleting still work |
 | `disabled` | the site has no engine |
+| `csrf` | a write went without the header the SDK always sends: a defect, never a state to draw |
+| `unknown` | none of the above |
 
 ```js
 try {
@@ -129,6 +133,9 @@ for every visitor, and is read before anyone signs in.
   `confirm({ token, password })` sets the new one.
 - **The member's own name:** `useSession().setName(name)`, for a step after signing up or a "my
   account" screen.
+- **The Admin link:** `useSession().adminHref` is where a viewer the site's administration admits,
+  such as its owner, goes to administer it, and `null` for everyone else. Draw it as a link; the
+  engine signs them in there.
 
 The links the engine mails land on your site's root, the token in one parameter. `useMailedLink`
 finishes what each came to do, on the page it lands on: it confirms an address, or signs in from the
@@ -223,6 +230,129 @@ To edit every language, read with `languages: 'all'`, and use `inLanguage`, `wit
 `languagesOf` on each field. On a site with more than one language, an update without `language`
 that gives a translated field one value is refused, for an item read in the page's language, since
 that value would become every language's.
+
+### A form for an entry
+
+`useEntityForm` makes a member's form for an entry from its type: a fieldset for each single
+section at the top of the type, a control for each field, each starting from what the entry holds,
+a translated field in the page's language. It is an `@std/form` definition, so the site draws it
+with its own form components, as it draws every other form.
+
+```jsx
+const { status, form, save, errors } = useEntityForm({ schema: '@/course', uuid })
+const values = useFormValues(form) // kit's, as for any form of the site
+<Form definition={form} values={values} errors={errors} onSubmit={() => save(values.current)} />
+```
+
+Without a `uuid`, `save` makes a new entry, once, however often it is saved; with one, it writes the
+entry's items. It checks what each field declares first (`checkEntityForm`, also for drawing an
+error as the member types), uploads the files the member picked, and puts the engine's own refusal
+of a field beside that field in `errors`, keyed `section.field` and holding the engine's `rule`
+(`required`, `format`, `one_of`, …). `formOfType` and `itemsOfEntityForm` are the same steps
+outside React.
+
+### Files
+
+```jsx
+const { upload, status } = useUpload({ entity: uuid })
+
+async function picked(event) {
+  const [picture] = await upload(event.target.files)
+  await course.update(brief.id, { ...brief.data, image: picture.url })
+}
+
+<input type="file" onChange={picked} />
+```
+
+`uploadFiles(files, { entity })` does the same outside React. Each file is prepared first: a
+picture becomes a WebP when that makes it at least 10% smaller or turns it upright, and a file kept
+in its own format loses its location and camera data. What comes back, one per file, is what an
+entry stores: `url`, the address the file is served from, with `assetId` and `assetExt`. `entity`
+names the entry the files are for, which the member must be able to edit. `keepFormat: true` keeps
+pictures in their format, for other software that fetches them by their address.
+
+### A field's choices
+
+A field that takes its value from a list, such as a country, offers that list's items:
+
+```jsx
+const { items, hasMore } = useChoices({ schema: '@/cv', field: 'country', q: typed, searchIn: 'name' })
+// items[i].uuid is the value the field stores; items[i].data the item, in the page's language
+```
+
+---
+
+## Rich text
+
+`@uniweb/sdk/rich-text` is an editor for what a member writes, over TipTap, whose document is the
+rich text a Uniweb site stores everywhere: what a member writes reads like a page's own text.
+
+```jsx
+import { useRichTextEditor, RichTextContent } from '@uniweb/sdk/rich-text'
+
+const editor = useRichTextEditor({ value: item.data.body, onChange: (doc) => setBody(doc) })
+<Toolbar editor={editor} /> // yours: editor.chain().focus().toggleBold().run()
+<RichTextContent editor={editor} className="prose" />
+```
+
+TipTap is an optional peer: a foundation that imports this entry installs `@tiptap/core`,
+`@tiptap/pm`, `@tiptap/react` and `@tiptap/starter-kit` (3.x), and one that doesn't loads none of
+it. Load it where an editor shows, with `React.lazy`, so public pages carry none of it. What the
+editor doesn't edit, such as an image or a table, it keeps as it was. `richTextLength(doc)` counts
+what a field's `max_length` is checked by, the characters a reader sees, for a counter that says
+what a save will; `isEmptyRichText(doc)` tells an empty text. The toolbar and its words are yours.
+
+---
+
+## Selling
+
+A site whose engine has a store sells entries to its members: a course, a membership, a download.
+A purchase lets the buyer read the entry the offering sells. The site's owner sets the store, its
+prices, its coupon codes and its payment account in the Solution Owner Console.
+
+```jsx
+function Offer({ offering }) {
+  const { stateOf, buy, working } = useStore()
+  const { check, coupon, applied } = useCoupon()
+  const state = stateOf(offering) // 'buy', 'take', 'owned', 'not-eligible' or 'not-ready'
+  if (state === 'owned') return <a href={`/courses/${offering.entry.uuid}`}>Open</a>
+  return <button disabled={working} onClick={() => buy(offering, { coupon: applied })}>{state === 'take' ? 'Get it free' : 'Buy'}</button>
+}
+```
+
+- **The store,** `useStore()`, lists the `offerings`, each as the engine lists it, with `owned` and
+  `can_buy` for the viewer. Its `status` is `none` on a site that sells nothing. `useStore({ entity
+  })` keeps the offerings that sell one entry: an entry's page asks "is this for sale, and do I hold
+  it?".
+- **Buying,** `buy(offering, options)`, holds a free offering at once, and sends the buyer to pay for
+  a priced one. They come back to the page they bought from, or to `successUrl` or `cancelUrl`.
+  What they paid for can land a moment after they come back, as the payment reaches the engine, so
+  that page reads the store again until the offering says `owned`.
+- **A coupon code,** `useCoupon().check(code)`, is previewed with the rules the checkout applies:
+  what a valid one takes off, or the `reason` one can't apply (`not_found`, `inactive`,
+  `not_yet_valid`, `not_allowlisted`, `per_user_limit`, …). `couponReason(coupon, offering)` adds
+  `wrong_currency`, for an amount off in another currency than the offering's. A checkout applies
+  the rules again: a code that can't apply is refused `invalid`, with `reason:
+  'coupon_not_applicable'` and `extensions.cause`.
+- **What the viewer holds,** `useEntitlements()`, lists each entry they may read, with how they came
+  to hold it (`sources`: `purchase`, `subscription`, `comp`). An entry held by subscription carries
+  its `subscriptions`; `cancel(id)` ends one when the period paid for ends, and `resume(id)` takes
+  that back while the period runs.
+- **Who holds an entry,** `useHolders({ schema, uuid })`, is for whoever administers the entry, such
+  as a course's instructors. A buyer reads it as `forbidden`.
+
+---
+
+## Feedback
+
+```js
+const { send, status } = useFeedback()
+await send({ message, kind: 'idea', rating: 4 })
+```
+
+What a member writes goes to the people who run the site's engine, who read it in its
+administration. `kind` is `general`, `idea` or `problem`, and `page` the page it is about, this one
+unless named.
 
 ---
 
