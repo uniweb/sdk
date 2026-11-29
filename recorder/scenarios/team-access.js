@@ -23,34 +23,38 @@ export default {
     })
     if (made.status !== 201) return
 
-    const team = { as: 'second' }
-    // The newest note alone, the member's, so what else the engine holds stays off the tape.
-    await t.call('the newest note, as the team lists them', 'GET', '/entities', { ...team, query: { model: NOTE, limit: 1, locale: 'en' } })
-    const read = await t.call("the member's note, read by the team", 'GET', `/entities/${uuid}`, { ...team, query: { model: NOTE, locale: 'en' } })
-    const item = read.body?.hydrated?.items?.[0]
-    if (item) {
-      const write = (label) =>
-        t.call(label, 'POST', `/entities/${uuid}/items`, {
-          ...team,
-          query: { model: NOTE },
-          body: { kind: 'update', item_id: item.id, data: { title: 'Shopping', body: 'Bread, milk and eggs' }, if_unmodified_since: item.updated_at },
-        })
-      await write("the team's write, before its member confirms who they are")
+    try {
+      const team = { as: 'second' }
+      // The newest note alone, the member's, so what else the engine holds stays off the tape.
+      await t.call('the newest note, as the team lists them', 'GET', '/entities', { ...team, query: { model: NOTE, limit: 1, locale: 'en' } })
+      const read = await t.call("the member's note, read by the team", 'GET', `/entities/${uuid}`, { ...team, query: { model: NOTE, locale: 'en' } })
+      const item = read.body?.hydrated?.items?.[0]
+      if (item) {
+        const write = (label) =>
+          t.call(label, 'POST', `/entities/${uuid}/items`, {
+            ...team,
+            query: { model: NOTE },
+            body: { kind: 'update', item_id: item.id, data: { title: 'Shopping', body: 'Bread, milk and eggs' }, if_unmodified_since: item.updated_at },
+          })
+        await write("the team's write, before its member confirms who they are")
 
-      const seen = await t.mailbox.seen(t.addresses.second)
-      const asked = await t.call('a code to confirm who they are, asked', 'POST', '/auth/elevate/email-code/request', team)
-      const challenge = asked.body?.challenge_token
-      const code = await t.mailbox.mailed(t.addresses.second, MAILED_CODE, { seen })
-      await t.call('a wrong code', 'POST', '/auth/elevate/email-code/confirm', { ...team, body: { challenge_token: challenge, code: '00000000' } })
-      await t.call('the code', 'POST', '/auth/elevate/email-code/confirm', { ...team, body: { challenge_token: challenge, code } })
-      await t.call('the viewer, confirmed', 'GET', '/auth/me', team)
-      await t.call("the member's note, read by the team, confirmed", 'GET', `/entities/${uuid}`, { ...team, query: { model: NOTE, locale: 'en' } })
-      await write("the team's write, its member confirmed")
-      await t.call("the team's delete of the member's note", 'DELETE', `/entities/${uuid}`, team)
-      await t.call('the team member done confirming', 'DELETE', '/auth/elevate', team)
-      await t.call('the viewer, no longer confirmed', 'GET', '/auth/me', team)
+        const seen = await t.mailbox.seen(t.addresses.second)
+        const asked = await t.call('a code to confirm who they are, asked', 'POST', '/auth/elevate/email-code/request', team)
+        const challenge = asked.body?.challenge_token
+        const code = await t.mailbox.mailed(t.addresses.second, MAILED_CODE, { seen })
+        await t.call('a wrong code', 'POST', '/auth/elevate/email-code/confirm', { ...team, body: { challenge_token: challenge, code: '00000000' } })
+        await t.call('the code', 'POST', '/auth/elevate/email-code/confirm', { ...team, body: { challenge_token: challenge, code } })
+        await t.call('the viewer, confirmed', 'GET', '/auth/me', team)
+        await t.call("the member's note, read by the team, confirmed", 'GET', `/entities/${uuid}`, { ...team, query: { model: NOTE, locale: 'en' } })
+        await write("the team's write, its member confirmed")
+        await t.call("the team's delete of the member's note", 'DELETE', `/entities/${uuid}`, team)
+        await t.call('the team member done confirming', 'DELETE', '/auth/elevate', team)
+        await t.call('the viewer, no longer confirmed', 'GET', '/auth/me', team)
+      }
+
+    } finally {
+      // Even when a step fails, as when the engine mails no more codes this hour.
+      await t.call('the note deleted by its owner', 'DELETE', `/entities/${uuid}`)
     }
-
-    await t.call('the note deleted by its owner', 'DELETE', `/entities/${uuid}`)
   },
 }

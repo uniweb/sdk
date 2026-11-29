@@ -1,0 +1,6 @@
+name: pack
+label: Pack
+plural: Packs
+fields:
+  title: { type: string, required: true, label: Title }
+  notes: { ref: '@/note', many: true, sold_with: true, label: Notes }

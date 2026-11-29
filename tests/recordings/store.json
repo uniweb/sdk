@@ -69,7 +69,7 @@
           ]
         },
         "body": {
-          "expires_at": "2026-01-01T00:00:03.000000Z",
+          "expires_at": "2026-01-01T00:00:07.000000Z",
           "account": {
             "uuid": "00000000-0000-7000-8000-000000000001",
             "username": "00000000-0000-7000-8000-000000000002",
@@ -189,6 +189,32 @@
               "owned": false,
               "can_buy": false,
               "can_buy_reason": "not_eligible"
+            },
+            {
+              "id": 4,
+              "price": 0,
+              "currency": "CAD",
+              "charge_kind": "one_off",
+              "promo": {
+                "title": "Starter pack"
+              },
+              "entry": {
+                "uuid": "00000000-0000-7000-8000-000000000008",
+                "model_name": "@acme/pack",
+                "brief": {
+                  "notes": [
+                    {
+                      "entity": "00000000-0000-7000-8000-000000000009",
+                      "brief": {
+                        "title": "Lesson one"
+                      }
+                    }
+                  ],
+                  "title": "Starter pack"
+                }
+              },
+              "owned": false,
+              "can_buy": true
             }
           ],
           "payments_ready": true
@@ -539,7 +565,7 @@
             {
               "entity": {
                 "uuid": "00000000-0000-7000-8000-000000000006",
-                "model_uuid": "00000000-0000-7000-8000-000000000008",
+                "model_uuid": "00000000-0000-7000-8000-00000000000a",
                 "model_name": "@acme/note",
                 "brief": {
                   "title": "Free intro"
@@ -549,7 +575,7 @@
               "sources": [
                 "purchase"
               ],
-              "since": "2026-01-01T00:00:01.000000Z"
+              "since": "2026-01-01T00:00:05.000000Z"
             }
           ]
         }
@@ -598,7 +624,7 @@
             {
               "entity": {
                 "uuid": "00000000-0000-7000-8000-000000000006",
-                "model_uuid": "00000000-0000-7000-8000-000000000008",
+                "model_uuid": "00000000-0000-7000-8000-00000000000a",
                 "model_name": "@acme/note",
                 "brief": {
                   "title": "Free intro"
@@ -608,12 +634,12 @@
               "sources": [
                 "purchase"
               ],
-              "since": "2026-01-01T00:00:01.000000Z"
+              "since": "2026-01-01T00:00:05.000000Z"
             },
             {
               "entity": {
                 "uuid": "00000000-0000-7000-8000-000000000005",
-                "model_uuid": "00000000-0000-7000-8000-000000000008",
+                "model_uuid": "00000000-0000-7000-8000-00000000000a",
                 "model_name": "@acme/note",
                 "brief": {
                   "title": "Night Diving Pro"
@@ -623,7 +649,7 @@
               "sources": [
                 "purchase"
               ],
-              "since": "2026-01-01T00:00:02.000000Z"
+              "since": "2026-01-01T00:00:06.000000Z"
             }
           ]
         }
@@ -704,6 +730,32 @@
               "owned": false,
               "can_buy": false,
               "can_buy_reason": "not_eligible"
+            },
+            {
+              "id": 4,
+              "price": 0,
+              "currency": "CAD",
+              "charge_kind": "one_off",
+              "promo": {
+                "title": "Starter pack"
+              },
+              "entry": {
+                "uuid": "00000000-0000-7000-8000-000000000008",
+                "model_name": "@acme/pack",
+                "brief": {
+                  "notes": [
+                    {
+                      "entity": "00000000-0000-7000-8000-000000000009",
+                      "brief": {
+                        "title": "Lesson one"
+                      }
+                    }
+                  ],
+                  "title": "Starter pack"
+                }
+              },
+              "owned": false,
+              "can_buy": true
             }
           ],
           "payments_ready": true
@@ -752,7 +804,7 @@
           "cache-control": "no-store"
         },
         "body": {
-          "model_uuid": "00000000-0000-7000-8000-000000000008",
+          "model_uuid": "00000000-0000-7000-8000-00000000000a",
           "model_name": "@acme/note",
           "can_edit": false,
           "can": {
@@ -767,31 +819,31 @@
           },
           "hydrated": {
             "entity": {
-              "id": 4,
+              "id": 5,
               "uuid": "00000000-0000-7000-8000-000000000005",
-              "model_id": 5,
-              "owner_id": 6,
-              "unit_id": 7,
+              "model_id": 6,
+              "owner_id": 7,
+              "unit_id": 8,
               "sort_date": null,
               "brief": {
                 "title": "Night Diving Pro"
               },
               "disabled": false,
-              "created_by": 6,
-              "created_at": "2026-01-01T00:00:00.000000Z",
-              "updated_at": "2026-01-01T00:00:00.000000Z"
+              "created_by": 7,
+              "created_at": "2026-01-01T00:00:02.000000Z",
+              "updated_at": "2026-01-01T00:00:02.000000Z"
             },
             "items": [
               {
-                "id": 8,
-                "section_id": 9,
+                "id": 9,
+                "section_id": 10,
                 "parent_item_id": null,
                 "data": {
                   "title": "Night Diving Pro"
                 },
                 "item_date": null,
                 "order_number": 1000000,
-                "updated_at": "2026-01-01T00:00:00.000000Z"
+                "updated_at": "2026-01-01T00:00:02.000000Z"
               }
             ]
           }
@@ -848,13 +900,365 @@
       }
     },
     {
+      "label": "a pack, read before holding it",
+      "request": {
+        "method": "GET",
+        "path": "/entities/00000000-0000-7000-8000-000000000008",
+        "query": {
+          "model": "@acme/pack",
+          "locale": "en"
+        },
+        "as": "buyer"
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 404,
+          "title": "Not Found",
+          "detail": "entity 00000000-0000-7000-8000-000000000008 not found",
+          "kind": "entity",
+          "key": "00000000-0000-7000-8000-000000000008"
+        }
+      }
+    },
+    {
+      "label": "the pack taken",
+      "request": {
+        "method": "POST",
+        "path": "/checkout",
+        "body": {
+          "catalog_uuid": "00000000-0000-7000-8000-000000000004",
+          "offering_id": 4,
+          "success_url": "{origin}/thanks",
+          "cancel_url": "{origin}/store"
+        },
+        "as": "buyer"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "checkout_url": null
+        }
+      }
+    },
+    {
+      "label": "the pack read",
+      "request": {
+        "method": "GET",
+        "path": "/entities/00000000-0000-7000-8000-000000000008",
+        "query": {
+          "model": "@acme/pack",
+          "locale": "en"
+        },
+        "as": "buyer"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-00000000000b",
+          "model_name": "@acme/pack",
+          "can_edit": false,
+          "can": {
+            "edit": false,
+            "delete": false,
+            "share": false,
+            "if_elevated": {
+              "edit": false,
+              "delete": false,
+              "share": false
+            }
+          },
+          "hydrated": {
+            "entity": {
+              "id": 11,
+              "uuid": "00000000-0000-7000-8000-000000000008",
+              "model_id": 12,
+              "owner_id": 7,
+              "unit_id": 8,
+              "sort_date": null,
+              "brief": {
+                "notes": [
+                  {
+                    "model": "00000000-0000-7000-8000-00000000000a",
+                    "entity": "00000000-0000-7000-8000-000000000009",
+                    "brief": {
+                      "title": "Lesson one"
+                    }
+                  }
+                ],
+                "title": "Starter pack"
+              },
+              "disabled": false,
+              "created_by": 7,
+              "created_at": "2026-01-01T00:00:04.000000Z",
+              "updated_at": "2026-01-01T00:00:04.000000Z"
+            },
+            "items": [
+              {
+                "id": 13,
+                "section_id": 14,
+                "parent_item_id": null,
+                "data": {
+                  "notes": [
+                    {
+                      "model": "00000000-0000-7000-8000-00000000000a",
+                      "entity": "00000000-0000-7000-8000-000000000009",
+                      "brief": {
+                        "title": "Lesson one"
+                      }
+                    }
+                  ],
+                  "title": "Starter pack"
+                },
+                "item_date": null,
+                "order_number": 1000000,
+                "updated_at": "2026-01-01T00:00:04.000000Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "a note in the pack, read without naming the pack",
+      "request": {
+        "method": "GET",
+        "path": "/entities/00000000-0000-7000-8000-000000000009",
+        "query": {
+          "model": "@acme/note",
+          "locale": "en"
+        },
+        "as": "buyer"
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 404,
+          "title": "Not Found",
+          "detail": "entity 00000000-0000-7000-8000-000000000009 not found",
+          "kind": "entity",
+          "key": "00000000-0000-7000-8000-000000000009"
+        }
+      }
+    },
+    {
+      "label": "the note's definition, in English",
+      "request": {
+        "method": "GET",
+        "path": "/models/@acme/note",
+        "query": {
+          "locale": "en"
+        },
+        "as": "buyer"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model": {
+            "id": 6,
+            "uuid": "00000000-0000-7000-8000-00000000000a",
+            "name": "@acme/note",
+            "data": {
+              "label": "Note",
+              "plural": "Notes",
+              "grantable": true
+            },
+            "version": 2,
+            "owner_id": 7,
+            "unit_id": null,
+            "owned": true,
+            "owner_cardinality": "unbounded",
+            "unit_cardinality": "unbounded",
+            "role": "content",
+            "created_at": "2026-01-01T00:00:00.000000Z",
+            "updated_at": "2026-01-01T00:00:01.000000Z"
+          },
+          "sections": [
+            {
+              "id": 10,
+              "model_id": 6,
+              "name": "brief",
+              "kind": "single",
+              "is_brief": true,
+              "parent_section_id": null,
+              "fields": [
+                {
+                  "key": "title",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "title",
+                      "kind": "string",
+                      "label": "Title",
+                      "required": true,
+                      "localized": true
+                    }
+                  }
+                },
+                {
+                  "key": "body",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "text",
+                    "kind": "text",
+                    "data": {
+                      "key": "body",
+                      "kind": "text",
+                      "label": "Body",
+                      "localized": true
+                    }
+                  }
+                },
+                {
+                  "key": "colour",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "item_ref",
+                    "kind": "item_ref",
+                    "data": {
+                      "key": "colour",
+                      "kind": "item_ref",
+                      "label": "Colour",
+                      "section_uuid": "00000000-0000-7000-8000-00000000000c"
+                    }
+                  }
+                }
+              ],
+              "other_data": {},
+              "constraints": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "a note in the pack, read through it",
+      "request": {
+        "method": "GET",
+        "path": "/entities/00000000-0000-7000-8000-000000000009",
+        "query": {
+          "model": "@acme/note",
+          "locale": "en",
+          "via": "00000000-0000-7000-8000-000000000008"
+        },
+        "as": "buyer"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-00000000000a",
+          "model_name": "@acme/note",
+          "can_edit": false,
+          "can": {
+            "edit": false,
+            "delete": false,
+            "share": false,
+            "if_elevated": {
+              "edit": false,
+              "delete": false,
+              "share": false
+            }
+          },
+          "hydrated": {
+            "entity": {
+              "id": 15,
+              "uuid": "00000000-0000-7000-8000-000000000009",
+              "model_id": 6,
+              "owner_id": 7,
+              "unit_id": 8,
+              "sort_date": null,
+              "brief": {
+                "title": "Lesson one"
+              },
+              "disabled": false,
+              "created_by": 7,
+              "created_at": "2026-01-01T00:00:03.000000Z",
+              "updated_at": "2026-01-01T00:00:03.000000Z"
+            },
+            "items": [
+              {
+                "id": 16,
+                "section_id": 10,
+                "parent_item_id": null,
+                "data": {
+                  "title": "Lesson one"
+                },
+                "item_date": null,
+                "order_number": 1000000,
+                "updated_at": "2026-01-01T00:00:03.000000Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "a note read through a pack it is not in",
+      "request": {
+        "method": "GET",
+        "path": "/entities/00000000-0000-7000-8000-000000000007",
+        "query": {
+          "model": "@acme/note",
+          "locale": "en",
+          "via": "00000000-0000-7000-8000-000000000008"
+        },
+        "as": "buyer"
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 404,
+          "title": "Not Found",
+          "detail": "entity 00000000-0000-7000-8000-000000000007 not found",
+          "kind": "entity",
+          "key": "00000000-0000-7000-8000-000000000007"
+        }
+      }
+    },
+    {
       "label": "a checkout of an offering the store does not sell",
       "request": {
         "method": "POST",
         "path": "/checkout",
         "body": {
           "catalog_uuid": "00000000-0000-7000-8000-000000000004",
-          "offering_id": 10,
+          "offering_id": 17,
           "success_url": "{origin}/thanks",
           "cancel_url": "{origin}/store"
         },
@@ -929,7 +1333,7 @@
       "label": "a subscription cancelled that is not the buyer’s",
       "request": {
         "method": "POST",
-        "path": "/store/subscriptions/11/cancel",
+        "path": "/store/subscriptions/18/cancel",
         "as": "buyer"
       },
       "response": {
@@ -951,7 +1355,7 @@
       "label": "a subscription resumed that is not the buyer’s",
       "request": {
         "method": "POST",
-        "path": "/store/subscriptions/11/resume",
+        "path": "/store/subscriptions/18/resume",
         "as": "buyer"
       },
       "response": {

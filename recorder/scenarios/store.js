@@ -5,10 +5,11 @@
  * the engine's checkout; what the buyer holds after, and the entry they paid for read through it; a
  * checkout refused for a code no coupon has, a code in another currency, an offering the store
  * doesn't sell, one sold only to a team the buyer isn't in, and a visitor not signed in, and one
- * for an offering the buyer holds; and a subscription that isn't the buyer's, cancelled and resumed.
+ * for an offering the buyer holds; a pack taken, and a note in it read through it, and not without
+ * naming it; and a subscription that isn't the buyer's, cancelled and resumed.
  *
  * On a site whose owner keeps a catalog offering three of the fixture's notes, one priced, one free
- * and one sold only to the team `editors`,
+ * and one sold only to the team `editors`, and a pack pointing at a note of its own, free,
  * and its coupon codes: `SDK-TEN`, 10% off; `SDK-FIVE-USD`, 5 USD off; `SDK-LATER`, usable from 2099;
  * `SDK-PRIVATE`, for those on its list, which is empty; `SDK-WITHDRAWN`, withdrawn; and
  * `SDK-ONCE-EACH`, which each account may use once (`recorder/fixture/`). Each recording signs up a buyer of its own,
@@ -27,6 +28,7 @@ export default {
   needs: ['mailbox', 'fixture'],
   async run(t) {
     const NOTE = `${t.scope}/note`
+    const PACK = `${t.scope}/pack`
     const email = t.address('buyer')
     const password = randomBytes(12).toString('hex')
     const buyer = { as: 'buyer' }
@@ -42,7 +44,8 @@ export default {
     const priced = offerings.find((o) => o.price > 0 && o.can_buy)
     const free = offerings.find((o) => o.price === 0)
     const theirs = offerings.find((o) => o.can_buy === false)
-    if (!priced || !free || !theirs) return
+    const pack = offerings.find((o) => o.entry?.model_name === PACK)
+    if (!priced || !free || !theirs || !pack) return
     const catalog = store.body.catalog_uuid
     const site = new URL(t.base).origin
     const checkout = (offering, more = {}) => ({ catalog_uuid: catalog, offering_id: offering, success_url: `${site}/thanks`, cancel_url: `${site}/store`, ...more })
@@ -74,6 +77,20 @@ export default {
     await t.call('the entry the buyer paid for, read', 'GET', `/entities/${priced.entry.uuid}`, entry)
     await t.call('who holds the entry, asked by the buyer', 'GET', `/entitlements/${priced.entry.uuid}`, { ...buyer, query: { model: NOTE } })
     await t.call('a checkout of an offering the buyer holds', 'POST', '/checkout', { ...buyer, body: checkout(priced.id) })
+
+    // A pack's notes are read through the pack the buyer holds.
+    const packRead = { ...buyer, query: { model: PACK, locale: 'en' } }
+    await t.call('a pack, read before holding it', 'GET', `/entities/${pack.entry.uuid}`, packRead)
+    await t.call('the pack taken', 'POST', '/checkout', { ...buyer, body: checkout(pack.id) })
+    const held = await t.call('the pack read', 'GET', `/entities/${pack.entry.uuid}`, packRead)
+    const lesson = held.body?.hydrated?.items?.[0]?.data?.notes?.[0]?.entity
+    if (lesson) {
+      await t.call('a note in the pack, read without naming the pack', 'GET', `/entities/${lesson}`, entry)
+      // A read of an entry asks its type's definition beside it, once a visit, to label its items.
+      await t.call("the note's definition, in English", 'GET', `/models/${NOTE}`, { ...buyer, query: { locale: 'en' } })
+      await t.call('a note in the pack, read through it', 'GET', `/entities/${lesson}`, { ...buyer, query: { model: NOTE, locale: 'en', via: pack.entry.uuid } })
+      await t.call('a note read through a pack it is not in', 'GET', `/entities/${theirs.entry.uuid}`, { ...buyer, query: { model: NOTE, locale: 'en', via: pack.entry.uuid } })
+    }
     await t.call('a checkout of an offering the store does not sell', 'POST', '/checkout', { ...buyer, body: checkout(999999) })
     await t.call('a checkout of an offering sold only to a team the buyer is not in', 'POST', '/checkout', { ...buyer, body: checkout(theirs.id) })
     await t.call('a checkout signed out', 'POST', '/checkout', { as: 'anonymous', body: checkout(priced.id) })

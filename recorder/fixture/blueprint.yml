@@ -11,3 +11,5 @@ access:
     add: open
   '@/lists':
     add: open
+  '@/pack':
+    add: open

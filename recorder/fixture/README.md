@@ -11,6 +11,9 @@ service with `blueprint.yml` beside its `site.yml`.
   the type scenarios write.
 - **`lists`**: a list a member keeps, of `colours`, which a note's `colour` takes its choices from.
   It is what the choices scenario reads.
+- **`pack`**: a pack of notes, `notes` a list of references a buyer of the pack reads along
+  (`sold_with`), as a course's lessons are. It is what the references scenario deletes around, and
+  what the store sells to be read through.
 
 To make it, copy `schemas/` into a foundation and `blueprint.yml` into its site, set the site's
 `services: { backend: true }`, and publish it in an organization. Then, as the site's owner, put
@@ -41,7 +44,8 @@ mailbox: `pnpm record --base https://<site>/_api --mailbox '<url with {to}>' mem
 `store` needs the site to sell something. In the Solution Owner Console, the site's owner makes a
 store catalog in the site's currency, offering three notes the owner made: one at a price (4900 in
 the currency's smallest unit), one free, and one at 1500 that only the team `editors` may buy, its
-`who_may_buy` saying "Editors only". They make these coupon codes too, one for each answer a
+`who_may_buy` saying "Editors only". They make a pack too, pointing at one more note of theirs, and
+offer it free. They make these coupon codes too, one for each answer a
 code gets: `SDK-TEN`, 10% off once; `SDK-FIVE-USD`, 500 off in another currency than the store's;
 `SDK-LATER`, 10% off from 2099; `SDK-PRIVATE`, 10% off for those on its list, left empty;
 `SDK-ONCE-EACH`, 10% off that each account may use once; and `SDK-WITHDRAWN`, made and then

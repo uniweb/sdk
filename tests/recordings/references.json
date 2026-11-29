@@ -1,0 +1,775 @@
+{
+  "scenario": "references",
+  "about": "A delete of an entry another points at: as the route does by default, and leaving the reference behind",
+  "engine": "a site's engine, local",
+  "recorded": "2026-11-29",
+  "steps": [
+    {
+      "label": "a list of colours",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@acme/lists"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000001",
+          "items": [
+            {
+              "section": "brief",
+              "data": {
+                "title": "Colours"
+              }
+            },
+            {
+              "section": "colours",
+              "uuid": "00000000-0000-7000-8000-000000000002",
+              "data": {
+                "name": "Red"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000003",
+          "model_name": "@acme/lists",
+          "id": 1,
+          "uuid": "00000000-0000-7000-8000-000000000001",
+          "model_id": 2,
+          "owner_id": 3,
+          "unit_id": 4,
+          "sort_date": null,
+          "brief": {
+            "title": "Colours"
+          },
+          "disabled": false,
+          "created_by": 3,
+          "created_at": "2026-01-01T00:00:01.000000Z",
+          "updated_at": "2026-01-01T00:00:01.000000Z"
+        }
+      }
+    },
+    {
+      "label": "a note that chose one of its colours",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@acme/note"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000004",
+          "items": [
+            {
+              "section": "brief",
+              "data": {
+                "title": "Paint",
+                "colour": "00000000-0000-7000-8000-000000000002"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000005",
+          "model_name": "@acme/note",
+          "id": 5,
+          "uuid": "00000000-0000-7000-8000-000000000004",
+          "model_id": 6,
+          "owner_id": 3,
+          "unit_id": 4,
+          "sort_date": null,
+          "brief": {
+            "title": "Paint",
+            "colour": {
+              "item": "00000000-0000-7000-8000-000000000002",
+              "brief": {
+                "name": "Red"
+              }
+            }
+          },
+          "disabled": false,
+          "created_by": 3,
+          "created_at": "2026-01-01T00:00:02.000000Z",
+          "updated_at": "2026-01-01T00:00:02.000000Z"
+        }
+      }
+    },
+    {
+      "label": "the note read before",
+      "request": {
+        "method": "GET",
+        "path": "/entities/00000000-0000-7000-8000-000000000004",
+        "query": {
+          "model": "@acme/note",
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000005",
+          "model_name": "@acme/note",
+          "can_edit": true,
+          "can": {
+            "edit": true,
+            "delete": true,
+            "share": true,
+            "if_elevated": {
+              "edit": true,
+              "delete": true,
+              "share": true
+            }
+          },
+          "hydrated": {
+            "entity": {
+              "id": 5,
+              "uuid": "00000000-0000-7000-8000-000000000004",
+              "model_id": 6,
+              "owner_id": 3,
+              "unit_id": 4,
+              "sort_date": null,
+              "brief": {
+                "title": "Paint",
+                "colour": {
+                  "item": "00000000-0000-7000-8000-000000000002",
+                  "brief": {
+                    "name": "Red"
+                  }
+                }
+              },
+              "disabled": false,
+              "created_by": 3,
+              "created_at": "2026-01-01T00:00:02.000000Z",
+              "updated_at": "2026-01-01T00:00:02.000000Z"
+            },
+            "items": [
+              {
+                "id": 7,
+                "section_id": 8,
+                "parent_item_id": null,
+                "data": {
+                  "title": "Paint",
+                  "colour": {
+                    "item": "00000000-0000-7000-8000-000000000002",
+                    "brief": {
+                      "name": "Red"
+                    }
+                  }
+                },
+                "item_date": null,
+                "order_number": 1000000,
+                "updated_at": "2026-01-01T00:00:02.000000Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "the list deleted, as the route does by default",
+      "request": {
+        "method": "DELETE",
+        "path": "/entities/00000000-0000-7000-8000-000000000001"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        }
+      }
+    },
+    {
+      "label": "the note read after",
+      "request": {
+        "method": "GET",
+        "path": "/entities/00000000-0000-7000-8000-000000000004",
+        "query": {
+          "model": "@acme/note",
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000005",
+          "model_name": "@acme/note",
+          "can_edit": true,
+          "can": {
+            "edit": true,
+            "delete": true,
+            "share": true,
+            "if_elevated": {
+              "edit": true,
+              "delete": true,
+              "share": true
+            }
+          },
+          "hydrated": {
+            "entity": {
+              "id": 5,
+              "uuid": "00000000-0000-7000-8000-000000000004",
+              "model_id": 6,
+              "owner_id": 3,
+              "unit_id": 4,
+              "sort_date": null,
+              "brief": {
+                "title": "Paint",
+                "colour": "00000000-0000-7000-8000-000000000002"
+              },
+              "disabled": false,
+              "created_by": 3,
+              "created_at": "2026-01-01T00:00:02.000000Z",
+              "updated_at": "2026-01-01T00:00:02.000000Z"
+            },
+            "items": [
+              {
+                "id": 7,
+                "section_id": 8,
+                "parent_item_id": null,
+                "data": {
+                  "title": "Paint",
+                  "colour": "00000000-0000-7000-8000-000000000002"
+                },
+                "item_date": null,
+                "order_number": 1000000,
+                "updated_at": "2026-01-01T00:00:02.000000Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "a note for a pack",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@acme/note"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000006",
+          "items": [
+            {
+              "section": "brief",
+              "data": {
+                "title": "Knots"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000005",
+          "model_name": "@acme/note",
+          "id": 9,
+          "uuid": "00000000-0000-7000-8000-000000000006",
+          "model_id": 6,
+          "owner_id": 3,
+          "unit_id": 4,
+          "sort_date": null,
+          "brief": {
+            "title": "Knots"
+          },
+          "disabled": false,
+          "created_by": 3,
+          "created_at": "2026-01-01T00:00:03.000000Z",
+          "updated_at": "2026-01-01T00:00:03.000000Z"
+        }
+      }
+    },
+    {
+      "label": "another note for it",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@acme/note"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000007",
+          "items": [
+            {
+              "section": "brief",
+              "data": {
+                "title": "Hitches"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000005",
+          "model_name": "@acme/note",
+          "id": 10,
+          "uuid": "00000000-0000-7000-8000-000000000007",
+          "model_id": 6,
+          "owner_id": 3,
+          "unit_id": 4,
+          "sort_date": null,
+          "brief": {
+            "title": "Hitches"
+          },
+          "disabled": false,
+          "created_by": 3,
+          "created_at": "2026-01-01T00:00:04.000000Z",
+          "updated_at": "2026-01-01T00:00:04.000000Z"
+        }
+      }
+    },
+    {
+      "label": "a pack that points at both",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@acme/pack"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000008",
+          "items": [
+            {
+              "section": "brief",
+              "data": {
+                "title": "Ropework",
+                "notes": [
+                  "00000000-0000-7000-8000-000000000006",
+                  "00000000-0000-7000-8000-000000000007"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000009",
+          "model_name": "@acme/pack",
+          "id": 11,
+          "uuid": "00000000-0000-7000-8000-000000000008",
+          "model_id": 12,
+          "owner_id": 3,
+          "unit_id": 4,
+          "sort_date": null,
+          "brief": {
+            "notes": [
+              {
+                "model": "00000000-0000-7000-8000-000000000005",
+                "entity": "00000000-0000-7000-8000-000000000006",
+                "brief": {
+                  "title": "Knots"
+                }
+              },
+              {
+                "model": "00000000-0000-7000-8000-000000000005",
+                "entity": "00000000-0000-7000-8000-000000000007",
+                "brief": {
+                  "title": "Hitches"
+                }
+              }
+            ],
+            "title": "Ropework"
+          },
+          "disabled": false,
+          "created_by": 3,
+          "created_at": "2026-01-01T00:00:05.000000Z",
+          "updated_at": "2026-01-01T00:00:05.000000Z"
+        }
+      }
+    },
+    {
+      "label": "the pack read",
+      "request": {
+        "method": "GET",
+        "path": "/entities/00000000-0000-7000-8000-000000000008",
+        "query": {
+          "model": "@acme/pack",
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000009",
+          "model_name": "@acme/pack",
+          "can_edit": true,
+          "can": {
+            "edit": true,
+            "delete": true,
+            "share": true,
+            "if_elevated": {
+              "edit": true,
+              "delete": true,
+              "share": true
+            }
+          },
+          "hydrated": {
+            "entity": {
+              "id": 11,
+              "uuid": "00000000-0000-7000-8000-000000000008",
+              "model_id": 12,
+              "owner_id": 3,
+              "unit_id": 4,
+              "sort_date": null,
+              "brief": {
+                "notes": [
+                  {
+                    "model": "00000000-0000-7000-8000-000000000005",
+                    "entity": "00000000-0000-7000-8000-000000000006",
+                    "brief": {
+                      "title": "Knots"
+                    }
+                  },
+                  {
+                    "model": "00000000-0000-7000-8000-000000000005",
+                    "entity": "00000000-0000-7000-8000-000000000007",
+                    "brief": {
+                      "title": "Hitches"
+                    }
+                  }
+                ],
+                "title": "Ropework"
+              },
+              "disabled": false,
+              "created_by": 3,
+              "created_at": "2026-01-01T00:00:05.000000Z",
+              "updated_at": "2026-01-01T00:00:05.000000Z"
+            },
+            "items": [
+              {
+                "id": 13,
+                "section_id": 14,
+                "parent_item_id": null,
+                "data": {
+                  "notes": [
+                    {
+                      "model": "00000000-0000-7000-8000-000000000005",
+                      "entity": "00000000-0000-7000-8000-000000000006",
+                      "brief": {
+                        "title": "Knots"
+                      }
+                    },
+                    {
+                      "model": "00000000-0000-7000-8000-000000000005",
+                      "entity": "00000000-0000-7000-8000-000000000007",
+                      "brief": {
+                        "title": "Hitches"
+                      }
+                    }
+                  ],
+                  "title": "Ropework"
+                },
+                "item_date": null,
+                "order_number": 1000000,
+                "updated_at": "2026-01-01T00:00:05.000000Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "the pack's definition, in English",
+      "request": {
+        "method": "GET",
+        "path": "/models/@acme/pack",
+        "query": {
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model": {
+            "id": 12,
+            "uuid": "00000000-0000-7000-8000-000000000009",
+            "name": "@acme/pack",
+            "data": {
+              "label": "Pack",
+              "plural": "Packs",
+              "grantable": true
+            },
+            "version": 1,
+            "owner_id": 15,
+            "unit_id": null,
+            "owned": true,
+            "owner_cardinality": "unbounded",
+            "unit_cardinality": "unbounded",
+            "role": "content",
+            "created_at": "2026-01-01T00:00:00.000000Z",
+            "updated_at": "2026-01-01T00:00:00.000000Z"
+          },
+          "sections": [
+            {
+              "id": 14,
+              "model_id": 12,
+              "name": "brief",
+              "kind": "single",
+              "is_brief": true,
+              "parent_section_id": null,
+              "fields": [
+                {
+                  "key": "title",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "title",
+                      "kind": "string",
+                      "label": "Title",
+                      "required": true,
+                      "localized": true
+                    }
+                  }
+                },
+                {
+                  "key": "notes",
+                  "required": false,
+                  "multi": true,
+                  "type": {
+                    "id": -1,
+                    "name": "entity_ref",
+                    "kind": "entity_ref",
+                    "data": {
+                      "key": "notes",
+                      "kind": "entity_ref",
+                      "label": "Notes",
+                      "multi": true,
+                      "sold_with": true,
+                      "model_uuid": "00000000-0000-7000-8000-000000000005"
+                    }
+                  }
+                }
+              ],
+              "other_data": {},
+              "constraints": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "a note the pack points at, deleted as the route does by default",
+      "request": {
+        "method": "DELETE",
+        "path": "/entities/00000000-0000-7000-8000-000000000006"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        }
+      }
+    },
+    {
+      "label": "the pack read after",
+      "request": {
+        "method": "GET",
+        "path": "/entities/00000000-0000-7000-8000-000000000008",
+        "query": {
+          "model": "@acme/pack",
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000009",
+          "model_name": "@acme/pack",
+          "can_edit": true,
+          "can": {
+            "edit": true,
+            "delete": true,
+            "share": true,
+            "if_elevated": {
+              "edit": true,
+              "delete": true,
+              "share": true
+            }
+          },
+          "hydrated": {
+            "entity": {
+              "id": 11,
+              "uuid": "00000000-0000-7000-8000-000000000008",
+              "model_id": 12,
+              "owner_id": 3,
+              "unit_id": 4,
+              "sort_date": null,
+              "brief": {
+                "notes": [
+                  "00000000-0000-7000-8000-000000000006",
+                  {
+                    "model": "00000000-0000-7000-8000-000000000005",
+                    "entity": "00000000-0000-7000-8000-000000000007",
+                    "brief": {
+                      "title": "Hitches"
+                    }
+                  }
+                ],
+                "title": "Ropework"
+              },
+              "disabled": false,
+              "created_by": 3,
+              "created_at": "2026-01-01T00:00:05.000000Z",
+              "updated_at": "2026-01-01T00:00:05.000000Z"
+            },
+            "items": [
+              {
+                "id": 13,
+                "section_id": 14,
+                "parent_item_id": null,
+                "data": {
+                  "notes": [
+                    "00000000-0000-7000-8000-000000000006",
+                    {
+                      "model": "00000000-0000-7000-8000-000000000005",
+                      "entity": "00000000-0000-7000-8000-000000000007",
+                      "brief": {
+                        "title": "Hitches"
+                      }
+                    }
+                  ],
+                  "title": "Ropework"
+                },
+                "item_date": null,
+                "order_number": 1000000,
+                "updated_at": "2026-01-01T00:00:05.000000Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "the other note, deleted refusing while anything points at it",
+      "request": {
+        "method": "DELETE",
+        "path": "/entities/00000000-0000-7000-8000-000000000007",
+        "query": {
+          "rev_ref_policy": "abort"
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        }
+      }
+    },
+    {
+      "label": "the other note, deleted leaving the pack’s reference behind",
+      "request": {
+        "method": "DELETE",
+        "path": "/entities/00000000-0000-7000-8000-000000000007",
+        "query": {
+          "rev_ref_policy": "orphan_refs"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 404,
+          "title": "Not Found",
+          "detail": "entity 00000000-0000-7000-8000-000000000007 not found",
+          "kind": "entity",
+          "key": "00000000-0000-7000-8000-000000000007"
+        }
+      }
+    },
+    {
+      "label": "entry 1 left, deleted",
+      "request": {
+        "method": "DELETE",
+        "path": "/entities/00000000-0000-7000-8000-000000000008",
+        "query": {
+          "rev_ref_policy": "orphan_refs"
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        }
+      }
+    },
+    {
+      "label": "entry 2 left, deleted",
+      "request": {
+        "method": "DELETE",
+        "path": "/entities/00000000-0000-7000-8000-000000000004",
+        "query": {
+          "rev_ref_policy": "orphan_refs"
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        }
+      }
+    }
+  ]
+}

@@ -13,6 +13,7 @@ import itemUuids from './item-uuids.js'
 import lists from './lists.js'
 import members from './members.js'
 import passwordElevation from './password-elevation.js'
+import references from './references.js'
 import session from './session.js'
 import store from './store.js'
 import teamAccess from './team-access.js'
@@ -22,7 +23,7 @@ import units from './units.js'
 import uploads from './uploads.js'
 
 /**
- * Every scenario, in the order a full recording runs them. The last thirteen need a site's own engine
+ * Every scenario, in the order a full recording runs them. The last fourteen need a site's own engine
  * made from the fixture (`recorder/fixture/`).
  */
-export const scenarios = [session, account, definitions, entries, lists, itemUuids, itemOps, access, translations, fieldRefusals, members, teamAccess, passwordElevation, accountName, inbox, units, types, uploads, choices, feedback, adminLink, store]
+export const scenarios = [session, account, definitions, entries, lists, itemUuids, itemOps, access, translations, fieldRefusals, members, teamAccess, passwordElevation, accountName, inbox, units, types, uploads, choices, feedback, adminLink, store, references]
