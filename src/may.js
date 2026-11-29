@@ -2,21 +2,29 @@
  * What the viewer may do: create an entry of a type, and edit, delete or share one. A hint to draw
  * a control by, never a guard: the action's own answer decides. No React.
  */
-import { CAN, CAPABILITIES } from './engine.js'
+import { CAN, CAPABILITIES, INTEGRATIONS } from './engine.js'
 import { readingClient, send } from './client.js'
 import { typeName } from './types.js'
 import { UniwebError } from './errors.js'
 
 /**
- * What the viewer may do to an entry they read, from what its row or its read says.
+ * What the viewer may do to an entry they read, from what its row or its read says, or whether
+ * they may run an integration (`run`, from a row of `listIntegrations`, which may name the role it
+ * needs).
  *
- * @param {object} entry - a row of `listEntities`, or `readEntity`'s entity
- * @param {'edit'|'delete'|'share'} [verb]
+ * @param {object} entry - a row of `listEntities`, `readEntity`'s entity, or with `run` an integration
+ * @param {'edit'|'delete'|'share'|'run'} [verb]
  * @returns {'now'|'once-elevated'|'no'|null} `once-elevated` once they confirm who they are
  *   (`useElevation`), and `null` where the entry says nothing
  */
 export function mayDo(entry, verb = 'edit') {
-  if (!CAN.verbs.has(verb)) throw UniwebError.invalid('Verb', `mayDo asks about edit, delete or share; got ${JSON.stringify(verb)}`)
+  if (verb === 'run') {
+    const now = entry?.[INTEGRATIONS.canRun]
+    if (typeof now !== 'boolean') return null
+    if (now) return 'now'
+    return entry?.[INTEGRATIONS.canRunIfElevated] === true ? 'once-elevated' : 'no'
+  }
+  if (!CAN.verbs.has(verb)) throw UniwebError.invalid('Verb', `mayDo asks about edit, delete, share or run; got ${JSON.stringify(verb)}`)
   const can = entry?.[CAN.field]
   if (!can || typeof can !== 'object') return null
   if (can[verb] === true) return 'now'

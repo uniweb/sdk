@@ -60,6 +60,11 @@ key, then `title` and `body` into `brief.title` and `brief.body`), and one that 
 a CSV (each field read in English). Over each, an integration on the `file` channel, run `manual`,
 switched on. Both are run by hand, so every member of the site's engine is then offered both.
 
+`integration-roles` needs a third integration over the same inbound mapping, "Notes for editors",
+that names the role it needs, `content_editor`. Its member is an editor: an account with a password
+that the owner makes a content editor in the home org. Its second account is a member with no
+role. Both sign in by their sign-in bodies (`SDK_RECORD_LOGIN`, `SDK_RECORD_SECOND_LOGIN`).
+
 `second-factor` signs in an account with a TOTP second factor: one with a password that has
 enrolled a factor and confirmed it with its first code. Give it as `SDK_RECORD_FACTOR`, its
 sign-in body with the factor's secret beside it, `{ "username", "password", "totp" }`, and the

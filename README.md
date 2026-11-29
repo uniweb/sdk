@@ -397,6 +397,11 @@ const { run, preview, apply } = useImport(importer)
   listing (never deleted), and `delete` the missing items to delete.
 - **An export** is a file to save: `exportFile({ integration, entities })` answers it with its
   media type and the name the engine gives it.
+- **A role narrows who runs one**, where the owner names it (`requires_role`, such as
+  `content_editor`). Each integration listed says whether the member runs it now, and once they
+  confirm who they are: `mayDo(integration, 'run')` answers `now`, `once-elevated` or `no`. One
+  they could run neither way isn't listed, and a run without the role is refused `forbidden`, with
+  `reason: 'role_required'` and the role in `extensions.role`.
 - `previewImport`, `readImport`, `applyImport` and `listIntegrations` are the same steps outside
   React.
 

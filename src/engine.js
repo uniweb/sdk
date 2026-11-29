@@ -561,6 +561,18 @@ export const STORE = {
 export const INTEGRATIONS = {
   list: '/integrations',
   rows: 'integrations',
+  /**
+   * An integration may name the role a person needs to run it, `requires_role`; each row then says
+   * whether the member runs it now, `can_run`, and once they confirm who they are,
+   * `can_run_if_elevated`, and one they could run neither way is not listed. A run without the role
+   * is `403 role_required`, with `role`, `rule: 'requires_role'` and `integration`
+   * (integration-roles › the integrations, for an editor not yet confirmed · an import that needs the
+   * role, before the editor confirms who they are · the integrations, for the editor confirmed · the
+   * integrations, for a member with no role · an import that needs the role, by a member with no role).
+   */
+  requiresRole: 'requires_role',
+  canRun: 'can_run',
+  canRunIfElevated: 'can_run_if_elevated',
   imports: (uuid) => `/integrations/${encodeURIComponent(uuid)}/imports`,
   exports: (uuid) => `/integrations/${encodeURIComponent(uuid)}/exports`,
   run: (uuid) => `/imports/${encodeURIComponent(uuid)}`,

@@ -23,7 +23,7 @@ describe('what the viewer may do', () => {
     expect(mayDo(teams, 'edit')).toBe('once-elevated')
     expect(mayDo(teams, 'delete')).toBe('no')
     expect(mayDo({ uuid: 'x' })).toBeNull()
-    expect(() => mayDo(own, 'publish')).toThrow(/edit, delete or share/)
+    expect(() => mayDo(own, 'publish')).toThrow(/edit, delete, share or run/)
   })
 
   it('create: by type, null for a type the engine does not have', async () => {

@@ -1,0 +1,402 @@
+{
+  "scenario": "integration-roles",
+  "about": "An integration that needs a role: an editor runs it once they confirm who they are, and a member with no role is not offered it",
+  "engine": "a site's engine, local",
+  "recorded": "2026-11-29",
+  "steps": [
+    {
+      "label": "the integrations, for an editor not yet confirmed",
+      "request": {
+        "method": "GET",
+        "path": "/integrations"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "integrations": [
+            {
+              "uuid": "00000000-0000-7000-8000-000000000001",
+              "name": "Notes from a file",
+              "direction": "import",
+              "model": "@acme/note",
+              "shape": "list",
+              "needs_target": false,
+              "max_bytes": 16777216,
+              "media_type": "text/csv",
+              "extension": "csv",
+              "can_run": true,
+              "can_run_if_elevated": true
+            },
+            {
+              "uuid": "00000000-0000-7000-8000-000000000002",
+              "name": "Notes to a file",
+              "direction": "export",
+              "model": "@acme/note",
+              "shape": "list",
+              "needs_target": false,
+              "max_bytes": 16777216,
+              "media_type": "text/csv",
+              "extension": "csv",
+              "can_run": true,
+              "can_run_if_elevated": true
+            },
+            {
+              "uuid": "00000000-0000-7000-8000-000000000003",
+              "name": "Notes for editors",
+              "direction": "import",
+              "model": "@acme/note",
+              "shape": "list",
+              "needs_target": false,
+              "max_bytes": 16777216,
+              "media_type": "text/csv",
+              "extension": "csv",
+              "requires_role": "content_editor",
+              "can_run": false,
+              "can_run_if_elevated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "an import that needs the role, before the editor confirms who they are",
+      "request": {
+        "method": "POST",
+        "path": "/integrations/00000000-0000-7000-8000-000000000003/imports",
+        "text": "id,title,body\nr1,Rigging,Blocks and tackles\n",
+        "type": "text/csv"
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 403,
+          "title": "Forbidden",
+          "detail": "running integration 00000000-0000-7000-8000-000000000003 needs the `content_editor` role, which this caller does not hold here",
+          "reason": "role_required",
+          "role": "content_editor",
+          "rule": "requires_role",
+          "integration": "00000000-0000-7000-8000-000000000003"
+        }
+      }
+    },
+    {
+      "label": "the editor confirms who they are",
+      "request": {
+        "method": "POST",
+        "path": "/auth/elevate",
+        "body": {
+          "password": "<redacted>"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "elevated_until": "2026-01-01T00:00:01.000000Z"
+        }
+      }
+    },
+    {
+      "label": "the editor, confirmed",
+      "request": {
+        "method": "GET",
+        "path": "/auth/me"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000004",
+            "username": "00000000-0000-7000-8000-000000000005",
+            "handle": "eve",
+            "email": "eve@example.com"
+          },
+          "roles": [
+            {
+              "role": "content_editor",
+              "scope_unit_id": 1
+            }
+          ],
+          "workspace": {
+            "unit_uuid": "00000000-0000-7000-8000-000000000006",
+            "handle": "home"
+          },
+          "capabilities": {
+            "admin_app": false
+          },
+          "elevation": {
+            "available": true,
+            "has_password": true,
+            "email_code": true,
+            "until": "2026-01-01T00:00:01.000000Z"
+          }
+        }
+      }
+    },
+    {
+      "label": "the integrations, for the editor confirmed",
+      "request": {
+        "method": "GET",
+        "path": "/integrations"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "integrations": [
+            {
+              "uuid": "00000000-0000-7000-8000-000000000001",
+              "name": "Notes from a file",
+              "direction": "import",
+              "model": "@acme/note",
+              "shape": "list",
+              "needs_target": false,
+              "max_bytes": 16777216,
+              "media_type": "text/csv",
+              "extension": "csv",
+              "can_run": true,
+              "can_run_if_elevated": true
+            },
+            {
+              "uuid": "00000000-0000-7000-8000-000000000002",
+              "name": "Notes to a file",
+              "direction": "export",
+              "model": "@acme/note",
+              "shape": "list",
+              "needs_target": false,
+              "max_bytes": 16777216,
+              "media_type": "text/csv",
+              "extension": "csv",
+              "can_run": true,
+              "can_run_if_elevated": true
+            },
+            {
+              "uuid": "00000000-0000-7000-8000-000000000003",
+              "name": "Notes for editors",
+              "direction": "import",
+              "model": "@acme/note",
+              "shape": "list",
+              "needs_target": false,
+              "max_bytes": 16777216,
+              "media_type": "text/csv",
+              "extension": "csv",
+              "requires_role": "content_editor",
+              "can_run": true,
+              "can_run_if_elevated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "an import that needs the role, by the editor confirmed",
+      "request": {
+        "method": "POST",
+        "path": "/integrations/00000000-0000-7000-8000-000000000003/imports",
+        "text": "id,title,body\nr1,Rigging,Blocks and tackles\n",
+        "type": "text/csv"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000007",
+          "mapping": "00000000-0000-7000-8000-000000000008",
+          "status": "previewed",
+          "changeset": {
+            "model": "@acme/note",
+            "shape": "list",
+            "entities": [
+              {
+                "key": "r1",
+                "action": "new",
+                "entity": null,
+                "singles": {
+                  "brief": {
+                    "data": {
+                      "title": "Rigging",
+                      "body": "Blocks and tackles"
+                    },
+                    "changed": [
+                      {
+                        "field": "title",
+                        "before": null,
+                        "after": "Rigging"
+                      },
+                      {
+                        "field": "body",
+                        "before": null,
+                        "after": "Blocks and tackles"
+                      }
+                    ]
+                  }
+                }
+              }
+            ],
+            "counts": {
+              "new": 1,
+              "changed": 0,
+              "unchanged": 0,
+              "invalid": 0,
+              "refused": 0,
+              "missing": 0
+            }
+          },
+          "outcome": null,
+          "created_at": "2026-01-01T00:00:00.000000Z",
+          "applied_at": null,
+          "expires_at": "2026-01-01T00:00:02.000000Z"
+        }
+      }
+    },
+    {
+      "label": "the editor done confirming",
+      "request": {
+        "method": "DELETE",
+        "path": "/auth/elevate"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "elevated_until": null
+        }
+      }
+    },
+    {
+      "label": "the editor, no longer confirmed",
+      "request": {
+        "method": "GET",
+        "path": "/auth/me"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000004",
+            "username": "00000000-0000-7000-8000-000000000005",
+            "handle": "eve",
+            "email": "eve@example.com"
+          },
+          "roles": [
+            {
+              "role": "content_reader",
+              "scope_unit_id": 1
+            }
+          ],
+          "workspace": {
+            "unit_uuid": "00000000-0000-7000-8000-000000000006",
+            "handle": "home"
+          },
+          "capabilities": {
+            "admin_app": false
+          },
+          "elevation": {
+            "available": true,
+            "has_password": true,
+            "email_code": true
+          }
+        }
+      }
+    },
+    {
+      "label": "the integrations, for a member with no role",
+      "request": {
+        "method": "GET",
+        "path": "/integrations",
+        "as": "second"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "integrations": [
+            {
+              "uuid": "00000000-0000-7000-8000-000000000001",
+              "name": "Notes from a file",
+              "direction": "import",
+              "model": "@acme/note",
+              "shape": "list",
+              "needs_target": false,
+              "max_bytes": 16777216,
+              "media_type": "text/csv",
+              "extension": "csv",
+              "can_run": true,
+              "can_run_if_elevated": true
+            },
+            {
+              "uuid": "00000000-0000-7000-8000-000000000002",
+              "name": "Notes to a file",
+              "direction": "export",
+              "model": "@acme/note",
+              "shape": "list",
+              "needs_target": false,
+              "max_bytes": 16777216,
+              "media_type": "text/csv",
+              "extension": "csv",
+              "can_run": true,
+              "can_run_if_elevated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "an import that needs the role, by a member with no role",
+      "request": {
+        "method": "POST",
+        "path": "/integrations/00000000-0000-7000-8000-000000000003/imports",
+        "text": "id,title,body\nr1,Rigging,Blocks and tackles\n",
+        "type": "text/csv",
+        "as": "second"
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 403,
+          "title": "Forbidden",
+          "detail": "running integration 00000000-0000-7000-8000-000000000003 needs the `content_editor` role, which this caller does not hold here",
+          "reason": "role_required",
+          "role": "content_editor",
+          "rule": "requires_role",
+          "integration": "00000000-0000-7000-8000-000000000003"
+        }
+      }
+    }
+  ]
+}

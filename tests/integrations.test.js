@@ -3,7 +3,7 @@ import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
 import { createUniweb } from '@uniweb/core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getClient } from '../src/client.js'
-import { applyImport, exportFile, listIntegrations, previewImport, readImport, useImport, useIntegrations } from '../src/index.js'
+import { applyImport, elevate, exportFile, listIntegrations, lower, mayDo, previewImport, readImport, useImport, useIntegrations } from '../src/index.js'
 import { answering, tape, WITH_ENGINE } from './replay.js'
 
 const runs = tape('integrations')
@@ -76,6 +76,52 @@ describe("the site's integrations", () => {
     await expect(previewImport({ integration: IMPORTER, file: 'not,a\n"broken' })).rejects.toMatchObject({ kind: 'invalid', status: 400 })
     await expect(previewImport({ integration: EXPORTER, file: FILE })).rejects.toMatchObject({ kind: 'invalid', status: 400 })
     await expect(previewImport({ integration: none, file: FILE })).rejects.toMatchObject({ kind: 'absent' })
+  })
+})
+
+describe('an integration that names the role it needs', () => {
+  const roles = tape('integration-roles')
+  const FILE_FOR_EDITORS = roles.steps.find((s) => s.label === 'an import that needs the role, before the editor confirms who they are').request.text
+
+  function rolesSite(...labels) {
+    globalThis.uniweb = undefined
+    createUniweb(WITH_ENGINE)
+    getClient().fetchFn = answering(roles, ...labels)
+  }
+
+  it('is run by an editor once they confirm who they are, and refused before', async () => {
+    rolesSite(
+      'the integrations, for an editor not yet confirmed',
+      'an import that needs the role, before the editor confirms who they are',
+      'the editor confirms who they are',
+      'the editor, confirmed',
+      'the integrations, for the editor confirmed',
+      'an import that needs the role, by the editor confirmed',
+      'the editor done confirming',
+      'the editor, no longer confirmed',
+    )
+    const before = (await listIntegrations()).integrations
+    const editors = before.find((i) => i.requires_role === 'content_editor')
+    expect(before.map((i) => mayDo(i, 'run'))).toEqual(['now', 'now', 'once-elevated'])
+    const refused = await previewImport({ integration: editors, file: FILE_FOR_EDITORS }).catch((e) => e)
+    expect(refused).toMatchObject({ kind: 'forbidden', reason: 'role_required', extensions: { role: 'content_editor', rule: 'requires_role' } })
+    await elevate({ password: 'the password' })
+    const after = (await listIntegrations()).integrations
+    expect(mayDo(after.find((i) => i.uuid === editors.uuid), 'run')).toBe('now')
+    expect((await previewImport({ integration: editors, file: FILE_FOR_EDITORS })).status).toBe('previewed')
+    await lower()
+  })
+
+  it('is not offered to a member with no role, whose run of it is refused', async () => {
+    const editors = roles.steps[0].response.body.integrations.find((i) => i.requires_role)
+    rolesSite('the integrations, for a member with no role', 'an import that needs the role, by a member with no role')
+    const { integrations } = await listIntegrations()
+    expect(integrations.some((i) => i.uuid === editors.uuid)).toBe(false)
+    await expect(previewImport({ integration: editors.uuid, file: FILE_FOR_EDITORS })).rejects.toMatchObject({ kind: 'forbidden', reason: 'role_required' })
+  })
+
+  it('says nothing of a row that says nothing of running', () => {
+    expect(mayDo({ name: 'an entry' }, 'run')).toBeNull()
   })
 })
 
