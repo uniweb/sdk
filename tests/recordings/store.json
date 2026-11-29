@@ -169,6 +169,26 @@
               },
               "owned": false,
               "can_buy": true
+            },
+            {
+              "id": 3,
+              "price": 1500,
+              "currency": "CAD",
+              "charge_kind": "one_off",
+              "promo": {
+                "title": "Editors pack"
+              },
+              "who_may_buy": "Editors only",
+              "entry": {
+                "uuid": "00000000-0000-7000-8000-000000000007",
+                "model_name": "@acme/note",
+                "brief": {
+                  "title": "Editors pack"
+                }
+              },
+              "owned": false,
+              "can_buy": false,
+              "can_buy_reason": "not_eligible"
             }
           ],
           "payments_ready": true
@@ -423,7 +443,7 @@
         "path": "/checkout",
         "body": {
           "catalog_uuid": "00000000-0000-7000-8000-000000000004",
-          "offering_id": 3,
+          "offering_id": 1,
           "success_url": "{origin}/thanks",
           "cancel_url": "{origin}/store",
           "coupon": "NO-SUCH-CODE"
@@ -453,7 +473,7 @@
         "path": "/checkout",
         "body": {
           "catalog_uuid": "00000000-0000-7000-8000-000000000004",
-          "offering_id": 3,
+          "offering_id": 1,
           "success_url": "{origin}/thanks",
           "cancel_url": "{origin}/store",
           "coupon": "SDK-FIVE-USD"
@@ -483,7 +503,7 @@
         "path": "/checkout",
         "body": {
           "catalog_uuid": "00000000-0000-7000-8000-000000000004",
-          "offering_id": 4,
+          "offering_id": 2,
           "success_url": "{origin}/thanks",
           "cancel_url": "{origin}/store",
           "coupon": "NO-SUCH-CODE"
@@ -519,7 +539,7 @@
             {
               "entity": {
                 "uuid": "00000000-0000-7000-8000-000000000006",
-                "model_uuid": "00000000-0000-7000-8000-000000000007",
+                "model_uuid": "00000000-0000-7000-8000-000000000008",
                 "model_name": "@acme/note",
                 "brief": {
                   "title": "Free intro"
@@ -542,7 +562,7 @@
         "path": "/checkout",
         "body": {
           "catalog_uuid": "00000000-0000-7000-8000-000000000004",
-          "offering_id": 3,
+          "offering_id": 1,
           "success_url": "{origin}/thanks",
           "cancel_url": "{origin}/store",
           "coupon": "SDK-ONCE-EACH"
@@ -578,7 +598,7 @@
             {
               "entity": {
                 "uuid": "00000000-0000-7000-8000-000000000006",
-                "model_uuid": "00000000-0000-7000-8000-000000000007",
+                "model_uuid": "00000000-0000-7000-8000-000000000008",
                 "model_name": "@acme/note",
                 "brief": {
                   "title": "Free intro"
@@ -593,7 +613,7 @@
             {
               "entity": {
                 "uuid": "00000000-0000-7000-8000-000000000005",
-                "model_uuid": "00000000-0000-7000-8000-000000000007",
+                "model_uuid": "00000000-0000-7000-8000-000000000008",
                 "model_name": "@acme/note",
                 "brief": {
                   "title": "Night Diving Pro"
@@ -664,6 +684,26 @@
               },
               "owned": true,
               "can_buy": true
+            },
+            {
+              "id": 3,
+              "price": 1500,
+              "currency": "CAD",
+              "charge_kind": "one_off",
+              "promo": {
+                "title": "Editors pack"
+              },
+              "who_may_buy": "Editors only",
+              "entry": {
+                "uuid": "00000000-0000-7000-8000-000000000007",
+                "model_name": "@acme/note",
+                "brief": {
+                  "title": "Editors pack"
+                }
+              },
+              "owned": false,
+              "can_buy": false,
+              "can_buy_reason": "not_eligible"
             }
           ],
           "payments_ready": true
@@ -712,7 +752,7 @@
           "cache-control": "no-store"
         },
         "body": {
-          "model_uuid": "00000000-0000-7000-8000-000000000007",
+          "model_uuid": "00000000-0000-7000-8000-000000000008",
           "model_name": "@acme/note",
           "can_edit": false,
           "can": {
@@ -727,24 +767,24 @@
           },
           "hydrated": {
             "entity": {
-              "id": 5,
+              "id": 4,
               "uuid": "00000000-0000-7000-8000-000000000005",
-              "model_id": 6,
-              "owner_id": 7,
-              "unit_id": 8,
+              "model_id": 5,
+              "owner_id": 6,
+              "unit_id": 7,
               "sort_date": null,
               "brief": {
                 "title": "Night Diving Pro"
               },
               "disabled": false,
-              "created_by": 7,
+              "created_by": 6,
               "created_at": "2026-01-01T00:00:00.000000Z",
               "updated_at": "2026-01-01T00:00:00.000000Z"
             },
             "items": [
               {
-                "id": 9,
-                "section_id": 10,
+                "id": 8,
+                "section_id": 9,
                 "parent_item_id": null,
                 "data": {
                   "title": "Night Diving Pro"
@@ -790,7 +830,7 @@
         "path": "/checkout",
         "body": {
           "catalog_uuid": "00000000-0000-7000-8000-000000000004",
-          "offering_id": 3,
+          "offering_id": 1,
           "success_url": "{origin}/thanks",
           "cancel_url": "{origin}/store"
         },
@@ -814,7 +854,7 @@
         "path": "/checkout",
         "body": {
           "catalog_uuid": "00000000-0000-7000-8000-000000000004",
-          "offering_id": 11,
+          "offering_id": 10,
           "success_url": "{origin}/thanks",
           "cancel_url": "{origin}/store"
         },
@@ -834,13 +874,40 @@
       }
     },
     {
-      "label": "a checkout signed out",
+      "label": "a checkout of an offering sold only to a team the buyer is not in",
       "request": {
         "method": "POST",
         "path": "/checkout",
         "body": {
           "catalog_uuid": "00000000-0000-7000-8000-000000000004",
           "offering_id": 3,
+          "success_url": "{origin}/thanks",
+          "cancel_url": "{origin}/store"
+        },
+        "as": "buyer"
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 403,
+          "title": "Forbidden",
+          "detail": "offering 75 of catalog 00000000-0000-7000-8000-000000000004 is for members of teams this account is not in",
+          "reason": "not_eligible"
+        }
+      }
+    },
+    {
+      "label": "a checkout signed out",
+      "request": {
+        "method": "POST",
+        "path": "/checkout",
+        "body": {
+          "catalog_uuid": "00000000-0000-7000-8000-000000000004",
+          "offering_id": 1,
           "success_url": "{origin}/thanks",
           "cancel_url": "{origin}/store"
         },
@@ -862,7 +929,7 @@
       "label": "a subscription cancelled that is not the buyer’s",
       "request": {
         "method": "POST",
-        "path": "/store/subscriptions/12/cancel",
+        "path": "/store/subscriptions/11/cancel",
         "as": "buyer"
       },
       "response": {
@@ -884,7 +951,7 @@
       "label": "a subscription resumed that is not the buyer’s",
       "request": {
         "method": "POST",
-        "path": "/store/subscriptions/12/resume",
+        "path": "/store/subscriptions/11/resume",
         "as": "buyer"
       },
       "response": {

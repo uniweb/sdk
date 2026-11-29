@@ -416,6 +416,31 @@
       }
     },
     {
+      "label": "the code again, once used",
+      "request": {
+        "method": "POST",
+        "path": "/auth/email-code/confirm",
+        "body": {
+          "challenge_token": "<redacted>",
+          "code": "<redacted>"
+        },
+        "as": "visitor"
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 400,
+          "title": "Validation",
+          "detail": "this code has expired or was already used; ask for a new one",
+          "reason": "email_code_expired"
+        }
+      }
+    },
+    {
       "label": "a code asked again, for its link",
       "request": {
         "method": "POST",
@@ -521,6 +546,30 @@
       }
     },
     {
+      "label": "the sign-in link again, once used",
+      "request": {
+        "method": "POST",
+        "path": "/auth/email-link/confirm",
+        "body": {
+          "token": "<redacted>"
+        },
+        "as": "visitor"
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 400,
+          "title": "Validation",
+          "detail": "this sign-in link has expired or was already used; ask for a new code",
+          "reason": "email_link_invalid"
+        }
+      }
+    },
+    {
       "label": "a reset, asked",
       "request": {
         "method": "POST",
@@ -586,6 +635,31 @@
         },
         "body": {
           "reset": true
+        }
+      }
+    },
+    {
+      "label": "the reset link again, once used",
+      "request": {
+        "method": "POST",
+        "path": "/auth/reset/confirm",
+        "body": {
+          "token": "<redacted>",
+          "new_password": "<redacted>"
+        },
+        "as": "visitor"
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 400,
+          "title": "Validation",
+          "detail": "invalid or expired reset token",
+          "reason": "reset_link_invalid"
         }
       }
     },

@@ -88,6 +88,8 @@ function familyOf(key, holder) {
     if ('depth' in holder && 'handle' in holder) return 'unit'
     if ('brief' in holder || 'model_name' in holder) return 'entity'
     if ('version' in holder && 'name' in holder) return 'model'
+    if ('charge_kind' in holder && 'price' in holder) return 'offering'
+    if ('cancel_at_period_end' in holder) return 'subscription'
   }
   return 'row'
 }
@@ -97,6 +99,7 @@ function pathFamilyOf(segments, at) {
   const before = segments[at - 1]
   if (before === 'notifications') return 'notification'
   if (before === 'teams') return 'team'
+  if (before === 'subscriptions') return 'subscription'
   if (segments[at - 2] === 'grants') return 'account'
   return 'row'
 }

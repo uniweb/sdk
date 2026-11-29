@@ -3,11 +3,12 @@
  * unread before it is paid for; a coupon code previewed, and a code for each way one can't apply; a
  * free offering taken at once, whatever code it is sent; a priced one paid for with a code each account may use once, through
  * the engine's checkout; what the buyer holds after, and the entry they paid for read through it; a
- * checkout refused for a code no coupon has, a code in another currency, and a visitor not signed
- * in, and one for an offering the store doesn't sell and one the buyer holds; and a subscription
- * that isn't the buyer's, cancelled and resumed.
+ * checkout refused for a code no coupon has, a code in another currency, an offering the store
+ * doesn't sell, one sold only to a team the buyer isn't in, and a visitor not signed in, and one
+ * for an offering the buyer holds; and a subscription that isn't the buyer's, cancelled and resumed.
  *
- * On a site whose owner keeps a catalog offering two of the fixture's notes, one priced and one free,
+ * On a site whose owner keeps a catalog offering three of the fixture's notes, one priced, one free
+ * and one sold only to the team `editors`,
  * and its coupon codes: `SDK-TEN`, 10% off; `SDK-FIVE-USD`, 5 USD off; `SDK-LATER`, usable from 2099;
  * `SDK-PRIVATE`, for those on its list, which is empty; `SDK-WITHDRAWN`, withdrawn; and
  * `SDK-ONCE-EACH`, which each account may use once (`recorder/fixture/`). Each recording signs up a buyer of its own,
@@ -38,9 +39,10 @@ export default {
 
     const store = await t.call('the store', 'GET', '/store', buyer)
     const offerings = store.body?.offerings ?? []
-    const priced = offerings.find((o) => o.price > 0)
+    const priced = offerings.find((o) => o.price > 0 && o.can_buy)
     const free = offerings.find((o) => o.price === 0)
-    if (!priced || !free) return
+    const theirs = offerings.find((o) => o.can_buy === false)
+    if (!priced || !free || !theirs) return
     const catalog = store.body.catalog_uuid
     const site = new URL(t.base).origin
     const checkout = (offering, more = {}) => ({ catalog_uuid: catalog, offering_id: offering, success_url: `${site}/thanks`, cancel_url: `${site}/store`, ...more })
@@ -73,6 +75,7 @@ export default {
     await t.call('who holds the entry, asked by the buyer', 'GET', `/entitlements/${priced.entry.uuid}`, { ...buyer, query: { model: NOTE } })
     await t.call('a checkout of an offering the buyer holds', 'POST', '/checkout', { ...buyer, body: checkout(priced.id) })
     await t.call('a checkout of an offering the store does not sell', 'POST', '/checkout', { ...buyer, body: checkout(999999) })
+    await t.call('a checkout of an offering sold only to a team the buyer is not in', 'POST', '/checkout', { ...buyer, body: checkout(theirs.id) })
     await t.call('a checkout signed out', 'POST', '/checkout', { as: 'anonymous', body: checkout(priced.id) })
     await t.call('a subscription cancelled that is not the buyer’s', 'POST', '/store/subscriptions/999999/cancel', buyer)
     await t.call('a subscription resumed that is not the buyer’s', 'POST', '/store/subscriptions/999999/resume', buyer)
