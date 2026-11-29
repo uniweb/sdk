@@ -84,6 +84,14 @@ export class UniwebError extends Error {
     return new UniwebError({ status, title, detail: detail || (typeof body === 'string' ? body : ''), reason, extensions })
   }
 
+  /**
+   * A call the SDK refuses before asking anything, such as a read that names no type. Its status
+   * is `0`, since nothing was sent.
+   */
+  static invalid(title, detail) {
+    return new UniwebError({ title, detail, kind: 'invalid' })
+  }
+
   /** The site has no engine. */
   static disabled() {
     return new UniwebError({ title: 'No engine', detail: 'this site has no backend service', kind: 'disabled' })

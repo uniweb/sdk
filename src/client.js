@@ -2,8 +2,8 @@
  * The site's one client, and the request every operation makes through it. No React.
  *
  * The client holds the site's state for the whole visit: the session and who is listening to it,
- * the requests in flight, the cache keys written for the current viewer, and each type's
- * definition. It lives in `uniweb.api`, the slot `@uniweb/core` declares on the site's singleton,
+ * the reads in flight, the cache keys written for the current viewer, each type's definition, each
+ * item's token, and the entries deleted. It lives in `uniweb.api`, the slot `@uniweb/core` declares on the site's singleton,
  * so every copy of the SDK on the page finds the same one, and a host that renders several sites
  * in one process has one for each. Every operation is a function of its own module, so a
  * foundation bundles only the operations it uses.
@@ -48,8 +48,12 @@ class Client {
     this.inflight = new Map()
     /** The cache keys written for the current viewer, each with what it holds. */
     this.keys = new Map()
-    /** Each type's definition, by its full name. */
+    /** Each type's definition as the engine answered it, by its full name and language. */
     this.definitions = new Map()
+    /** Each item's token and how it was last read (`ledger.js`), made when first needed. */
+    this.ledger = null
+    /** The entries deleted during the visit, which read as `absent` from then on. */
+    this.gone = new Set()
   }
 
   /** The site, read at use, so the editor's rebuild of it needs nothing here. */
@@ -104,7 +108,7 @@ export function viewerKey(client) {
   return client.session.viewer?.account?.uuid ?? 'anonymous'
 }
 
-/** Drop every cache entry written for the current viewer: their reads leave memory. */
+/** Drop what was read for the current viewer: their reads, definitions and tokens leave memory. */
 export function forgetViewer(client) {
   const store = client.website?.dataStore
   for (const key of client.keys.keys()) {
@@ -112,6 +116,8 @@ export function forgetViewer(client) {
     client.inflight.delete(key)
   }
   client.keys.clear()
+  client.definitions.clear()
+  client.ledger = null
 }
 
 /**

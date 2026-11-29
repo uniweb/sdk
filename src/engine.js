@@ -37,3 +37,150 @@ export const TITLE = {
  * section).
  */
 export const CONFLICT_TOKEN = 'current_updated_at'
+
+/**
+ * The routes of a type's entries and of its definition. A type is named in full (`@std/article`)
+ * with its `@` and `/` as they are: `/models/%40std/article` is a `404` (definitions › a type
+ * named with its @ percent-encoded). An entry is named by its uuid.
+ */
+export const ENTRIES = {
+  /** `GET`: the list. `POST`: a new entry, with its items (entries › a create with its items). */
+  all: '/entities',
+  /** `GET`: one entry, its items with it. `DELETE`: the entry, `204` (entries › the delete). */
+  one: (uuid) => `/entities/${encodeURIComponent(uuid)}`,
+  /** `POST`: one op, or an array of ops taken all or nothing (item-ops). */
+  items: (uuid) => `/entities/${encodeURIComponent(uuid)}/items`,
+  /** `GET`: a type's definition (definitions). */
+  definition: (type) => `/models/${type}`,
+}
+
+/**
+ * The parameters these routes take. Each route refuses one it doesn't take with `400 Unexpected
+ * parameters` (lists › a list with a parameter it does not take), and a list or a read names its
+ * type (`model`), without which it is `400 Missing required parameter: model` (lists › a list
+ * naming no type).
+ *
+ * `locale` is a list of languages, first preferred. A localized field comes back as one value, in
+ * the first language listed that it holds, a regional tag reaching its base language (`fr-CA`
+ * reads `fr`), and a field holding none of them is left out (entries › a read in French · in
+ * Canadian French · in German, which the entry lacks · in German, then English). With no `locale`
+ * each localized field comes back whole, a value for each language (entries › a read with no
+ * language).
+ */
+export const PARAM = {
+  type: 'model',
+  locale: 'locale',
+  /** A page's size. With none, a list answers up to 50 (lists › a list with no limit). */
+  limit: 'limit',
+  offset: 'offset',
+  /** `false`: the whole list in one answer, limit and offset ignored (lists › the whole list in one answer). */
+  paginate: 'paginate',
+  /** Whose entries: `accessible`, the default; `mine` (lists › the viewer's own); `all` (lists › every entry of the type). */
+  scope: 'scope',
+}
+
+/** The size of a page the SDK asks for when the caller names none: what the engine answers with none. */
+export const PAGE_SIZE = 50
+
+/**
+ * A list's answer: `{ entities, matched }`, newest first. Each row is the entry with its brief and
+ * no items. `matched` counts the rows of this answer, a page when paging: a page of one answers
+ * `matched: 1` whatever the list holds (lists › a page of one · the whole list in one answer).
+ */
+export const LIST = { rows: 'entities', matched: 'matched' }
+
+/**
+ * One entry's read: `{ model_uuid, model_name, can_edit, can, hydrated: { entity, items } }`. The
+ * entry's row is `hydrated.entity`, and each item is `{ id, section_id, parent_item_id, data,
+ * item_date, order_number, updated_at }`, naming its section by id. No read carries an item's
+ * uuid (item-uuids › the entry read back). An entry not there, not the viewer's to read, or not of
+ * the type named is the same `404` (entries › a read naming another type · a read after the
+ * delete).
+ */
+export const READ = {
+  typeUuid: 'model_uuid',
+  typeName: 'model_name',
+  hydrated: 'hydrated',
+  entity: 'entity',
+  items: 'items',
+}
+
+/** An item on a read. Its `updated_at` is the token a write of it is guarded by. */
+export const ITEM = { id: 'id', section: 'section_id', parent: 'parent_item_id', token: 'updated_at' }
+
+/**
+ * A type's definition: `{ model, sections }`. A section is `{ id, name, kind, is_brief,
+ * parent_section_id, fields, other_data, constraints: { rules } }`, a nested one after its parent
+ * (definitions › a definition with nested sections). A field is `{ key, required, multi, type: {
+ * kind, data } }`, its declaration in `type.data`.
+ */
+export const DEFINITION = {
+  type: 'model',
+  sections: 'sections',
+  id: 'id',
+  name: 'name',
+  kind: 'kind',
+  brief: 'is_brief',
+  parent: 'parent_section_id',
+  fields: 'fields',
+  declared: 'other_data',
+  constraints: 'constraints',
+  rules: 'rules',
+  fieldType: 'type',
+  declaration: 'data',
+}
+
+/**
+ * A new entry: `{ uuid, items: [{ section, data, uuid, parent_item_uuid | parent_item_id }] }`,
+ * each section by its name, a nested one by its path (`messages/parts`). The entry and its items
+ * are made together and answered `201` with the entry's row: a read's `model_uuid` and
+ * `model_name` with its `hydrated.entity` (entries › a create with its items). A uuid an entry
+ * already has is `409 Schema Rule Violation`, nothing made (entries › the same create again).
+ */
+export const CREATE = { uuid: 'uuid', items: 'items', section: 'section' }
+
+/**
+ * An item op, on the items route. `create` names its section by id, and its parent by
+ * `parent_item_id` or, for an item made earlier in the same write, by `parent_item_uuid`, never
+ * both (item-uuids › a parent named both ways). `update`, `delete` and `move` name the item by
+ * `item_id` and are guarded by `if_unmodified_since`, the item's token; with none, the last
+ * write wins (item-ops › an item moved, unguarded). `update` replaces the item's data whole.
+ * `move` takes a `position`, `first`, `last` or `{ after: <item id> }`, and a `parent_item_id`,
+ * `null` for the top (item-ops › an item moved to the top level, first).
+ *
+ * One op answers `{ entity, item_id, item_uuid, item_updated_at, version_before, version }`; an
+ * array answers `{ entity, results: [{ item_id, item_uuid, item_updated_at }, …] }`, a result for
+ * each op in order. A made item's uuid comes back, the engine's own when the op gave none
+ * (item-uuids › an item where a max_items rule takes one, added). A delete's result names no
+ * item: `{ item_id: null, … }` (item-ops › a rewrite and a delete in one write). A move changes
+ * the moved item's token alone (item-ops › the entry after the move).
+ */
+export const OP = {
+  kind: 'kind',
+  data: 'data',
+  item: 'item_id',
+  section: 'section_id',
+  uuid: 'uuid',
+  parent: 'parent_item_id',
+  parentUuid: 'parent_item_uuid',
+  position: 'position',
+  after: 'after',
+  guard: 'if_unmodified_since',
+  results: 'results',
+  resultUuid: 'item_uuid',
+  resultToken: 'item_updated_at',
+}
+
+/** The kinds of an item op, and those guarded by the item's token. */
+export const KIND = { create: 'create', update: 'update', delete: 'delete', move: 'move' }
+export const GUARDED = new Set([KIND.update, KIND.delete, KIND.move])
+
+/** Where a move puts an item among its siblings: `{ after: <item id> }`, or one of these. */
+export const POSITIONS = new Set(['first', 'last'])
+
+/**
+ * The item a stale op names on its `409 Conflict`, beside `current_updated_at`. An array stops at
+ * its stale op and makes nothing (item-ops › a write whose second op is stale · the entry after
+ * the stale write).
+ */
+export const CONFLICT_ITEM = 'item_id'

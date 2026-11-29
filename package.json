@@ -34,7 +34,8 @@
     "record": "node recorder/record.js"
   },
   "dependencies": {
-    "@uniweb/core": "workspace:~"
+    "@uniweb/core": "workspace:~",
+    "@uniweb/schemas": "workspace:~"
   },
   "devDependencies": {
     "vitest": "^4.1.7"
