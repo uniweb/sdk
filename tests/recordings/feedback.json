@@ -1,0 +1,122 @@
+{
+  "scenario": "feedback",
+  "about": "A member's feedback sent, and refused empty, rated out of range, of an unknown kind and signed out",
+  "engine": "a site's engine, local",
+  "recorded": "2026-11-29",
+  "steps": [
+    {
+      "label": "feedback",
+      "request": {
+        "method": "POST",
+        "path": "/feedback",
+        "body": {
+          "message": "The new schedule is clear.",
+          "kind": "idea",
+          "rating": 5,
+          "page": "/schedule",
+          "language": "en"
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "id": 1
+        }
+      }
+    },
+    {
+      "label": "feedback with no message",
+      "request": {
+        "method": "POST",
+        "path": "/feedback",
+        "body": {
+          "message": "   "
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 400,
+          "title": "Validation",
+          "detail": "a feedback message must not be empty"
+        }
+      }
+    },
+    {
+      "label": "feedback rated out of range",
+      "request": {
+        "method": "POST",
+        "path": "/feedback",
+        "body": {
+          "message": "Fine.",
+          "rating": 9
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 400,
+          "title": "Validation",
+          "detail": "a rating is a whole number from 1 to 5 (got 9)"
+        }
+      }
+    },
+    {
+      "label": "feedback of a kind there is none of",
+      "request": {
+        "method": "POST",
+        "path": "/feedback",
+        "body": {
+          "message": "Fine.",
+          "kind": "rant"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 400,
+          "title": "Bad Request",
+          "detail": "invalid feedback: unknown variant `rant`, expected one of `general`, `idea`, `problem`"
+        }
+      }
+    },
+    {
+      "label": "feedback from a visitor not signed in",
+      "request": {
+        "method": "POST",
+        "path": "/feedback",
+        "body": {
+          "message": "Fine."
+        },
+        "as": "anonymous"
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 401,
+          "title": "Unauthorized"
+        }
+      }
+    }
+  ]
+}

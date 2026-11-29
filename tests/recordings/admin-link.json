@@ -1,0 +1,83 @@
+{
+  "scenario": "admin-link",
+  "about": "The Admin link for a member the administration does not admit: the viewer, and the handoff refused",
+  "engine": "a site's engine, local",
+  "recorded": "2026-11-29",
+  "steps": [
+    {
+      "label": "the viewer",
+      "request": {
+        "method": "GET",
+        "path": "/auth/me"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "username": "cy",
+            "handle": "cy251ecd4a",
+            "email": "cy@example.com",
+            "display_name": "Cy Young"
+          },
+          "roles": [],
+          "workspace": {
+            "unit_uuid": "00000000-0000-7000-8000-000000000002",
+            "handle": "home"
+          },
+          "capabilities": {
+            "admin_app": false
+          },
+          "elevation": {
+            "available": true,
+            "has_password": true,
+            "email_code": true
+          }
+        }
+      }
+    },
+    {
+      "label": "the handoff, for a member it does not admit",
+      "request": {
+        "method": "GET",
+        "path": "/auth/member-handoff"
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 403,
+          "title": "Admin Role Required",
+          "detail": "the admin app admits a system_admin or an administrator of this deployment's home org",
+          "reason": "admin_role_required"
+        }
+      }
+    },
+    {
+      "label": "the handoff, signed out",
+      "request": {
+        "method": "GET",
+        "path": "/auth/member-handoff",
+        "as": "anonymous"
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 401,
+          "title": "Unauthorized"
+        }
+      }
+    }
+  ]
+}
