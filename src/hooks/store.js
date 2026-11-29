@@ -1,0 +1,166 @@
+/** What the site sells, in a component: its store, a coupon code, a checkout, and what the viewer holds. */
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { STORE } from '../engine.js'
+import { cacheKey } from '../cache.js'
+import { cancelSubscription, checkout, listEntitlements, listHolders, offeringState, previewCoupon, readStore, resumeSubscription } from '../store.js'
+import { typeName } from '../types.js'
+import { stateOf, useRead } from './read.js'
+
+const NONE = Object.freeze([])
+
+/**
+ * The site's store (`readStore`), and a checkout of one of its offerings.
+ *
+ * ```jsx
+ * const { status, offerings, stateOf, buy } = useStore()
+ * offerings.map((o) => <BuyButton key={o.id} state={stateOf(o)} onClick={() => buy(o, { coupon })} />)
+ * ```
+ *
+ * `status` is `ready`, `none` for a site that sells nothing, `absent` signed out, or `loading`.
+ * `stateOf(offering)` is what its button shows (`offeringState`). `buy(offering, options)` takes a
+ * free one at once, and sends the buyer to pay for a priced one; it takes `checkout`'s options, a
+ * `coupon` among them. `working` is true while a checkout is out, and `actionError` holds the last
+ * one refused.
+ *
+ * @param {{ entity?: string } | null} [options] - `entity`: only the offerings that sell one entry
+ */
+export function useStore(options) {
+  const entity = options?.entity
+  const read = useRead({
+    keyOf: (client) => cacheKey(client, STORE.route, { entity }),
+    run: () => readStore({ entity }),
+    spec: { store: true },
+  })
+  const state = stateOf(read, null, true, { store: null })
+  const { act, working, actionError } = useWork()
+  const store = state.store
+  return {
+    ...state,
+    offerings: store?.[STORE.offerings] ?? NONE,
+    stateOf: (offering) => offeringState(offering, store),
+    buy: (offering, more = {}) =>
+      act(async () => {
+        const answer = await checkout({ ...more, catalog: store?.[STORE.catalog], offering })
+        if (answer.url) globalThis.location?.assign(answer.url)
+        return answer
+      }),
+    working,
+    actionError,
+  }
+}
+
+/** An action's state beside a read's: `working` while it is out, and the last one refused. */
+function useWork() {
+  const [work, setWork] = useState({ working: false, error: null })
+  const act = useCallback(async (call) => {
+    setWork({ working: true, error: null })
+    try {
+      const answer = await call()
+      setWork({ working: false, error: null })
+      return answer
+    } catch (error) {
+      setWork({ working: false, error })
+      throw error
+    }
+  }, [])
+  return { act, working: work.working, actionError: work.error }
+}
+
+/**
+ * What the viewer holds (`listEntitlements`), read again when a free offering is taken or a
+ * subscription changes. `cancel(id)` and `resume(id)` change one of the viewer's subscriptions.
+ *
+ * @returns {{ status: string, entitlements: object[], error: Error|null, refresh: () => void,
+ *   cancel: (id: number) => Promise<object>, resume: (id: number) => Promise<object>, working: boolean, actionError: Error|null }}
+ */
+export function useEntitlements() {
+  const read = useRead({ keyOf: (client) => cacheKey(client, STORE.held), run: () => listEntitlements(), spec: { entitlements: true } })
+  const { act, working, actionError } = useWork()
+  return {
+    ...stateOf(read, null, true, { entitlements: NONE }),
+    cancel: (id) => act(() => cancelSubscription(id)),
+    resume: (id) => act(() => resumeSubscription(id)),
+    working,
+    actionError,
+  }
+}
+
+const QUIET = { coupon: null, status: 'idle', error: null }
+
+/**
+ * A coupon code the buyer types before a checkout: what it would take off, or why it can't apply.
+ * It draws nothing; the words are the foundation's.
+ *
+ * ```jsx
+ * const { buy } = useStore()
+ * const { check, coupon, applied, clear } = useCoupon()
+ * const why = couponReason(coupon, offering)
+ * <input onChange={(e) => { setTyped(e.target.value); clear() }} />
+ * <button onClick={() => check(typed)}>Apply</button>
+ * {why && <p>{words.coupon[why] ?? words.coupon.other}</p>}
+ * <button onClick={() => buy(offering, { coupon: applied })}>Buy</button>
+ * ```
+ *
+ * `check(code)` previews the code (`previewCoupon`); the last one asked wins, and an empty code
+ * forgets the answer. `coupon` is the last answer, `applied` the code to hand a checkout: the last
+ * valid one, else `undefined`. A checkout applies the rules again, so word its refusal by
+ * `error.extensions.cause` too, since a code can run out between the preview and the payment.
+ * `status` is `idle`, `working`, `done` or `error`, `error` a preview that failed (a code that
+ * can't apply is not one: it is `coupon.valid === false`), and `clear()` forgets the answer, as a
+ * field does when the buyer types again.
+ */
+export function useCoupon() {
+  const [state, setState] = useState(QUIET)
+  const live = useRef(true)
+  useEffect(() => {
+    live.current = true
+    return () => {
+      live.current = false
+    }
+  }, [])
+  const turn = useRef(0)
+  const check = useCallback(async (code) => {
+    const mine = (turn.current += 1)
+    const current = () => live.current && turn.current === mine
+    if (code == null || String(code).trim() === '') {
+      setState(QUIET)
+      return null
+    }
+    setState({ coupon: null, status: 'working', error: null })
+    try {
+      const coupon = await previewCoupon({ code })
+      if (current()) setState({ coupon, status: 'done', error: null })
+      return coupon
+    } catch (error) {
+      if (current()) setState({ coupon: null, status: 'error', error })
+      throw error
+    }
+  }, [])
+  const clear = useCallback(() => {
+    turn.current += 1
+    setState(QUIET)
+  }, [])
+  return { ...state, check, clear, applied: state.coupon?.valid ? state.coupon.code : undefined }
+}
+
+/**
+ * Who holds an entry (`listHolders`), for whoever may see it.
+ *
+ * @param {{ schema: string, uuid: string } | null} target
+ */
+export function useHolders(target) {
+  let schema = null
+  let refused = null
+  try {
+    schema = typeName(target?.schema, 'useHolders')
+  } catch (error) {
+    refused = error
+  }
+  const uuid = target?.uuid ?? null
+  const read = useRead({
+    keyOf: (client) => (schema && uuid && !refused ? cacheKey(client, STORE.holders(uuid), { schema }) : null),
+    run: () => listHolders({ schema, uuid }),
+    spec: { schema, uuid, holders: true },
+  })
+  return stateOf(read, refused, Boolean(target?.schema && uuid), { holders: null })
+}

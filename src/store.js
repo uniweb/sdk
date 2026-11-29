@@ -1,0 +1,216 @@
+/**
+ * What the site sells to its members: its store, a coupon code, a checkout, and what a member
+ * holds. No React.
+ *
+ * A purchase gives the buyer an entitlement: they may read the entry the offering sells. A free
+ * offering is held at once; a priced one once its payment goes through, which can be a moment
+ * after the buyer comes back from paying.
+ */
+import { PARAM, STORE } from './engine.js'
+import { readingClient, requireClient, send } from './client.js'
+import { invalidate } from './cache.js'
+import { withTypeName } from './types.js'
+import { UniwebError } from './errors.js'
+
+/**
+ * The site's store: `{ catalog_uuid, info, offerings, payments_ready }`, each offering as the
+ * engine lists it, with `owned` and `can_buy` for the viewer. `entity` keeps only the offerings
+ * that sell one entry: a record page's "is this for sale, and do I hold it?".
+ *
+ * @param {{ entity?: string, signal?: AbortSignal }} [options]
+ * @returns {Promise<{ status: 'ready'|'none'|'absent', store: object|null }>} `none` for a site that
+ *   sells nothing, `absent` for no engine or no one signed in
+ */
+export async function readStore({ entity, signal } = {}) {
+  const client = readingClient()
+  if (!client) return { status: 'absent', store: null }
+  try {
+    return { status: 'ready', store: await send(client, 'GET', STORE.route, { query: { [STORE.entity]: entity || undefined }, signal }) }
+  } catch (error) {
+    if (error.reason === STORE.none) return { status: 'none', store: null }
+    if (error.kind === 'auth') return { status: 'absent', store: null }
+    throw error
+  }
+}
+
+const isFree = (offering) => offering?.[STORE.chargeKind] === STORE.oneOff && offering?.[STORE.price] === 0
+
+/**
+ * What a Buy button for an offering shows: `owned`, held already, which the engine would sell
+ * again; `not-eligible`, sold only to teams the viewer isn't in (show its `who_may_buy`); `take`,
+ * free, held at once; `not-ready`, the site doesn't take payments yet; or `buy`.
+ *
+ * @param {object} offering - one of the store's
+ * @param {object} store
+ * @returns {'owned'|'not-eligible'|'take'|'not-ready'|'buy'}
+ */
+export function offeringState(offering, store) {
+  if (offering?.[STORE.owned] === true) return 'owned'
+  if (offering?.[STORE.canBuy] === false) return 'not-eligible'
+  if (isFree(offering)) return 'take'
+  if (store?.[STORE.ready] !== true) return 'not-ready'
+  return 'buy'
+}
+
+/**
+ * Preview a coupon code the buyer typed, with the rules a checkout applies: `valid`, and the
+ * `discount` a valid code takes off (`{ type: 'percent'|'amount', value, currency?, duration }`, an
+ * amount in the currency's smallest unit), or the `reason` one can't apply, such as `not_found`,
+ * `inactive`, `not_yet_valid`, `not_allowlisted` or `per_user_limit`. The engine may name others, so
+ * word a fallback.
+ *
+ * @param {{ code: string, signal?: AbortSignal }} options - `code` as typed; case doesn't matter
+ * @returns {Promise<{ code: string, valid: boolean, discount: object|null, reason: string|null }>}
+ */
+export async function previewCoupon({ code, signal } = {}) {
+  const typed = code == null ? '' : String(code).trim()
+  if (!typed) throw UniwebError.invalid('No Code', 'previewCoupon needs the code the buyer typed')
+  const client = requireClient()
+  const answer = await send(client, 'POST', STORE.preview, { body: { [STORE.code]: typed, [STORE.couponFor]: STORE.forStore }, signal })
+  const valid = answer?.[STORE.valid] === true
+  return {
+    code: typed,
+    valid,
+    discount: valid ? (answer?.[STORE.discount] ?? null) : null,
+    reason: valid ? null : (answer?.[STORE.reason] ?? null),
+  }
+}
+
+/**
+ * Why a previewed code won't apply to an offering, or `null` when it will: the preview's `reason`,
+ * or `wrong_currency` for an amount off in another currency than the offering's, which a checkout
+ * would refuse. A free offering takes no code, so nothing is wrong with one there.
+ *
+ * @param {{ valid: boolean, discount: object|null, reason: string|null } | null} coupon - `previewCoupon`'s answer
+ * @param {object} offering - one of the store's
+ * @returns {string|null}
+ */
+export function couponReason(coupon, offering) {
+  if (!coupon || isFree(offering)) return null
+  if (!coupon.valid) return coupon.reason ?? 'not_found'
+  const off = coupon.discount
+  const theirs = offering?.[STORE.currency]
+  if (off?.[STORE.discountType] === STORE.amount && off[STORE.currency] && theirs && String(off[STORE.currency]).toLowerCase() !== String(theirs).toLowerCase()) {
+    return STORE.wrongCurrency
+  }
+  return null
+}
+
+/** An address the engine can send a buyer back to: absolute, on this page's origin when relative. */
+function absolute(value, name) {
+  const here = globalThis.location?.href
+  const wanted = value ?? here
+  if (!wanted) throw UniwebError.invalid('No Return', `checkout needs ${name}: there is no page to come back to here`)
+  try {
+    return new URL(String(wanted), here).href
+  } catch {
+    throw UniwebError.invalid('Bad Return', `checkout's ${name} is not an address: ${wanted}`)
+  }
+}
+
+/**
+ * Buy an offering: where to send the buyer to pay, or `held` for a free one, which they hold at
+ * once and which takes no code. The buyer comes back to `successUrl`, or to `cancelUrl` if they turn
+ * back, both this page by default; what they paid for may land a moment after, as the payment's
+ * notice reaches the engine, so a page they come back to reads the store until it says `owned`.
+ *
+ * @param {{ catalog: string, offering: object|number, coupon?: string, successUrl?: string, cancelUrl?: string }} options -
+ *   `catalog`: the store's `catalog_uuid`; `offering`: one of its offerings, or its `id`; `coupon`:
+ *   a code the buyer typed
+ * @returns {Promise<{ url: string|null, held: boolean }>}
+ * @throws {UniwebError} `auth` for a visitor not signed in; `invalid` with `reason:
+ *   'coupon_not_applicable'` and `extensions.cause` for a code that can't apply, and for an offering
+ *   the store doesn't sell
+ */
+export async function checkout({ catalog, offering, coupon, successUrl, cancelUrl } = {}) {
+  const id = typeof offering === 'object' ? offering?.id : offering
+  if (!catalog) throw UniwebError.invalid('No Catalog', "checkout needs the store's catalog_uuid")
+  if (!Number.isInteger(id)) throw UniwebError.invalid('No Offering', 'checkout needs an offering of the store, or its id')
+  const body = {
+    [STORE.catalog]: catalog,
+    [STORE.offering]: id,
+    [STORE.successUrl]: absolute(successUrl, 'successUrl'),
+    [STORE.cancelUrl]: absolute(cancelUrl, 'cancelUrl'),
+  }
+  const code = coupon == null ? '' : String(coupon).trim()
+  if (code) body[STORE.coupon] = code
+  const client = requireClient()
+  const answer = await send(client, 'POST', STORE.checkout, { body })
+  const url = answer?.[STORE.checkoutUrl] ?? null
+  // Held at once: the store and what the viewer holds read again.
+  if (url === null) invalidate(client, (spec) => spec.store === true || spec.entitlements === true)
+  return { url, held: url === null }
+}
+
+/**
+ * What the viewer holds: each `{ entity, sources, since }`, `entity` the entry they may read, and
+ * `sources` how they came to hold it, such as `purchase`. An entry held by subscription carries its
+ * `subscriptions`, each with the `id` `cancelSubscription` takes.
+ *
+ * @param {{ signal?: AbortSignal }} [options]
+ * @returns {Promise<{ status: 'ready'|'absent', entitlements: object[] }>}
+ */
+export async function listEntitlements({ signal } = {}) {
+  const client = readingClient()
+  if (!client) return { status: 'absent', entitlements: [] }
+  try {
+    const body = await send(client, 'GET', STORE.held, { signal })
+    return { status: 'ready', entitlements: Array.isArray(body?.[STORE.entitlements]) ? body[STORE.entitlements] : [] }
+  } catch (error) {
+    if (error.kind === 'auth') return { status: 'absent', entitlements: [] }
+    throw error
+  }
+}
+
+/**
+ * End one of the viewer's subscriptions when the period paid for ends; what it gives stays until
+ * then. Answers the subscription, as what the viewer holds lists it, and reads that again.
+ *
+ * @param {number|string} id - a subscription's `id`, from what the viewer holds
+ * @returns {Promise<object>}
+ * @throws {UniwebError} `absent` for one that isn't the viewer's
+ */
+export function cancelSubscription(id) {
+  return changeSubscription(id, STORE.cancelSubscription, 'cancelSubscription')
+}
+
+/**
+ * Take a cancel back while the period still runs, so the subscription renews again. Answers the
+ * subscription, and reads what the viewer holds again.
+ *
+ * @param {number|string} id - a subscription's `id`, from what the viewer holds
+ * @returns {Promise<object>}
+ * @throws {UniwebError} `absent` for one that isn't the viewer's
+ */
+export function resumeSubscription(id) {
+  return changeSubscription(id, STORE.resumeSubscription, 'resumeSubscription')
+}
+
+async function changeSubscription(id, route, name) {
+  if (id == null || id === '') throw UniwebError.invalid('No Subscription', `${name} needs a subscription's id, from what the viewer holds`)
+  const client = requireClient()
+  const answer = await send(client, 'POST', route(id))
+  invalidate(client, (spec) => spec.entitlements === true || spec.store === true)
+  return answer
+}
+
+/**
+ * Who holds an entry, as an instructor's roster reads it: `forbidden` for a viewer who may not see
+ * it, a buyer among them.
+ *
+ * @param {{ schema: string, uuid: string, signal?: AbortSignal }} options
+ * @returns {Promise<{ status: 'ready'|'forbidden'|'absent', holders: object|null }>}
+ */
+export async function listHolders(options) {
+  const { schema, uuid, signal } = withTypeName(options, 'listHolders')
+  if (!uuid || !schema) throw UniwebError.invalid('No Entry', 'listHolders needs an entry: its schema and its uuid')
+  const client = readingClient()
+  if (!client) return { status: 'absent', holders: null }
+  try {
+    return { status: 'ready', holders: await send(client, 'GET', STORE.holders(uuid), { query: { [PARAM.type]: schema }, signal }) }
+  } catch (error) {
+    if (error.kind === 'forbidden') return { status: 'forbidden', holders: null }
+    if (error.kind === 'absent' || error.kind === 'auth') return { status: 'absent', holders: null }
+    throw error
+  }
+}

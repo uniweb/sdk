@@ -410,3 +410,66 @@ export const CHOICES = {
  * (feedback).
  */
 export const FEEDBACK = { route: '/feedback', message: 'message', kind: 'kind', rating: 'rating', page: 'page', language: 'language', id: 'id' }
+
+/**
+ * The site's store, what a member holds, and who holds an entry (store, account).
+ *
+ * - `GET /store` answers `{ catalog_uuid, info, offerings, payments_ready }`, each offering `{ id,
+ *   price, currency, charge_kind, promo?, entry: { uuid, model_name, brief }, owned, can_buy }`;
+ *   with `entity`, only the offerings that sell that entry (the store · the store for the priced
+ *   entry). A site with no store is `404 no_store` (account › the store, on a backend with none).
+ * - `POST /checkout { catalog_uuid, offering_id, success_url, cancel_url, coupon? }` answers `{
+ *   checkout_url }`, where the buyer pays (a checkout of the priced offering, with a code), or
+ *   `null` for a free one-off, held at once, whatever code it is sent (the free offering taken, with
+ *   a code no coupon has). A code that can't apply is `400 coupon_not_applicable` with its `cause`
+ *   (a checkout with a code no coupon has · with a code for an amount in another currency). An
+ *   offering the buyer holds is sold again (a checkout of an offering the buyer holds).
+ * - `POST /billing/coupon/validate { code, for: 'store' }` previews a code with the checkout's rules:
+ *   `{ valid: true, discount: { type, value, currency?, duration } }`, or `{ valid: false, reason }`
+ *   (a code previewed · … for an amount in another currency · … that no coupon has · … before it may
+ *   be used · … that only those on its list may use · … that its owner withdrew · … that each account
+ *   may use once, used).
+ * - `GET /entitlements/me` answers `{ entitlements: [{ entity, sources, since }] }` (what the buyer
+ *   holds after paying); `GET /entitlements/{entry}?model=` who holds one, `403` to a buyer (who
+ *   holds the entry, asked by the buyer).
+ * - `POST /store/subscriptions/{id}/cancel` and `…/resume` change a member's own subscription; one
+ *   that isn't theirs is `404`, `kind: 'subscription'` (a subscription cancelled that is not the
+ *   buyer's · … resumed …).
+ */
+export const STORE = {
+  route: '/store',
+  entity: 'entity',
+  catalog: 'catalog_uuid',
+  offerings: 'offerings',
+  ready: 'payments_ready',
+  owned: 'owned',
+  canBuy: 'can_buy',
+  chargeKind: 'charge_kind',
+  oneOff: 'one_off',
+  price: 'price',
+  currency: 'currency',
+  none: 'no_store',
+  checkout: '/checkout',
+  offering: 'offering_id',
+  successUrl: 'success_url',
+  cancelUrl: 'cancel_url',
+  coupon: 'coupon',
+  checkoutUrl: 'checkout_url',
+  preview: '/billing/coupon/validate',
+  code: 'code',
+  couponFor: 'for',
+  forStore: 'store',
+  valid: 'valid',
+  discount: 'discount',
+  discountType: 'type',
+  amount: 'amount',
+  reason: 'reason',
+  notApplicable: 'coupon_not_applicable',
+  cause: 'cause',
+  wrongCurrency: 'wrong_currency',
+  held: '/entitlements/me',
+  entitlements: 'entitlements',
+  holders: (uuid) => `/entitlements/${encodeURIComponent(uuid)}`,
+  cancelSubscription: (id) => `/store/subscriptions/${encodeURIComponent(id)}/cancel`,
+  resumeSubscription: (id) => `/store/subscriptions/${encodeURIComponent(id)}/resume`,
+}
