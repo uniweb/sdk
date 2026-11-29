@@ -9,6 +9,8 @@ service with `blueprint.yml` beside its `site.yml`.
 - **`task`**: a list section, `steps`, holding at most one step marked current, each step with a
   section of its own beneath it, `note`, which holds one item; and its labels in French. It is what
   the type scenarios write.
+- **`lists`**: a list a member keeps, of `colours`, which a note's `colour` takes its choices from.
+  It is what the choices scenario reads.
 
 To make it, copy `schemas/` into a foundation and `blueprint.yml` into its site, set the site's
 `services: { backend: true }`, and publish it in an organization. Then, as the site's owner, put

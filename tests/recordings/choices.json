@@ -1,0 +1,519 @@
+{
+  "scenario": "choices",
+  "about": "A field's choices: a member's list of colours read, searched and chosen on a note",
+  "engine": "a site's engine, local",
+  "recorded": "2026-11-29",
+  "steps": [
+    {
+      "label": "the note's definition, in English",
+      "request": {
+        "method": "GET",
+        "path": "/models/@acme/note",
+        "query": {
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model": {
+            "id": 1,
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "name": "@acme/note",
+            "data": {
+              "label": "Note",
+              "plural": "Notes",
+              "grantable": true
+            },
+            "version": 2,
+            "owner_id": 2,
+            "unit_id": null,
+            "owned": true,
+            "owner_cardinality": "unbounded",
+            "unit_cardinality": "unbounded",
+            "role": "content",
+            "created_at": "2026-01-01T00:00:00.000000Z",
+            "updated_at": "2026-01-01T00:00:01.000000Z"
+          },
+          "sections": [
+            {
+              "id": 3,
+              "model_id": 1,
+              "name": "brief",
+              "kind": "single",
+              "is_brief": true,
+              "parent_section_id": null,
+              "fields": [
+                {
+                  "key": "title",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "title",
+                      "kind": "string",
+                      "label": "Title",
+                      "required": true,
+                      "localized": true
+                    }
+                  }
+                },
+                {
+                  "key": "body",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "text",
+                    "kind": "text",
+                    "data": {
+                      "key": "body",
+                      "kind": "text",
+                      "label": "Body",
+                      "localized": true
+                    }
+                  }
+                },
+                {
+                  "key": "colour",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "item_ref",
+                    "kind": "item_ref",
+                    "data": {
+                      "key": "colour",
+                      "kind": "item_ref",
+                      "label": "Colour",
+                      "section_uuid": "00000000-0000-7000-8000-000000000002"
+                    }
+                  }
+                }
+              ],
+              "other_data": {},
+              "constraints": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "a list of colours",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@acme/lists"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000003",
+          "items": [
+            {
+              "section": "brief",
+              "data": {
+                "title": "Colours"
+              }
+            },
+            {
+              "section": "colours",
+              "data": {
+                "name": "Red"
+              }
+            },
+            {
+              "section": "colours",
+              "data": {
+                "name": "Green"
+              }
+            },
+            {
+              "section": "colours",
+              "data": {
+                "name": "Blue"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000004",
+          "model_name": "@acme/lists",
+          "id": 4,
+          "uuid": "00000000-0000-7000-8000-000000000003",
+          "model_id": 5,
+          "owner_id": 6,
+          "unit_id": 7,
+          "sort_date": null,
+          "brief": {
+            "title": "Colours"
+          },
+          "disabled": false,
+          "created_by": 6,
+          "created_at": "2026-01-01T00:00:02.000000Z",
+          "updated_at": "2026-01-01T00:00:02.000000Z"
+        }
+      }
+    },
+    {
+      "label": "the colours to choose from",
+      "request": {
+        "method": "GET",
+        "path": "/sections/00000000-0000-7000-8000-000000000002/items",
+        "query": {
+          "limit": 50,
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "items": [
+            {
+              "uuid": "00000000-0000-7000-8000-000000000005",
+              "entity": "00000000-0000-7000-8000-000000000003",
+              "data": {
+                "name": "Red"
+              }
+            },
+            {
+              "uuid": "00000000-0000-7000-8000-000000000006",
+              "entity": "00000000-0000-7000-8000-000000000003",
+              "data": {
+                "name": "Green"
+              }
+            },
+            {
+              "uuid": "00000000-0000-7000-8000-000000000007",
+              "entity": "00000000-0000-7000-8000-000000000003",
+              "data": {
+                "name": "Blue"
+              }
+            }
+          ],
+          "next_cursor": null
+        }
+      }
+    },
+    {
+      "label": "the colours a search finds",
+      "request": {
+        "method": "GET",
+        "path": "/sections/00000000-0000-7000-8000-000000000002/items",
+        "query": {
+          "field": "name",
+          "q": "re",
+          "limit": 50,
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "items": [
+            {
+              "uuid": "00000000-0000-7000-8000-000000000005",
+              "entity": "00000000-0000-7000-8000-000000000003",
+              "data": {
+                "name": "Red"
+              }
+            },
+            {
+              "uuid": "00000000-0000-7000-8000-000000000006",
+              "entity": "00000000-0000-7000-8000-000000000003",
+              "data": {
+                "name": "Green"
+              }
+            }
+          ],
+          "next_cursor": null
+        }
+      }
+    },
+    {
+      "label": "one list's colours",
+      "request": {
+        "method": "GET",
+        "path": "/sections/00000000-0000-7000-8000-000000000002/items",
+        "query": {
+          "entity": "00000000-0000-7000-8000-000000000003",
+          "limit": 50,
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "items": [
+            {
+              "uuid": "00000000-0000-7000-8000-000000000005",
+              "entity": "00000000-0000-7000-8000-000000000003",
+              "data": {
+                "name": "Red"
+              }
+            },
+            {
+              "uuid": "00000000-0000-7000-8000-000000000006",
+              "entity": "00000000-0000-7000-8000-000000000003",
+              "data": {
+                "name": "Green"
+              }
+            },
+            {
+              "uuid": "00000000-0000-7000-8000-000000000007",
+              "entity": "00000000-0000-7000-8000-000000000003",
+              "data": {
+                "name": "Blue"
+              }
+            }
+          ],
+          "next_cursor": null
+        }
+      }
+    },
+    {
+      "label": "a page of one colour",
+      "request": {
+        "method": "GET",
+        "path": "/sections/00000000-0000-7000-8000-000000000002/items",
+        "query": {
+          "limit": 1,
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "items": [
+            {
+              "uuid": "00000000-0000-7000-8000-000000000005",
+              "entity": "00000000-0000-7000-8000-000000000003",
+              "data": {
+                "name": "Red"
+              }
+            }
+          ],
+          "next_cursor": "cursor-1"
+        }
+      }
+    },
+    {
+      "label": "a note with a colour chosen",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@acme/note"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000008",
+          "items": [
+            {
+              "section": "brief",
+              "data": {
+                "title": "Paint",
+                "colour": "00000000-0000-7000-8000-000000000005"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000001",
+          "model_name": "@acme/note",
+          "id": 8,
+          "uuid": "00000000-0000-7000-8000-000000000008",
+          "model_id": 1,
+          "owner_id": 6,
+          "unit_id": 7,
+          "sort_date": null,
+          "brief": {
+            "title": "Paint",
+            "colour": {
+              "item": "00000000-0000-7000-8000-000000000005",
+              "brief": {
+                "name": "Red"
+              }
+            }
+          },
+          "disabled": false,
+          "created_by": 6,
+          "created_at": "2026-01-01T00:00:03.000000Z",
+          "updated_at": "2026-01-01T00:00:03.000000Z"
+        }
+      }
+    },
+    {
+      "label": "the note read back",
+      "request": {
+        "method": "GET",
+        "path": "/entities/00000000-0000-7000-8000-000000000008",
+        "query": {
+          "model": "@acme/note",
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000001",
+          "model_name": "@acme/note",
+          "can_edit": true,
+          "can": {
+            "edit": true,
+            "delete": true,
+            "share": true,
+            "if_elevated": {
+              "edit": true,
+              "delete": true,
+              "share": true
+            }
+          },
+          "hydrated": {
+            "entity": {
+              "id": 8,
+              "uuid": "00000000-0000-7000-8000-000000000008",
+              "model_id": 1,
+              "owner_id": 6,
+              "unit_id": 7,
+              "sort_date": null,
+              "brief": {
+                "title": "Paint",
+                "colour": {
+                  "item": "00000000-0000-7000-8000-000000000005",
+                  "brief": {
+                    "name": "Red"
+                  }
+                }
+              },
+              "disabled": false,
+              "created_by": 6,
+              "created_at": "2026-01-01T00:00:03.000000Z",
+              "updated_at": "2026-01-01T00:00:03.000000Z"
+            },
+            "items": [
+              {
+                "id": 9,
+                "section_id": 3,
+                "parent_item_id": null,
+                "data": {
+                  "title": "Paint",
+                  "colour": {
+                    "item": "00000000-0000-7000-8000-000000000005",
+                    "brief": {
+                      "name": "Red"
+                    }
+                  }
+                },
+                "item_date": null,
+                "order_number": 1000000,
+                "updated_at": "2026-01-01T00:00:03.000000Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "a note with a colour that is no choice",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@acme/note"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000009",
+          "items": [
+            {
+              "section": "brief",
+              "data": {
+                "title": "Paint",
+                "colour": "00000000-0000-7000-8000-00000000000a"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 409,
+          "title": "Bad Reference",
+          "detail": "item.data.colour → item 00000000-0000-7000-8000-00000000000a, but no item with that uuid exists (item-uuid-and-cleanup-plan §2.3)"
+        }
+      }
+    },
+    {
+      "label": "note 1 deleted",
+      "request": {
+        "method": "DELETE",
+        "path": "/entities/00000000-0000-7000-8000-000000000008"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        }
+      }
+    },
+    {
+      "label": "the list deleted",
+      "request": {
+        "method": "DELETE",
+        "path": "/entities/00000000-0000-7000-8000-000000000003"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        }
+      }
+    }
+  ]
+}

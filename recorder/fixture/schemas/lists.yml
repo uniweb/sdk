@@ -1,0 +1,13 @@
+name: lists
+label: Lists
+plural: Lists
+sections:
+  brief:
+    brief: true
+    fields:
+      title: { type: string, required: true, label: Title }
+  colours:
+    many: true
+    label: Colours
+    fields:
+      name: { type: string, required: true, label: Name }

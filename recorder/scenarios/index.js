@@ -1,6 +1,7 @@
 import access from './access.js'
 import accountName from './account-name.js'
 import account from './account.js'
+import choices from './choices.js'
 import definitions from './definitions.js'
 import entries from './entries.js'
 import inbox from './inbox.js'
@@ -17,7 +18,7 @@ import units from './units.js'
 import uploads from './uploads.js'
 
 /**
- * Every scenario, in the order a full recording runs them. The last nine need a site's own engine
+ * Every scenario, in the order a full recording runs them. The last ten need a site's own engine
  * made from the fixture (`recorder/fixture/`).
  */
-export const scenarios = [session, account, definitions, entries, lists, itemUuids, itemOps, access, translations, members, teamAccess, passwordElevation, accountName, inbox, units, types, uploads]
+export const scenarios = [session, account, definitions, entries, lists, itemUuids, itemOps, access, translations, members, teamAccess, passwordElevation, accountName, inbox, units, types, uploads, choices]

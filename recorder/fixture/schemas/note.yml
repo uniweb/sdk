@@ -4,3 +4,4 @@ plural: Notes
 fields:
   title: { type: string, required: true, label: Title }
   body: { type: text, label: Body }
+  colour: { options: '@/lists/colours', label: Colour }

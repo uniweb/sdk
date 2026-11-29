@@ -9,3 +9,5 @@ access:
     all: { editors: edit }
   '@/task':
     add: open
+  '@/lists':
+    add: open
