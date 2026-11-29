@@ -5,14 +5,16 @@
 import { ASSETS, CSRF_HEADER } from './engine.js'
 import { requireClient, send } from './client.js'
 import { isCrossOrigin } from './http.js'
+import { bytesOf } from './media/bytes.js'
 import { prepareUpload } from './media/prepare.js'
 import { UniwebError } from './errors.js'
 import { isUuid } from './uuid.js'
 
 /**
- * Upload files a member picked. Each is prepared first: a picture becomes a WebP when that makes it
- * at least 10% smaller or turns it upright, and anything kept in its own format loses its location
- * and camera data. Then one plan names them all, and each file the engine doesn't hold yet is sent.
+ * Upload files a member picked. Each is prepared first (`@uniweb/sdk/media`'s `prepareUpload`): a
+ * picture becomes a WebP when that makes it at least 10% smaller or turns it upright, and anything kept
+ * in its own format loses its location and camera data. Then one plan names them all, and each file the
+ * engine doesn't hold yet is sent.
  *
  * What comes back, one per file in order, is what an entry stores: `url`, the address the file is
  * served from, as the engine gives it, and `assetId` and `assetExt`, its identity there.
@@ -27,7 +29,10 @@ import { isUuid } from './uuid.js'
  *   entry the files are for, which the member must be able to edit, and whose owner the storage is
  *   charged to. `keepFormat`: pictures other software fetches by their address, kept in their format.
  * @returns {Promise<Array<{ url: string, assetId: string, assetExt: string, name: string, type: string,
- *   size: number, prepared: 'converted'|'kept'|'as-is', note?: 'unconverted'|'unreduced' }>>}
+ *   size: number, prepared: 'converted'|'kept'|'as-is', note?: 'unconverted'|'unreduced', video?: {
+ *   codec: string, width: number, height: number, seconds: number, bitsPerSecond: number,
+ *   outside: Array<'codec'|'size'|'bitrate'> } }>>} `note` says why a file went up other than as the
+ *   rule would make it (`UPLOAD_NOTE`), and `video` holds a video's facts and how it is outside the rule
  * @throws {UniwebError} `forbidden` for an entry the member can't edit, `full` for storage that is
  *   full, and `disabled` on a site with no engine
  */
@@ -36,6 +41,7 @@ export async function uploadFiles(files, { entity, keepFormat = false, signal } 
   if (!list.length) return []
   if (entity != null && !isUuid(entity)) throw UniwebError.invalid('No Entry', "uploadFiles' entity is an entry's uuid")
   const client = requireClient()
+  // One at a time: a folder of photos decoded at once would hold every one of them in memory together.
   const prepared = []
   for (const file of list) prepared.push(await prepareUpload(file, { keepFormat }))
   // One name per file in the plan, which answers by name.
@@ -45,11 +51,11 @@ export async function uploadFiles(files, { entity, keepFormat = false, signal } 
     for (let n = 2; names.has(name); n++) name = p.name.replace(/(\.[^.]+)$/, `-${n}$1`)
     names.add(name)
     p.name = name
-    p.sha256 = await sha256Hex(p.bytes)
+    p.sha256 = await sha256Hex(await bytesOf(p.file))
   }
   const body = {
     ...(entity != null ? { [ASSETS.entity]: entity } : {}),
-    [ASSETS.files]: prepared.map((p) => ({ [ASSETS.path]: p.name, [ASSETS.sha256]: p.sha256, [ASSETS.size]: p.bytes.length, [ASSETS.contentType]: p.type })),
+    [ASSETS.files]: prepared.map((p) => ({ [ASSETS.path]: p.name, [ASSETS.sha256]: p.sha256, [ASSETS.size]: p.file.size, [ASSETS.contentType]: p.type })),
   }
   const plan = await send(client, 'POST', ASSETS.route, { body, signal })
   const slots = plan?.[ASSETS.uploads] ?? []
@@ -57,27 +63,29 @@ export async function uploadFiles(files, { entity, keepFormat = false, signal } 
   for (const [i, p] of prepared.entries()) {
     const slot = slots.find((s) => s?.[ASSETS.path] === p.name) ?? slots[i]
     if (!slot) throw new UniwebError({ title: 'No Upload Slot', detail: `the engine gave no place to upload ${p.name}`, kind: 'unavailable' })
-    if (!slot[ASSETS.present]) await sendBytes(client, slot, p.bytes, signal)
+    if (!slot[ASSETS.present]) await sendFile(client, slot, p.file, signal)
     uploaded.push({
       url: slot[ASSETS.serveUrl],
       assetId: slot[ASSETS.id] ?? p.sha256,
       assetExt: slot[ASSETS.ext] ?? p.ext,
       name: p.name,
       type: p.type,
-      size: p.bytes.length,
+      size: p.file.size,
       prepared: p.prepared,
       ...(p.note ? { note: p.note } : {}),
+      ...(p.video ? { video: p.video } : {}),
     })
   }
   return uploaded
 }
 
 /**
- * Send one file's bytes where its slot says. An address on the page's own origin rides the session
- * and the CSRF header, as every write does; another origin is one the engine signed, which takes
- * exactly the slot's headers and no credentials.
+ * Send one prepared file where its slot says: the file itself, so a browser sends a video from where it
+ * lies rather than from a copy in memory. An address on the page's own origin rides the session and
+ * the CSRF header, as every write does; another origin is one the engine signed, which takes exactly
+ * the slot's headers and no credentials.
  */
-async function sendBytes(client, slot, bytes, signal) {
+async function sendFile(client, slot, file, signal) {
   const fetchFn = client.fetchFn ?? globalThis.fetch
   const page = globalThis.location?.href ?? 'http://localhost/'
   const base = new URL(client.base, page)
@@ -90,7 +98,7 @@ async function sendBytes(client, slot, bytes, signal) {
     res = await fetchFn(target.href, {
       method: slot[ASSETS.method] || 'PUT',
       headers,
-      body: bytes,
+      body: file,
       credentials: own ? (isCrossOrigin(client.base) ? 'include' : 'same-origin') : 'omit',
       signal,
     })

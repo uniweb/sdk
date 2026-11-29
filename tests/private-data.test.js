@@ -2,8 +2,9 @@ import { describe, it, expect } from 'vitest'
 import { withoutPrivateData, withoutWebpProfile, orientationOf } from '../src/media/private-data.js'
 
 /**
- * What the browser's copy of the private-data rule does beyond the build's — the workspace's contract
- * tests hold the two copies equal for the rest, byte for byte.
+ * What `prepareUpload` asks of the private-data rule beyond a kept file's: a copy with no orientation
+ * left, for the canvas to decode and turn itself, and a canvas's WebP without the profile some
+ * browsers write. Each format's rule, against real files, is `media-pictures.test.js`.
  */
 const text = (s) => Uint8Array.from(s, (c) => c.charCodeAt(0))
 const has = (bytes, s) => new TextDecoder('latin1').decode(bytes).includes(s)

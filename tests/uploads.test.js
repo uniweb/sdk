@@ -37,7 +37,9 @@ describe("a member's upload", () => {
     expect(asked.body).toMatchObject({ entity: NOTE, files: [{ path: 'dot.png', size: picture.size, content_type: 'image/png' }, { path: 'list.txt' }] })
     expect(asked.body.files[0].sha256).toMatch(/^[0-9a-f]{64}$/)
     expect(png).toMatchObject({ method: 'PUT', headers: { 'content-type': 'image/png', 'x-uniweb-csrf': '1' } })
-    expect(png.body).toBeInstanceOf(Uint8Array)
+    // The prepared file itself is sent, which the replay reads as its text.
+    expect(png.body).toContain('PNG')
+    expect(fetchFn.calls[2].body).toBe('Bread, milk and eggs.\n')
   })
 
   it('sends nothing the engine already holds', async () => {

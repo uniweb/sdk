@@ -6,6 +6,7 @@
   "exports": {
     ".": "./src/index.js",
     "./client": "./src/functions.js",
+    "./media": "./src/media/index.js",
     "./rich-text": "./src/rich-text/index.js"
   },
   "files": [

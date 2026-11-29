@@ -34,6 +34,10 @@ describe('the entry points', () => {
     expect(packagesOf(manifest.exports['.'])).toEqual(['@uniweb/core', '@uniweb/schemas/refs', '@uniweb/schemas/rich-text-length', 'react'])
   })
 
+  it('give the upload preparation at @uniweb/sdk/media alone, over no package at all', () => {
+    expect(packagesOf(manifest.exports['./media'])).toEqual([])
+  })
+
   it('give the rich-text editor at @uniweb/sdk/rich-text alone, over TipTap and the stored vocabulary', () => {
     expect(packagesOf(manifest.exports['./rich-text'])).toEqual([
       '@tiptap/core',
