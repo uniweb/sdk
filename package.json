@@ -1,0 +1,28 @@
+{
+  "name": "@uniweb/sdk",
+  "version": "1.0.0",
+  "description": "The Solution Development Kit: what a Uniweb foundation uses to build a site's web app on its Application Engine.",
+  "type": "module",
+  "files": [
+    "src"
+  ],
+  "sideEffects": false,
+  "keywords": [
+    "uniweb",
+    "sdk",
+    "web-app",
+    "foundation",
+    "members",
+    "entities"
+  ],
+  "author": "Proximify",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/uniweb/sdk.git"
+  },
+  "homepage": "https://github.com/uniweb/sdk#readme",
+  "engines": {
+    "node": ">=22.12"
+  }
+}
