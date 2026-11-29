@@ -133,6 +133,10 @@ for every visitor, and is read before anyone signs in.
 - **By an emailed code:** `requestCode({ email })`, then `confirmCode(code)`, from
   `useEmailSignIn`. A wrong code is `invalid`, with `reason: 'email_code_wrong'` and
   `extensions.tries_left`.
+- **A second factor:** for an account with one, `signIn` and `confirmCode` answer `challenge: {
+  kind: 'totp' }` and no session yet. Ask for the code the person's authenticator app shows, and
+  finish with `completeChallenge(code)`, which the hooks hold too. A wrong code ends the attempt,
+  and the hooks drop `challenge`, so the person signs in again.
 - **A password reset:** `usePasswordReset()`: `request({ email })` mails a link, and
   `confirm({ token, password })` sets the new one.
 - **The member's own name:** `useSession().setName(name)`, for a step after signing up or a "my
@@ -353,6 +357,33 @@ function Offer({ offering }) {
   that back while the period runs.
 - **Who holds an entry,** `useHolders({ schema, uuid })`, is for whoever administers the entry, such
   as a course's instructors. A buyer reads it as `forbidden`.
+
+---
+
+## Integrations
+
+A site's owner connects it to other systems in the Solution Owner Console: a file of a vendor's
+inventory to import, a spreadsheet of entries to export. A page offers a button for each integration
+the member may run, which are those the owner shares with them.
+
+```jsx
+const { integrations } = useIntegrations()
+const importer = integrations.find((i) => i.direction === 'import')
+const { run, preview, apply } = useImport(importer)
+
+<input type="file" accept={`.${importer.extension}`} onChange={(e) => preview(e.target.files[0])} />
+{run?.status === 'previewed' && <Changes counts={run.changeset.counts} onApply={() => apply()} />}
+```
+
+- **An import is previewed first, and the preview writes nothing.** Its run's `changeset` says
+  what applying would do, entry by entry: `new`, `changed`, `unchanged`, `invalid`, `refused`, or
+  `missing` for one a previous file brought and this one lacks. `apply({ withdraw })` applies it.
+  Nothing missing is removed on its own: `withdraw` names the missing entries to take out of every
+  listing (never deleted), and `delete` the missing items to delete.
+- **An export** is a file to save: `exportFile({ integration, entities })` answers it with its
+  media type and the name the engine gives it.
+- `previewImport`, `readImport`, `applyImport` and `listIntegrations` are the same steps outside
+  React.
 
 ---
 

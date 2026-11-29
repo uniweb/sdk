@@ -58,6 +58,8 @@ class Client {
     this.elevationChallenge = null
     /** The code a sign-in by email waits on, kept out of the page. */
     this.signInChallenge = null
+    /** The second factor a sign-in waits on, kept out of the page. */
+    this.factorChallenge = null
   }
 
   /** The site, read at use, so the editor's rebuild of it needs nothing here. */
@@ -138,6 +140,7 @@ export function forgetViewer(client) {
   client.definitions.clear()
   client.ledger = null
   client.elevationChallenge = null
+  client.factorChallenge = null
 }
 
 /**
@@ -159,7 +162,27 @@ export function forgetViewer(client) {
  * @returns {Promise<*>} the answer's body
  * @throws {UniwebError}
  */
-export async function send(client, method, path, { query, body, signal, onUnauthorized = 'session-lost' } = {}) {
+export async function send(client, method, path, { onUnauthorized = 'session-lost', ...options } = {}) {
+  const res = await exchange(client, method, path, options)
+  if (res.ok) return readBody(res)
+  throw await refusal(client, res, onUnauthorized)
+}
+
+/**
+ * One request whose answer is a file, such as an export: the file, its media type and the name the
+ * engine gives it.
+ *
+ * @returns {Promise<{ file: Blob, type: string, name: string|null }>}
+ */
+export async function receiveFile(client, method, path, { onUnauthorized = 'session-lost', ...options } = {}) {
+  const res = await exchange(client, method, path, options)
+  if (!res.ok) throw await refusal(client, res, onUnauthorized)
+  const type = res.headers.get('content-type') || 'application/octet-stream'
+  return { file: await res.blob(), type, name: fileNameOf(res.headers.get('content-disposition')) }
+}
+
+/** The request itself: JSON for a body, or a file sent as it is with its media type. */
+async function exchange(client, method, path, { query, body, file, type, signal } = {}) {
   const base = client.base
   if (base === null) throw UniwebError.disabled()
   const fetchFn = client.fetchFn ?? globalThis.fetch
@@ -170,24 +193,44 @@ export async function send(client, method, path, { query, body, signal, onUnauth
     headers: { accept: 'application/json' },
   }
   if (UNSAFE.has(method)) init.headers[CSRF_HEADER] = '1'
-  if (body !== undefined) {
+  if (file !== undefined) {
+    init.headers['content-type'] = type || 'application/octet-stream'
+    init.body = file
+  } else if (body !== undefined) {
     init.headers['content-type'] = 'application/json'
     init.body = JSON.stringify(body)
   }
-  let res
   try {
-    res = await fetchFn(composeUrl(base, path, query), init)
+    return await fetchFn(composeUrl(base, path, query), init)
   } catch (cause) {
     if (signal?.aborted) throw cause
     throw UniwebError.unreachable(cause)
   }
+}
+
+/** A refused answer as a `UniwebError`; a session the engine no longer knows is ended here too. */
+async function refusal(client, res, onUnauthorized) {
   const answer = await readBody(res)
-  if (res.ok) return answer
   if (res.status === 401 && onUnauthorized === 'session-lost' && client.session.status === 'authenticated') {
     forgetViewer(client)
     setSession(client, ANONYMOUS)
   }
-  throw UniwebError.fromAnswer(res.status, answer)
+  return UniwebError.fromAnswer(res.status, answer)
+}
+
+/** The file name a `Content-Disposition` gives, `filename*` first. */
+function fileNameOf(header) {
+  if (!header) return null
+  const extended = /filename\*\s*=\s*[^']*'[^']*'([^;]+)/i.exec(header)
+  if (extended) {
+    try {
+      return decodeURIComponent(extended[1].trim())
+    } catch {
+      return extended[1].trim()
+    }
+  }
+  const plain = /filename\s*=\s*(?:"([^"]*)"|([^;]+))/i.exec(header)
+  return plain ? (plain[1] ?? plain[2]).trim() : null
 }
 
 /**

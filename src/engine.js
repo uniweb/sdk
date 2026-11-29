@@ -60,6 +60,14 @@ export const AUTH = {
    */
   login: '/auth/login',
   /**
+   * `POST { challenge_token, code }`: finishes a sign-in that asked for its second factor, by password
+   * or by an emailed code, and answers as a sign-in does (second-factor › the code · the code after
+   * the emailed one). A wrong code is `401`, and spends the challenge: the right code on it is `401`
+   * too, so the sign-in starts again (second-factor › a wrong code · the right code, on the challenge
+   * the wrong one spent · a sign-in again).
+   */
+  challenge: '/auth/login/challenge',
+  /**
    * `POST { email, password }`: `202 { status: 'verification_required', email }`, and a link mailed
    * to confirm the address. A password too short is `400 password_too_short` with `min_length`
    * (members › a sign-up · a sign-up with a password too short).
@@ -96,6 +104,14 @@ export const CAPABILITY = { field: 'capabilities', adminApp: 'admin_app' }
 
 /** The keys of the sign-in routes' bodies. */
 export const SIGN_IN = { username: 'username', password: 'password', email: 'email', token: 'token', newPassword: 'new_password' }
+
+/**
+ * A sign-in, by password or by an emailed code, that asks for the account's second factor answers
+ * `200 { status: 'totp_required', challenge_token }` and sets no session (second-factor › a sign-in,
+ * its second factor asked · the viewer, before the second factor · the emailed code, its second
+ * factor asked).
+ */
+export const SECOND_FACTOR = { status: 'status', totp: 'totp_required' }
 
 /**
  * The links the engine mails land on the site's root, the token in one parameter (members' notes):
@@ -518,4 +534,42 @@ export const STORE = {
   holders: (uuid) => `/entitlements/${encodeURIComponent(uuid)}`,
   cancelSubscription: (id) => `/store/subscriptions/${encodeURIComponent(id)}/cancel`,
   resumeSubscription: (id) => `/store/subscriptions/${encodeURIComponent(id)}/resume`,
+}
+
+/**
+ * Running the site's integrations from its pages (integrations).
+ *
+ * - `GET /integrations` answers `{ integrations: [{ uuid, name, direction, model, shape,
+ *   needs_target, max_bytes, media_type, extension }] }`: those the member may run, `direction`
+ *   `import` or `export` (the integrations the member may run). A member is offered one only when
+ *   they may read the integration and its mapping, which its owner shares.
+ * - `POST /integrations/{integration}/imports[?entity=]` takes the vendor's file as it is and
+ *   answers a run, `status: 'previewed'`, whose `changeset` holds `counts` and each entry's `key`,
+ *   `action` (`new`, `changed`, `unchanged`, `invalid`, `refused`, `missing`) and `entity` (a file of
+ *   two notes, previewed · the file again, one note changed and one gone, previewed). A file the
+ *   mapping can't read, and an import through an exporting integration, are `400` (a file the
+ *   mapping cannot read · an import through the integration that exports); one there is none of is
+ *   `404` (an import through an integration there is none of).
+ * - `GET /imports/{run}` answers the run (the run, read). `POST /imports/{run}/apply`, with `{
+ *   withdraw: [entity], delete: [item] }` or nothing, answers it `status: 'applied'`, its `outcome` an
+ *   entry's `key`, `entity` and `result` (`created`, `updated`, `withdrawn`, …) (the run, applied ·
+ *   that run, applied, withdrawing the gone one).
+ * - `POST /integrations/{integration}/exports { entities }` answers the file, its media type and,
+ *   in `Content-Disposition`, its name (the notes, written out to a file).
+ */
+export const INTEGRATIONS = {
+  list: '/integrations',
+  rows: 'integrations',
+  imports: (uuid) => `/integrations/${encodeURIComponent(uuid)}/imports`,
+  exports: (uuid) => `/integrations/${encodeURIComponent(uuid)}/exports`,
+  run: (uuid) => `/imports/${encodeURIComponent(uuid)}`,
+  apply: (uuid) => `/imports/${encodeURIComponent(uuid)}/apply`,
+  target: 'entity',
+  mediaType: 'media_type',
+  withdraw: 'withdraw',
+  delete: 'delete',
+  entity: 'entity',
+  entities: 'entities',
+  changeset: 'changeset',
+  model: 'model',
 }

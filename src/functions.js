@@ -16,6 +16,7 @@ export { countNotifications, dismissNotification, listNotifications, markAllNoti
 export { listUnits } from './units.js'
 export { grantAccess, leaveAccess, listAccess, listAccessCandidates, revokeAccess } from './access.js'
 export {
+  completeChallenge,
   confirmEmailCode,
   confirmEmailLink,
   confirmPasswordReset,
@@ -36,3 +37,4 @@ export { listChoices } from './choices.js'
 export { sendFeedback } from './feedback.js'
 export { checkEntityForm, formOfType } from './entity-form.js'
 export { cancelSubscription, checkout, couponReason, listEntitlements, listHolders, offeringState, previewCoupon, readStore, resumeSubscription } from './store.js'
+export { applyImport, exportFile, listIntegrations, previewImport, readImport } from './integrations.js'

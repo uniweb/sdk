@@ -6,7 +6,7 @@
  * The session is the engine's cookie. After a sign-in the session is read again, so `useSession`
  * and every read of the viewer's follow.
  */
-import { AUTH, CODE, MAILED_LINKS, SIGN_IN } from './engine.js'
+import { AUTH, CODE, MAILED_LINKS, SECOND_FACTOR, SIGN_IN } from './engine.js'
 import { getClient, report, requireClient, send } from './client.js'
 import { refreshSession } from './session.js'
 import { UniwebError } from './errors.js'
@@ -21,7 +21,19 @@ async function signedIn(client) {
   const session = await refreshSession()
   const ok = session.status === 'authenticated'
   if (ok) report(client, 'engagement', 'sign_in')
-  return { ok, viewer: session.viewer }
+  return { ok, viewer: session.viewer, challenge: null }
+}
+
+/**
+ * A sign-in's answer: signed in, or the account's second factor asked, its challenge kept on the
+ * client for `completeChallenge`.
+ */
+async function afterSignIn(client, answer) {
+  if (answer?.[SECOND_FACTOR.status] === SECOND_FACTOR.totp) {
+    client.factorChallenge = answer[CODE.challenge] ?? null
+    return { ok: false, viewer: null, challenge: { kind: 'totp' } }
+  }
+  return signedIn(client)
 }
 
 /**
@@ -40,17 +52,38 @@ export async function readSignInOptions({ signal } = {}) {
 }
 
 /**
- * Sign in with a password. `username` is the account's username, its handle or its address.
+ * Sign in with a password. `username` is the account's username, its handle or its address. For
+ * an account with a second factor, the answer is `challenge: { kind: 'totp' }` and no session yet:
+ * ask for the code the person's authenticator app shows, and finish with `completeChallenge`.
  *
  * @param {{ username: string, password: string }} credentials
- * @returns {Promise<{ ok: boolean, viewer: object|null }>}
+ * @returns {Promise<{ ok: boolean, viewer: object|null, challenge: { kind: 'totp' }|null }>}
  * @throws {UniwebError} `auth` for a wrong password or an unknown account, one answer for both;
  *   `forbidden` with `reason: 'email_not_verified'` for an address not yet confirmed
  */
 export async function signIn({ username, password } = {}) {
   const client = requireClient()
   const body = { [SIGN_IN.username]: needs(username, 'signIn', 'a username'), [SIGN_IN.password]: needs(password, 'signIn', 'a password') }
-  await send(client, 'POST', AUTH.login, { body, onUnauthorized: 'ignore' })
+  return afterSignIn(client, await send(client, 'POST', AUTH.login, { body, onUnauthorized: 'ignore' }))
+}
+
+/**
+ * Finish a sign-in that asked for the account's second factor (`signIn` or `confirmEmailCode`
+ * answered `challenge`), with the code the person's authenticator app shows.
+ *
+ * @param {string} code
+ * @returns {Promise<{ ok: boolean, viewer: object|null, challenge: null }>}
+ * @throws {UniwebError} `auth` for a wrong code, which ends the attempt: the sign-in starts again;
+ *   `invalid` where no sign-in asked for a code
+ */
+export async function completeChallenge(code) {
+  const client = requireClient()
+  const challenge = client.factorChallenge
+  if (!challenge) throw UniwebError.invalid('No Challenge', 'completeChallenge finishes a sign-in that asked for a second factor, from signIn() or confirmEmailCode()')
+  const body = { [CODE.challenge]: challenge, [CODE.code]: needs(String(code ?? ''), 'completeChallenge', 'the code') }
+  // One try: a wrong code spends the challenge.
+  client.factorChallenge = null
+  await send(client, 'POST', AUTH.challenge, { body, onUnauthorized: 'ignore' })
   return signedIn(client)
 }
 
@@ -114,19 +147,20 @@ export async function requestEmailCode({ email } = {}) {
 }
 
 /**
- * Sign in with the code `requestEmailCode` mailed.
+ * Sign in with the code `requestEmailCode` mailed. For an account with a second factor, the answer
+ * is `challenge: { kind: 'totp' }`, finished with `completeChallenge`.
  *
  * @param {string} code
- * @returns {Promise<{ ok: boolean, viewer: object|null }>}
+ * @returns {Promise<{ ok: boolean, viewer: object|null, challenge: { kind: 'totp' }|null }>}
  * @throws {UniwebError} `invalid` with `reason: 'email_code_wrong'` and `extensions.tries_left`
  */
 export async function confirmEmailCode(code) {
   const client = requireClient()
   if (!client.signInChallenge) throw UniwebError.invalid('No Code Asked', 'confirmEmailCode finishes a code asked for first, with requestEmailCode()')
   const body = { [CODE.challenge]: client.signInChallenge, [CODE.code]: needs(String(code ?? ''), 'confirmEmailCode', 'the code') }
-  await send(client, 'POST', AUTH.emailCodeConfirm, { body, onUnauthorized: 'ignore' })
+  const answer = await send(client, 'POST', AUTH.emailCodeConfirm, { body, onUnauthorized: 'ignore' })
   client.signInChallenge = null
-  return signedIn(client)
+  return afterSignIn(client, answer)
 }
 
 /**

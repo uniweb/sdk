@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AUTH } from '../engine.js'
 import { everyoneKey } from '../cache.js'
 import {
+  completeChallenge,
   confirmEmailCode,
   confirmEmailLink,
   confirmPasswordReset,
@@ -42,7 +43,29 @@ export function useSignInOptions() {
  */
 export function useSignIn() {
   const { act, ...state } = useAction()
-  return { ...state, signIn: (credentials) => act(() => signIn(credentials)), resendVerification: (credentials) => act(() => resendVerification(credentials)) }
+  const [challenge, setChallenge] = useState(null)
+  return {
+    ...state,
+    challenge,
+    signIn: (credentials) => act(async () => keepChallenge(setChallenge, await signIn(credentials))),
+    completeChallenge: (code) => act(() => finishChallenge(setChallenge, code)),
+    resendVerification: (credentials) => act(() => resendVerification(credentials)),
+  }
+}
+
+/** A sign-in's answer, its second factor's challenge kept for the code field. */
+function keepChallenge(setChallenge, answer) {
+  setChallenge(answer?.challenge ?? null)
+  return answer
+}
+
+/** The code, and the challenge gone either way: a wrong code ends the attempt. */
+async function finishChallenge(setChallenge, code) {
+  try {
+    return await completeChallenge(code)
+  } finally {
+    setChallenge(null)
+  }
 }
 
 /**
@@ -71,6 +94,7 @@ export function useSignUp() {
 export function useEmailSignIn() {
   const { act, ...state } = useAction()
   const [codeSent, setCodeSent] = useState(null)
+  const [challenge, setChallenge] = useState(null)
   return {
     ...state,
     codeSent,
@@ -80,7 +104,9 @@ export function useEmailSignIn() {
         setCodeSent(answer)
         return answer
       }),
-    confirmCode: (code) => act(() => confirmEmailCode(code)),
+    confirmCode: (code) => act(async () => keepChallenge(setChallenge, await confirmEmailCode(code))),
+    challenge,
+    completeChallenge: (code) => act(() => finishChallenge(setChallenge, code)),
   }
 }
 

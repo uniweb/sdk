@@ -42,7 +42,13 @@ export function answering(recording, ...labels) {
     const u = new URL(url, 'https://site.test')
     const path = u.pathname.slice(BASE.length)
     const query = Object.fromEntries(u.searchParams)
-    const sent = typeof init.body === 'string' ? JSON.parse(init.body) : init.body
+    // A JSON body as an object; a file sent as it is, as its text.
+    let sent = init.body
+    if (typeof sent === 'string') {
+      try {
+        sent = JSON.parse(sent)
+      } catch {}
+    } else if (typeof sent?.text === 'function') sent = await sent.text()
     calls.push({ method, path, query, headers: init.headers ?? {}, body: sent })
     if (!step) throw new Error(`replay: no step left for ${method} ${path}`)
     const want = step.request
@@ -57,7 +63,11 @@ export function answering(recording, ...labels) {
     }
     const { status, headers, body } = step.response
     const text = status === 204 || body === undefined ? null : JSON.stringify(body)
-    return new Response(text, { status, headers: { 'content-type': headers['content-type'] ?? 'application/json' } })
+    const kept = { 'content-type': headers['content-type'] ?? 'application/json' }
+    if (headers['content-disposition']) kept['content-disposition'] = headers['content-disposition']
+    // A file answered as it is, such as an export's, is its text; anything else, its JSON.
+    const answer = typeof body === 'string' && !/json/i.test(kept['content-type']) ? body : text
+    return new Response(answer, { status, headers: kept })
   }
   return Object.assign(fetchFn, { calls, left: () => steps.length - at })
 }

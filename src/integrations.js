@@ -1,0 +1,123 @@
+/**
+ * Running the site's integrations from its pages: which a member may run, a vendor's file imported
+ * (previewed first, then applied), and entries exported to a file. No React.
+ *
+ * Which integrations a site has, and how each is set up, is its owner's, in the Solution Owner
+ * Console. A page runs one for the signed-in member, who is offered it once the owner shares it
+ * with them. Each run acts as the member, so an import writes only what they may write.
+ */
+import { INTEGRATIONS } from './engine.js'
+import { readingClient, receiveFile, requireClient, send } from './client.js'
+import { invalidate } from './cache.js'
+import { UniwebError } from './errors.js'
+
+const uuidOf = (integration) => (typeof integration === 'object' && integration !== null ? integration.uuid : integration)
+
+/**
+ * The integrations the member may run, each as the engine lists it: `{ uuid, name, direction,
+ * model, shape, needs_target, max_bytes, media_type, extension }`, `direction` being `import` or
+ * `export`. Draw a button for each; an empty list offers none.
+ *
+ * @param {{ signal?: AbortSignal }} [options]
+ * @returns {Promise<{ status: 'ready'|'absent', integrations: object[] }>}
+ */
+export async function listIntegrations({ signal } = {}) {
+  const client = readingClient()
+  if (!client) return { status: 'absent', integrations: [] }
+  try {
+    const body = await send(client, 'GET', INTEGRATIONS.list, { signal })
+    return { status: 'ready', integrations: Array.isArray(body?.[INTEGRATIONS.rows]) ? body[INTEGRATIONS.rows] : [] }
+  } catch (error) {
+    if (error.kind === 'auth') return { status: 'absent', integrations: [] }
+    throw error
+  }
+}
+
+/**
+ * Import a vendor's file through an integration: a preview of what applying it would do, entry by
+ * entry, which writes nothing. Show it, let the person choose, then `applyImport`. A new preview
+ * replaces the person's last one for that integration.
+ *
+ * The run answers as the engine sends it: `{ uuid, status: 'previewed', changeset: { model, counts,
+ * entities } }`, each entry with its `key`, its `action` (`new`, `changed`, `unchanged`, `invalid`,
+ * `refused`, or `missing` for one a previous file brought and this one lacks) and its `entity`.
+ *
+ * @param {{ integration: object|string, file: Blob|string, entity?: string, signal?: AbortSignal }} options -
+ *   `integration`: one `listIntegrations` lists, or its uuid; `entity`: the entry a document's
+ *   import writes into
+ * @returns {Promise<object>} the run
+ * @throws {UniwebError} `invalid` for a file the integration's mapping can't read, or an
+ *   integration that doesn't import; `absent` for one the member may not run
+ */
+export async function previewImport({ integration, file, entity, signal } = {}) {
+  const uuid = uuidOf(integration)
+  if (!uuid) throw UniwebError.invalid('No Integration', 'previewImport needs an integration, or its uuid')
+  if (file === undefined || file === null) throw UniwebError.invalid('No File', 'previewImport needs the file to import')
+  const type = (typeof file === 'object' && file.type) || (typeof integration === 'object' && integration?.[INTEGRATIONS.mediaType]) || undefined
+  const client = requireClient()
+  return send(client, 'POST', INTEGRATIONS.imports(uuid), { query: { [INTEGRATIONS.target]: entity || undefined }, file, type, signal })
+}
+
+/**
+ * An import's run, to the member who made it: `absent` for anyone else, and once it has expired.
+ *
+ * @param {{ run: object|string, signal?: AbortSignal }} options
+ * @returns {Promise<{ status: 'ready'|'absent', run: object|null }>}
+ */
+export async function readImport({ run, signal } = {}) {
+  const uuid = uuidOf(run)
+  if (!uuid) throw UniwebError.invalid('No Run', 'readImport needs a run, or its uuid')
+  const client = readingClient()
+  if (!client) return { status: 'absent', run: null }
+  try {
+    return { status: 'ready', run: await send(client, 'GET', INTEGRATIONS.run(uuid), { signal }) }
+  } catch (error) {
+    if (error.kind === 'absent' || error.kind === 'auth') return { status: 'absent', run: null }
+    throw error
+  }
+}
+
+/**
+ * Apply a previewed import. Nothing absent from the file is removed on its own: `withdraw` names
+ * the entries the preview called `missing` to take out of every listing (never deleted), and
+ * `delete` the missing items to delete. Every kept read of the type's entries is read again.
+ *
+ * @param {{ run: object|string, withdraw?: string[], delete?: string[] }} options
+ * @returns {Promise<object>} the run, `status: 'applied'`, its `outcome` each entry's `key`, `entity`
+ *   and `result` (`created`, `updated`, `withdrawn`, …)
+ */
+export async function applyImport(options = {}) {
+  const uuid = uuidOf(options.run)
+  if (!uuid) throw UniwebError.invalid('No Run', 'applyImport needs a run, or its uuid')
+  const body = {}
+  if (options.withdraw?.length) body[INTEGRATIONS.withdraw] = [...options.withdraw]
+  if (options.delete?.length) body[INTEGRATIONS.delete] = [...options.delete]
+  const client = requireClient()
+  const applied = await send(client, 'POST', INTEGRATIONS.apply(uuid), { body: Object.keys(body).length ? body : undefined })
+  const model = applied?.[INTEGRATIONS.changeset]?.[INTEGRATIONS.model] ?? options.run?.[INTEGRATIONS.changeset]?.[INTEGRATIONS.model]
+  invalidate(client, (spec) => (model ? spec.schema === model : spec.list === true || spec.uuid != null))
+  return applied
+}
+
+/**
+ * Export entries to a file through an integration: the file, its media type, and the name the
+ * engine gives it, for the person to save.
+ *
+ * ```js
+ * const { file, name } = await exportFile({ integration, entities: picked })
+ * const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(file), download: name })
+ * link.click()
+ * ```
+ *
+ * @param {{ integration: object|string, entity?: string, entities?: string[], signal?: AbortSignal }} options -
+ *   `entity` for a document's integration, `entities` for a list's
+ * @returns {Promise<{ file: Blob, type: string, name: string|null }>}
+ */
+export async function exportFile({ integration, entity, entities, signal } = {}) {
+  const uuid = uuidOf(integration)
+  if (!uuid) throw UniwebError.invalid('No Integration', 'exportFile needs an integration, or its uuid')
+  if (!entity && !entities?.length) throw UniwebError.invalid('No Entries', 'exportFile needs an entity, or entities')
+  const body = entity ? { [INTEGRATIONS.entity]: entity } : { [INTEGRATIONS.entities]: [...entities] }
+  const client = requireClient()
+  return receiveFile(client, 'POST', INTEGRATIONS.exports(uuid), { body, signal })
+}
