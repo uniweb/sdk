@@ -14,8 +14,11 @@
 const UUID = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi
 const INSTANT = /\b\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})/g
 
-/** A key whose integer value is one of the engine's own row ids: `id`, `…_id` or `…_by`. */
-const ROW_ID = /^(?:id|.+_id|.+_by)$/
+/**
+ * A key whose integer value is one of the engine's own row ids: `id`, `…_id`, `…_by`, and a move's
+ * `position: { after }`, the item it lands after.
+ */
+const ROW_ID = /^(?:id|after|.+_id|.+_by)$/
 const isRowId = (key, value) => key != null && ROW_ID.test(key) && Number.isInteger(value) && value >= 0
 /** A row id the engine names in prose, after the noun it identifies: `entity 1796`, `section 55`. */
 const ROW_ID_IN_PROSE = /\b(entity|section|item|model|unit|account|owner|team) (\d+)(?![\w-])/g

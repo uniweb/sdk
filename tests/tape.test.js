@@ -77,7 +77,7 @@ describe('a tape', () => {
     const [s] = tapeOf(
       [
         step(
-          { method: 'POST', path: '/entities/x/items', body: { kind: 'update', item_id: 1785 } },
+          { method: 'POST', path: '/entities/x/items', body: { kind: 'move', item_id: 1785, position: { after: 1786 } } },
           {
             status: 200,
             body: { id: 1785, owner_id: 3, granted_by: 3, matched: 1785, index: 3, type: { id: -1 } },
@@ -86,8 +86,8 @@ describe('a tape', () => {
       ],
       { origin: ORIGIN },
     )
-    expect(s.request.body.item_id).toBe(1)
-    expect(s.response.body).toEqual({ id: 1, owner_id: 2, granted_by: 2, matched: 1785, index: 3, type: { id: -1 } })
+    expect(s.request.body).toEqual({ kind: 'move', item_id: 1, position: { after: 2 } })
+    expect(s.response.body).toEqual({ id: 1, owner_id: 3, granted_by: 3, matched: 1785, index: 3, type: { id: -1 } })
   })
 
   it("names the engine's origin rather than holding it", () => {
