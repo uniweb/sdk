@@ -7,7 +7,7 @@
  * confirmation lasts a while the engine decides, and the session says until when
  * (`viewer.elevation.until`).
  */
-import { AUTH, CODE, ELEVATION } from './engine.js'
+import { AUTH, CODE, ELEVATION, SIGN_IN } from './engine.js'
 import { requireClient, send } from './client.js'
 import { invalidate } from './cache.js'
 import { currentSession, refreshSession } from './session.js'
@@ -23,6 +23,29 @@ import { UniwebError } from './errors.js'
 export function isElevated(viewer = currentSession().viewer, now = Date.now()) {
   const until = viewer?.[ELEVATION.me]?.[ELEVATION.until]
   return typeof until === 'string' && Date.parse(until) > now
+}
+
+/**
+ * Confirm who the viewer is with their password. The session is read again, and so is every entry
+ * and list kept on the page.
+ *
+ * @param {{ password: string }} credentials
+ * @returns {Promise<{ until: string|null }>} when the confirmation ends
+ * @throws {UniwebError} `auth` for a wrong password; the session is read again first, so one that
+ *   ended shows as signed out, and one still signed in means the password was refused
+ */
+export async function elevate({ password } = {}) {
+  const client = requireClient()
+  if (typeof password !== 'string' || !password) throw UniwebError.invalid('No Password', 'elevate needs the account’s password')
+  let answer
+  try {
+    answer = await send(client, 'POST', AUTH.elevation, { body: { [SIGN_IN.password]: password }, onUnauthorized: 'ignore' })
+  } catch (error) {
+    if (error.status === 401) await refreshSession()
+    throw error
+  }
+  await mayDoChanged(client)
+  return { until: answer?.[ELEVATION.answer] ?? null }
 }
 
 /**

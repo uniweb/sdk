@@ -5,7 +5,7 @@
  * site without one it is `anonymous` from the start, and nothing is asked. The session itself is
  * the engine's cookie, so a new document asks again and finds the same member signed in.
  */
-import { AUTH } from './engine.js'
+import { ACCOUNT, AUTH } from './engine.js'
 import { ANONYMOUS, forgetViewer, getClient, requireClient, send, setSession } from './client.js'
 
 /**
@@ -70,4 +70,20 @@ export async function signOut() {
   }
   forgetViewer(client)
   return setSession(client, ANONYMOUS)
+}
+
+/**
+ * Set the member's own name, which the engine shows them by, however they signed up: a step after
+ * signing up, or a "my account" screen. The session is read again, so `viewer.account.display_name`
+ * holds it.
+ *
+ * @param {string} name
+ * @returns {Promise<string|null>} the name as stored
+ * @throws {UniwebError} `invalid` for an empty name, or one over 100 characters
+ */
+export async function setAccountName(name) {
+  const client = requireClient()
+  const answer = await send(client, 'PUT', ACCOUNT.name, { body: { [ACCOUNT.displayName]: String(name ?? '') } })
+  await refreshSession()
+  return answer?.[ACCOUNT.displayName] ?? null
 }

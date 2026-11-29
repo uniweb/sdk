@@ -4,7 +4,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ELEVATION } from '../engine.js'
-import { elevateWithCode, isElevated, lower, requestElevationCode } from '../elevation.js'
+import { elevate, elevateWithCode, isElevated, lower, requestElevationCode } from '../elevation.js'
 import { refreshSession } from '../session.js'
 import { useSession } from './session.js'
 
@@ -22,6 +22,8 @@ import { useSession } from './session.js'
  *   false by itself when that time passes, and the session is read again then.
  * - **`ways`**: `{ password, emailCode }`, whether the password and an emailed code confirm who
  *   the viewer is, `null` where the engine says nothing.
+ * - **`elevate({ password })`**: with the account's password. A wrong one is an `error` of kind
+ *   `auth`, and the session stays signed in.
  * - **`requestCode()`**, then **`elevateWithCode({ code })`**: a code mailed to the account's
  *   own address. `codeSent` is `{ expiresAt, resendAfterSeconds }` once one is mailed. A wrong
  *   code is an `error` whose `reason` is `email_code_wrong`, with `extensions.tries_left`.
@@ -71,6 +73,7 @@ export function useElevation() {
     elevated: isElevated(viewer, now),
     until,
     ways: { password: elevation?.has_password ?? null, emailCode: elevation?.email_code ?? null },
+    elevate: (credentials) => run(() => elevate(credentials)),
     requestCode: () => run(requestElevationCode, (codeSent) => ({ codeSent })),
     elevateWithCode: (fields) => run(() => elevateWithCode(fields), () => ({ codeSent: null })),
     lower: () => run(lower),

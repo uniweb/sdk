@@ -9,6 +9,7 @@ import {
   currentSession,
   deleteEntity,
   dismissNotification,
+  elevate,
   elevateWithCode,
   isElevated,
   listEntities,
@@ -19,6 +20,7 @@ import {
   markNotificationRead,
   readSession,
   requestElevationCode,
+  setAccountName,
   useElevation,
   useNotifications,
   writeItems,
@@ -180,5 +182,35 @@ describe('the hooks', () => {
     await waitFor(() => expect(result.current.notifications).toHaveLength(0))
     expect(result.current.unread).toBe(0)
     expect(fetchFn.left()).toBe(0)
+  })
+})
+
+describe('confirming who the viewer is by password', () => {
+  const byPassword = tape('password-elevation')
+
+  it('refuses a wrong password, the session still signed in, and confirms with the right one', async () => {
+    globalThis.uniweb = undefined
+    createUniweb(WITH_ENGINE)
+    const fetchFn = answering(byPassword, 'the viewer with a password, in the team', 'a wrong password', 'the viewer after a wrong password', 'the password', 'the viewer, confirmed')
+    getClient().fetchFn = fetchFn
+    expect((await readSession()).viewer.elevation).toEqual({ available: true, has_password: true, email_code: true })
+    await expect(elevate({ password: 'wrong' })).rejects.toMatchObject({ kind: 'auth', status: 401 })
+    expect(currentSession().status).toBe('authenticated')
+    const { until } = await elevate({ password: 'right' })
+    expect(currentSession().viewer.elevation.until).toBe(until)
+    expect(fetchFn.calls[3].body).toEqual({ password: 'right' })
+  })
+})
+
+describe("the member's own name", () => {
+  const named = tape('account-name')
+
+  it('is set, and the viewer carries it; an empty one is refused', async () => {
+    globalThis.uniweb = undefined
+    createUniweb(WITH_ENGINE)
+    getClient().fetchFn = answering(named, 'a name', 'the viewer, named', 'an empty name')
+    expect(await setAccountName('Cy Young')).toBe('Cy Young')
+    expect(currentSession().viewer.account.display_name).toBe('Cy Young')
+    await expect(setAccountName('   ')).rejects.toMatchObject({ kind: 'invalid', status: 400 })
   })
 })

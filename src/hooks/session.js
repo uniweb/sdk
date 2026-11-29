@@ -4,7 +4,7 @@
  */
 import { useCallback, useEffect, useSyncExternalStore } from 'react'
 import { ANONYMOUS, getClient, subscribe } from '../client.js'
-import { readSession, refreshSession, signOut } from '../session.js'
+import { readSession, refreshSession, setAccountName, signOut } from '../session.js'
 
 const nothing = () => () => {}
 const anonymous = () => ANONYMOUS
@@ -23,8 +23,10 @@ const anonymous = () => ANONYMOUS
  * `loading`, and the browser asks once the page is live. On a site with no engine it is
  * `anonymous` at once, and `canSignIn` is false.
  *
+ * `setName(name)` sets the member's own name (`setAccountName`).
+ *
  * @returns {{ status: string, viewer: object|null, error: Error|null, canSignIn: boolean,
- *   signOut: () => Promise<object>, refresh: () => Promise<object> }}
+ *   signOut: () => Promise<object>, refresh: () => Promise<object>, setName: (name: string) => Promise<string|null> }}
  */
 export function useSession() {
   const client = getClient()
@@ -35,7 +37,7 @@ export function useSession() {
   useEffect(() => {
     if (canSignIn) readSession()
   }, [canSignIn])
-  return { status: session.status, viewer: session.viewer, error: session.error, canSignIn, signOut, refresh: refreshSession }
+  return { status: session.status, viewer: session.viewer, error: session.error, canSignIn, signOut, refresh: refreshSession, setName: setAccountName }
 }
 
 /**

@@ -39,7 +39,12 @@ export const AUTH = {
    * email_code_wrong` with `tries_left` (team-access › the code · a wrong code).
    */
   elevateConfirm: '/auth/elevate/email-code/confirm',
-  /** `DELETE`: `200 { elevated_until: null }`, the confirmation ended (team-access › the team member done confirming). */
+  /**
+   * `POST { password }`: `200 { elevated_until }`. A wrong password is `401`, and the session stays
+   * signed in (password-elevation › the password · a wrong password · the viewer after a wrong
+   * password). `DELETE`: `200 { elevated_until: null }`, the confirmation ended (team-access › the
+   * team member done confirming).
+   */
   elevation: '/auth/elevate',
   /**
    * `GET`, by anyone: `{ providers, signup, email, email_sign_in, password: { min_length },
@@ -330,3 +335,10 @@ export const CAPABILITIES = { route: '/capabilities', models: 'models', types: '
  * the list, one page of two; team-access › the member's note, read by the team).
  */
 export const CAN = { field: 'can', ifElevated: 'if_elevated', verbs: new Set(['edit', 'delete', 'share']) }
+
+/**
+ * The member's own name, which the engine shows them by: `PUT { display_name }` answers `200 {
+ * display_name }` as stored, and `/auth/me` carries it as `account.display_name`. An empty one, or
+ * one over 100 characters, is `400` (account-name).
+ */
+export const ACCOUNT = { name: '/account/name', displayName: 'display_name' }
