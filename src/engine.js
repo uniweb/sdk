@@ -83,7 +83,16 @@ export const AUTH = {
    * short · a sign-in with the old password).
    */
   resetConfirm: '/auth/reset/confirm',
+  /**
+   * The Admin link: a navigation, never a fetch, for a viewer whose `capabilities.admin_app` is true.
+   * A member the administration doesn't admit is `403 admin_role_required`, and a visitor not signed
+   * in `401` (admin-link › the viewer · the handoff, for a member it does not admit · signed out).
+   */
+  memberHandoff: '/auth/member-handoff',
 }
+
+/** What the viewer's session may reach beyond the site: `capabilities.admin_app`, whether the administration admits them (admin-link › the viewer). */
+export const CAPABILITY = { field: 'capabilities', adminApp: 'admin_app' }
 
 /** The keys of the sign-in routes' bodies. */
 export const SIGN_IN = { username: 'username', password: 'password', email: 'email', token: 'token', newPassword: 'new_password' }
@@ -393,3 +402,11 @@ export const CHOICES = {
   cursor: 'cursor',
   limit: 'limit',
 }
+
+/**
+ * A member's feedback to the people who run the site's engine: `POST { message, kind?, rating?,
+ * page?, language? }` answers `201 { id }`. An empty message, or a rating outside 1 to 5, is `400`;
+ * a `kind` other than `general`, `idea` or `problem` is `400`; a visitor not signed in `401`
+ * (feedback).
+ */
+export const FEEDBACK = { route: '/feedback', message: 'message', kind: 'kind', rating: 'rating', page: 'page', language: 'language', id: 'id' }

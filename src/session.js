@@ -5,8 +5,9 @@
  * site without one it is `anonymous` from the start, and nothing is asked. The session itself is
  * the engine's cookie, so a new document asks again and finds the same member signed in.
  */
-import { ACCOUNT, AUTH } from './engine.js'
+import { ACCOUNT, AUTH, CAPABILITY } from './engine.js'
 import { ANONYMOUS, forgetViewer, getClient, requireClient, send, setSession } from './client.js'
+import { composeUrl } from './http.js'
 
 /**
  * The session as it stands: `{ status, viewer, error }`, where `status` is `loading`, `anonymous`
@@ -86,4 +87,18 @@ export async function setAccountName(name) {
   const answer = await send(client, 'PUT', ACCOUNT.name, { body: { [ACCOUNT.displayName]: String(name ?? '') } })
   await refreshSession()
   return answer?.[ACCOUNT.displayName] ?? null
+}
+
+/**
+ * The Admin link: where a viewer the site's administration admits goes to administer it, such as
+ * the site's owner, or `null` for everyone else. Navigate to it, as a link; never fetch it.
+ *
+ * @returns {string|null}
+ */
+export function adminHref() {
+  const client = getClient()
+  const base = client?.base ?? null
+  const session = client?.session
+  if (base === null || session?.status !== 'authenticated' || session.viewer?.[CAPABILITY.field]?.[CAPABILITY.adminApp] !== true) return null
+  return composeUrl(base, AUTH.memberHandoff)
 }

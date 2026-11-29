@@ -4,7 +4,7 @@
  */
 import { useCallback, useEffect, useSyncExternalStore } from 'react'
 import { ANONYMOUS, getClient, subscribe } from '../client.js'
-import { readSession, refreshSession, setAccountName, signOut } from '../session.js'
+import { adminHref, readSession, refreshSession, setAccountName, signOut } from '../session.js'
 
 const nothing = () => () => {}
 const anonymous = () => ANONYMOUS
@@ -23,7 +23,8 @@ const anonymous = () => ANONYMOUS
  * `loading`, and the browser asks once the page is live. On a site with no engine it is
  * `anonymous` at once, and `canSignIn` is false.
  *
- * `setName(name)` sets the member's own name (`setAccountName`).
+ * `setName(name)` sets the member's own name (`setAccountName`), and `adminHref` is the Admin
+ * link for a viewer the site's administration admits, `null` for everyone else (`adminHref`).
  *
  * @returns {{ status: string, viewer: object|null, error: Error|null, canSignIn: boolean,
  *   signOut: () => Promise<object>, refresh: () => Promise<object>, setName: (name: string) => Promise<string|null> }}
@@ -37,7 +38,16 @@ export function useSession() {
   useEffect(() => {
     if (canSignIn) readSession()
   }, [canSignIn])
-  return { status: session.status, viewer: session.viewer, error: session.error, canSignIn, signOut, refresh: refreshSession, setName: setAccountName }
+  return {
+    status: session.status,
+    viewer: session.viewer,
+    error: session.error,
+    canSignIn,
+    adminHref: session.status === 'authenticated' ? adminHref() : null,
+    signOut,
+    refresh: refreshSession,
+    setName: setAccountName,
+  }
 }
 
 /**

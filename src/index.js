@@ -13,3 +13,4 @@ export { useEmailSignIn, useMailedLink, usePasswordReset, useSignIn, useSignInOp
 export { useMayCreate } from './hooks/may.js'
 export { useUpload } from './hooks/uploads.js'
 export { useChoices } from './hooks/choices.js'
+export { useFeedback } from './hooks/feedback.js'
