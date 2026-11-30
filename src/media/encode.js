@@ -38,6 +38,9 @@ const TURNS = {
 /** A colour a decoded picture is unlikely to leave in its first pixel: proof that a draw happened. */
 const MARK = [3, 1, 4, 255]
 
+/** The longest side a WebP can have, in pixels: the format's own limit, so a larger picture is kept. */
+const WEBP_MAX_SIDE = 16383
+
 function makeCanvas(width, height) {
   try {
     if (typeof OffscreenCanvas === 'function') return new OffscreenCanvas(width, height)
@@ -114,7 +117,7 @@ export async function toWebp(file, { format, orientation = 1, bytes } = {}) {
   if (!bitmap) return null
   try {
     const { width, height } = bitmap
-    if (!width || !height || width > UPLOAD_RULE.webpMaxSide || height > UPLOAD_RULE.webpMaxSide) return null
+    if (!width || !height || width > WEBP_MAX_SIDE || height > WEBP_MAX_SIDE) return null
     const sideways = turn >= 5
     const canvas = makeCanvas(sideways ? height : width, sideways ? width : height)
     const context = canvas?.getContext('2d', { colorSpace: 'srgb' })

@@ -17,6 +17,4 @@ export const UPLOAD_RULE = Object.freeze({
   videoCeilingAt1080p: 5_000_000,
   /** The longest side a video may have, in pixels. */
   videoLongestSide: 1920,
-  /** The longest side a WebP can have, in pixels. */
-  webpMaxSide: 16383,
 })

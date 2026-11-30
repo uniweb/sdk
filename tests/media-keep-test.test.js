@@ -43,6 +43,10 @@ describe('the keep test: a WebP replaces the upload only when at least 10% small
     expect(UPLOAD_RULE.keepRatio).toBe(0.9)
   })
 
+  it("holds the rule's numbers and nothing else: a format's own limits stay inside the SDK", () => {
+    expect(Object.keys(UPLOAD_RULE).sort()).toEqual(['keepRatio', 'quality', 'videoCeilingAt1080p', 'videoLongestSide'])
+  })
+
   it('converts when the WebP is small enough, named and typed as a WebP', async () => {
     const p = await prepareUpload(fixture('upright.jpg', 'image/jpeg'))
     expect(p).toMatchObject({ name: 'upright.webp', ext: 'webp', type: 'image/webp', format: 'webp', prepared: 'converted' })
