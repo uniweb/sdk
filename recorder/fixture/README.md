@@ -112,3 +112,8 @@ with a second factor: the owner invites it to the course, it accepts, and the ow
 course's `unit_admin`. `unit-staff` needs a second account, a member of the home org with no role;
 `invitations` signs up the members it invites, and needs the mailbox. Both give the administrator
 as `SDK_RECORD_FACTOR`, since it signs in and confirms who it is with its code.
+
+`provider-sign-in` needs no fixture: an engine that offers sign-in through Google and Microsoft,
+such as one on a developer's machine with their test clients, and any account signed in there as
+its member. It goes as far as the engine answers without the provider's own page, since what
+comes after needs a person's account at the provider.

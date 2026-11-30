@@ -21,6 +21,8 @@ const ORIGIN = /\bhttps?:\/\/[a-z0-9.-]+(?::\d+)?/gi
 /** An address a scenario made for one recording (`address`), and the names an engine makes from it. */
 const MADE_ADDRESS = /\bsdk-([a-z]+)-[0-9a-f]{8}(@example\.com)?\b/g
 const INSTANT = /\b\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})/g
+/** A deployment's setting the engine names in prose, such as what an address must be one of: no tape's concern. */
+const SETTING_IN_PROSE = /\b[A-Z][A-Z0-9]+_[A-Z0-9_]{2,}\b/g
 
 /**
  * A key whose integer value is one of the engine's own row ids: `id`, `…_id`, `…_by`, a move's
@@ -88,11 +90,30 @@ function signedAddresses(value) {
   return signed ? url.href : value
 }
 
-function keptHeaders(headers) {
+function keptHeaders(headers, origin) {
   const out = {}
   for (const name of KEPT_HEADERS) if (headers[name] != null) out[name] = headers[name]
-  if (headers['set-cookie']?.length) out['set-cookie'] = headers['set-cookie'].map((line) => line.split('=')[0].trim())
+  // A cookie by its name only; a name made for one flow, as a sign-in's, ends in its own hex.
+  if (headers['set-cookie']?.length) out['set-cookie'] = headers['set-cookie'].map((line) => line.split('=')[0].trim().replace(/[0-9a-f]{12,}$/, '{flow}'))
+  if (out.location) out.location = elsewhere(out.location, origin)
   return out
+}
+
+/**
+ * A redirect to another origin, such as a sign-in provider's, with each value in its query
+ * redacted: a flow's state, a challenge, a client's id. Its keys stay, and a redirect back to the
+ * engine's own origin stays whole, since what it carries is the engine's answer.
+ */
+function elsewhere(location, origin) {
+  let url
+  try {
+    url = new URL(location, origin)
+  } catch {
+    return location
+  }
+  if (!origin || url.origin === new URL(origin).origin) return location
+  for (const key of [...url.searchParams.keys()]) url.searchParams.set(key, REDACTED)
+  return url.href
 }
 
 /** Account ids, under whatever key: an owner, a granter, an actor, a recipient. */
@@ -213,10 +234,11 @@ export function tapeOf(steps, { origin }) {
     const req = { method: request.method }
     if (request.path !== undefined) req.path = request.path
     if (request.url !== undefined) {
-      // An address the engine gave: a signature or a credential in its query is the bearer's alone.
+      // An address the engine gave: a signature or a credential in its query is the bearer's alone,
+      // and so are a sign-in flow's state and a provider's code.
       const url = new URL(request.url)
       for (const key of [...url.searchParams.keys()]) {
-        if (/signature|credential|token|security|key/i.test(key)) url.searchParams.set(key, REDACTED)
+        if (/signature|credential|token|security|key|^state$|^code$/i.test(key)) url.searchParams.set(key, REDACTED)
       }
       req.url = url.href
       if (request.bytes !== undefined) req.bytes = request.bytes
@@ -233,7 +255,7 @@ export function tapeOf(steps, { origin }) {
     }
     if (request.as) req.as = request.as
     if (request.csrf === false) req.csrf = false
-    const res = { status: response.status, headers: keptHeaders(response.headers) }
+    const res = { status: response.status, headers: keptHeaders(response.headers, origin) }
     if (response.body !== undefined) res.body = signedAddresses(tokenAddresses(redact(response.body, ANSWER_SECRETS)))
     return { label, request: req, response: res }
   })
@@ -285,6 +307,7 @@ export function tapeOf(steps, { origin }) {
         .replace(SHA256, (h) => hashes.get(h) ?? h)
         .replace(UUID, (u) => uuids.get(u.toLowerCase()))
         .replace(INSTANT, (i) => instants.get(i))
+        .replace(SETTING_IN_PROSE, '{setting}')
         .replace(ROW_ID_IN_PROSE, (all, noun, n) => {
           const key = idKey(Number(n), proseFamilyOf(noun))
           return rowIds.has(key) ? `${noun} ${rowIds.get(key)}` : all

@@ -17,6 +17,7 @@ import integrationRoles from './integration-roles.js'
 import holders from './holders.js'
 import integrationSend from './integration-send.js'
 import payInPage from './pay-in-page.js'
+import providerSignIn from './provider-sign-in.js'
 import integrations from './integrations.js'
 import invitations from './invitations.js'
 import references from './references.js'
@@ -36,6 +37,7 @@ import uploads from './uploads.js'
 /**
  * Every scenario, in the order a full recording runs them. From `store` on, each needs a site's own
  * engine made from the fixture (`recorder/fixture/`); `pay-in-page`, `subscription` and `holders` need
- * the second site's, whose owner connected a payment account in test mode.
+ * the second site's, whose owner connected a payment account in test mode. `provider-sign-in` needs
+ * an engine that offers sign-in through Google and Microsoft.
  */
-export const scenarios = [session, account, definitions, entries, lists, itemUuids, itemOps, access, translations, fieldRefusals, uploadNames, members, teamAccess, passwordElevation, accountName, inbox, units, types, uploads, choices, feedback, adminLink, store, references, integrations, secondFactor, integrationRoles, visitorRequest, unitStaff, invitations, integrationSend, payInPage, subscription, holders]
+export const scenarios = [session, account, definitions, entries, lists, itemUuids, itemOps, access, translations, fieldRefusals, uploadNames, members, teamAccess, passwordElevation, accountName, inbox, units, types, uploads, choices, feedback, adminLink, store, references, integrations, secondFactor, integrationRoles, visitorRequest, unitStaff, invitations, integrationSend, payInPage, subscription, holders, providerSignIn]

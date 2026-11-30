@@ -1,0 +1,215 @@
+{
+  "scenario": "provider-sign-in",
+  "about": "A visitor starts a sign-in through a provider, and comes back from one that refused",
+  "engine": "an engine, local, with Google's and Microsoft's sign-in",
+  "recorded": "2026-11-30",
+  "notes": [
+    "A sign-in through Google goes to https://accounts.google.com/o/oauth2/v2/auth, and comes back to the engine's /api/auth/oauth/google/callback"
+  ],
+  "steps": [
+    {
+      "label": "how visitors may sign in, through providers too",
+      "request": {
+        "method": "GET",
+        "path": "/auth/providers",
+        "as": "visitor"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "providers": [
+            {
+              "id": "google"
+            },
+            {
+              "id": "microsoft"
+            }
+          ],
+          "signup": "open",
+          "email": true,
+          "email_sign_in": true,
+          "password": {
+            "min_length": 8
+          },
+          "email_code": {
+            "length": 8,
+            "lifetime_minutes": 10
+          }
+        }
+      }
+    },
+    {
+      "label": "a sign-in through Google, started",
+      "request": {
+        "method": "GET",
+        "path": "/auth/oauth/google/authorize",
+        "query": {
+          "redirect_uri": "{origin}/sign-in",
+          "state": "uw-signin"
+        },
+        "as": "visitor"
+      },
+      "response": {
+        "status": 302,
+        "headers": {
+          "cache-control": "no-store",
+          "location": "{origin-2}/o/oauth2/v2/auth?client_id=%3Credacted%3E&redirect_uri=%3Credacted%3E&response_type=%3Credacted%3E&scope=%3Credacted%3E&state=%3Credacted%3E&code_challenge=%3Credacted%3E&code_challenge_method=%3Credacted%3E&nonce=%3Credacted%3E",
+          "set-cookie": [
+            "uw_oauth_{flow}"
+          ]
+        }
+      }
+    },
+    {
+      "label": "a sign-in coming back to an address the engine does not allow",
+      "request": {
+        "method": "GET",
+        "path": "/auth/oauth/google/authorize",
+        "query": {
+          "redirect_uri": "{origin-3}/sign-in",
+          "state": "uw-signin"
+        },
+        "as": "stranger"
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 400,
+          "title": "Bad Request",
+          "detail": "`redirect_uri` is not an allowed app origin ({setting})"
+        }
+      }
+    },
+    {
+      "label": "a sign-in through a provider the engine does not offer",
+      "request": {
+        "method": "GET",
+        "path": "/auth/oauth/nosuch/authorize",
+        "query": {
+          "redirect_uri": "{origin}/sign-in",
+          "state": "uw-signin"
+        },
+        "as": "stranger"
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 400,
+          "title": "Bad Request",
+          "detail": "unknown provider `nosuch`"
+        }
+      }
+    },
+    {
+      "label": "the way back from a provider that refused",
+      "request": {
+        "method": "GET",
+        "url": "{origin}/api/auth/oauth/google/callback?state=%3Credacted%3E&error=access_denied",
+        "as": "visitor"
+      },
+      "response": {
+        "status": 302,
+        "headers": {
+          "cache-control": "no-store",
+          "location": "{origin}/sign-in?state=uw-signin&error=oauth_provider_refused"
+        }
+      }
+    },
+    {
+      "label": "the way back to a browser that started no sign-in",
+      "request": {
+        "method": "GET",
+        "url": "{origin}/api/auth/oauth/google/callback?state=%3Credacted%3E&code=%3Credacted%3E",
+        "as": "stranger"
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 400,
+          "title": "Bad Request",
+          "detail": "unknown or expired OAuth state"
+        }
+      }
+    },
+    {
+      "label": "who the member is",
+      "request": {
+        "method": "GET",
+        "path": "/auth/me"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "username": "alice",
+            "handle": "alice",
+            "email": "alice@example.com"
+          },
+          "roles": [
+            {
+              "role": "unit_admin",
+              "scope_unit_id": 1
+            },
+            {
+              "role": "unit_admin",
+              "scope_unit_id": 2
+            },
+            {
+              "role": "unit_admin",
+              "scope_unit_id": 3
+            }
+          ],
+          "workspace": {
+            "unit_uuid": null,
+            "handle": null
+          },
+          "capabilities": {
+            "admin_app": false
+          }
+        }
+      }
+    },
+    {
+      "label": "an elevation through Google, started",
+      "request": {
+        "method": "GET",
+        "path": "/auth/elevate/google/authorize",
+        "query": {
+          "redirect_uri": "{origin}/account",
+          "state": "uw-elevate-1"
+        }
+      },
+      "response": {
+        "status": 302,
+        "headers": {
+          "cache-control": "no-store",
+          "location": "{origin-2}/o/oauth2/v2/auth?client_id=%3Credacted%3E&redirect_uri=%3Credacted%3E&response_type=%3Credacted%3E&scope=%3Credacted%3E&state=%3Credacted%3E&code_challenge=%3Credacted%3E&code_challenge_method=%3Credacted%3E&nonce=%3Credacted%3E",
+          "set-cookie": [
+            "uw_oauth_{flow}"
+          ]
+        }
+      }
+    }
+  ]
+}
