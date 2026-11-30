@@ -5,7 +5,7 @@ import { cacheKey } from '../cache.js'
 import { cancelSubscription, checkout, listEntitlements, listHolders, offeringState, previewCoupon, readStore, resumeSubscription, untilOwned } from '../store.js'
 import { typeName } from '../types.js'
 import { useWork } from './action.js'
-import { stateOf, useRead } from './read.js'
+import { stateOf, useMorePages, useRead } from './read.js'
 
 const NONE = Object.freeze([])
 
@@ -166,13 +166,14 @@ export function useCoupon() {
 /**
  * Who holds an entry (`listHolders`), for whoever administers it: an instructor's roster, a
  * seller's buyers. `holders` grows a page at a time with `more()`, while `next` says there is
- * another; `forbidden` for a viewer who may not see them.
+ * another; `loadingMore` is true while it reads, and `moreError` holds a page that failed.
+ * `forbidden` for a viewer who may not see them.
  *
  * ```jsx
  * const { status, holders, next, more } = useHolders({ schema: '@/course', uuid: course.uuid })
  * if (status === 'forbidden') return null
  * holders.map((h) => <li key={h.account?.uuid}>{h.account?.handle}</li>)
- * {next != null && <button onClick={more}>More</button>}
+ * {next != null && <button disabled={loadingMore} onClick={more}>More</button>}
  * ```
  *
  * @param {{ schema: string, uuid: string, limit?: number } | null} target - `limit`: how many a page holds
@@ -195,17 +196,13 @@ export function useHolders(target) {
   const state = stateOf(read, refused, Boolean(target?.schema && uuid), { holders: NONE, next: null })
 
   // The pages after the first, kept until the first is read again.
-  const [later, setLater] = useState({ first: null, rows: [], next: undefined })
-  const first = state.status === 'ready' ? state.holders : null
-  const pages = later.first === first ? later : { first, rows: [], next: undefined }
-  const next = pages.next === undefined ? (state.next ?? null) : pages.next
-  const more = useCallback(async () => {
-    if (!first || next == null) return
-    const page = await listHolders({ schema, uuid, limit, after: next })
-    setLater((held) => {
-      const base = held.first === first ? held : { first, rows: [], next: undefined }
-      return { first, rows: [...base.rows, ...page.holders], next: page.next }
-    })
-  }, [first, next, schema, uuid, limit])
-  return { ...state, holders: first ? (pages.rows.length ? [...first, ...pages.rows] : first) : NONE, next, more }
+  const pages = useMorePages({
+    first: state.status === 'ready' ? state.holders : null,
+    next: state.next,
+    page: async (after) => {
+      const got = await listHolders({ schema, uuid, limit, after })
+      return { rows: got.holders, next: got.next }
+    },
+  })
+  return { ...state, holders: pages.rows ?? NONE, next: pages.next, more: pages.more, loadingMore: pages.loadingMore, moreError: pages.moreError }
 }

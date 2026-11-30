@@ -129,22 +129,36 @@ async function mountStripeCheckout(collection, element, onComplete) {
   return () => form.destroy()
 }
 
-/** A provider's script, loaded once a page: the global it defines. Found again by its address. */
+/**
+ * A provider's script, loaded once a page: the global it defines. Found again by its address, and
+ * marked on the element when it loads or fails (`data-uw-load`), so a load that failed is tried
+ * again, and one that finished isn't waited on.
+ */
 function loadScript(src, global) {
   const ready = () => globalThis[global]
   if (ready()) return Promise.resolve(ready())
   const doc = globalThis.document
   if (!doc) return Promise.reject(unavailable(new Error(`${src} needs a page to load in`)))
+  const without = () => unavailable(new Error(`${src} loaded without ${global}`))
   let script = [...doc.querySelectorAll('script[src]')].find((s) => s.src === src)
+  if (script?.dataset.uwLoad === 'failed') {
+    script.remove()
+    script = null
+  }
   if (!script) {
     script = doc.createElement('script')
     script.src = src
     script.async = true
+    const mark = (outcome) => () => {
+      script.dataset.uwLoad = outcome
+    }
+    script.addEventListener('load', mark('ok'), { once: true })
+    script.addEventListener('error', mark('failed'), { once: true })
     doc.head.appendChild(script)
   }
+  if (script.dataset.uwLoad === 'ok') return Promise.reject(without())
   return new Promise((resolve, reject) => {
-    if (ready()) return resolve(ready())
-    script.addEventListener('load', () => (ready() ? resolve(ready()) : reject(unavailable(new Error(`${src} loaded without ${global}`)))), { once: true })
+    script.addEventListener('load', () => (ready() ? resolve(ready()) : reject(without())), { once: true })
     script.addEventListener('error', () => reject(unavailable(new Error(`${src} could not load`))), { once: true })
   })
 }

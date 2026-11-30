@@ -141,11 +141,21 @@ export function signInReturnPath(search = globalThis.location?.search ?? '', par
   }
 }
 
-/** This page's address with no query or fragment, where a confirmation comes back to. */
-function pageAddress() {
+/**
+ * Where a confirmation comes back to: `returnTo` made absolute against the page, or this page with
+ * no query, and with no fragment either way, which the engine's answer would land inside.
+ */
+function elevationReturnAddress(returnTo) {
   const location = globalThis.location
-  if (!location?.origin || location.origin === 'null') return null
-  return `${location.origin}${location.pathname}`
+  const here = location?.origin && location.origin !== 'null' ? location : null
+  if (!returnTo) return here ? `${here.origin}${here.pathname}` : null
+  try {
+    const url = new URL(returnTo, here?.href)
+    url.hash = ''
+    return url.href
+  } catch {
+    return null
+  }
 }
 
 /**
@@ -155,7 +165,8 @@ function pageAddress() {
  * person asks, never as the page draws.
  *
  * @param {string} provider - the provider's `id`
- * @param {{ returnTo?: string }} [options]
+ * @param {{ returnTo?: string }} [options] - an address the engine allows, made absolute against
+ *   the page
  * @returns {string|null} the address it went to; `null` with no engine, no one signed in, no
  *   provider named, or no page to come back to
  */
@@ -163,7 +174,7 @@ export function elevateWithProvider(provider, { returnTo } = {}) {
   const client = getClient()
   const base = client?.base ?? null
   if (base === null || !provider || client.session?.status !== 'authenticated') return null
-  const back = returnTo || pageAddress()
+  const back = elevationReturnAddress(returnTo)
   if (!back) return null
   const attempt = globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
   return go(composeUrl(base, PROVIDER.elevate(provider), { [PROVIDER.redirect]: back, [PROVIDER.state]: `${ELEVATION_STATE}${attempt}` }))

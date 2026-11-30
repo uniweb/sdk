@@ -43,7 +43,13 @@ export function refreshSession() {
 function probe(client) {
   client.probing ??= send(client, 'GET', AUTH.me, { onUnauthorized: 'ignore' })
     .then(
-      (viewer) => setSession(client, { status: 'authenticated', viewer }),
+      (viewer) => {
+        // Another account than the one read before, as after a sign-in in another tab: what was
+        // kept for the last one goes.
+        const before = client.session.viewer?.account?.uuid
+        if (before && before !== viewer?.account?.uuid) forgetViewer(client)
+        return setSession(client, { status: 'authenticated', viewer })
+      },
       (error) => {
         if (error.kind !== 'auth') return setSession(client, { status: 'anonymous', error })
         forgetViewer(client)

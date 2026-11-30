@@ -14,14 +14,18 @@ import { currentSession, refreshSession } from './session.js'
 import { UniwebError } from './errors.js'
 
 /**
- * Whether the viewer's confirmation of who they are holds now.
+ * Whether the viewer acts through their roles now: their confirmation of who they are holds, or
+ * their session is asked for none, as a site's owner's is, and acts in full.
  *
  * @param {object|null} [viewer] - the session's viewer; the current one by default
  * @param {number} [now]
  * @returns {boolean}
  */
 export function isElevated(viewer = currentSession().viewer, now = Date.now()) {
-  const until = viewer?.[ELEVATION.me]?.[ELEVATION.until]
+  if (!viewer) return false
+  const elevation = viewer[ELEVATION.me]
+  if (elevation == null) return true
+  const until = elevation[ELEVATION.until]
   return typeof until === 'string' && Date.parse(until) > now
 }
 

@@ -103,3 +103,34 @@ export function stateOf(read, refused, wanted, empty) {
   if (waiting || read.active) return { ...empty, status: 'loading', error: null, refreshing: false, refresh }
   return { ...empty, status: 'absent', error: null, refreshing: false, refresh }
 }
+
+const NO_PAGES = { first: null, rows: [], next: undefined, loadingMore: false, moreError: null }
+
+/**
+ * The pages after a read's first, kept until the first is read again. `rows` is every row read
+ * so far, `next` the cursor of the page after, and `more()` reads that page: `loadingMore` while
+ * it is out, and `moreError` when it failed, which `more()` keeps rather than throws.
+ *
+ * @param {{ first: object[]|null, next: *, page: (cursor: *) => Promise<{ rows: object[], next: * }> }} how -
+ *   `first`: the first page's rows once read; `next`: its cursor; `page`: reads the page at a cursor
+ */
+export function useMorePages({ first, next: firstNext, page }) {
+  const [later, setLater] = useState(NO_PAGES)
+  const mine = later.first === first ? later : { ...NO_PAGES, first }
+  const next = mine.next === undefined ? (firstNext ?? null) : mine.next
+  const more = useCallback(async () => {
+    if (!first || next == null || mine.loadingMore) return
+    setLater({ ...mine, first, loadingMore: true, moreError: null })
+    try {
+      const got = await page(next)
+      setLater((held) => {
+        const base = held.first === first ? held : { ...NO_PAGES, first }
+        return { first, rows: [...base.rows, ...got.rows], next: got.next ?? null, loadingMore: false, moreError: null }
+      })
+    } catch (error) {
+      setLater((held) => ({ ...(held.first === first ? held : { ...NO_PAGES, first }), loadingMore: false, moreError: error }))
+    }
+  }, [first, next, mine, page])
+  const rows = first ? (mine.rows.length ? [...first, ...mine.rows] : first) : null
+  return { rows, next, more, loadingMore: mine.loadingMore, moreError: mine.moreError }
+}

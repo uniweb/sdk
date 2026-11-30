@@ -153,14 +153,16 @@ emailed code's `length`. It is the same for every visitor, and is read before an
   engine signs them in there.
 
 The links the engine mails land on your site's root, the token in one parameter. `useMailedLink`
-finishes what each came to do, on the page it lands on: it confirms an address, or signs in from the
-link beside a code, and for a reset link it waits for the new password. Then it takes the token off
-the page's address.
+finishes what each came to do, on the page it lands on. It confirms an address at once. A sign-in
+from the link beside a code waits for the person's click, `confirm()`, since whatever opens a link
+first, a mail scanner's prefetch included, would spend it; so does a visitor's request, and a reset
+waits for the new password, `confirm(password)`. Then it takes the token off the page's address.
 
 ```jsx
 function Welcome() {
   const link = useMailedLink()
   if (link.step === 'verify' && link.status === 'done') return <p>Your address is confirmed. Sign in to start.</p>
+  if (link.step === 'signin') return <button onClick={() => link.confirm()}>Sign in</button>
   if (link.step === 'reset') return <NewPassword onSubmit={(password) => link.confirm(password)} />
   return null
 }
@@ -501,7 +503,9 @@ An account with a second factor confirms with its code too: `elevate({ password,
 signs in through a provider and has no password confirms there: `withProvider('google')` goes to
 the provider and comes back to the page confirmed, or with an `error` whose `reason` is
 `oauth_step_up_not_linked` when the identity the provider vouched for isn't the account's.
-`available` says the account holds something beyond reading. `elevated` turns false by itself when
+`available` says the account holds something beyond reading. A session asked for no confirmation,
+as a site's owner's is, acts through its roles in full: `elevated` is true there, and `available`
+false. `elevated` turns false by itself when
 the confirmation ends, at `until`. After each change, every entry and list on the page is read
 again, since what the viewer may do to each changed.
 
@@ -593,6 +597,8 @@ A row is what the engine sent the member, as it sends it, such as `kind: 'entity
 its `payload`. The kinds grow: draw those you know and pass over the rest. `markRead(id)`,
 `dismiss(id)` and `markAllRead()` read the count and the rows again. A dismissed row leaves the
 list. Nothing is pushed, so a badge reads its count on a cadence, `every`, while the page shows.
+`more()` reads the next page while `next` says there is one, `loadingMore` while it is out and
+`moreError` when it failed, as `useHolders` does.
 
 ---
 

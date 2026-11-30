@@ -124,6 +124,13 @@ export const MAILED_LINKS = { verify: 'verify', signin: 'signin', reset: 'reset'
 
 /** The keys of an emailed code and of a confirmation's answer. */
 export const CODE = { challenge: 'challenge_token', code: 'code', expiresAt: 'expires_at', resendAfter: 'resend_after_seconds' }
+/**
+ * What `/auth/me` says of confirming who the viewer is, `elevation: { available, has_password,
+ * email_code, until? }`, on a member's session on a site's engine (members › who the account is ·
+ * password-elevation › the viewer, confirmed). A session that is asked for no confirmation carries
+ * none, and acts through its roles in full: an engine's own (session › the session, signed in) and
+ * a site's owner handed to its engine (holders › who the owner is).
+ */
 export const ELEVATION = { me: 'elevation', until: 'until', answer: 'elevated_until' }
 
 /**

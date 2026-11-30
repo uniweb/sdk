@@ -135,6 +135,32 @@ describe("the provider's form", () => {
   })
 })
 
+describe("the provider's script, after a load that failed", () => {
+  it('is loaded again, not waited on, and the next form mounts', async () => {
+    site(pay, 'a checkout of the priced offering, paid in the page', 'a checkout of the priced offering, paid in the page')
+    const open = async () => (await checkout({ catalog: STORE.catalog_uuid, offering: PRICED, inPage: true, locale: 'en', ...RETURNS })).payment
+    const first = await open()
+    first.mount(document.createElement('div'))
+    await settle()
+    const failed = document.querySelector(`script[src="${SCRIPT}"]`)
+    failed.dispatchEvent(new Event('error'))
+    await expect(first.done).rejects.toMatchObject({ kind: 'unavailable' })
+    expect(failed.dataset.uwLoad).toBe('failed')
+
+    const second = await open()
+    second.mount(document.createElement('div'))
+    await settle()
+    const again = [...document.querySelectorAll('script[src]')].filter((s) => s.src === SCRIPT)
+    expect(again).toHaveLength(1)
+    expect(again[0]).not.toBe(failed)
+    const seen = provider()
+    again[0].dispatchEvent(new Event('load'))
+    await settle()
+    await settle()
+    expect(seen.forms[0].mount).toHaveBeenCalled()
+  })
+})
+
 describe('after a payment in the page', () => {
   function storeAnswering(...owned) {
     globalThis.uniweb = undefined

@@ -142,6 +142,7 @@ export function forgetViewer(client) {
   client.definitions.clear()
   client.ledger = null
   client.elevationChallenge = null
+  client.signInChallenge = null
   client.factorChallenge = null
 }
 

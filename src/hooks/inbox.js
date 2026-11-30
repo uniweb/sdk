@@ -6,7 +6,7 @@ import { INBOX } from '../engine.js'
 import { cacheKey } from '../cache.js'
 import { countNotifications, dismissNotification, listNotifications, markAllNotificationsRead, markNotificationRead } from '../inbox.js'
 import { useWork } from './action.js'
-import { stateOf, useRead } from './read.js'
+import { stateOf, useMorePages, useRead } from './read.js'
 
 const NONE = Object.freeze([])
 
@@ -57,18 +57,14 @@ export function useNotifications({ every = 0, list = true, onlyUnread = false, l
   }, [every])
 
   // The pages after the first, kept until the first is read again.
-  const [later, setLater] = useState({ first: null, rows: [], next: undefined })
-  const first = rows.status === 'ready' ? rows.notifications : null
-  const pages = later.first === first ? later : { first, rows: [], next: undefined }
-  const next = pages.next === undefined ? (rows.next ?? null) : pages.next
-  const more = useCallback(async () => {
-    if (!first || !next) return
-    const page = await listNotifications({ onlyUnread, limit, cursor: next })
-    setLater((held) => {
-      const base = held.first === first ? held : { first, rows: [], next: undefined }
-      return { first, rows: [...base.rows, ...page.notifications], next: page.next }
-    })
-  }, [first, next, onlyUnread, limit])
+  const pages = useMorePages({
+    first: rows.status === 'ready' ? rows.notifications : null,
+    next: rows.next,
+    page: async (cursor) => {
+      const got = await listNotifications({ onlyUnread, limit, cursor })
+      return { rows: got.notifications, next: got.next }
+    },
+  })
 
   const work = useWork()
   const act = (call) => work.act(async () => {
@@ -79,9 +75,11 @@ export function useNotifications({ every = 0, list = true, onlyUnread = false, l
   return {
     status,
     unread: count.unread,
-    notifications: first ? (pages.rows.length ? [...first, ...pages.rows] : first) : NONE,
-    next,
-    more,
+    notifications: pages.rows ?? NONE,
+    next: pages.next,
+    more: pages.more,
+    loadingMore: pages.loadingMore,
+    moreError: pages.moreError,
     error: list ? rows.error : count.error,
     markRead: (id) => act(() => markNotificationRead(id)),
     dismiss: (id) => act(() => dismissNotification(id)),
