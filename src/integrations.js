@@ -1,15 +1,17 @@
 /**
  * Running the site's integrations from its pages: which a member may run, a vendor's file imported
- * (previewed first, then applied), and entries exported to a file. No React.
+ * (previewed first, then applied), entries exported to a file, and an entry sent now; and the
+ * addresses an integration mails, as their holders answer them. No React.
  *
  * Which integrations a site has, and how each is set up, is its owner's, in the Solution Owner
  * Console. Most run on their own, when something happens, and no page runs those. The ones a person
- * runs by hand, a file's import or export, are offered to every signed-in member once the owner
- * switches them on. Each run acts as the member, so an import adds only entries of a type they may
- * add, and an export reads only what they may read. Which button a page shows is the page's to
+ * runs by hand, a file's import or export and an entry's send, are offered to every signed-in member
+ * once the owner switches them on, unless one names the role it needs (`mayDo(integration,
+ * 'run')`). Each run acts as the member, so an import adds only entries of a type they may add, and
+ * an export or a send reads only what they may read. Which button a page shows is the page's to
  * decide: `readMayCreate` says whether the member may add entries of an import's type.
  */
-import { INTEGRATIONS } from './engine.js'
+import { INTEGRATIONS, RECIPIENTS } from './engine.js'
 import { readingClient, receiveFile, requireClient, send } from './client.js'
 import { invalidate } from './cache.js'
 import { UniwebError } from './errors.js'
@@ -18,8 +20,9 @@ const uuidOf = (integration) => (typeof integration === 'object' && integration 
 
 /**
  * The integrations the member may run, each as the engine lists it: `{ uuid, name, direction,
- * model, shape, needs_target, max_bytes, media_type, extension }`, `direction` being `import` or
- * `export`. Draw a button for each; an empty list offers none.
+ * model, shape, needs_target, max_bytes, media_type, extension, can_run, can_run_if_elevated }`,
+ * `direction` being `import`, `export` or `send`, and `requires_role` where one names the role it
+ * needs. Draw a button for each; an empty list offers none.
  *
  * @param {{ signal?: AbortSignal }} [options]
  * @returns {Promise<{ status: 'ready'|'absent', integrations: object[] }>}
@@ -123,4 +126,74 @@ export async function exportFile({ integration, entity, entities, signal } = {})
   const body = entity ? { [INTEGRATIONS.entity]: entity } : { [INTEGRATIONS.entities]: [...entities] }
   const client = requireClient()
   return receiveFile(client, 'POST', INTEGRATIONS.exports(uuid), { body, signal })
+}
+
+/**
+ * Send one entry now through an integration that sends by hand, `direction: 'send'`: an email to
+ * each address the integration mails that may receive it, or a message to the system it posts to.
+ * Where it goes is the integration's, set by the site's owner, never the page's. The engine queues
+ * the messages and retries them.
+ *
+ * @param {{ integration: object|string, entity: string }} options - `integration`: one
+ *   `listIntegrations` lists, or its uuid; `entity`: the entry, by its uuid, of the integration's type
+ * @returns {Promise<{ queued: number }>} the messages queued
+ * @throws {UniwebError} `rule` while no address the integration mails has accepted its mail;
+ *   `invalid` for an entry of another type, or an integration that doesn't send by hand
+ */
+export async function sendEntry({ integration, entity } = {}) {
+  const uuid = uuidOf(integration)
+  if (!uuid) throw UniwebError.invalid('No Integration', 'sendEntry needs an integration, or its uuid')
+  if (!entity) throw UniwebError.invalid('No Entry', 'sendEntry needs the entry, its uuid')
+  const client = requireClient()
+  const answer = await send(client, 'POST', INTEGRATIONS.send(uuid), { body: { [INTEGRATIONS.entity]: entity } })
+  return { queued: Number(answer?.[INTEGRATIONS.queued] ?? 0) }
+}
+
+/**
+ * The addresses the signed-in member controls that an integration asks to mail, each as the engine
+ * lists it: `{ id, integration, integration_name, address, state }`. An integration that emails an
+ * address other than its owner's asks it first: its holder claims the offer mailed to it
+ * (`claimOffer`), then accepts the integration's mail, or unsubscribes.
+ *
+ * @param {{ signal?: AbortSignal }} [options]
+ * @returns {Promise<{ status: 'ready'|'absent', recipients: object[] }>}
+ */
+export async function listRecipients({ signal } = {}) {
+  const client = readingClient()
+  if (!client) return { status: 'absent', recipients: [] }
+  try {
+    const body = await send(client, 'GET', RECIPIENTS.list, { signal })
+    return { status: 'ready', recipients: Array.isArray(body?.[RECIPIENTS.rows]) ? body[RECIPIENTS.rows] : [] }
+  } catch (error) {
+    if (error.kind === 'auth') return { status: 'absent', recipients: [] }
+    throw error
+  }
+}
+
+async function answerRecipient(id, state, name) {
+  if (id === undefined || id === null || id === '') throw UniwebError.invalid('No Address', `${name} needs the address's id, from listRecipients`)
+  const client = requireClient()
+  const answer = await send(client, 'PATCH', RECIPIENTS.answer(id), { body: { [RECIPIENTS.state]: state } })
+  invalidate(client, (spec) => spec.recipients === true)
+  return answer
+}
+
+/**
+ * Accept an integration's mail at an address the member controls.
+ *
+ * @param {number|string} id - the row's id, from `listRecipients`
+ * @returns {Promise<object>} the row, `state: 'active'`
+ */
+export function acceptRecipient(id) {
+  return answerRecipient(id, RECIPIENTS.active, 'acceptRecipient')
+}
+
+/**
+ * Stop an integration's mail to an address the member controls. Accepting again starts it again.
+ *
+ * @param {number|string} id - the row's id, from `listRecipients`
+ * @returns {Promise<object>} the row, `state: 'unsubscribed'`
+ */
+export function unsubscribeRecipient(id) {
+  return answerRecipient(id, RECIPIENTS.unsubscribed, 'unsubscribeRecipient')
 }

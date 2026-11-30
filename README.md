@@ -376,10 +376,10 @@ function Offer({ offering }) {
 A site's owner connects it to other systems in the Solution Owner Console. Most integrations run
 on their own, when something happens: a feed a vendor fetches, a message sent when an entry is
 made. A few are a person's to run by hand, and those are what a page offers: a vendor's file to
-import, entries to export to a file. Every signed-in member is offered each of these the owner
-switched on, and a run acts as the member: an import adds only entries of a type they may add, and
-an export reads only what they may read. Which button to show is yours to decide, with
-`useMayCreate` for an import's type.
+import, entries to export to a file, an entry to send now. Every signed-in member is offered each of
+these the owner switched on, and a run acts as the member: an import adds only entries of a type
+they may add, and an export or a send reads only what they may read. Which button to show is yours
+to decide, with `useMayCreate` for an import's type.
 
 ```jsx
 const { integrations } = useIntegrations()
@@ -397,13 +397,20 @@ const { run, preview, apply } = useImport(importer)
   listing (never deleted), and `delete` the missing items to delete.
 - **An export** is a file to save: `exportFile({ integration, entities })` answers it with its
   media type and the name the engine gives it.
+- **A send** mails one entry now, or posts it to the system the integration posts to:
+  `useSendEntry(integration).send(entry.uuid)` answers how many messages it queued. Where it goes
+  is the integration's, set by the owner. An integration that emails an address other than the
+  owner's asks the address first, and until its holder accepts, a send is refused, `kind: 'rule'`.
+- **The holder of an address accepts its mail on your site.** The offer mailed to the address
+  links to the site, where `useMailedLink()` claims it once they sign in (step `offer`), and
+  `useRecipients()` lists the addresses they control, each with `accept(id)` and `unsubscribe(id)`.
 - **A role narrows who runs one**, where the owner names it (`requires_role`, such as
   `content_editor`). Each integration listed says whether the member runs it now, and once they
   confirm who they are: `mayDo(integration, 'run')` answers `now`, `once-elevated` or `no`. One
   they could run neither way isn't listed, and a run without the role is refused `forbidden`, with
   `reason: 'role_required'` and the role in `extensions.role`.
-- `previewImport`, `readImport`, `applyImport` and `listIntegrations` are the same steps outside
-  React.
+- `previewImport`, `readImport`, `applyImport`, `sendEntry`, `listIntegrations`, `listRecipients`,
+  `acceptRecipient` and `unsubscribeRecipient` are the same steps outside React.
 
 ---
 
@@ -507,7 +514,10 @@ in the unit.
 An invitation sent to an address with no account is an offer, mailed with a link. On the page it
 lands on, `useMailedLink()` answers `step: 'offer'`: once someone is signed in, or has signed up,
 it claims the offer for them, whatever their own address, and the invitation then waits in
-`useInvitations()`. `claimOffer(token)` is the same step outside React.
+`useInvitations()`. An offer holds whatever was sent to the address: an entry shared with it,
+which they read at once, and an integration's mail, which waits in `useRecipients()`.
+`claimOffer(token)` is the same step outside React; another account's offer, and a token no offer
+has, are `absent`.
 
 ---
 

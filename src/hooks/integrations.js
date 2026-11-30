@@ -1,9 +1,9 @@
 /** Running the site's integrations, in a component. */
 import { useCallback, useState } from 'react'
-import { INTEGRATIONS } from '../engine.js'
+import { INTEGRATIONS, RECIPIENTS } from '../engine.js'
 import { cacheKey } from '../cache.js'
-import { applyImport, listIntegrations, previewImport } from '../integrations.js'
-import { useAction } from './action.js'
+import { acceptRecipient, applyImport, listIntegrations, listRecipients, previewImport, sendEntry, unsubscribeRecipient } from '../integrations.js'
+import { useAction, useWork } from './action.js'
 import { stateOf, useRead } from './read.js'
 
 const NONE = Object.freeze([])
@@ -54,4 +54,61 @@ export function useImport(integration) {
     [act, run],
   )
   return { ...state, run, preview, apply, reset: () => setRun(null) }
+}
+
+/**
+ * Send an entry now through an integration that sends by hand (`sendEntry`).
+ *
+ * ```jsx
+ * const { send, status, queued, error } = useSendEntry(toTheOffice)
+ * <button disabled={status === 'working'} onClick={() => send(note.uuid)}>Send to the office</button>
+ * ```
+ *
+ * `queued` is how many messages the last send queued. `status` is `idle`, `working`, `done` or
+ * `error`; a send refused because no address it mails has accepted is `error`, `kind: 'rule'`.
+ *
+ * @param {object|string} integration - one `useIntegrations` lists, `direction: 'send'`, or its uuid
+ */
+export function useSendEntry(integration) {
+  const { act, ...state } = useAction()
+  const [queued, setQueued] = useState(null)
+  const sendNow = useCallback(
+    (entity) =>
+      act(async () => {
+        const answer = await sendEntry({ integration, entity })
+        setQueued(answer.queued)
+        return answer
+      }),
+    [act, integration],
+  )
+  return { ...state, queued, send: sendNow }
+}
+
+/**
+ * The addresses the signed-in member controls that an integration asks to mail
+ * (`listRecipients`), each accepted or unsubscribed.
+ *
+ * ```jsx
+ * const { recipients, accept, unsubscribe, working } = useRecipients()
+ * recipients.map((r) => (
+ *   <p key={r.id}>{r.integration_name} mails {r.address}.
+ *     {r.state === 'active'
+ *       ? <button disabled={working} onClick={() => unsubscribe(r.id)}>Unsubscribe</button>
+ *       : <button disabled={working} onClick={() => accept(r.id)}>Accept</button>}</p>
+ * ))
+ * ```
+ *
+ * Draw it where a member lands after claiming an offer (`useMailedLink`, step `offer`). The list
+ * reads again after each answer.
+ */
+export function useRecipients() {
+  const read = useRead({ keyOf: (client) => cacheKey(client, RECIPIENTS.list), run: () => listRecipients(), spec: { recipients: true } })
+  const { act, working, actionError } = useWork()
+  return {
+    ...stateOf(read, null, true, { recipients: NONE }),
+    accept: (id) => act(() => acceptRecipient(id)),
+    unsubscribe: (id) => act(() => unsubscribeRecipient(id)),
+    working,
+    actionError,
+  }
 }

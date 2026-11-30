@@ -546,10 +546,11 @@ export const STORE = {
  * Running the site's integrations from its pages (integrations).
  *
  * - `GET /integrations` answers `{ integrations: [{ uuid, name, direction, model, shape,
- *   needs_target, max_bytes, media_type, extension }] }`: those the member may run, `direction`
- *   `import` or `export` (the integrations the member may run): each switched on that a person
- *   runs by hand, to every member of the site's engine, with nothing shared with them. One that runs
- *   on its own, on an event, is not listed.
+ *   needs_target, max_bytes, media_type, extension, can_run, can_run_if_elevated }] }`: each
+ *   switched on that a person runs by hand, `direction` `import`, `export` or `send` (the
+ *   integrations the member may run · integration-send › the integrations the member may run). Every
+ *   member is offered it, unless it names a role (below). One that runs on its own, on an event, is
+ *   not listed.
  * - `POST /integrations/{integration}/imports[?entity=]` takes the vendor's file as it is and
  *   answers a run, `status: 'previewed'`, whose `changeset` holds `counts` and each entry's `key`,
  *   `action` (`new`, `changed`, `unchanged`, `invalid`, `refused`, `missing`) and `entity` (a file of
@@ -563,6 +564,10 @@ export const STORE = {
  *   that run, applied, withdrawing the gone one).
  * - `POST /integrations/{integration}/exports { entities }` answers the file, its media type and,
  *   in `Content-Disposition`, its name (the notes, written out to a file).
+ * - `POST /integrations/{integration}/send { entity }` answers `{ queued }`, the messages it queued
+ *   (integration-send › a send). While no address it mails may receive it, `409` (a send, with no
+ *   address that may receive it · a send, the address unsubscribed); an entry of another type than
+ *   the integration's, `400` (a send of an entry of another type).
  */
 export const INTEGRATIONS = {
   list: '/integrations',
@@ -591,6 +596,30 @@ export const INTEGRATIONS = {
   entities: 'entities',
   changeset: 'changeset',
   model: 'model',
+  send: (uuid) => `/integrations/${encodeURIComponent(uuid)}/send`,
+  queued: 'queued',
+}
+
+/**
+ * The addresses an integration mails, as their holders answer them (integration-send). An
+ * integration that emails an address other than its owner's asks that address first, with an
+ * offer mailed to it, which its holder claims signed in (`INVITES.claim`, counting it in
+ * `recipients`).
+ *
+ * - `GET /integration-recipients` answers `{ recipients: [{ id, integration, integration_name,
+ *   address, state }] }`, the addresses the signed-in member controls (the addresses the holder
+ *   controls).
+ * - `PATCH /integration-recipients/{id} { state }` answers the row, `state` `active` once accepted
+ *   and `unsubscribed` once the holder unsubscribes (the address, accepted by its holder · the
+ *   address, unsubscribed by its holder).
+ */
+export const RECIPIENTS = {
+  list: '/integration-recipients',
+  rows: 'recipients',
+  answer: (id) => `/integration-recipients/${encodeURIComponent(id)}`,
+  state: 'state',
+  active: 'active',
+  unsubscribed: 'unsubscribed',
 }
 
 /**
@@ -635,7 +664,9 @@ export const VISITOR = {
  * - An invitation sent to an address with no account is an offer, mailed with a `?offer=` link.
  *   `POST /offers/claim { token }`, signed in, answers counts, `{ invitations, grants, recipients }`,
  *   the invitations it leaves waiting for the viewer, whatever the viewer's own address (the offer,
- *   claimed by a member signed in with another address · the offer, claimed again).
+ *   claimed by a member signed in with another address · the offer, claimed again). Claimed by
+ *   another account, or with a token no offer has, it is `404`, `kind: 'offer'` (the offer, claimed
+ *   by another account · an offer no one sent, claimed).
  */
 export const INVITES = {
   mine: '/invitations/me',

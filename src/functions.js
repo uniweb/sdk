@@ -37,7 +37,17 @@ export { listChoices } from './choices.js'
 export { sendFeedback } from './feedback.js'
 export { checkEntityForm, formOfType } from './entity-form.js'
 export { cancelSubscription, checkout, couponReason, listEntitlements, listHolders, offeringState, previewCoupon, readStore, resumeSubscription } from './store.js'
-export { applyImport, exportFile, listIntegrations, previewImport, readImport } from './integrations.js'
+export {
+  acceptRecipient,
+  applyImport,
+  exportFile,
+  listIntegrations,
+  listRecipients,
+  previewImport,
+  readImport,
+  sendEntry,
+  unsubscribeRecipient,
+} from './integrations.js'
 export { confirmVisitorRequest, sendVisitorRequest } from './visitor-requests.js'
 export { acceptInvitation, claimOffer, declineInvitation, listInvitations } from './invitations.js'
 export { archiveUnit, grantUnitEntryGrant, grantUnitRole, listUnitEntryGrants, listUnitRoles, restoreUnit, revokeUnitEntryGrant, revokeUnitRole } from './unit-admin.js'

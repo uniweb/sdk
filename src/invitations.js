@@ -73,19 +73,21 @@ export async function declineInvitation(id) {
 
 /**
  * Claim an offer with the token of the link it was mailed with (`readMailedLink`, step `offer`),
- * for the member signed in, whatever their own address: what it offered waits for them then, an
- * invitation among it.
+ * for the member signed in, whatever their own address. An offer holds what was sent to an address
+ * before it had an account here: invitations, which then wait for the member's answer
+ * (`listInvitations`); entries shared with it, which they read at once; and an integration's mail,
+ * which waits for them to accept it (`listRecipients`). Everything the member has read is read again.
  *
  * @param {string} token
- * @returns {Promise<{ invitations: number, grants: number, recipients: number }>} what it left
- *   waiting for the viewer, counted
+ * @returns {Promise<{ invitations: number, grants: number, recipients: number }>} what the offer
+ *   held, counted
  * @throws {UniwebError} `auth` with no one signed in, the link kept for after; `absent` for a token
- *   no offer has
+ *   no offer has, or one another account claimed
  */
 export async function claimOffer(token) {
   if (typeof token !== 'string' || !token.trim()) throw UniwebError.invalid('No Token', "claimOffer needs the link's token")
   const client = requireClient()
   const answer = await send(client, 'POST', INVITES.claim, { body: { [INVITES.token]: token.trim() } })
-  invalidate(client, (spec) => spec.invitations === true)
+  invalidate(client, (spec) => spec.definition !== true)
   return answer
 }
