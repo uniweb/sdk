@@ -35,6 +35,17 @@ describe('what the viewer may do', () => {
     expect(types).toEqual({ '@std/article': 'now', '@std/conversation': 'now', '@std/nothing-by-this-name': null })
   })
 
+  it('create: answers under the name asked, which a published build names in full', async () => {
+    vi.stubGlobal('__FOUNDATION_SCOPE__', '@std')
+    globalThis.uniweb = undefined
+    createUniweb(WITH_ENGINE)
+    const fetchFn = answering(account, 'what the viewer may create')
+    getClient().fetchFn = fetchFn
+    const { types } = await readMayCreate({ schemas: ['@/article', '@/conversation', '@/nothing-by-this-name'] })
+    expect(fetchFn.calls[0].query.models).toBe('@std/article,@std/conversation,@std/nothing-by-this-name')
+    expect(types).toEqual({ '@/article': 'now', '@/conversation': 'now', '@/nothing-by-this-name': null })
+  })
+
   it('create: absent with no engine, asking nothing', async () => {
     globalThis.uniweb = undefined
     createUniweb(WITHOUT_ENGINE)

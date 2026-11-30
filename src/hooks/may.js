@@ -11,22 +11,28 @@ import { stateOf, useRead } from './read.js'
  *
  * ```jsx
  * const { types } = useMayCreate({ schemas: ['@/course'] })
- * if (types['@acme/course'] === 'now') return <NewCourse />
+ * if (types['@/course'] === 'now') return <NewCourse />
  * ```
+ *
+ * Each answer is under the name it was asked by, whatever scope the foundation is registered under.
  *
  * @param {{ schemas: string[] } | null} options
  * @returns {{ status: string, types: object, error: Error|null, refresh: () => void }}
  */
 export function useMayCreate(options) {
   let names = []
+  let models = []
   let refused = null
   try {
-    names = [...new Set((options?.schemas ?? []).map((name) => typeName(name, 'useMayCreate')))].filter(Boolean).sort()
+    names = [...new Set((options?.schemas ?? []).filter((name) => typeof name === 'string' && name))].sort()
+    // The full names keep the answer apart from another foundation's on the page, whose `@/x` is
+    // another type, since the site's one client keeps the reads of every foundation.
+    models = names.map((name) => typeName(name, 'useMayCreate'))
   } catch (error) {
     refused = error
   }
   const read = useRead({
-    keyOf: (client) => (names.length && !refused ? cacheKey(client, CAPABILITIES.route, { models: names.join(',') }) : null),
+    keyOf: (client) => (names.length && !refused ? cacheKey(client, CAPABILITIES.route, { asked: names.join(','), models: models.join(',') }) : null),
     run: () => readMayCreate({ schemas: names }),
     spec: { may: true },
   })

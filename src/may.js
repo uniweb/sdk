@@ -33,36 +33,36 @@ export function mayDo(entry, verb = 'edit') {
 
 /**
  * Whether the viewer may create an entry of each type named: `now`, `once-elevated` once they
- * confirm who they are, `no`, or `null` for a type the engine doesn't have.
+ * confirm who they are, `no`, or `null` for a type the engine doesn't have. Each answer is under
+ * the name it was asked by, `types['@/course']`, whatever scope the foundation's build gives its own
+ * types: a template scaffolded under its maker's scope, or a foundation registered under another
+ * organization, reads the same key.
  *
  * @param {{ schemas: string[], signal?: AbortSignal }} options - the types, `@/x` for the foundation's own
  * @returns {Promise<{ status: 'ready'|'absent', types: Record<string, 'now'|'once-elevated'|'no'|null> }>}
  */
 export async function readMayCreate({ schemas, signal } = {}) {
-  const asked = [...new Set((Array.isArray(schemas) ? schemas : []).map((name) => typeName(name, 'readMayCreate')))].filter(
-    (name) => typeof name === 'string' && name,
-  )
+  const asked = [...new Set((Array.isArray(schemas) ? schemas : []).filter((name) => typeof name === 'string' && name))]
   if (!asked.length) throw UniwebError.invalid('No Types', 'readMayCreate needs the types to ask about')
+  const named = asked.map((given) => ({ given, full: typeName(given, 'readMayCreate') }))
   const client = readingClient()
   const none = { status: 'absent', types: Object.fromEntries(asked.map((name) => [name, null])) }
   if (!client) return none
   let answer
   try {
-    answer = await send(client, 'GET', CAPABILITIES.route, { query: { [CAPABILITIES.models]: asked.join(',') }, signal })
+    const models = [...new Set(named.map(({ full }) => full))]
+    answer = await send(client, 'GET', CAPABILITIES.route, { query: { [CAPABILITIES.models]: models.join(',') }, signal })
   } catch (error) {
     if (error.kind === 'auth') return none
     throw error
   }
   const types = answer?.[CAPABILITIES.types] ?? {}
-  return {
-    status: 'ready',
-    types: Object.fromEntries(
-      asked.map((name) => {
-        const type = types[name]
-        if (!type || typeof type !== 'object') return [name, null]
-        if (type[CAPABILITIES.create] === true) return [name, 'now']
-        return [name, type[CAPABILITIES.ifElevated] === true ? 'once-elevated' : 'no']
-      }),
-    ),
-  }
+  return { status: 'ready', types: Object.fromEntries(named.map(({ given, full }) => [given, mayOf(types[full])])) }
+}
+
+/** The engine's answer for one type, in this module's words. */
+function mayOf(type) {
+  if (!type || typeof type !== 'object') return null
+  if (type[CAPABILITIES.create] === true) return 'now'
+  return type[CAPABILITIES.ifElevated] === true ? 'once-elevated' : 'no'
 }

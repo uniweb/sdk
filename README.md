@@ -520,7 +520,7 @@ What the viewer may do, to draw a control by:
 
 ```js
 mayDo(entry, 'edit')                                   // 'now', 'once-elevated', 'no', or null
-const { types } = useMayCreate({ schemas: ['@/course'] }) // the same, for creating, by type
+const { types } = useMayCreate({ schemas: ['@/course'] }) // the same, for creating, by type: types['@/course']
 ```
 
 A hint, never a guard: the action's own answer decides.
