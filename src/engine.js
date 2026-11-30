@@ -214,6 +214,14 @@ export const UNITS = { mine: '/unit/mine', rows: 'units', unit: 'unit' }
 export const TITLE = {
   /** session › a write without the CSRF header */
   csrf: 'CSRF Header Required',
+  /**
+   * A route that weakens a sign-in, such as enrolling a second factor, asked once a sign-in is no
+   * longer recent: `403`, with `has_password` and `email_code`, the ways the viewer can confirm who
+   * they are. Confirming again, as an elevation, is its proof, and the route is then taken (step-up ›
+   * a first second factor, long after the sign-in · the member confirms who they are · the
+   * enrollment, asked again).
+   */
+  stepUp: 'Step-Up Required',
 }
 
 /**

@@ -15,6 +15,8 @@
  *                 would overwrite their change
  *   rule          the write breaks a rule of the type or the engine, such as a second item of a
  *                 section that holds one. The same write fails the same way again
+ *   step-up       a change to how the viewer signs in, asked long after they signed in: confirm
+ *                 who they are again (`elevate`, `useElevation`), then ask again
  *   csrf          a write went without the header the SDK always sends: a defect, never a state
  *   rate-limited  too many requests: try again later
  *   unavailable   the engine couldn't be reached, or failed, or a payment provider's form couldn't
@@ -26,7 +28,7 @@
  */
 import { CONFLICT_TOKEN, TITLE } from './engine.js'
 
-const TITLE_KINDS = { [TITLE.csrf]: 'csrf' }
+const TITLE_KINDS = { [TITLE.csrf]: 'csrf', [TITLE.stepUp]: 'step-up' }
 
 /**
  * The kind of a refusal: its title where the title says more than its status, else its status.

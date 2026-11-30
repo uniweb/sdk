@@ -90,6 +90,7 @@ one; `detail` is prose for developers and changes.
 | `unavailable` | the engine couldn't be reached, or failed |
 | `full` | the engine's storage is full: a new entry, item or upload is refused, while reading, editing and deleting still work |
 | `disabled` | the site has no engine |
+| `step-up` | a change to how the viewer signs in, such as a second factor, asked long after they signed in: they confirm who they are (`useElevation`), and the change is asked again. `extensions.has_password` and `email_code` say how they can confirm |
 | `csrf` | a write went without the header the SDK always sends: a defect, never a state to draw |
 | `unknown` | none of the above |
 
