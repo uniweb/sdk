@@ -1,0 +1,751 @@
+{
+  "scenario": "create-positions",
+  "about": "Items created first, after another and last, and the order they read back in",
+  "engine": "a local backend",
+  "recorded": "2026-11-30",
+  "steps": [
+    {
+      "label": "the definition",
+      "request": {
+        "method": "GET",
+        "path": "/models/@std/nav"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model": {
+            "id": 1,
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "name": "@std/nav",
+            "data": {
+              "icon": "lu-menu",
+              "plural": "Navigation menus",
+              "linkable": false,
+              "grantable": true,
+              "description": "Navigation menu or hierarchical link structure"
+            },
+            "version": 1,
+            "owner_id": 2,
+            "unit_id": 3,
+            "owned": true,
+            "owner_cardinality": "unbounded",
+            "unit_cardinality": "unbounded",
+            "role": "content",
+            "created_at": "2026-01-01T00:00:00.000000Z",
+            "updated_at": "2026-01-01T00:00:00.000000Z"
+          },
+          "sections": [
+            {
+              "id": 4,
+              "model_id": 1,
+              "name": "items",
+              "kind": "multi",
+              "is_brief": false,
+              "parent_section_id": null,
+              "fields": [
+                {
+                  "key": "icon",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "icon",
+                      "kind": "string",
+                      "description": "Icon (library ref like lu-home, or a path)"
+                    }
+                  }
+                },
+                {
+                  "key": "label",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "label",
+                      "kind": "string",
+                      "required": true,
+                      "localized": true,
+                      "description": "Primary text label"
+                    }
+                  }
+                },
+                {
+                  "key": "text",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "text",
+                      "kind": "string",
+                      "localized": true,
+                      "description": "Secondary text (description, subtitle)"
+                    }
+                  }
+                },
+                {
+                  "key": "href",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "href",
+                      "kind": "string",
+                      "description": "Link destination (URL or path)"
+                    }
+                  }
+                },
+                {
+                  "key": "target",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "target",
+                      "kind": "string",
+                      "description": "Link target (_self, _blank)"
+                    }
+                  }
+                },
+                {
+                  "key": "order",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "int",
+                    "kind": "int",
+                    "data": {
+                      "key": "order",
+                      "kind": "int",
+                      "description": "Display order"
+                    }
+                  }
+                },
+                {
+                  "key": "hidden",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "bool",
+                    "kind": "bool",
+                    "data": {
+                      "key": "hidden",
+                      "kind": "bool",
+                      "description": "Hide this item from display"
+                    }
+                  }
+                },
+                {
+                  "key": "current",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "bool",
+                    "kind": "bool",
+                    "data": {
+                      "key": "current",
+                      "kind": "bool",
+                      "description": "Mark as current/active page"
+                    }
+                  }
+                }
+              ],
+              "other_data": {
+                "allow_self_nesting": true
+              },
+              "constraints": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "the definition in English",
+      "request": {
+        "method": "GET",
+        "path": "/models/@std/nav",
+        "query": {
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model": {
+            "id": 1,
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "name": "@std/nav",
+            "data": {
+              "icon": "lu-menu",
+              "plural": "Navigation menus",
+              "linkable": false,
+              "grantable": true,
+              "description": "Navigation menu or hierarchical link structure"
+            },
+            "version": 1,
+            "owner_id": 2,
+            "unit_id": 3,
+            "owned": true,
+            "owner_cardinality": "unbounded",
+            "unit_cardinality": "unbounded",
+            "role": "content",
+            "created_at": "2026-01-01T00:00:00.000000Z",
+            "updated_at": "2026-01-01T00:00:00.000000Z"
+          },
+          "sections": [
+            {
+              "id": 4,
+              "model_id": 1,
+              "name": "items",
+              "kind": "multi",
+              "is_brief": false,
+              "parent_section_id": null,
+              "fields": [
+                {
+                  "key": "icon",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "icon",
+                      "kind": "string",
+                      "description": "Icon (library ref like lu-home, or a path)"
+                    }
+                  }
+                },
+                {
+                  "key": "label",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "label",
+                      "kind": "string",
+                      "required": true,
+                      "localized": true,
+                      "description": "Primary text label"
+                    }
+                  }
+                },
+                {
+                  "key": "text",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "text",
+                      "kind": "string",
+                      "localized": true,
+                      "description": "Secondary text (description, subtitle)"
+                    }
+                  }
+                },
+                {
+                  "key": "href",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "href",
+                      "kind": "string",
+                      "description": "Link destination (URL or path)"
+                    }
+                  }
+                },
+                {
+                  "key": "target",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "target",
+                      "kind": "string",
+                      "description": "Link target (_self, _blank)"
+                    }
+                  }
+                },
+                {
+                  "key": "order",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "int",
+                    "kind": "int",
+                    "data": {
+                      "key": "order",
+                      "kind": "int",
+                      "description": "Display order"
+                    }
+                  }
+                },
+                {
+                  "key": "hidden",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "bool",
+                    "kind": "bool",
+                    "data": {
+                      "key": "hidden",
+                      "kind": "bool",
+                      "description": "Hide this item from display"
+                    }
+                  }
+                },
+                {
+                  "key": "current",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "bool",
+                    "kind": "bool",
+                    "data": {
+                      "key": "current",
+                      "kind": "bool",
+                      "description": "Mark as current/active page"
+                    }
+                  }
+                }
+              ],
+              "other_data": {
+                "allow_self_nesting": true
+              },
+              "constraints": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "an entry with two items",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@std/nav"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000002",
+          "items": [
+            {
+              "section": "items",
+              "data": {
+                "label": "Home",
+                "href": "/"
+              }
+            },
+            {
+              "section": "items",
+              "data": {
+                "label": "Docs",
+                "href": "/docs"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000001",
+          "model_name": "@std/nav",
+          "id": 5,
+          "uuid": "00000000-0000-7000-8000-000000000002",
+          "model_id": 1,
+          "owner_id": 6,
+          "unit_id": null,
+          "sort_date": null,
+          "brief": {},
+          "disabled": false,
+          "created_by": 6,
+          "created_at": "2026-01-01T00:00:01.000000Z",
+          "updated_at": "2026-01-01T00:00:01.000000Z"
+        }
+      }
+    },
+    {
+      "label": "the entry, read",
+      "request": {
+        "method": "GET",
+        "path": "/entities/00000000-0000-7000-8000-000000000002",
+        "query": {
+          "model": "@std/nav",
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000001",
+          "model_name": "@std/nav",
+          "can_edit": true,
+          "can": {
+            "edit": true,
+            "delete": true,
+            "share": true,
+            "if_elevated": {
+              "edit": true,
+              "delete": true,
+              "share": true
+            }
+          },
+          "hydrated": {
+            "entity": {
+              "id": 5,
+              "uuid": "00000000-0000-7000-8000-000000000002",
+              "model_id": 1,
+              "owner_id": 6,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {},
+              "disabled": false,
+              "created_by": 6,
+              "created_at": "2026-01-01T00:00:01.000000Z",
+              "updated_at": "2026-01-01T00:00:01.000000Z"
+            },
+            "items": [
+              {
+                "id": 7,
+                "section_id": 4,
+                "parent_item_id": null,
+                "data": {
+                  "href": "/",
+                  "label": "Home"
+                },
+                "item_date": null,
+                "order_number": 1000000,
+                "updated_at": "2026-01-01T00:00:01.000000Z"
+              },
+              {
+                "id": 8,
+                "section_id": 4,
+                "parent_item_id": null,
+                "data": {
+                  "href": "/docs",
+                  "label": "Docs"
+                },
+                "item_date": null,
+                "order_number": 2000000,
+                "updated_at": "2026-01-01T00:00:01.000000Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "an item created first",
+      "request": {
+        "method": "POST",
+        "path": "/entities/00000000-0000-7000-8000-000000000002/items",
+        "query": {
+          "model": "@std/nav"
+        },
+        "body": {
+          "kind": "create",
+          "section_id": 4,
+          "data": {
+            "label": "News",
+            "href": "/news"
+          },
+          "position": "first"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entity": {
+            "id": 5,
+            "uuid": "00000000-0000-7000-8000-000000000002",
+            "model_id": 1,
+            "owner_id": 6,
+            "unit_id": null,
+            "sort_date": null,
+            "brief": {},
+            "disabled": false,
+            "created_by": 6,
+            "created_at": "2026-01-01T00:00:01.000000Z",
+            "updated_at": "2026-01-01T00:00:02.000000Z"
+          },
+          "item_id": 9,
+          "item_uuid": "00000000-0000-7000-8000-000000000003",
+          "item_updated_at": "2026-01-01T00:00:02.000000Z",
+          "version_before": "2026-01-01T00:00:01.000000Z",
+          "version": "2026-01-01T00:00:02.000000Z"
+        }
+      }
+    },
+    {
+      "label": "an item created after another",
+      "request": {
+        "method": "POST",
+        "path": "/entities/00000000-0000-7000-8000-000000000002/items",
+        "query": {
+          "model": "@std/nav"
+        },
+        "body": {
+          "kind": "create",
+          "section_id": 4,
+          "data": {
+            "label": "Blog",
+            "href": "/blog"
+          },
+          "position": {
+            "after": 7
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entity": {
+            "id": 5,
+            "uuid": "00000000-0000-7000-8000-000000000002",
+            "model_id": 1,
+            "owner_id": 6,
+            "unit_id": null,
+            "sort_date": null,
+            "brief": {},
+            "disabled": false,
+            "created_by": 6,
+            "created_at": "2026-01-01T00:00:01.000000Z",
+            "updated_at": "2026-01-01T00:00:03.000000Z"
+          },
+          "item_id": 10,
+          "item_uuid": "00000000-0000-7000-8000-000000000004",
+          "item_updated_at": "2026-01-01T00:00:03.000000Z",
+          "version_before": "2026-01-01T00:00:02.000000Z",
+          "version": "2026-01-01T00:00:03.000000Z"
+        }
+      }
+    },
+    {
+      "label": "an item created, no position named",
+      "request": {
+        "method": "POST",
+        "path": "/entities/00000000-0000-7000-8000-000000000002/items",
+        "query": {
+          "model": "@std/nav"
+        },
+        "body": {
+          "kind": "create",
+          "section_id": 4,
+          "data": {
+            "label": "Contact",
+            "href": "/contact"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entity": {
+            "id": 5,
+            "uuid": "00000000-0000-7000-8000-000000000002",
+            "model_id": 1,
+            "owner_id": 6,
+            "unit_id": null,
+            "sort_date": null,
+            "brief": {},
+            "disabled": false,
+            "created_by": 6,
+            "created_at": "2026-01-01T00:00:01.000000Z",
+            "updated_at": "2026-01-01T00:00:04.000000Z"
+          },
+          "item_id": 11,
+          "item_uuid": "00000000-0000-7000-8000-000000000005",
+          "item_updated_at": "2026-01-01T00:00:04.000000Z",
+          "version_before": "2026-01-01T00:00:03.000000Z",
+          "version": "2026-01-01T00:00:04.000000Z"
+        }
+      }
+    },
+    {
+      "label": "the entry, in its new order",
+      "request": {
+        "method": "GET",
+        "path": "/entities/00000000-0000-7000-8000-000000000002",
+        "query": {
+          "model": "@std/nav",
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000001",
+          "model_name": "@std/nav",
+          "can_edit": true,
+          "can": {
+            "edit": true,
+            "delete": true,
+            "share": true,
+            "if_elevated": {
+              "edit": true,
+              "delete": true,
+              "share": true
+            }
+          },
+          "hydrated": {
+            "entity": {
+              "id": 5,
+              "uuid": "00000000-0000-7000-8000-000000000002",
+              "model_id": 1,
+              "owner_id": 6,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {},
+              "disabled": false,
+              "created_by": 6,
+              "created_at": "2026-01-01T00:00:01.000000Z",
+              "updated_at": "2026-01-01T00:00:04.000000Z"
+            },
+            "items": [
+              {
+                "id": 9,
+                "section_id": 4,
+                "parent_item_id": null,
+                "data": {
+                  "href": "/news",
+                  "label": "News"
+                },
+                "item_date": null,
+                "order_number": 0,
+                "updated_at": "2026-01-01T00:00:02.000000Z"
+              },
+              {
+                "id": 7,
+                "section_id": 4,
+                "parent_item_id": null,
+                "data": {
+                  "href": "/",
+                  "label": "Home"
+                },
+                "item_date": null,
+                "order_number": 1000000,
+                "updated_at": "2026-01-01T00:00:01.000000Z"
+              },
+              {
+                "id": 10,
+                "section_id": 4,
+                "parent_item_id": null,
+                "data": {
+                  "href": "/blog",
+                  "label": "Blog"
+                },
+                "item_date": null,
+                "order_number": 1500000,
+                "updated_at": "2026-01-01T00:00:03.000000Z"
+              },
+              {
+                "id": 8,
+                "section_id": 4,
+                "parent_item_id": null,
+                "data": {
+                  "href": "/docs",
+                  "label": "Docs"
+                },
+                "item_date": null,
+                "order_number": 2000000,
+                "updated_at": "2026-01-01T00:00:01.000000Z"
+              },
+              {
+                "id": 11,
+                "section_id": 4,
+                "parent_item_id": null,
+                "data": {
+                  "href": "/contact",
+                  "label": "Contact"
+                },
+                "item_date": null,
+                "order_number": 3000000,
+                "updated_at": "2026-01-01T00:00:04.000000Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "the entry deleted",
+      "request": {
+        "method": "DELETE",
+        "path": "/entities/00000000-0000-7000-8000-000000000002"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        }
+      }
+    }
+  ]
+}

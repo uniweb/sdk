@@ -1,0 +1,190 @@
+{
+  "scenario": "sign-up-names",
+  "about": "A visitor signs up with a username and a name, then signs in by the username; a taken username and an empty name refused",
+  "engine": "a site's engine, local",
+  "recorded": "2026-11-30",
+  "steps": [
+    {
+      "label": "a visitor signs up with a username and a name",
+      "request": {
+        "method": "POST",
+        "path": "/auth/register",
+        "body": {
+          "email": "named@example.com",
+          "password": "<redacted>",
+          "username": "named",
+          "display_name": "Named Member"
+        },
+        "as": "named"
+      },
+      "response": {
+        "status": 202,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": "verification_required",
+          "email": "named@example.com"
+        }
+      }
+    },
+    {
+      "label": "the address confirmed",
+      "request": {
+        "method": "GET",
+        "path": "/auth/verify",
+        "query": {
+          "token": "<redacted>"
+        },
+        "as": "named"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "verified": true
+        }
+      }
+    },
+    {
+      "label": "the member signs in by the username",
+      "request": {
+        "method": "POST",
+        "path": "/auth/login",
+        "body": {
+          "username": "named",
+          "password": "<redacted>"
+        },
+        "as": "named"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store",
+          "set-cookie": [
+            "uw_session"
+          ]
+        },
+        "body": {
+          "expires_at": "2026-01-01T00:00:00.000000Z",
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "username": "named",
+            "handle": "named"
+          }
+        }
+      }
+    },
+    {
+      "label": "who the member is",
+      "request": {
+        "method": "GET",
+        "path": "/auth/me",
+        "as": "named"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "username": "named",
+            "handle": "named",
+            "email": "named@example.com",
+            "display_name": "Named Member"
+          },
+          "roles": [],
+          "workspace": {
+            "unit_uuid": "00000000-0000-7000-8000-000000000002",
+            "handle": "home"
+          },
+          "capabilities": {
+            "admin_app": false
+          },
+          "elevation": {
+            "available": false,
+            "has_password": true,
+            "email_code": true
+          }
+        }
+      }
+    },
+    {
+      "label": "another sign-up with the same username",
+      "request": {
+        "method": "POST",
+        "path": "/auth/register",
+        "body": {
+          "email": "other@example.com",
+          "password": "<redacted>",
+          "username": "named"
+        },
+        "as": "other"
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 409,
+          "title": "Conflict",
+          "detail": "that username is already taken",
+          "reason": "username_taken",
+          "username": "named"
+        }
+      }
+    },
+    {
+      "label": "a sign-up with an empty name",
+      "request": {
+        "method": "POST",
+        "path": "/auth/register",
+        "body": {
+          "email": "unnamed@example.com",
+          "password": "<redacted>",
+          "display_name": ""
+        },
+        "as": "other"
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 400,
+          "title": "Validation",
+          "detail": "a name is 1 to 100 characters"
+        }
+      }
+    },
+    {
+      "label": "the member signs out",
+      "request": {
+        "method": "POST",
+        "path": "/auth/logout",
+        "as": "named"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "cache-control": "no-store",
+          "set-cookie": [
+            "uw_session"
+          ]
+        }
+      }
+    }
+  ]
+}
