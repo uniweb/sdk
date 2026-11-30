@@ -79,6 +79,11 @@ made once the keys are saved: one made before them isn't listed after. `pay-in-p
 buyer who holds none of them, and stays so, since a checkout opened in the page and not paid buys
 nothing.
 
+`holders` reads who holds the second site's free note, which two of its members took, a page of
+one at a time. Its member is the site's owner, who administers the note: sign them in with
+`--session` and the address the app hands the owner to the site's engine, and give `--base` the
+engine's own `/api`, where that session is.
+
 `subscription`'s member holds that subscription: they bought it in the page, paying with the
 payment provider's test card while the relay ran, so its notices reached the engine. The scenario
 ends with the subscription renewing, as it began.

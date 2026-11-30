@@ -23,10 +23,11 @@ const MADE_ADDRESS = /\bsdk-([a-z]+)-[0-9a-f]{8}(@example\.com)?\b/g
 const INSTANT = /\b\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})/g
 
 /**
- * A key whose integer value is one of the engine's own row ids: `id`, `…_id`, `…_by`, and a move's
- * `position: { after }`, the item it lands after.
+ * A key whose integer value is one of the engine's own row ids: `id`, `…_id`, `…_by`, a move's
+ * `position: { after }`, the item it lands after, and a page's cursor when it is a number, `next`
+ * and the `after` that passes it back.
  */
-const ROW_ID = /^(?:id|after|.+_id|.+_by)$/
+const ROW_ID = /^(?:id|after|next|.+_id|.+_by)$/
 const isRowId = (key, value) => key != null && ROW_ID.test(key) && Number.isInteger(value) && value >= 0
 /** A key whose value is an address carrying a one-time token as its last segment, such as a checkout's. */
 const TOKEN_ADDRESS = /^(?:checkout_url)$/
@@ -102,6 +103,9 @@ const ACCOUNT_KEY = /^(?:owner_id|account_id|actor_account_id|recipient_account_
  * stand-ins: by its key (`owner_id`, `item_id`), and a bare `id` by what holds it.
  */
 function familyOf(key, holder) {
+  // A page's cursor, as a number: the `next` an answer gives and the `after` a request passes back,
+  // which names a type or a limit beside it, as a move's `position: { after }` never does.
+  if (key === 'next' || (key === 'after' && holder && ('model' in holder || 'limit' in holder))) return 'page'
   if (ACCOUNT_KEY.test(key)) return 'account'
   if (key === 'after' || key === 'item_id' || key === 'parent_item_id') return 'item'
   if (key === 'section_id' || key === 'parent_section_id') return 'section'

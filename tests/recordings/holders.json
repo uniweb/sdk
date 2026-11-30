@@ -1,0 +1,239 @@
+{
+  "scenario": "holders",
+  "about": "The owner of an entry reads who holds it, a page at a time",
+  "engine": "a site's engine, local, with a payment account in test mode",
+  "recorded": "2026-11-30",
+  "steps": [
+    {
+      "label": "who the owner is",
+      "request": {
+        "method": "GET",
+        "path": "/auth/me"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "username": "alice",
+            "handle": "alice",
+            "email": "alice@example.com"
+          },
+          "roles": [
+            {
+              "role": "system_admin",
+              "scope_unit_id": null
+            }
+          ],
+          "workspace": {
+            "unit_uuid": "00000000-0000-7000-8000-000000000002",
+            "handle": "home"
+          },
+          "capabilities": {
+            "admin_app": true
+          }
+        }
+      }
+    },
+    {
+      "label": "the store, read by its owner",
+      "request": {
+        "method": "GET",
+        "path": "/store"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "catalog_uuid": "00000000-0000-7000-8000-000000000003",
+          "info": {
+            "name": "SDK Store",
+            "currency": "CAD"
+          },
+          "offerings": [
+            {
+              "id": 1,
+              "price": 4900,
+              "currency": "CAD",
+              "charge_kind": "one_off",
+              "promo": {
+                "title": "Night Diving Pro"
+              },
+              "entry": {
+                "uuid": "00000000-0000-7000-8000-000000000004",
+                "model_name": "@acme/note",
+                "brief": {
+                  "title": "Night Diving Pro"
+                }
+              },
+              "owned": false,
+              "can_buy": true
+            },
+            {
+              "id": 2,
+              "price": 0,
+              "currency": "CAD",
+              "charge_kind": "one_off",
+              "promo": {
+                "title": "Free intro"
+              },
+              "entry": {
+                "uuid": "00000000-0000-7000-8000-000000000005",
+                "model_name": "@acme/note",
+                "brief": {
+                  "title": "Free intro"
+                }
+              },
+              "owned": false,
+              "can_buy": true
+            },
+            {
+              "id": 3,
+              "price": 900,
+              "currency": "CAD",
+              "charge_kind": "subscription",
+              "recurring_interval": "month",
+              "promo": {
+                "title": "Monthly club"
+              },
+              "entry": {
+                "uuid": "00000000-0000-7000-8000-000000000006",
+                "model_name": "@acme/note",
+                "brief": {
+                  "title": "Monthly club"
+                }
+              },
+              "owned": false,
+              "can_buy": true
+            }
+          ],
+          "payments_ready": true
+        }
+      }
+    },
+    {
+      "label": "who holds the free entry, a page of one",
+      "request": {
+        "method": "GET",
+        "path": "/entitlements/00000000-0000-7000-8000-000000000005",
+        "query": {
+          "model": "@acme/note",
+          "limit": 1
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "holders": [
+            {
+              "account": {
+                "account_id": 4,
+                "uuid": "00000000-0000-7000-8000-000000000007",
+                "handle": "paid-fbd6c2",
+                "brief": null
+              },
+              "sources": [
+                "purchase"
+              ],
+              "since": "2026-01-01T00:00:00.000000Z"
+            }
+          ],
+          "next": 5
+        }
+      }
+    },
+    {
+      "label": "who holds the free entry, the next page",
+      "request": {
+        "method": "GET",
+        "path": "/entitlements/00000000-0000-7000-8000-000000000005",
+        "query": {
+          "model": "@acme/note",
+          "limit": 1,
+          "after": 5
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "holders": [
+            {
+              "account": {
+                "account_id": 6,
+                "uuid": "00000000-0000-7000-8000-000000000008",
+                "handle": "subscriber",
+                "brief": null
+              },
+              "sources": [
+                "purchase"
+              ],
+              "since": "2026-01-01T00:00:01.000000Z"
+            }
+          ],
+          "next": null
+        }
+      }
+    },
+    {
+      "label": "who holds the free entry, every one",
+      "request": {
+        "method": "GET",
+        "path": "/entitlements/00000000-0000-7000-8000-000000000005",
+        "query": {
+          "model": "@acme/note"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "holders": [
+            {
+              "account": {
+                "account_id": 4,
+                "uuid": "00000000-0000-7000-8000-000000000007",
+                "handle": "paid-fbd6c2",
+                "brief": null
+              },
+              "sources": [
+                "purchase"
+              ],
+              "since": "2026-01-01T00:00:00.000000Z"
+            },
+            {
+              "account": {
+                "account_id": 6,
+                "uuid": "00000000-0000-7000-8000-000000000008",
+                "handle": "subscriber",
+                "brief": null
+              },
+              "sources": [
+                "purchase"
+              ],
+              "since": "2026-01-01T00:00:01.000000Z"
+            }
+          ],
+          "next": null
+        }
+      }
+    }
+  ]
+}
