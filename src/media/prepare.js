@@ -1,7 +1,7 @@
 /**
  * A file a member picked, made ready to upload under the rule for uploaded media, in the browser, with
- * what a browser has: a canvas to make a WebP, and the format modules to drop a kept file's location
- * and camera data without re-encoding it.
+ * what a browser has: a canvas to make a WebP, or a JPEG where it makes no WebP, and the format modules
+ * to drop a kept file's location and camera data without re-encoding it.
  *
  * What happens to a file, by what its bytes say it is, never by its name:
  *
@@ -16,15 +16,19 @@
  * | MP4, QuickTime | the file, its location and camera data blanked; `unreduced` when it is outside the rule |
  * | anything else (SVG, ICO, WebM, a PDF…) | the file as it is |
  *
- * A WebP the rule makes is turned upright as the EXIF says, its colour managed into sRGB, its alpha
- * kept and no profile embedded. A picture this browser can't convert faithfully is kept, its
+ * Where this browser's canvas makes no WebP, a JPEG at the same quality stands in for one, on the same
+ * terms, for a JPEG, a HEIC or a TIFF with no transparency in it. Any other picture is kept: a JPEG
+ * holds no alpha, and the rule's quality was measured on graphics only as a WebP.
+ *
+ * A picture the rule makes is turned upright as the EXIF says, its colour managed into sRGB, and no
+ * profile embedded; a WebP keeps its alpha. A picture this browser can't convert faithfully is kept, its
  * orientation tag kept. Nothing here scales a picture: a prepared upload is the only copy kept. And
  * preparing never stops an upload: a file this can't read goes up as it is.
  *
  * @module @uniweb/sdk/media/prepare
  */
 import { bytesOf } from './bytes.js'
-import { toWebp } from './encode.js'
+import { encodePicture } from './encode.js'
 import { FORMAT_BYTES, formatOfBytes } from './formats.js'
 import { zeroHeifFile } from './heif.js'
 import { isAnimated, orientationOf, withoutPrivateData } from './private-data.js'
@@ -35,8 +39,8 @@ export { UPLOAD_RULE } from './rule.js'
 
 /**
  * Why a file went up other than as the rule would make it, for the page to tell the member:
- * - `unconverted`: a TIFF or HEIC this browser could not make into a WebP, uploaded in its own format,
- *   which not every browser draws; a page's picture needs it exported as a JPEG.
+ * - `unconverted`: a TIFF or HEIC this browser could not convert, uploaded in its own format, which
+ *   not every browser draws; a page's picture needs it exported as a JPEG.
  * - `unreduced`: a video outside the rule, uploaded as it was made, since a browser encodes no video;
  *   its `video.outside` says how.
  */
@@ -121,8 +125,9 @@ function prepared(file, sent, format, how, extras = {}) {
  *   width: number, height: number, seconds: number, bitsPerSecond: number,
  *   outside: Array<'codec'|'size'|'bitrate'> } }>} `file` is what to send, the file itself when it goes
  *   up as it is, and `name`, `ext` and `type` what to send it as. `format` is what its bytes are, null
- *   for a format the rule leaves alone. `prepared`: `converted`, a WebP the rule made; `kept`, the file
- *   in its own format without its private data; `as-is`, the file unchanged. `note` says why a file
+ *   for a format the rule leaves alone. `prepared`: `converted`, a picture the rule made again, a WebP
+ *   or, where this browser's canvas makes none, a JPEG, as `format`, `ext` and `type` say; `kept`, the
+ *   file in its own format without its private data; `as-is`, the file unchanged. `note` says why a file
  *   went up other than as the rule would make it, and `video` holds a video's facts and how it is
  *   outside the rule.
  */
@@ -142,18 +147,18 @@ export async function prepareUpload(file, { keepFormat = false } = {}) {
 async function preparePicture(file, format, keepFormat) {
   const unconverted = format === 'heic' || format === 'tiff' ? { note: UPLOAD_NOTE.unconverted } : {}
   if (format === 'heic' || format === 'avif') {
-    // Few browsers draw a HEIC, so one this browser decodes becomes a WebP whatever the sizes. An AVIF
+    // Few browsers draw a HEIC, so one this browser decodes is made again whatever the sizes. An AVIF
     // is drawn everywhere already, and its turn is a property of the picture, not a tag.
-    const webp = format === 'heic' && !keepFormat ? await toWebp(file, { format }) : null
-    if (webp) return prepared(file, webp, 'webp', 'converted')
+    const made = format === 'heic' && !keepFormat ? await encodePicture(file, { format, jpeg: true }) : null
+    if (made) return prepared(file, made.bytes, made.format, 'converted')
     const zeroed = await zeroHeifFile(file)
     return prepared(file, zeroed, format, zeroed === file ? 'as-is' : 'kept', unconverted)
   }
   if (format === 'tiff' || format === 'bmp') {
-    // Few browsers draw a TIFF, so one this browser decodes becomes a WebP whatever the sizes; a BMP
-    // only when that makes it smaller. Kept, either goes up as it is: a BMP holds no metadata.
-    const webp = keepFormat ? null : await toWebp(file, { format })
-    if (webp && (format === 'tiff' || webp.length <= file.size * UPLOAD_RULE.keepRatio)) return prepared(file, webp, 'webp', 'converted')
+    // Few browsers draw a TIFF, so one this browser decodes is made again whatever the sizes; a BMP
+    // only as a WebP that makes it smaller. Kept, either goes up as it is: a BMP holds no metadata.
+    const made = keepFormat ? null : await encodePicture(file, { format, jpeg: format === 'tiff' })
+    if (made && (format === 'tiff' || made.bytes.length <= file.size * UPLOAD_RULE.keepRatio)) return prepared(file, made.bytes, made.format, 'converted')
     return prepared(file, file, format, 'as-is', unconverted)
   }
   const bytes = await bytesOf(file)
@@ -166,9 +171,9 @@ async function preparePicture(file, format, keepFormat) {
   const orientation = orientationOf(bytes, format)
   // A WebP is drawn everywhere as it is: only one its EXIF says to turn is made again.
   if (format === 'webp' && orientation === 1) return kept()
-  const webp = await toWebp(file, { format, orientation, bytes })
+  const made = await encodePicture(file, { format, orientation, bytes, jpeg: format === 'jpeg' })
   // A picture that needs turning is converted whatever the sizes, so none stands up only on a tag.
-  if (webp && (orientation !== 1 || webp.length <= bytes.length * UPLOAD_RULE.keepRatio)) return prepared(file, webp, 'webp', 'converted')
+  if (made && (orientation !== 1 || made.bytes.length <= bytes.length * UPLOAD_RULE.keepRatio)) return prepared(file, made.bytes, made.format, 'converted')
   return kept()
 }
 

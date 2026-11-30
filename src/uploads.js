@@ -12,9 +12,10 @@ import { isUuid } from './uuid.js'
 
 /**
  * Upload files a member picked. Each is prepared first (`@uniweb/sdk/media`'s `prepareUpload`): a
- * picture becomes a WebP when that makes it at least 10% smaller or turns it upright, and anything kept
- * in its own format loses its location and camera data. Then one plan names them all, and each file the
- * engine doesn't hold yet is sent.
+ * picture becomes a WebP when that makes it at least 10% smaller or turns it upright (a JPEG of a JPEG,
+ * HEIC or TIFF where the browser's canvas makes no WebP), and anything kept in its own format loses its
+ * location and camera data. Then one plan names them all, and each file the engine doesn't hold yet is
+ * sent.
  *
  * What comes back, one per file in order, is what an entry stores: `url`, the address the file is
  * served from, as the engine gives it, and `assetId` and `assetExt`, its identity there.

@@ -140,6 +140,14 @@ describe('JPEG', () => {
     expect(jpegImage(out)).toEqual(jpegImage(original))
   })
 
+  it('drops the colour profile too when asked, as for a JPEG the canvas made in sRGB', () => {
+    const out = stripJpeg(original, { profile: false })
+    expect(carriesPrivate(out)).toEqual([])
+    const segments = jpegSegments(out).filter((s) => s.marker >= 0xe0 && s.marker <= 0xef)
+    expect(segments.map((s) => s.tag.slice(0, 4))).toEqual(['JFIF'])
+    expect(jpegImage(out)).toEqual(jpegImage(original))
+  })
+
   it('drops what follows EOI: a phone appends pictures with EXIF of their own', () => {
     const trailing = new Uint8Array([...original, ...new TextEncoder().encode('TestCam trailing picture')])
     expect(carriesPrivate(stripJpeg(trailing))).toEqual([])

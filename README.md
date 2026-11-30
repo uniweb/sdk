@@ -301,13 +301,14 @@ async function picked(event) {
 
 `uploadFiles(files, { entity })` does the same outside React. Each file is prepared first: a
 picture becomes a WebP when that makes it at least 10% smaller or turns it upright, and a file kept
-in its own format loses its location and camera data. What comes back, one per file, is what an
+in its own format loses its location and camera data. Where the browser's canvas makes no WebP, a
+JPEG stands in for a JPEG, HEIC or TIFF with no transparency, and any other picture is kept. What comes back, one per file, is what an
 entry stores: `url`, the address the file is served from, with `assetId` and `assetExt`. `entity`
 names the entry the files are for, which the member must be able to edit. `keepFormat: true` keeps
 pictures in their format, for other software that fetches them by their address.
 
 A file that went up other than as the rule would make it carries a `note` (`UPLOAD_NOTE`):
-`unconverted` for a TIFF or HEIC this browser couldn't make into a WebP, which a page's picture needs
+`unconverted` for a TIFF or HEIC this browser couldn't convert, which a page's picture needs
 exported as a JPEG, and `unreduced` for a video outside the rule, since a browser encodes no video.
 A video's result also carries `video`: its `codec`, `width`, `height`, `seconds` and `bitsPerSecond`,
 and `outside`, which of `codec`, `size` and `bitrate` are outside the rule.

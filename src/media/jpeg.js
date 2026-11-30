@@ -85,10 +85,10 @@ function segments(buf) {
 const isJfif = (buf, s) => holds(buf, s.payload, 'JFIF\0') || holds(buf, s.payload, 'JFXX\0')
 const isExif = (buf, s) => holds(buf, s.payload, 'Exif\0')
 
-/** Whether a segment stays. */
-function keeps(buf, s) {
+/** Whether a segment stays: the colour profile only while `profile` keeps it. */
+function keeps(buf, s, profile) {
   if (s.marker === APP0) return isJfif(buf, s)
-  if (s.marker === APP2) return holds(buf, s.payload, 'ICC_PROFILE\0')
+  if (s.marker === APP2) return profile && holds(buf, s.payload, 'ICC_PROFILE\0')
   if (s.marker === APP14) return holds(buf, s.payload, 'Adobe')
   if (s.marker >= 0xe0 && s.marker <= 0xef) return false
   return s.marker !== COM
@@ -119,11 +119,13 @@ function orientationSegment(orientation) {
  * The JPEG without its private data, its picture byte for byte.
  *
  * @param {Uint8Array} buf
- * @param {{ orientation?: number }} [options] - an orientation other than 1 is written back as an EXIF
- *   block that states only it, right after SOI (or after JFIF's APP0)
+ * @param {{ orientation?: number, profile?: boolean }} [options] - an orientation other than 1 is
+ *   written back as an EXIF block that states only it, right after SOI (or after JFIF's APP0).
+ *   `profile: false` drops the colour profile too, for a JPEG the canvas made in sRGB, which the rule
+ *   sends with none
  * @returns {Uint8Array|null} null when the bytes are not a JPEG this can walk
  */
-export function stripJpeg(buf, { orientation = 1 } = {}) {
+export function stripJpeg(buf, { orientation = 1, profile = true } = {}) {
   const list = segments(buf)
   if (!list) return null
   const parts = []
@@ -133,7 +135,7 @@ export function stripJpeg(buf, { orientation = 1 } = {}) {
       parts.push(orientationSegment(orientation))
       placed = true
     }
-    if (keeps(buf, s)) parts.push(buf.subarray(s.start, s.end))
+    if (keeps(buf, s, profile)) parts.push(buf.subarray(s.start, s.end))
   }
   return concat(parts)
 }

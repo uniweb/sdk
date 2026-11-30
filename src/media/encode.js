@@ -1,17 +1,19 @@
 /**
- * A picture as a WebP, made by the browser's own canvas: lossy at the rule's quality, turned upright,
- * its colour managed into sRGB as the canvas draws it, its alpha kept and no profile embedded.
+ * A picture made again by the browser's own canvas: lossy at the rule's quality, turned upright, its
+ * colour managed into sRGB as the canvas draws it, and no profile embedded. It is a WebP, its alpha
+ * kept. Where this browser's canvas makes no WebP, which answers with a PNG instead, a JPEG stands in
+ * for a caller that allows one, of a picture with no transparency in it, since a JPEG holds no alpha.
  *
- * Nothing here is assumed of a browser. Where it can't make the WebP faithfully, the answer is null and
- * the file is kept:
+ * Nothing here is assumed of a browser. Where it can't make the picture faithfully, the answer is null
+ * and the file is kept:
  *
  * - a picture this browser doesn't decode;
  * - a canvas whose output the browser alters, as a setting against fingerprinting can: a picture
  *   encoded through one would come out changed;
- * - a picture larger than a WebP can be, or than this browser's canvas holds: a canvas past its limits
- *   draws nothing, so a mark drawn first has to read back, and the picture drawn over it has to cover
- *   it;
- * - a canvas that makes no WebP, which answers with a PNG instead.
+ * - a picture larger than its format can be, or than this browser's canvas holds: a canvas past its
+ *   limits draws nothing, so a mark drawn first has to read back, and the picture drawn over it has to
+ *   cover it;
+ * - a canvas that makes no WebP, for a caller that allows no JPEG, or a picture with transparency.
  *
  * It turns the picture itself. Browsers differ on which formats they turn by EXIF, so the canvas
  * decodes a copy with no orientation left and draws it turned as the orientation says: the same picture
@@ -19,6 +21,7 @@
  *
  * @module @uniweb/sdk/media/encode
  */
+import { stripJpeg } from './jpeg.js'
 import { withoutPrivateData } from './private-data.js'
 import { UPLOAD_RULE } from './rule.js'
 import { stripWebp } from './webp.js'
@@ -38,8 +41,11 @@ const TURNS = {
 /** A colour a decoded picture is unlikely to leave in its first pixel: proof that a draw happened. */
 const MARK = [3, 1, 4, 255]
 
-/** The longest side a WebP can have, in pixels: the format's own limit, so a larger picture is kept. */
-const WEBP_MAX_SIDE = 16383
+/** The longest side each format can have, in pixels: its own limit, so a larger picture is kept. */
+const MAX_SIDE = { webp: 16383, jpeg: 65535 }
+
+/** How many rows are read back at a time when looking for transparency, so little is held at once. */
+const ROWS_READ = 256
 
 function makeCanvas(width, height) {
   try {
@@ -97,19 +103,46 @@ function canvasIsFaithful() {
   }
 }
 
+/**
+ * Whether this browser's canvas makes pictures of a type, asked of one pixel before any picture is
+ * decoded: a canvas that makes none answers with a PNG.
+ */
+async function canvasMakes(type) {
+  try {
+    const canvas = makeCanvas(1, 1)
+    if (!canvas?.getContext('2d')) return false
+    return (await encode(canvas, type, 1))?.type === type
+  } catch {
+    return false
+  }
+}
+
+/** Whether every pixel drawn is opaque, read back a band of rows at a time. */
+function isOpaque(context, width, height) {
+  for (let y = 0; y < height; y += ROWS_READ) {
+    const { data } = context.getImageData(0, y, width, Math.min(ROWS_READ, height - y))
+    for (let i = 3; i < data.length; i += 4) if (data[i] !== 255) return false
+  }
+  return true
+}
+
 const isMark = (context) => Array.from(context.getImageData(0, 0, 1, 1).data).every((value, i) => value === MARK[i])
 
 /**
- * The picture as a WebP, or null where this browser can't make one faithfully.
+ * The picture made again: a WebP, or where this browser's canvas makes none, a JPEG when the caller
+ * allows one and the picture has no transparency. Null where this browser can make neither faithfully.
  *
  * @param {Blob} file - the picture as picked
- * @param {{ format: string, orientation?: number, bytes?: Uint8Array }} options - `orientation`: the
- *   one its EXIF states, which the canvas applies; `bytes`: the file's bytes, from which the decoder's
- *   copy with no orientation is made, needed when `orientation` is not 1
- * @returns {Promise<Uint8Array|null>}
+ * @param {{ format: string, orientation?: number, bytes?: Uint8Array, jpeg?: boolean }} options -
+ *   `format`: what its bytes are; `orientation`: the one its EXIF states, which the canvas applies;
+ *   `bytes`: the file's bytes, from which the decoder's copy with no orientation is made, needed when
+ *   `orientation` is not 1; `jpeg`: whether a JPEG may stand in for a WebP this browser can't make
+ * @returns {Promise<{ bytes: Uint8Array, format: 'webp'|'jpeg' }|null>}
  */
-export async function toWebp(file, { format, orientation = 1, bytes } = {}) {
+export async function encodePicture(file, { format, orientation = 1, bytes, jpeg = false } = {}) {
   if (typeof createImageBitmap !== 'function' || !canvasIsFaithful()) return null
+  const made = (await canvasMakes('image/webp')) ? 'webp' : jpeg && (await canvasMakes('image/jpeg')) ? 'jpeg' : null
+  if (!made) return null
   const turn = TURNS[orientation] ? orientation : 1
   if (turn !== 1 && !bytes) return null
   const source = turn === 1 ? file : new Blob([withoutPrivateData(bytes, format, { keepOrientation: false })], { type: file.type })
@@ -117,7 +150,7 @@ export async function toWebp(file, { format, orientation = 1, bytes } = {}) {
   if (!bitmap) return null
   try {
     const { width, height } = bitmap
-    if (!width || !height || width > WEBP_MAX_SIDE || height > WEBP_MAX_SIDE) return null
+    if (!width || !height || width > MAX_SIDE[made] || height > MAX_SIDE[made]) return null
     const sideways = turn >= 5
     const canvas = makeCanvas(sideways ? height : width, sideways ? width : height)
     const context = canvas?.getContext('2d', { colorSpace: 'srgb' })
@@ -131,11 +164,15 @@ export async function toWebp(file, { format, orientation = 1, bytes } = {}) {
     context.drawImage(bitmap, 0, 0)
     context.setTransform(1, 0, 0, 1, 0, 0)
     if (isMark(context)) return null // a draw this browser refused leaves the mark standing
-    const blob = await encode(canvas, 'image/webp', UPLOAD_RULE.quality / 100)
-    if (!blob || blob.type !== 'image/webp') return null // a canvas that makes no WebP makes a PNG instead
+    // A JPEG holds no alpha, so a picture with transparency is kept; a JPEG's own pixels have none.
+    if (made === 'jpeg' && format !== 'jpeg' && !isOpaque(context, canvas.width, canvas.height)) return null
+    const type = `image/${made}`
+    const blob = await encode(canvas, type, UPLOAD_RULE.quality / 100)
+    if (!blob || blob.type !== type) return null
     const encoded = new Uint8Array(await blob.arrayBuffer())
     // Some browsers write the sRGB the canvas drew in as a profile; the rule embeds none.
-    return stripWebp(encoded, { profile: false }) ?? encoded
+    const out = made === 'webp' ? stripWebp(encoded, { profile: false }) : stripJpeg(encoded, { profile: false })
+    return { bytes: out ?? encoded, format: made }
   } catch {
     return null
   } finally {
