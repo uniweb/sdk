@@ -147,7 +147,9 @@ export const ELEVATION = { me: 'elevation', until: 'until', answer: 'elevated_un
  *   as `oauth_provider_refused` for a person who turned the provider down (the way back from a
  *   provider that refused). After the provider's own sign-in, which needs a person's account there
  *   and so is on no tape: `auth=ok`, with the session's cookie, or `link=<provider>` where an
- *   account here already has the address the provider vouched for, and no session. A way back to a
+ *   account here already has the address the provider vouched for, and no session. Measured once
+ *   end to end, by a person's sign-in through Google on a developer's machine: the way back carried
+ *   `state=uw-signin&auth=ok`, and `/auth/me` then read the account the provider vouched for. A way back to a
  *   browser that started no sign-in is `400`, as a page (the way back to a browser that started no
  *   sign-in).
  * - `GET /auth/elevate/{provider}/authorize?redirect_uri=&state=`, signed in, starts a confirmation
