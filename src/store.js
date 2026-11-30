@@ -217,7 +217,9 @@ export async function listEntitlements({ signal } = {}) {
 
 /**
  * End one of the viewer's subscriptions when the period paid for ends; what it gives stays until
- * then. Answers the subscription, as what the viewer holds lists it, and reads that again.
+ * then, and what the viewer holds says when, in `ends_at`. Answers the subscription, as what the
+ * viewer holds lists it, `cancel_at_period_end: true`, and reads that again. A second cancel
+ * changes nothing.
  *
  * @param {number|string} id - a subscription's `id`, from what the viewer holds
  * @returns {Promise<object>}

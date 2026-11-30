@@ -514,7 +514,13 @@ export const REASON = {
  * - `GET /entitlements/me` answers `{ entitlements: [{ entity, sources, since }] }` (what the buyer
  *   holds after paying); `GET /entitlements/{entry}?model=` who holds one, `403` to a buyer (who
  *   holds the entry, asked by the buyer).
- * - `POST /store/subscriptions/{id}/cancel` and `…/resume` change a member's own subscription; one
+ * - What a member holds by subscription carries its `subscriptions`, each `{ id, status,
+ *   current_period_end, cancel_at_period_end }`, and `ends_at` once every way it is held is ending
+ *   (subscription › what the subscriber holds, renewing · what the subscriber holds, the
+ *   subscription ending).
+ * - `POST /store/subscriptions/{id}/cancel` and `…/resume` change a member's own subscription and
+ *   answer it, `cancel_at_period_end` `true` and then `false`; a second of either changes nothing
+ *   (subscription › the subscription cancelled · cancelled again · resumed · resumed again). One
  *   that isn't theirs is `404`, `kind: 'subscription'` (a subscription cancelled that is not the
  *   buyer's · … resumed …).
  */
