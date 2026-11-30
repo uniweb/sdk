@@ -236,17 +236,3 @@ function fileNameOf(header) {
   return plain ? (plain[1] ?? plain[2]).trim() : null
 }
 
-/**
- * Reach what the SDK doesn't wrap yet: one request to the site's engine, by its route. Discouraged,
- * never forbidden: a named function is what a page should call, and this is for when the engine
- * offers something the SDK has no function for yet.
- *
- * @param {string} method
- * @param {string} path - the engine's route, such as `/entities`
- * @param {{ query?: object, body?: *, signal?: AbortSignal }} [options]
- * @returns {Promise<*>} the answer's body
- * @throws {UniwebError}
- */
-export function request(method, path, { query, body, signal } = {}) {
-  return send(requireClient(), method, path, { query, body, signal })
-}

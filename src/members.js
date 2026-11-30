@@ -193,15 +193,19 @@ export async function requestPasswordReset({ email } = {}) {
 
 /**
  * Set a new password with the token of the reset link (`readMailedLink`, step `reset`). The old
- * password signs in no more.
+ * password signs in no more. An account with a second factor gives the code its authenticator app
+ * shows, beside the new password.
  *
- * @param {{ token: string, password: string }} fields
+ * @param {{ token: string, password: string, code?: string }} fields
  * @returns {Promise<{ reset: true }>}
- * @throws {UniwebError} `invalid` with `reason: 'password_too_short'`, before the link is spent
+ * @throws {UniwebError} `invalid` with `reason: 'password_too_short'`, before the link is spent; and
+ *   with `reason: 'two_factor_code_invalid'` for an account with a second factor and no right code,
+ *   which spends the link, so the person asks for another
  */
-export async function confirmPasswordReset({ token, password } = {}) {
+export async function confirmPasswordReset({ token, password, code } = {}) {
   const client = requireClient()
   const body = { [SIGN_IN.token]: needs(token, 'confirmPasswordReset', "the link's token"), [SIGN_IN.newPassword]: needs(password, 'confirmPasswordReset', 'the new password') }
+  if (code != null && String(code).trim()) body[CODE.code] = String(code).trim()
   return send(client, 'POST', AUTH.resetConfirm, { body, onUnauthorized: 'ignore' })
 }
 

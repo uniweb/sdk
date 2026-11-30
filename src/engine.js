@@ -89,7 +89,10 @@ export const AUTH = {
   /**
    * `POST { token, new_password }`: `200 { reset: true }`, and the old password signs in no more. A
    * password too short is `400 password_too_short` (members › the reset · a reset to a password too
-   * short · a sign-in with the old password).
+   * short · a sign-in with the old password). An account with a second factor sends its `code` too
+   * (factor-reset › the reset, with the code); without it the reset is `400 two_factor_code_invalid`,
+   * and the link is spent, so the person asks for another (factor-reset › the reset, without the code
+   * · the same link, with the code).
    */
   resetConfirm: '/auth/reset/confirm',
   /**
@@ -505,7 +508,8 @@ export const FEEDBACK = { route: '/feedback', message: 'message', kind: 'kind', 
  *   · a reset to a password too short), `email_not_verified` (a sign-in before the address is
  *   confirmed), `email_code_wrong` (a wrong code), `email_code_expired` (the code again, once used),
  *   `email_link_invalid` (the sign-in link again, once used) and `reset_link_invalid` (the reset link
- *   again, once used), and `username_taken` (sign-up-names › another sign-up with the same username).
+ *   again, once used), `username_taken` (sign-up-names › another sign-up with the same username)
+ *   and `two_factor_code_invalid` (factor-reset › the reset, without the code).
  * - The store (account, store): `no_store` (the store, on a backend with none), `not_eligible` (a
  *   checkout of an offering sold only to a team the buyer is not in), `coupon_not_applicable` (a
  *   checkout with a code no coupon has) and `already_owned` (a checkout of an offering the buyer
@@ -525,6 +529,7 @@ export const REASON = {
     linkInvalid: 'email_link_invalid',
     resetLinkInvalid: 'reset_link_invalid',
     usernameTaken: 'username_taken',
+    twoFactorCodeInvalid: 'two_factor_code_invalid',
   },
   store: { noStore: 'no_store', notEligible: 'not_eligible', couponNotApplicable: 'coupon_not_applicable', alreadyOwned: 'already_owned' },
   coupon: {
@@ -695,6 +700,22 @@ export const INTEGRATIONS = {
   model: 'model',
   send: (uuid) => `/integrations/${encodeURIComponent(uuid)}/send`,
   queued: 'queued',
+}
+
+/**
+ * A mapping a site's foundation installs, found by its registry name and imported through
+ * (installed-mapping). `GET /mappings?package=<@scope/name>` answers its card, `{ uuid, name, model,
+ * direction, shape, package }`, to whoever may run it: whoever may create every type it writes.
+ * Anyone else, and a name no mapping bears, is `404`, `kind: 'mapping'`; no name is `400` (the
+ * mapping, found by its registry name · a name no mapping bears · no name). `POST
+ * /mappings/{uuid}/imports` takes the file and answers a run, previewed, as an integration's import
+ * does, and `/imports/{run}/apply` applies it, its `outcome` a list of `{ key, entity, result }` (a
+ * file of two notes, previewed through it · the run, applied).
+ */
+export const MAPPINGS = {
+  find: '/mappings',
+  name: 'package',
+  imports: (uuid) => `/mappings/${encodeURIComponent(uuid)}/imports`,
 }
 
 /**

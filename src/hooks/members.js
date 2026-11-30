@@ -130,7 +130,7 @@ export function useEmailSignIn() {
   }
 }
 
-/** Reset a password: `request({ email })` mails the link, and `confirm({ token, password })` sets the new one. */
+/** Reset a password: `request({ email })` mails the link, and `confirm({ token, password, code? })` sets the new one. */
 export function usePasswordReset() {
   const { act, ...state } = useAction()
   return { ...state, request: (fields) => act(() => requestPasswordReset(fields)), confirm: (fields) => act(() => confirmPasswordReset(fields)) }
@@ -141,12 +141,14 @@ export function usePasswordReset() {
  * A confirmation of an address finishes at once, and an offer once someone is signed in. A sign-in
  * by link and a visitor's request wait for the person's click, `confirm()`, and a reset for the new
  * password, `confirm(password)`: whatever opens a link first, a prefetch included, would spend it.
- * The link's token leaves the page's address once its step is done.
+ * The link's token leaves the page's address once its step is done. For an account with a second
+ * factor, a reset's `confirm(password, { code })` takes the code too. `dismiss()` leaves a link
+ * unfinished: its token leaves the address, and the page shows no step.
  *
- * @returns {{ step: string|null, status: string, error: Error|null, confirm?: (password?: string) => Promise<*> }}
+ * @returns {{ step: string|null, status: string, error: Error|null, dismiss: () => void, confirm?: (password?: string, options?: { code?: string }) => Promise<*> }}
  */
 export function useMailedLink() {
-  const [link] = useState(() => readMailedLink())
+  const [link, setLink] = useState(() => readMailedLink())
   const { act, ...state } = useAction()
   const started = useRef(false)
   // An offer is claimed for whoever is signed in, so it waits for a sign-in, the token kept.
@@ -161,17 +163,25 @@ export function useMailedLink() {
       .catch(() => {})
       .finally(forgetMailedLink)
   }, [link, act, waitsForSignIn])
-  if (!link) return { step: null, ...state }
+  // A link the page leaves unfinished: its token off the address, and no step from then on.
+  const dismiss = () => {
+    forgetMailedLink()
+    setLink(null)
+  }
+  if (!link) return { step: null, ...state, dismiss }
   const confirmed = (call) =>
     act(async () => {
       const answer = await call()
       forgetMailedLink()
       return answer
     })
-  if (link.step === 'signin') return { step: 'signin', ...state, confirm: () => confirmed(() => confirmEmailLink(link.token)) }
-  if (link.step === 'request') return { step: 'request', ...state, confirm: () => confirmed(() => confirmVisitorRequest(link.token)) }
-  if (link.step === 'reset') return { step: 'reset', ...state, confirm: (password) => confirmed(() => confirmPasswordReset({ token: link.token, password })) }
-  return { step: link.step, ...state }
+  if (link.step === 'signin') return { step: 'signin', ...state, dismiss, confirm: () => confirmed(() => confirmEmailLink(link.token)) }
+  if (link.step === 'request') return { step: 'request', ...state, dismiss, confirm: () => confirmed(() => confirmVisitorRequest(link.token)) }
+  if (link.step === 'reset') {
+    const confirm = (password, { code } = {}) => confirmed(() => confirmPasswordReset({ token: link.token, password, code }))
+    return { step: 'reset', ...state, dismiss, confirm }
+  }
+  return { step: link.step, ...state, dismiss }
 }
 
 /** The steps a person finishes with a click, never the page as it loads. */

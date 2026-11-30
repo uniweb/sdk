@@ -11,12 +11,38 @@
  * an export or a send reads only what they may read. Which button a page shows is the page's to
  * decide: `readMayCreate` says whether the member may add entries of an import's type.
  */
-import { INTEGRATIONS, RECIPIENTS } from './engine.js'
+import { INTEGRATIONS, MAPPINGS, RECIPIENTS } from './engine.js'
 import { readingClient, receiveFile, requireClient, send } from './client.js'
 import { invalidate } from './cache.js'
 import { UniwebError } from './errors.js'
+import { typeName } from './types.js'
 
 const uuidOf = (integration) => (typeof integration === 'object' && integration !== null ? integration.uuid : integration)
+
+/** A mapping's card, as `readMapping` answers it: it names its `package`, as no integration does. */
+const isMapping = (target) => typeof target === 'object' && target !== null && typeof target[MAPPINGS.name] === 'string'
+
+/**
+ * A mapping the site's foundation installs, found by its name: `@/x` for the foundation's own, as
+ * the file in its `src/mappings/` is named. Its card, `{ uuid, name, model, direction, shape, package
+ * }`, answers whoever may run it, which is whoever may create every type it writes, though the
+ * integrations no page lists it in. Import through it with `previewImport({ mapping, file })`.
+ *
+ * @param {{ name: string, signal?: AbortSignal }} options
+ * @returns {Promise<{ status: 'ready'|'absent', mapping: object|null }>}
+ */
+export async function readMapping({ name, signal } = {}) {
+  if (!name) throw UniwebError.invalid('No Mapping', "readMapping needs the mapping's name, such as '@/course-import'")
+  const full = typeName(name, 'readMapping')
+  const client = readingClient()
+  if (!client) return { status: 'absent', mapping: null }
+  try {
+    return { status: 'ready', mapping: await send(client, 'GET', MAPPINGS.find, { query: { [MAPPINGS.name]: full }, signal }) }
+  } catch (error) {
+    if (error.kind === 'absent' || error.kind === 'auth') return { status: 'absent', mapping: null }
+    throw error
+  }
+}
 
 /**
  * The integrations the member may run, each as the engine lists it: `{ uuid, name, direction,
@@ -40,28 +66,32 @@ export async function listIntegrations({ signal } = {}) {
 }
 
 /**
- * Import a vendor's file through an integration: a preview of what applying it would do, entry by
- * entry, which writes nothing. Show it, let the person choose, then `applyImport`. A new preview
- * replaces the person's last one for that integration.
+ * Import a vendor's file through an integration, or through a mapping the site's foundation installs
+ * (`readMapping`): a preview of what applying it would do, entry by entry, which writes nothing.
+ * Show it, let the person choose, then `applyImport`. A new preview replaces the person's last one
+ * for that integration.
  *
  * The run answers as the engine sends it: `{ uuid, status: 'previewed', changeset: { model, counts,
  * entities } }`, each entry with its `key`, its `action` (`new`, `changed`, `unchanged`, `invalid`,
- * `refused`, or `missing` for one a previous file brought and this one lacks) and its `entity`.
+ * `refused`, or `missing` for one a previous file brought and this one lacks) and its `entity`. A
+ * mapping of several linked types answers its `parts` too, as the engine sends them.
  *
- * @param {{ integration: object|string, file: Blob|string, entity?: string, signal?: AbortSignal }} options -
- *   `integration`: one `listIntegrations` lists, or its uuid; `entity`: the entry a document's
- *   import writes into
+ * @param {{ integration?: object|string, mapping?: object|string, file: Blob|string, entity?: string, signal?: AbortSignal }} options -
+ *   `integration`: one `listIntegrations` lists, or its uuid; `mapping`: one `readMapping` found, or
+ *   its uuid; `entity`: the entry a document's import writes into
  * @returns {Promise<object>} the run
- * @throws {UniwebError} `invalid` for a file the integration's mapping can't read, or an
- *   integration that doesn't import; `absent` for one the member may not run
+ * @throws {UniwebError} `invalid` for a file the mapping can't read, or an integration that doesn't
+ *   import; `absent` for one the member may not run
  */
-export async function previewImport({ integration, file, entity, signal } = {}) {
-  const uuid = uuidOf(integration)
-  if (!uuid) throw UniwebError.invalid('No Integration', 'previewImport needs an integration, or its uuid')
+export async function previewImport({ integration, mapping, file, entity, signal } = {}) {
+  const through = mapping ?? integration
+  const uuid = uuidOf(through)
+  if (!uuid) throw UniwebError.invalid('No Integration', 'previewImport needs an integration or a mapping, or its uuid')
   if (file === undefined || file === null) throw UniwebError.invalid('No File', 'previewImport needs the file to import')
-  const type = (typeof file === 'object' && file.type) || (typeof integration === 'object' && integration?.[INTEGRATIONS.mediaType]) || undefined
+  const type = (typeof file === 'object' && file.type) || (typeof through === 'object' && through?.[INTEGRATIONS.mediaType]) || undefined
   const client = requireClient()
-  return send(client, 'POST', INTEGRATIONS.imports(uuid), { query: { [INTEGRATIONS.target]: entity || undefined }, file, type, signal })
+  const route = mapping != null || isMapping(integration) ? MAPPINGS.imports(uuid) : INTEGRATIONS.imports(uuid)
+  return send(client, 'POST', route, { query: { [INTEGRATIONS.target]: entity || undefined }, file, type, signal })
 }
 
 /**

@@ -148,7 +148,9 @@ emailed code's `length`. It is the same for every visitor, and is read before an
   finish with `completeChallenge(code)`, which the hooks hold too. A wrong code ends the attempt,
   and the hooks drop `challenge`, so the person signs in again.
 - **A password reset:** `usePasswordReset()`: `request({ email })` mails a link, and
-  `confirm({ token, password })` sets the new one.
+  `confirm({ token, password })` sets the new one. An account with a second factor gives its
+  authenticator's `code` beside the password; a reset without the right one is refused with
+  `reason: 'two_factor_code_invalid'` and spends the link, so the person asks for another.
 - **The member's own name:** `useSession().setName(name)`, for a step after signing up or a "my
   account" screen.
 - **The Admin link:** `useSession().adminHref` is where a viewer the site's administration admits,
@@ -159,7 +161,9 @@ The links the engine mails land on your site's root, the token in one parameter.
 finishes what each came to do, on the page it lands on. It confirms an address at once. A sign-in
 from the link beside a code waits for the person's click, `confirm()`, since whatever opens a link
 first, a mail scanner's prefetch included, would spend it; so does a visitor's request, and a reset
-waits for the new password, `confirm(password)`. Then it takes the token off the page's address.
+waits for the new password, `confirm(password)`, and its code for an account with a second factor,
+`confirm(password, { code })`. Then it takes the token off the page's address. `dismiss()` leaves a
+link unfinished: its token leaves the address, and `step` is `null`.
 
 ```jsx
 function Welcome() {
@@ -452,8 +456,13 @@ const { run, preview, apply } = useImport(importer)
   confirm who they are: `mayDo(integration, 'run')` answers `now`, `once-elevated` or `no`. One
   they could run neither way isn't listed, and a run without the role is refused `forbidden`, with
   `reason: 'role_required'` and the role in `extensions.role`.
-- `previewImport`, `readImport`, `applyImport`, `sendEntry`, `listIntegrations`, `listRecipients`,
-  `acceptRecipient` and `unsubscribeRecipient` are the same steps outside React.
+- **A mapping your foundation installs** is found by its name, as its file in `src/mappings/` is
+  named, and imported through as an integration is: `useMapping('@/course-import')`, then
+  `useImport(mapping)`. Whoever may create every type it writes may run it, though no integration
+  lists it; to anyone else it reads `absent`. A mapping of several linked types previews and
+  applies whole, its `changeset.parts` as the engine sends them.
+- `previewImport`, `readImport`, `applyImport`, `sendEntry`, `listIntegrations`, `readMapping`,
+  `listRecipients`, `acceptRecipient` and `unsubscribeRecipient` are the same steps outside React.
 
 ---
 
@@ -624,7 +633,8 @@ import { listEntities, writeItems } from '@uniweb/sdk/client'
 ```
 
 What the package doesn't wrap yet, `request(method, path, { query, body })` reaches, against the
-engine's own routes. Use it only when nothing here does what you need.
+engine's own routes. Use it only when nothing here does what you need. After a write through it,
+every read kept on the page is read again.
 
 ---
 

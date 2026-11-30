@@ -4,7 +4,7 @@
  */
 export { UniwebError } from './errors.js'
 export { ACCOUNT_REASON, COUPON_REASON, STORE_REASON } from './reasons.js'
-export { request } from './client.js'
+export { request } from './request.js'
 export { adminHref, currentSession, readSession, refreshSession, setAccountName, signOut } from './session.js'
 export { createEntity, deleteEntity, listEntities, readEntity } from './entries.js'
 export { writeItems } from './items.js'
@@ -54,6 +54,7 @@ export {
   listRecipients,
   previewImport,
   readImport,
+  readMapping,
   sendEntry,
   unsubscribeRecipient,
 } from './integrations.js'
