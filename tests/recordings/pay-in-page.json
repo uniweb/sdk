@@ -93,6 +93,25 @@
               },
               "owned": false,
               "can_buy": true
+            },
+            {
+              "id": 3,
+              "price": 900,
+              "currency": "CAD",
+              "charge_kind": "subscription",
+              "recurring_interval": "month",
+              "promo": {
+                "title": "Monthly club"
+              },
+              "entry": {
+                "uuid": "00000000-0000-7000-8000-000000000007",
+                "model_name": "@acme/note",
+                "brief": {
+                  "title": "Monthly club"
+                }
+              },
+              "owned": false,
+              "can_buy": true
             }
           ],
           "payments_ready": true
@@ -247,6 +266,25 @@
                 "model_name": "@acme/note",
                 "brief": {
                   "title": "Free intro"
+                }
+              },
+              "owned": false,
+              "can_buy": true
+            },
+            {
+              "id": 3,
+              "price": 900,
+              "currency": "CAD",
+              "charge_kind": "subscription",
+              "recurring_interval": "month",
+              "promo": {
+                "title": "Monthly club"
+              },
+              "entry": {
+                "uuid": "00000000-0000-7000-8000-000000000007",
+                "model_name": "@acme/note",
+                "brief": {
+                  "title": "Monthly club"
                 }
               },
               "owned": false,

@@ -1,0 +1,247 @@
+{
+  "scenario": "subscription",
+  "about": "A subscriber cancels their subscription, which then ends with its period, and resumes it",
+  "engine": "a site's engine, local, with a payment account in test mode",
+  "recorded": "2026-11-30",
+  "steps": [
+    {
+      "label": "who the subscriber is",
+      "request": {
+        "method": "GET",
+        "path": "/auth/me"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "username": "00000000-0000-7000-8000-000000000002",
+            "handle": "subscriber",
+            "email": "subscriber@example.com"
+          },
+          "roles": [],
+          "workspace": {
+            "unit_uuid": "00000000-0000-7000-8000-000000000003",
+            "handle": "home"
+          },
+          "capabilities": {
+            "admin_app": false
+          },
+          "elevation": {
+            "available": false,
+            "has_password": true,
+            "email_code": true
+          }
+        }
+      }
+    },
+    {
+      "label": "what the subscriber holds, renewing",
+      "request": {
+        "method": "GET",
+        "path": "/entitlements/me"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entitlements": [
+            {
+              "entity": {
+                "uuid": "00000000-0000-7000-8000-000000000004",
+                "model_uuid": "00000000-0000-7000-8000-000000000005",
+                "model_name": "@acme/note",
+                "brief": {
+                  "title": "Monthly club"
+                },
+                "disabled": false
+              },
+              "sources": [
+                "subscription"
+              ],
+              "since": "2026-01-01T00:00:00.000000Z",
+              "subscriptions": [
+                {
+                  "id": 1,
+                  "status": "active",
+                  "current_period_end": "2026-01-01T00:00:01Z",
+                  "cancel_at_period_end": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "the subscription cancelled",
+      "request": {
+        "method": "POST",
+        "path": "/store/subscriptions/1/cancel"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "id": 1,
+          "status": "active",
+          "current_period_end": "2026-01-01T00:00:01Z",
+          "cancel_at_period_end": true
+        }
+      }
+    },
+    {
+      "label": "the subscription cancelled again",
+      "request": {
+        "method": "POST",
+        "path": "/store/subscriptions/1/cancel"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "id": 1,
+          "status": "active",
+          "current_period_end": "2026-01-01T00:00:01Z",
+          "cancel_at_period_end": true
+        }
+      }
+    },
+    {
+      "label": "what the subscriber holds, the subscription ending",
+      "request": {
+        "method": "GET",
+        "path": "/entitlements/me"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entitlements": [
+            {
+              "entity": {
+                "uuid": "00000000-0000-7000-8000-000000000004",
+                "model_uuid": "00000000-0000-7000-8000-000000000005",
+                "model_name": "@acme/note",
+                "brief": {
+                  "title": "Monthly club"
+                },
+                "disabled": false
+              },
+              "sources": [
+                "subscription"
+              ],
+              "since": "2026-01-01T00:00:00.000000Z",
+              "subscriptions": [
+                {
+                  "id": 1,
+                  "status": "active",
+                  "current_period_end": "2026-01-01T00:00:01Z",
+                  "cancel_at_period_end": true
+                }
+              ],
+              "ends_at": "2026-01-01T00:00:01Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "the subscription resumed",
+      "request": {
+        "method": "POST",
+        "path": "/store/subscriptions/1/resume"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "id": 1,
+          "status": "active",
+          "current_period_end": "2026-01-01T00:00:01Z",
+          "cancel_at_period_end": false
+        }
+      }
+    },
+    {
+      "label": "the subscription resumed again",
+      "request": {
+        "method": "POST",
+        "path": "/store/subscriptions/1/resume"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "id": 1,
+          "status": "active",
+          "current_period_end": "2026-01-01T00:00:01Z",
+          "cancel_at_period_end": false
+        }
+      }
+    },
+    {
+      "label": "what the subscriber holds, renewing again",
+      "request": {
+        "method": "GET",
+        "path": "/entitlements/me"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entitlements": [
+            {
+              "entity": {
+                "uuid": "00000000-0000-7000-8000-000000000004",
+                "model_uuid": "00000000-0000-7000-8000-000000000005",
+                "model_name": "@acme/note",
+                "brief": {
+                  "title": "Monthly club"
+                },
+                "disabled": false
+              },
+              "sources": [
+                "subscription"
+              ],
+              "since": "2026-01-01T00:00:00.000000Z",
+              "subscriptions": [
+                {
+                  "id": 1,
+                  "status": "active",
+                  "current_period_end": "2026-01-01T00:00:01Z",
+                  "cancel_at_period_end": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

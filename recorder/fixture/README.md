@@ -72,10 +72,16 @@ connects a payment account in its test mode in the Solution Owner Console: its s
 publishable keys, and its payment notices' secret. On a developer's machine, where the payment
 provider can't reach the engine, the notices come through the provider's command-line relay, the
 command the engine's Stripe settings name (`listen_command`), and the secret it signs them with is
-the one saved. Its store is `store`'s, a priced note and a free one, and a coupon, `SDK-QUARTER`,
-25% off, made once the keys are saved: one made before them isn't listed after. Its member is a
-buyer who holds neither, and stays so, since a checkout opened in the page and not paid buys
+the one saved, with the relay running whenever a scenario records there. Its store is `store`'s, a
+priced note and a free one, with a third note sold by subscription, 9 CAD a month
+(`charge_kind: subscription`, `recurring_interval: month`), and a coupon, `SDK-QUARTER`, 25% off,
+made once the keys are saved: one made before them isn't listed after. `pay-in-page`'s member is a
+buyer who holds none of them, and stays so, since a checkout opened in the page and not paid buys
 nothing.
+
+`subscription`'s member holds that subscription: they bought it in the page, paying with the
+payment provider's test card while the relay ran, so its notices reached the engine. The scenario
+ends with the subscription renewing, as it began.
 
 `integration-send` needs an integration that sends by hand: a mapping that writes a `note` as a
 JSON document (`title` and `body` from `brief`, read in English), and over it an integration on the

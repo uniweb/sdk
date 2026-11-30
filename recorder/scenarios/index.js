@@ -23,6 +23,7 @@ import secondFactor from './second-factor.js'
 import session from './session.js'
 import visitorRequest from './visitor-request.js'
 import store from './store.js'
+import subscription from './subscription.js'
 import teamAccess from './team-access.js'
 import translations from './translations.js'
 import types from './types.js'
@@ -33,7 +34,7 @@ import uploads from './uploads.js'
 
 /**
  * Every scenario, in the order a full recording runs them. From `store` on, each needs a site's own
- * engine made from the fixture (`recorder/fixture/`); `pay-in-page` needs the second site's, whose
- * owner connected a payment account in test mode.
+ * engine made from the fixture (`recorder/fixture/`); `pay-in-page` and `subscription` need the second
+ * site's, whose owner connected a payment account in test mode.
  */
-export const scenarios = [session, account, definitions, entries, lists, itemUuids, itemOps, access, translations, fieldRefusals, uploadNames, members, teamAccess, passwordElevation, accountName, inbox, units, types, uploads, choices, feedback, adminLink, store, references, integrations, secondFactor, integrationRoles, visitorRequest, unitStaff, invitations, integrationSend, payInPage]
+export const scenarios = [session, account, definitions, entries, lists, itemUuids, itemOps, access, translations, fieldRefusals, uploadNames, members, teamAccess, passwordElevation, accountName, inbox, units, types, uploads, choices, feedback, adminLink, store, references, integrations, secondFactor, integrationRoles, visitorRequest, unitStaff, invitations, integrationSend, payInPage, subscription]
