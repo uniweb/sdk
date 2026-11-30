@@ -6,9 +6,12 @@
  *   translated write sends it: read whole and written back, its colour as the read gave it, then
  *   as the item's uuid.
  * - A pack of theirs that points at two notes of theirs: one note deleted as the route does by
- *   default, and the pack read after; the other deleted refusing while anything points at it, and
- *   then leaving the pack's reference behind. Before the deletes, the pack written in French the
- *   same way: its notes as the whole read gave them, then by their uuids.
+ *   default, and the pack read after. Before the delete, the pack written in French the same way:
+ *   its notes as the whole read gave them, then by their uuids.
+ *
+ * A reference never stops a delete: the default, `rev_ref_policy: abort`, refuses only an entry a
+ * type's field declaration names, whose items are that field's choices, and no fixture type names
+ * one.
  *
  * Whatever is left is deleted, even when a step fails. On the engine fixture's `lists`, `note` and
  * `pack` (`recorder/fixture/`).
@@ -72,8 +75,6 @@ export default {
       await inFrench('pack', PACK, pack, 'Matelotage', { notes: [first, second] })
       await remove('a note the pack points at, deleted as the route does by default', first)
       await t.call('the pack read after', 'GET', `/entities/${pack}`, { query: { model: PACK, locale: 'en' } })
-      await remove('the other note, deleted refusing while anything points at it', second, { rev_ref_policy: 'abort' })
-      await remove('the other note, deleted leaving the pack’s reference behind', second, { rev_ref_policy: 'orphan_refs' })
     } finally {
       for (const [i, uuid] of [...left].reverse().entries()) await t.call(`entry ${i + 1} left, deleted`, 'DELETE', `/entities/${uuid}`, { query: { rev_ref_policy: 'orphan_refs' } })
     }

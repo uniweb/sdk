@@ -1225,47 +1225,6 @@
       }
     },
     {
-      "label": "the other note, deleted refusing while anything points at it",
-      "request": {
-        "method": "DELETE",
-        "path": "/entities/00000000-0000-7000-8000-00000000000a",
-        "query": {
-          "rev_ref_policy": "abort"
-        }
-      },
-      "response": {
-        "status": 204,
-        "headers": {
-          "content-type": "application/json",
-          "cache-control": "no-store"
-        }
-      }
-    },
-    {
-      "label": "the other note, deleted leaving the pack’s reference behind",
-      "request": {
-        "method": "DELETE",
-        "path": "/entities/00000000-0000-7000-8000-00000000000a",
-        "query": {
-          "rev_ref_policy": "orphan_refs"
-        }
-      },
-      "response": {
-        "status": 404,
-        "headers": {
-          "content-type": "application/problem+json",
-          "cache-control": "no-store"
-        },
-        "body": {
-          "status": 404,
-          "title": "Not Found",
-          "detail": "entity 00000000-0000-7000-8000-00000000000a not found",
-          "kind": "entity",
-          "key": "00000000-0000-7000-8000-00000000000a"
-        }
-      }
-    },
-    {
       "label": "entry 1 left, deleted",
       "request": {
         "method": "DELETE",
@@ -1284,6 +1243,23 @@
     },
     {
       "label": "entry 2 left, deleted",
+      "request": {
+        "method": "DELETE",
+        "path": "/entities/00000000-0000-7000-8000-00000000000a",
+        "query": {
+          "rev_ref_policy": "orphan_refs"
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        }
+      }
+    },
+    {
+      "label": "entry 3 left, deleted",
       "request": {
         "method": "DELETE",
         "path": "/entities/00000000-0000-7000-8000-000000000004",
