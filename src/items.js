@@ -50,6 +50,12 @@ import { UniwebError } from './errors.js'
  * language, an `update` without `language` that gives a translated field one value is refused when
  * the item was read in the page's language, since that value would become every language's.
  *
+ * **A reference is written by its uuid.** A read serves a reference as what it names, `{ model,
+ * entity, brief }` for an entry and `{ item, brief }` for a list's item, and the engine takes only the
+ * uuid (references › the pack written in French, its notes as the whole read gave it). So data a page
+ * writes back from a read names each reference by its uuid. An `update` with `language` does so for
+ * what the writer reads whole.
+ *
  * The reads kept of the entry, and of its type's lists, are read again.
  *
  * @param {object} options
@@ -165,11 +171,32 @@ async function inLanguages(client, schema, uuid, ops, signal) {
   for (const op of translating) {
     const item = items.find((each) => each?.[ITEM.id] === op.item)
     if (!item) throw UniwebError.invalid('No Item', `writeItems: the entry has no item ${op.item}`)
-    const section = sections.find((each) => each.id === item[ITEM.section])
-    const localized = new Set((section?.fields ?? []).filter((field) => field.localized).map((field) => field.key))
-    merged.set(op, mergeInLanguage(item[OP.data], op.data ?? {}, { language: op.language, plain: op.plain ?? plain, localized }))
+    const fields = sections.find((each) => each.id === item[ITEM.section])?.fields ?? []
+    const localized = new Set(fields.filter((field) => field.localized).map((field) => field.key))
+    merged.set(op, mergeInLanguage(asWritten(item[OP.data], fields), op.data ?? {}, { language: op.language, plain: op.plain ?? plain, localized }))
   }
   return merged
+}
+
+/** What a reference holds when a read serves it whole: an entry's by `entity`, a list item's by `item`. */
+const REFERENCE = { entity_ref: 'entity', item_ref: 'item' }
+
+/**
+ * An item's data, read whole, as the engine takes it back: each reference by its uuid, and a field
+ * of many references, each one's. The engine refuses a reference written as the read served it
+ * (references › the pack written in French, its notes as the whole read gave it · the note written
+ * in French, its colour as the whole read gave it).
+ */
+function asWritten(data, fields) {
+  if (!data || typeof data !== 'object') return data
+  const out = { ...data }
+  for (const field of fields) {
+    const key = REFERENCE[field.kind]
+    if (!key || !Object.hasOwn(out, field.key)) continue
+    const uuidOf = (value) => (value && typeof value === 'object' && typeof value[key] === 'string' ? value[key] : value)
+    out[field.key] = Array.isArray(out[field.key]) ? out[field.key].map(uuidOf) : uuidOf(out[field.key])
+  }
+  return out
 }
 
 /**
