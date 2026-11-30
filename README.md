@@ -525,9 +525,10 @@ An account with a second factor confirms with its code too: `elevate({ password,
 signs in through a provider and has no password confirms there: `withProvider('google')` goes to
 the provider and comes back to the page confirmed, or with an `error` whose `reason` is
 `oauth_step_up_not_linked` when the identity the provider vouched for isn't the account's.
-`available` says the account holds something beyond reading. A session asked for no confirmation,
-as a site's owner's is, acts through its roles in full: `elevated` is true there, and `available`
-false. `elevated` turns false by itself when
+`available` says the account holds something beyond reading. A session asked for no confirmation
+acts through its roles in full: `elevated` is true there, and `available` false. That is the
+session the Solution Owner Console makes for a site's owner; on the site's own pages, the owner
+confirms who they are, as every member does. `elevated` turns false by itself when
 the confirmation ends, at `until`. After each change, every entry and list on the page is read
 again, since what the viewer may do to each changed.
 

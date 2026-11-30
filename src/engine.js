@@ -137,8 +137,10 @@ export const CODE = { challenge: 'challenge_token', code: 'code', expiresAt: 'ex
  * What `/auth/me` says of confirming who the viewer is, `elevation: { available, has_password,
  * email_code, until? }`, on a member's session on a site's engine (members › who the account is ·
  * password-elevation › the viewer, confirmed). A session that is asked for no confirmation carries
- * none, and acts through its roles in full: an engine's own (session › the session, signed in) and
- * a site's owner handed to its engine (holders › who the owner is).
+ * none, and acts through its roles in full: an engine's own (session › the session, signed in), and
+ * the one the Solution Owner Console's handoff makes for a site's owner (holders › who the owner
+ * is). The owner signed in on the site's own pages has a site session like any member's, which
+ * carries it, and confirms who they are before acting through their roles.
  */
 export const ELEVATION = { me: 'elevation', until: 'until', answer: 'elevated_until' }
 

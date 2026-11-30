@@ -15,7 +15,8 @@ import { UniwebError } from './errors.js'
 
 /**
  * Whether the viewer acts through their roles now: their confirmation of who they are holds, or
- * their session is asked for none, as a site's owner's is, and acts in full.
+ * their session is asked for none, as the one the Solution Owner Console's handoff makes for a site's
+ * owner is, and acts in full. On the site's own pages the owner confirms, as every member does.
  *
  * @param {object|null} [viewer] - the session's viewer; the current one by default
  * @param {number} [now]
