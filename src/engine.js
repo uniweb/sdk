@@ -103,8 +103,14 @@ export const AUTH = {
 /** What the viewer's session may reach beyond the site: `capabilities.admin_app`, whether the administration admits them (admin-link › the viewer). */
 export const CAPABILITY = { field: 'capabilities', adminApp: 'admin_app' }
 
-/** The keys of the sign-in routes' bodies. */
-export const SIGN_IN = { username: 'username', password: 'password', email: 'email', token: 'token', newPassword: 'new_password' }
+/**
+ * The keys of the sign-in routes' bodies. A sign-up may also name the account's `username`, which
+ * it then signs in by, and the person's `display_name` (sign-up-names › a visitor signs up with a
+ * username and a name · the member signs in by the username · who the member is). A username
+ * another account holds is `409 username_taken`, naming it, and a name empty or past 100 characters
+ * is `400` (sign-up-names › another sign-up with the same username · a sign-up with an empty name).
+ */
+export const SIGN_IN = { username: 'username', password: 'password', email: 'email', token: 'token', newPassword: 'new_password', displayName: 'display_name' }
 
 /**
  * A sign-in, by password or by an emailed code, that asks for the account's second factor answers
@@ -330,7 +336,10 @@ export const CREATE = { uuid: 'uuid', items: 'items', section: 'section', unit: 
  * `item_id` and are guarded by `if_unmodified_since`, the item's token; with none, the last
  * write wins (item-ops › an item moved, unguarded). `update` replaces the item's data whole.
  * `move` takes a `position`, `first`, `last` or `{ after: <item id> }`, and a `parent_item_id`,
- * `null` for the top (item-ops › an item moved to the top level, first).
+ * `null` for the top (item-ops › an item moved to the top level, first). A `create` takes the same
+ * `position`, `last` when it names none, and the entry lists its items in that order (create-positions
+ * › an item created first · an item created after another · an item created, no position named · the
+ * entry, in its new order).
  *
  * One op answers `{ entity, item_id, item_uuid, item_updated_at, version_before, version }`; an
  * array answers `{ entity, results: [{ item_id, item_uuid, item_updated_at }, …] }`, a result for
@@ -496,7 +505,7 @@ export const FEEDBACK = { route: '/feedback', message: 'message', kind: 'kind', 
  *   · a reset to a password too short), `email_not_verified` (a sign-in before the address is
  *   confirmed), `email_code_wrong` (a wrong code), `email_code_expired` (the code again, once used),
  *   `email_link_invalid` (the sign-in link again, once used) and `reset_link_invalid` (the reset link
- *   again, once used).
+ *   again, once used), and `username_taken` (sign-up-names › another sign-up with the same username).
  * - The store (account, store): `no_store` (the store, on a backend with none), `not_eligible` (a
  *   checkout of an offering sold only to a team the buyer is not in), `coupon_not_applicable` (a
  *   checkout with a code no coupon has) and `already_owned` (a checkout of an offering the buyer
@@ -515,6 +524,7 @@ export const REASON = {
     codeExpired: 'email_code_expired',
     linkInvalid: 'email_link_invalid',
     resetLinkInvalid: 'reset_link_invalid',
+    usernameTaken: 'username_taken',
   },
   store: { noStore: 'no_store', notEligible: 'not_eligible', couponNotApplicable: 'coupon_not_applicable', alreadyOwned: 'already_owned' },
   coupon: {

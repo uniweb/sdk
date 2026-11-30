@@ -90,15 +90,20 @@ export async function completeChallenge(code) {
 /**
  * Sign up with a password. The engine mails a link to confirm the address, and the account signs
  * in once it is confirmed (`verifyEmail`). It answers the same for an address already taken, so it
- * never says who has an account here.
+ * never says who has an account here. A `username` chosen here is one the member then signs in by,
+ * and `displayName` is the person's name, as `viewer.account.display_name` shows it.
  *
- * @param {{ email: string, password: string }} fields
+ * @param {{ email: string, password: string, username?: string, displayName?: string }} fields
  * @returns {Promise<object>} the engine's answer, `{ status: 'verification_required', email }`
- * @throws {UniwebError} `invalid` with `reason: 'password_too_short'` and `extensions.min_length`
+ * @throws {UniwebError} `invalid` with `reason: 'password_too_short'` and `extensions.min_length`,
+ *   and for a name empty or past 100 characters; `rule` with `reason: 'username_taken'` for a
+ *   username another account holds
  */
-export async function signUp({ email, password } = {}) {
+export async function signUp({ email, password, username, displayName } = {}) {
   const client = requireClient()
   const body = { [SIGN_IN.email]: needs(email, 'signUp', 'an address'), [SIGN_IN.password]: needs(password, 'signUp', 'a password') }
+  if (username != null && String(username).trim()) body[SIGN_IN.username] = String(username).trim()
+  if (displayName != null) body[SIGN_IN.displayName] = String(displayName)
   const answer = await send(client, 'POST', AUTH.register, { body, onUnauthorized: 'ignore' })
   report(client, 'conversion', 'sign_up')
   return answer

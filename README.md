@@ -129,7 +129,10 @@ emailed code's `length`. It is the same for every visitor, and is read before an
 - **Signing up:** `useSignUp().signUp({ email, password })`. The engine mails a link to confirm the
   address, and the account signs in once it is confirmed. It answers the same for an address
   already taken, so it never says who has an account. A password too short is `invalid`, with
-  `reason: 'password_too_short'` and `extensions.min_length`.
+  `reason: 'password_too_short'` and `extensions.min_length`. A sign-up may also choose a
+  `username`, which the member then signs in by, and give a `displayName`, the person's name (1 to
+  100 characters). A username another account holds is refused `rule`, with `reason:
+  'username_taken'`.
 - **By an emailed code:** `requestCode({ email })`, then `confirmCode(code)`, from
   `useEmailSignIn`. A wrong code is `invalid`, with `reason: 'email_code_wrong'` and
   `extensions.tries_left`.
@@ -224,12 +227,14 @@ one of the viewer's units instead of their home.
 ```js
 const course = useEntityWriter({ schema: '@/course', uuid })
 await course.create({ title: 'Knots' }, { section: 'lessons' })
+await course.create({ title: 'Welcome' }, { section: 'lessons', position: 'first' })
 await course.update(lesson.id, { ...lesson.data, title: 'Knots and hitches' })
 await course.move(lesson.id, { after: other.id })
 await course.remove(lesson.id)
 ```
 
-Several changes go in one write with `writeItems({ schema, uuid, ops })`, taken all or nothing.
+A new item lands last unless its `position` says `'first'` or `{ after: <item id> }`, as a move's
+does. Several changes go in one write with `writeItems({ schema, uuid, ops })`, taken all or nothing.
 Each write is guarded by the version of the item the viewer was shown: if someone changed it since,
 nothing is written and the error's `kind` is `conflict`. Then the next write of that item is guarded
 by its current version; whether to write again, over their change, is yours to decide, which usually

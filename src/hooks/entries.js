@@ -125,6 +125,7 @@ export function useDefinition(options) {
  * ```jsx
  * const course = useEntityWriter({ schema: '@/course', uuid })
  * await course.create({ title: 'Knots' }, { section: 'lessons' })
+ * await course.create({ title: 'Welcome' }, { section: 'lessons', position: 'first' })
  * await course.update(lesson.id, { ...lesson.data, title: 'Knots and hitches' })
  * await course.update(lesson.id, { title: 'Nœuds' }, { language: 'fr' })
  * await course.move(lesson.id, { after: other.id })
@@ -168,7 +169,7 @@ export function useEntityWriter(target) {
   const writer = useMemo(
     () => ({
       write,
-      create: (data, { section, uuid: own, parent } = {}) => write({ kind: 'create', section, data, uuid: own, parent }),
+      create: (data, { section, uuid: own, parent, position } = {}) => write({ kind: 'create', section, data, uuid: own, parent, position }),
       update: (item, data, { language, plain } = {}) => write({ kind: 'update', item, data, language, plain }),
       move: (item, position, { parent } = {}) =>
         write(parent === undefined ? { kind: 'move', item, position } : { kind: 'move', item, position, parent }),

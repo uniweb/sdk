@@ -32,7 +32,7 @@ import { UniwebError } from './errors.js'
  *
  * | op | takes |
  * |---|---|
- * | `create` | `section`, by its name or a nested one's path; `data`; a `uuid` of its own, which a later op of the same write names as its `parent`; `parent`, the item it nests under |
+ * | `create` | `section`, by its name or a nested one's path; `data`; a `uuid` of its own, which a later op of the same write names as its `parent`; `parent`, the item it nests under; `position`, where it lands: `'last'` by default, `'first'` or `{ after: <item id> }` |
  * | `update` | `item`, and its `data`, which replaces the item's data whole |
  * | `delete` | `item` |
  * | `move` | `item`, and its `position`: `'first'`, `'last'` or `{ after: <item id> }`; `parent`, the item it moves under, `null` for the top |
@@ -117,6 +117,7 @@ async function engineOp(client, schema, op, merged, signal) {
       if (!isUuid(op.uuid)) throw UniwebError.invalid('Not A Uuid', `writeItems: ${JSON.stringify(op.uuid)} is not a uuid; make one with uuidv7()`)
       out[OP.uuid] = op.uuid
     }
+    if (op.position !== undefined) out[OP.position] = positionOf(op.position, 'a create')
     return Object.assign(out, parentOf(op.parent, 'writeItems'))
   }
   if (!Number.isInteger(op.item)) {
@@ -125,7 +126,7 @@ async function engineOp(client, schema, op, merged, signal) {
   const out = { [OP.kind]: op.kind, [OP.item]: op.item }
   if (op.kind === KIND.update) out[OP.data] = merged.get(op) ?? op.data ?? {}
   if (op.kind === KIND.move) {
-    out[OP.position] = positionOf(op.position)
+    out[OP.position] = positionOf(op.position, 'a move')
     if (op.parent === null) out[OP.parent] = null
     else if (op.parent !== undefined) {
       if (!Number.isInteger(op.parent)) throw UniwebError.invalid('No Parent', `writeItems: a move's parent is an item's id, or null for the top; got ${JSON.stringify(op.parent)}`)
@@ -135,10 +136,10 @@ async function engineOp(client, schema, op, merged, signal) {
   return out
 }
 
-function positionOf(position) {
+function positionOf(position, which) {
   if (POSITIONS.has(position)) return position
   if (Number.isInteger(position?.after)) return { [OP.after]: position.after }
-  throw UniwebError.invalid('Position', `writeItems: a move's position is 'first', 'last' or { after: <item id> }; got ${JSON.stringify(position)}`)
+  throw UniwebError.invalid('Position', `writeItems: ${which}'s position is 'first', 'last' or { after: <item id> }; got ${JSON.stringify(position)}`)
 }
 
 /**
