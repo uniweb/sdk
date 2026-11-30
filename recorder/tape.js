@@ -43,7 +43,7 @@ const REQUEST_SECRETS = new Set(['password', 'new_password', 'current_password',
 /** What a request's body may carry outside the sign-in routes that no tape keeps. */
 const ANYWHERE_SECRETS = new Set(['password', 'new_password', 'current_password', 'token', 'challenge_token', 'two_factor_code'])
 /** What an answer may carry that no tape keeps. */
-const ANSWER_SECRETS = new Set(['token', 'access_token', 'refresh_token', 'csrf_token', 'secret', 'challenge_token', 'client_secret', 'publishable_key'])
+const ANSWER_SECRETS = new Set(['token', 'access_token', 'refresh_token', 'csrf_token', 'secret', 'challenge_token', 'client_secret', 'publishable_key', 'otpauth_uri', 'otpauth_url'])
 /** An address on another origin signed for an object store, its bucket the first segment of its path. */
 const SIGNED_IN_A_BUCKET = /(\{origin-\d+\})\/[^/?#\s"]+(\/[^\s"]*[?&]X-Amz-)/g
 const KEPT_HEADERS = ['content-type', 'cache-control', 'location', 'content-disposition', 'x-uniweb-error']

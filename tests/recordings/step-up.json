@@ -1,0 +1,144 @@
+{
+  "scenario": "step-up",
+  "about": "A change to how a member signs in, asked long after they signed in, and confirmed again",
+  "engine": "a site's engine, local",
+  "recorded": "2026-11-30",
+  "steps": [
+    {
+      "label": "a visitor signs up",
+      "request": {
+        "method": "POST",
+        "path": "/auth/register",
+        "body": {
+          "email": "stale@example.com",
+          "password": "<redacted>"
+        },
+        "as": "stale"
+      },
+      "response": {
+        "status": 202,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": "verification_required",
+          "email": "stale@example.com"
+        }
+      }
+    },
+    {
+      "label": "the address confirmed",
+      "request": {
+        "method": "GET",
+        "path": "/auth/verify",
+        "query": {
+          "token": "<redacted>"
+        },
+        "as": "stale"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "verified": true
+        }
+      }
+    },
+    {
+      "label": "the member signs in",
+      "request": {
+        "method": "POST",
+        "path": "/auth/login",
+        "body": {
+          "username": "stale@example.com",
+          "password": "<redacted>"
+        },
+        "as": "stale"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store",
+          "set-cookie": [
+            "uw_session"
+          ]
+        },
+        "body": {
+          "expires_at": "2026-01-01T00:00:01.000000Z",
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "username": "00000000-0000-7000-8000-000000000002",
+            "handle": "stale"
+          }
+        }
+      }
+    },
+    {
+      "label": "a first second factor, long after the sign-in",
+      "request": {
+        "method": "POST",
+        "path": "/auth/2fa/totp/enroll",
+        "as": "stale"
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 403,
+          "title": "Step-Up Required",
+          "detail": "re-enter your password to confirm this sensitive change",
+          "has_password": true,
+          "email_code": true
+        }
+      }
+    },
+    {
+      "label": "the member confirms who they are",
+      "request": {
+        "method": "POST",
+        "path": "/auth/elevate",
+        "body": {
+          "password": "<redacted>"
+        },
+        "as": "stale"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "elevated_until": "2026-01-01T00:00:00.000000Z"
+        }
+      }
+    },
+    {
+      "label": "the enrollment, asked again",
+      "request": {
+        "method": "POST",
+        "path": "/auth/2fa/totp/enroll",
+        "as": "stale"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "otpauth_uri": "<redacted>",
+          "secret": "<redacted>"
+        }
+      }
+    }
+  ]
+}

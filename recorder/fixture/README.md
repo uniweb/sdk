@@ -125,3 +125,8 @@ hand, once, and is on no tape.
 
 `factor-reset` resets the password of the account with a second factor (`SDK_RECORD_FACTOR`) to
 the one it has, through links mailed to its address, so it needs the mailbox too.
+
+`step-up` needs only the mailbox: it signs up a member of its own, and waits five minutes and
+twenty seconds after the sign-in, past the time a sign-in counts as recent on a local engine
+(`SDK_RECORD_STEP_UP_WAIT_MS` for an engine that keeps another). The enrollment it is then given is
+never finished, so the account keeps no factor.
