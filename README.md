@@ -387,7 +387,9 @@ const { buy, payment, settling } = useStore()
   its `subscriptions`; `cancel(id)` ends one when the period paid for ends, and `resume(id)` takes
   that back while the period runs.
 - **Who holds an entry,** `useHolders({ schema, uuid })`, is for whoever administers the entry, such
-  as a course's instructors. A buyer reads it as `forbidden`.
+  as a course's instructors: each holder's `account`, `sources` and `since`, oldest first, a page
+  at a time. `more()` reads the next page while `next` says there is one. A buyer reads it as
+  `forbidden`.
 
 ---
 

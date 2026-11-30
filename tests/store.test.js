@@ -156,7 +156,7 @@ describe('buying', () => {
 
   it('tells a buyer who holds an entry is not theirs to see', async () => {
     site(store, 'who holds the entry, asked by the buyer')
-    expect(await listHolders({ schema: NOTE, uuid: PRICED.entry.uuid })).toEqual({ status: 'forbidden', holders: null })
+    expect(await listHolders({ schema: NOTE, uuid: PRICED.entry.uuid })).toEqual({ status: 'forbidden', holders: [], next: null })
   })
 
   it('finds no subscription the viewer does not hold, to cancel or to resume', async () => {

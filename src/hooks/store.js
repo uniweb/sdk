@@ -164,9 +164,18 @@ export function useCoupon() {
 }
 
 /**
- * Who holds an entry (`listHolders`), for whoever may see it.
+ * Who holds an entry (`listHolders`), for whoever administers it: an instructor's roster, a
+ * seller's buyers. `holders` grows a page at a time with `more()`, while `next` says there is
+ * another; `forbidden` for a viewer who may not see them.
  *
- * @param {{ schema: string, uuid: string } | null} target
+ * ```jsx
+ * const { status, holders, next, more } = useHolders({ schema: '@/course', uuid: course.uuid })
+ * if (status === 'forbidden') return null
+ * holders.map((h) => <li key={h.account?.uuid}>{h.account?.handle}</li>)
+ * {next != null && <button onClick={more}>More</button>}
+ * ```
+ *
+ * @param {{ schema: string, uuid: string, limit?: number } | null} target - `limit`: how many a page holds
  */
 export function useHolders(target) {
   let schema = null
@@ -177,10 +186,26 @@ export function useHolders(target) {
     refused = error
   }
   const uuid = target?.uuid ?? null
+  const limit = target?.limit
   const read = useRead({
-    keyOf: (client) => (schema && uuid && !refused ? cacheKey(client, STORE.holders(uuid), { schema }) : null),
-    run: () => listHolders({ schema, uuid }),
+    keyOf: (client) => (schema && uuid && !refused ? cacheKey(client, STORE.holders(uuid), { schema, limit }) : null),
+    run: () => listHolders({ schema, uuid, limit }),
     spec: { schema, uuid, holders: true },
   })
-  return stateOf(read, refused, Boolean(target?.schema && uuid), { holders: null })
+  const state = stateOf(read, refused, Boolean(target?.schema && uuid), { holders: NONE, next: null })
+
+  // The pages after the first, kept until the first is read again.
+  const [later, setLater] = useState({ first: null, rows: [], next: undefined })
+  const first = state.status === 'ready' ? state.holders : null
+  const pages = later.first === first ? later : { first, rows: [], next: undefined }
+  const next = pages.next === undefined ? (state.next ?? null) : pages.next
+  const more = useCallback(async () => {
+    if (!first || next == null) return
+    const page = await listHolders({ schema, uuid, limit, after: next })
+    setLater((held) => {
+      const base = held.first === first ? held : { first, rows: [], next: undefined }
+      return { first, rows: [...base.rows, ...page.holders], next: page.next }
+    })
+  }, [first, next, schema, uuid, limit])
+  return { ...state, holders: first ? (pages.rows.length ? [...first, ...pages.rows] : first) : NONE, next, more }
 }

@@ -513,7 +513,10 @@ export const REASON = {
  *   may use once, used).
  * - `GET /entitlements/me` answers `{ entitlements: [{ entity, sources, since }] }` (what the buyer
  *   holds after paying); `GET /entitlements/{entry}?model=` who holds one, `403` to a buyer (who
- *   holds the entry, asked by the buyer).
+ *   holds the entry, asked by the buyer). To whoever administers the entry it answers `{ holders:
+ *   [{ account: { account_id, uuid, handle, brief }, sources, since }], next }`, oldest account
+ *   first, `limit` to a page; `after: next` reads the page after, and `next` is `null` on the last
+ *   (holders › who holds the free entry, a page of one · the next page · every one).
  * - What a member holds by subscription carries its `subscriptions`, each `{ id, status,
  *   current_period_end, cancel_at_period_end }`, and `ends_at` once every way it is held is ending
  *   (subscription › what the subscriber holds, renewing · what the subscriber holds, the
@@ -569,6 +572,10 @@ export const STORE = {
   held: '/entitlements/me',
   entitlements: 'entitlements',
   holders: (uuid) => `/entitlements/${encodeURIComponent(uuid)}`,
+  holdersList: 'holders',
+  next: 'next',
+  after: 'after',
+  limit: 'limit',
   cancelSubscription: (id) => `/store/subscriptions/${encodeURIComponent(id)}/cancel`,
   resumeSubscription: (id) => `/store/subscriptions/${encodeURIComponent(id)}/resume`,
 }
