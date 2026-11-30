@@ -2,7 +2,7 @@
  * Becoming a member and signing in, in a component. Each action answers `idle`, `working`, `done`
  * or `error`; the session follows a sign-in by itself (`useSession`).
  */
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { AUTH } from '../engine.js'
 import { everyoneKey } from '../cache.js'
 import {
@@ -21,6 +21,9 @@ import {
   verifyEmail,
 } from '../members.js'
 import { confirmVisitorRequest, sendVisitorRequest } from '../visitor-requests.js'
+import { claimOffer } from '../invitations.js'
+import { ANONYMOUS, getClient, subscribe } from '../client.js'
+import { readSession } from '../session.js'
 import { useAction } from './action.js'
 import { stateOf, useRead } from './read.js'
 
@@ -128,15 +131,19 @@ export function useMailedLink() {
   const [link] = useState(() => readMailedLink())
   const { act, ...state } = useAction()
   const started = useRef(false)
+  // An offer is claimed for whoever is signed in, so it waits for a sign-in, the token kept.
+  const status = useSessionFor(link?.step === 'offer')
+  const waitsForSignIn = link?.step === 'offer' && status !== 'authenticated'
   useEffect(() => {
     // A reset and a visitor's request wait for the person: a link fetched is never a confirmation.
-    if (!link || started.current || link.step === 'reset' || link.step === 'request') return
+    if (!link || started.current || link.step === 'reset' || link.step === 'request' || waitsForSignIn) return
     started.current = true
-    const finish = link.step === 'verify' ? () => verifyEmail(link.token) : () => confirmEmailLink(link.token)
+    const finish =
+      link.step === 'verify' ? () => verifyEmail(link.token) : link.step === 'offer' ? () => claimOffer(link.token) : () => confirmEmailLink(link.token)
     act(finish)
       .catch(() => {})
       .finally(forgetMailedLink)
-  }, [link, act])
+  }, [link, act, waitsForSignIn])
   if (!link) return { step: null, ...state }
   if (link.step === 'request') {
     return {
@@ -191,4 +198,19 @@ export function useVisitorRequest({ schema } = {}) {
         return answer
       }),
   }
+}
+
+const nothing = () => () => {}
+const anonymous = () => ANONYMOUS
+
+/** The session's status, followed; read from the engine only when `wanted`, as for an offer's link. */
+function useSessionFor(wanted) {
+  const client = getClient()
+  const listen = useCallback((listener) => (client ? subscribe(client, listener) : () => {}), [client])
+  const snapshot = client ? () => client.session : anonymous
+  const session = useSyncExternalStore(client ? listen : nothing, snapshot, snapshot)
+  useEffect(() => {
+    if (wanted && client && client.base !== null) readSession()
+  }, [wanted, client])
+  return session.status
 }

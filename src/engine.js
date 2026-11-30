@@ -42,8 +42,9 @@ export const AUTH = {
   /**
    * `POST { password }`: `200 { elevated_until }`. A wrong password is `401`, and the session stays
    * signed in (password-elevation › the password · a wrong password · the viewer after a wrong
-   * password). `DELETE`: `200 { elevated_until: null }`, the confirmation ended (team-access › the
-   * team member done confirming).
+   * password). An account with a second factor sends its code beside the password, `{ password,
+   * code }` (unit-staff › the administrator confirms who they are). `DELETE`: `200 { elevated_until:
+   * null }`, the confirmation ended (team-access › the team member done confirming).
    */
   elevation: '/auth/elevate',
   /**
@@ -115,10 +116,11 @@ export const SECOND_FACTOR = { status: 'status', totp: 'totp_required' }
 
 /**
  * The links the engine mails land on the site's root, the token in one parameter (members' notes,
- * visitor-request's notes): a confirmation of an address, a sign-in beside a code, a reset of a
- * password, and a visitor's request to confirm.
+ * visitor-request's and invitations' notes): a confirmation of an address, a sign-in beside a code, a
+ * reset of a password, a visitor's request to confirm, and an offer to take up an invitation sent to
+ * an address with no account.
  */
-export const MAILED_LINKS = { verify: 'verify', signin: 'signin', reset: 'reset', request: 'request' }
+export const MAILED_LINKS = { verify: 'verify', signin: 'signin', reset: 'reset', request: 'request', offer: 'offer' }
 
 /** The keys of an emailed code and of a confirmation's answer. */
 export const CODE = { challenge: 'challenge_token', code: 'code', expiresAt: 'expires_at', resendAfter: 'resend_after_seconds' }
@@ -619,4 +621,65 @@ export const VISITOR = {
   token: 'token',
   expiresAt: 'expires_at',
   resendAfter: 'resend_after_seconds',
+}
+
+/**
+ * Invitations to join a unit, as a member answers them (invitations).
+ *
+ * - `GET /invitations/me` answers `{ invitations: [{ id, unit_uuid, unit_handle, unit_name,
+ *   invited_by_account_id, created_at }] }`, those still waiting (the invitations waiting).
+ * - `POST /unit/invitations/{id}/accept` and `…/decline`, with no body, answer the invitation, its
+ *   `status` `accepted` or `declined` (the invitation, accepted · the claimed invitation, declined).
+ *   One answered already is `409` (the invitation, accepted again); one that isn't the viewer's is
+ *   `404`, `kind: 'invitation'` (an invitation that isn't theirs, accepted).
+ * - An invitation sent to an address with no account is an offer, mailed with a `?offer=` link.
+ *   `POST /offers/claim { token }`, signed in, answers counts, `{ invitations, grants, recipients }`,
+ *   the invitations it leaves waiting for the viewer, whatever the viewer's own address (the offer,
+ *   claimed by a member signed in with another address · the offer, claimed again).
+ */
+export const INVITES = {
+  mine: '/invitations/me',
+  rows: 'invitations',
+  accept: (id) => `/unit/invitations/${encodeURIComponent(id)}/accept`,
+  decline: (id) => `/unit/invitations/${encodeURIComponent(id)}/decline`,
+  claim: '/offers/claim',
+  token: 'token',
+}
+
+/**
+ * A unit's administration (unit-staff): its roles, its entry grants and its archive, each answering
+ * only an administrator of the unit whose session is elevated; to anyone else, and before, the unit
+ * is `404` (the course's roles, before they confirm who they are).
+ *
+ * - `GET /unit/{unit}/roles` answers `{ roles: [{ account, account_id, handle, role }] }` (the
+ *   course's roles). `PUT` and `DELETE /unit/{unit}/roles/{account}/{role}` give and take back
+ *   `content_reader`, `content_editor` or `unit_admin`, `204` (a content editor given at the course ·
+ *   the editor's role, taken back); `unit_admin` to someone not placed in the unit is `409
+ *   not_an_org_member` (the course's administration, given to someone with no second factor).
+ * - `GET /unit/{unit}/entry-grants?model=` answers `{ entry_grants: [{ model, unit, holder,
+ *   account_id?, permission, … }] }` (the course's entry grants on notes, given). `PUT
+ *   …/entry-grants/accounts/{account}`, `…/teams/{id}` or `…/members`, `?model=`, `{ permission }`,
+ *   answers the grant, and `DELETE` the same is `204` (notes at the course, given to the member to
+ *   read · given to the course's members to edit · the member's grant, taken back).
+ * - `PUT /unit/{unit}/archive` answers `{ archived: true, archived_at }`; `DELETE` answers `{
+ *   archived: false }` (the course archived · the course restored). In an archived unit a write is
+ *   `409 unit_archived`, `unit` naming it, and the unit leaves `GET /unit/mine` (the note, written
+ *   in the archived course · the units, the course archived).
+ */
+export const UNIT_ADMIN = {
+  roles: (unit) => `/unit/${encodeURIComponent(unit)}/roles`,
+  rolesList: 'roles',
+  role: (unit, account, role) => `/unit/${encodeURIComponent(unit)}/roles/${encodeURIComponent(account)}/${encodeURIComponent(role)}`,
+  entryGrants: (unit) => `/unit/${encodeURIComponent(unit)}/entry-grants`,
+  grantsList: 'entry_grants',
+  entryGrantTo: (unit, to) => {
+    const at = `/unit/${encodeURIComponent(unit)}/entry-grants`
+    if (to.account != null) return `${at}/accounts/${encodeURIComponent(to.account)}`
+    if (to.team != null) return `${at}/teams/${encodeURIComponent(to.team)}`
+    return `${at}/members`
+  },
+  permission: 'permission',
+  archive: (unit) => `/unit/${encodeURIComponent(unit)}/archive`,
+  archived: 'archived',
+  archivedAt: 'archived_at',
 }

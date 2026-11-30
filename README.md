@@ -461,6 +461,7 @@ if (available && !elevated) {
 }
 ```
 
+An account with a second factor confirms with its code too: `elevate({ password, code })`.
 `available` says the account holds something beyond reading. `elevated` turns false by itself when
 the confirmation ends, at `until`. After each change, every entry and list on the page is read
 again, since what the viewer may do to each changed.
@@ -492,6 +493,48 @@ await revoke(grants[0])
 `grant` takes a person by their handle alone, or by their account id: a candidate from
 `listAccessCandidates`, or a grant's `account`. `leave()` gives up what the viewer was given; an
 owner has nothing to give up (`reason: 'owner_cannot_leave'`).
+
+---
+
+## Invitations
+
+A unit's administrator invites people to it: a course its students, an organization its staff.
+`useInvitations()` lists what waits for the signed-in member, with `accept(id)` and `decline(id)`.
+Draw it wherever a member lands, since an invitation sent to an account waits with no link to
+follow. After an accept, everything the member has read is read again, since they are now placed
+in the unit.
+
+An invitation sent to an address with no account is an offer, mailed with a link. On the page it
+lands on, `useMailedLink()` answers `step: 'offer'`: once someone is signed in, or has signed up,
+it claims the offer for them, whatever their own address, and the invitation then waits in
+`useInvitations()`. `claimOffer(token)` is the same step outside React.
+
+---
+
+## A unit's administration
+
+From the solution's own screens, a unit's administrator staffs it, decides who reads or edits a
+type's entries there, and archives it when its use ends: a course at the end of its term. Each
+answers only once the administrator confirms who they are (`useElevation`). Before, and to anyone
+else, the unit reads as `absent`, and it reads again by itself once they confirm.
+
+```jsx
+const staff = useUnitStaff({ unit: course.unit })
+staff.roles.map((r) => <Row key={r.account + r.role} who={r.handle} role={r.role} onRemove={() => staff.revoke(r)} />)
+await staff.grant({ account: ta.uuid, role: 'content_editor' })
+
+const lessons = useUnitEntryGrants({ unit: course.unit, schema: '@/lesson' })
+await lessons.grant({ members: true }, 'read')
+```
+
+- **Roles** are `content_reader`, `content_editor` and `unit_admin`, given to an account by its
+  uuid. A `unit_admin` goes only to someone placed in the unit who has a second factor: otherwise
+  the refusal says which, `reason: 'not_an_org_member'` or `forbidden`.
+- **Entry grants** give `read`, `edit` or `admin` on a type's entries at the unit, to `{ account }`,
+  `{ team }` or `{ members: true }`.
+- **Archiving** (`staff.archive()`, `staff.restore()`) takes the unit and every unit below it out of
+  use: their content reads, a write in them is refused with `reason: 'unit_archived'`, and they
+  leave the viewer's units until restored.
 
 ---
 
