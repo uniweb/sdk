@@ -15,6 +15,7 @@ import members from './members.js'
 import passwordElevation from './password-elevation.js'
 import integrationRoles from './integration-roles.js'
 import integrations from './integrations.js'
+import invitations from './invitations.js'
 import references from './references.js'
 import secondFactor from './second-factor.js'
 import session from './session.js'
@@ -23,12 +24,13 @@ import store from './store.js'
 import teamAccess from './team-access.js'
 import translations from './translations.js'
 import types from './types.js'
+import unitStaff from './unit-staff.js'
 import units from './units.js'
 import uploadNames from './upload-names.js'
 import uploads from './uploads.js'
 
 /**
- * Every scenario, in the order a full recording runs them. The last eighteen need a site's own engine
+ * Every scenario, in the order a full recording runs them. The last twenty need a site's own engine
  * made from the fixture (`recorder/fixture/`).
  */
-export const scenarios = [session, account, definitions, entries, lists, itemUuids, itemOps, access, translations, fieldRefusals, uploadNames, members, teamAccess, passwordElevation, accountName, inbox, units, types, uploads, choices, feedback, adminLink, store, references, integrations, secondFactor, integrationRoles, visitorRequest]
+export const scenarios = [session, account, definitions, entries, lists, itemUuids, itemOps, access, translations, fieldRefusals, uploadNames, members, teamAccess, passwordElevation, accountName, inbox, units, types, uploads, choices, feedback, adminLink, store, references, integrations, secondFactor, integrationRoles, visitorRequest, unitStaff, invitations]

@@ -1,0 +1,607 @@
+{
+  "scenario": "invitations",
+  "about": "Invitations to a unit: one accepted, one mailed as an offer, claimed by another account and declined, and one that isn't theirs",
+  "engine": "a site's engine, local",
+  "recorded": "2026-11-30",
+  "notes": [
+    "The link an offer is mailed with: the site's / with ?offer=<token>"
+  ],
+  "steps": [
+    {
+      "label": "the administrator signs in",
+      "request": {
+        "method": "POST",
+        "path": "/auth/login",
+        "body": {
+          "username": "dee@example.com",
+          "password": "<redacted>"
+        },
+        "as": "admin"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": "totp_required",
+          "challenge_token": "<redacted>"
+        }
+      }
+    },
+    {
+      "label": "the administrator, with their second factor",
+      "request": {
+        "method": "POST",
+        "path": "/auth/login/challenge",
+        "body": {
+          "challenge_token": "<redacted>",
+          "code": "<redacted>"
+        },
+        "as": "admin"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store",
+          "set-cookie": [
+            "uw_session"
+          ]
+        },
+        "body": {
+          "expires_at": "2026-01-01T00:00:06.000000Z",
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "username": "00000000-0000-7000-8000-000000000002",
+            "handle": "dee"
+          }
+        }
+      }
+    },
+    {
+      "label": "the units the administrator is placed in",
+      "request": {
+        "method": "GET",
+        "path": "/unit/mine",
+        "as": "admin"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "units": [
+            {
+              "unit": "00000000-0000-7000-8000-000000000003",
+              "id": 1,
+              "handle": "home",
+              "depth": 1,
+              "primary": true
+            },
+            {
+              "unit": "00000000-0000-7000-8000-000000000004",
+              "id": 2,
+              "handle": "home:sailing-course",
+              "name": "Sailing course",
+              "parent": "00000000-0000-7000-8000-000000000003",
+              "depth": 2,
+              "primary": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "the administrator confirms who they are",
+      "request": {
+        "method": "POST",
+        "path": "/auth/elevate",
+        "body": {
+          "password": "<redacted>",
+          "code": "<redacted>"
+        },
+        "as": "admin"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "elevated_until": "2026-01-01T00:00:05.000000Z"
+        }
+      }
+    },
+    {
+      "label": "invitee signs up",
+      "request": {
+        "method": "POST",
+        "path": "/auth/register",
+        "body": {
+          "email": "invitee@example.com",
+          "password": "<redacted>"
+        },
+        "as": "invitee"
+      },
+      "response": {
+        "status": 202,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": "verification_required",
+          "email": "invitee@example.com"
+        }
+      }
+    },
+    {
+      "label": "invitee confirms the address",
+      "request": {
+        "method": "GET",
+        "path": "/auth/verify",
+        "query": {
+          "token": "<redacted>"
+        },
+        "as": "invitee"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "verified": true
+        }
+      }
+    },
+    {
+      "label": "invitee signs in",
+      "request": {
+        "method": "POST",
+        "path": "/auth/login",
+        "body": {
+          "username": "invitee@example.com",
+          "password": "<redacted>"
+        },
+        "as": "invitee"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store",
+          "set-cookie": [
+            "uw_session"
+          ]
+        },
+        "body": {
+          "expires_at": "2026-01-01T00:00:07.000000Z",
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000005",
+            "username": "00000000-0000-7000-8000-000000000006",
+            "handle": "invitee"
+          }
+        }
+      }
+    },
+    {
+      "label": "an invitation, sent to an address with an account",
+      "request": {
+        "method": "POST",
+        "path": "/unit/00000000-0000-7000-8000-000000000004/invitations",
+        "body": {
+          "email": "invitee@example.com"
+        },
+        "as": "admin"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "outcome": "invitation",
+          "id": 3,
+          "unit_id": 2,
+          "to_account_id": 4,
+          "invited_by": 5,
+          "status": "pending",
+          "created_at": "2026-01-01T00:00:00.000000Z",
+          "resolved_at": null,
+          "uses_seat": false
+        }
+      }
+    },
+    {
+      "label": "the invitations waiting",
+      "request": {
+        "method": "GET",
+        "path": "/invitations/me",
+        "as": "invitee"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "invitations": [
+            {
+              "id": 3,
+              "unit_uuid": "00000000-0000-7000-8000-000000000004",
+              "unit_handle": "home:sailing-course",
+              "unit_name": "Sailing course",
+              "invited_by_account_id": 6,
+              "created_at": "2026-01-01T00:00:00.000000Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "the invitation, accepted",
+      "request": {
+        "method": "POST",
+        "path": "/unit/invitations/3/accept",
+        "as": "invitee"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "id": 3,
+          "unit_id": 2,
+          "to_account_id": 4,
+          "invited_by": 5,
+          "status": "accepted",
+          "created_at": "2026-01-01T00:00:00.000000Z",
+          "resolved_at": "2026-01-01T00:00:01.000000Z"
+        }
+      }
+    },
+    {
+      "label": "the invitee, after accepting",
+      "request": {
+        "method": "GET",
+        "path": "/auth/me",
+        "as": "invitee"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000005",
+            "username": "00000000-0000-7000-8000-000000000006",
+            "handle": "invitee",
+            "email": "invitee@example.com"
+          },
+          "roles": [],
+          "workspace": {
+            "unit_uuid": "00000000-0000-7000-8000-000000000003",
+            "handle": "home"
+          },
+          "capabilities": {
+            "admin_app": false
+          },
+          "elevation": {
+            "available": false,
+            "has_password": true,
+            "email_code": true
+          }
+        }
+      }
+    },
+    {
+      "label": "the invitation, accepted again",
+      "request": {
+        "method": "POST",
+        "path": "/unit/invitations/3/accept",
+        "as": "invitee"
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 409,
+          "title": "Conflict",
+          "detail": "this invitation was already accepted"
+        }
+      }
+    },
+    {
+      "label": "the invitee's units",
+      "request": {
+        "method": "GET",
+        "path": "/unit/mine",
+        "as": "invitee"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "units": [
+            {
+              "unit": "00000000-0000-7000-8000-000000000003",
+              "id": 1,
+              "handle": "home",
+              "depth": 1,
+              "primary": true
+            },
+            {
+              "unit": "00000000-0000-7000-8000-000000000004",
+              "id": 2,
+              "handle": "home:sailing-course",
+              "name": "Sailing course",
+              "parent": "00000000-0000-7000-8000-000000000003",
+              "depth": 2,
+              "primary": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "claimer signs up",
+      "request": {
+        "method": "POST",
+        "path": "/auth/register",
+        "body": {
+          "email": "claimer@example.com",
+          "password": "<redacted>"
+        },
+        "as": "claimer"
+      },
+      "response": {
+        "status": 202,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": "verification_required",
+          "email": "claimer@example.com"
+        }
+      }
+    },
+    {
+      "label": "claimer confirms the address",
+      "request": {
+        "method": "GET",
+        "path": "/auth/verify",
+        "query": {
+          "token": "<redacted>"
+        },
+        "as": "claimer"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "verified": true
+        }
+      }
+    },
+    {
+      "label": "claimer signs in",
+      "request": {
+        "method": "POST",
+        "path": "/auth/login",
+        "body": {
+          "username": "claimer@example.com",
+          "password": "<redacted>"
+        },
+        "as": "claimer"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store",
+          "set-cookie": [
+            "uw_session"
+          ]
+        },
+        "body": {
+          "expires_at": "2026-01-01T00:00:08.000000Z",
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000007",
+            "username": "00000000-0000-7000-8000-000000000008",
+            "handle": "claimer"
+          }
+        }
+      }
+    },
+    {
+      "label": "an invitation, sent to an address with no account",
+      "request": {
+        "method": "POST",
+        "path": "/unit/00000000-0000-7000-8000-000000000004/invitations",
+        "body": {
+          "email": "offered@example.com"
+        },
+        "as": "admin"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "outcome": "offer",
+          "offer": {
+            "id": 7,
+            "email": "offered@example.com",
+            "offered_by": 5,
+            "kind": "unit_membership",
+            "unit_id": 2,
+            "created_at": "2026-01-01T00:00:02.000000Z"
+          },
+          "uses_seat": true
+        }
+      }
+    },
+    {
+      "label": "the offer, claimed by a member signed in with another address",
+      "request": {
+        "method": "POST",
+        "path": "/offers/claim",
+        "body": {
+          "token": "<redacted>"
+        },
+        "as": "claimer"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "invitations": 1,
+          "grants": 0,
+          "recipients": 0
+        }
+      }
+    },
+    {
+      "label": "the offer, claimed again",
+      "request": {
+        "method": "POST",
+        "path": "/offers/claim",
+        "body": {
+          "token": "<redacted>"
+        },
+        "as": "claimer"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "invitations": 1,
+          "grants": 0,
+          "recipients": 0
+        }
+      }
+    },
+    {
+      "label": "the claimer's invitations waiting",
+      "request": {
+        "method": "GET",
+        "path": "/invitations/me",
+        "as": "claimer"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "invitations": [
+            {
+              "id": 8,
+              "unit_uuid": "00000000-0000-7000-8000-000000000004",
+              "unit_handle": "home:sailing-course",
+              "unit_name": "Sailing course",
+              "invited_by_account_id": 6,
+              "created_at": "2026-01-01T00:00:03.000000Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "the claimed invitation, declined",
+      "request": {
+        "method": "POST",
+        "path": "/unit/invitations/8/decline",
+        "as": "claimer"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "id": 8,
+          "unit_id": 2,
+          "to_account_id": 9,
+          "invited_by": 5,
+          "status": "declined",
+          "created_at": "2026-01-01T00:00:03.000000Z",
+          "resolved_at": "2026-01-01T00:00:04.000000Z"
+        }
+      }
+    },
+    {
+      "label": "an invitation that isn't theirs, accepted",
+      "request": {
+        "method": "POST",
+        "path": "/unit/invitations/3/accept",
+        "as": "claimer"
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 404,
+          "title": "Not Found",
+          "detail": "invitation 3 not found",
+          "kind": "invitation",
+          "key": "3"
+        }
+      }
+    },
+    {
+      "label": "the administrator done confirming",
+      "request": {
+        "method": "DELETE",
+        "path": "/auth/elevate",
+        "as": "admin"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "elevated_until": null
+        }
+      }
+    }
+  ]
+}

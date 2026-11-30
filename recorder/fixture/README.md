@@ -77,3 +77,10 @@ authenticator app makes them; none reaches the tape.
 forms: its page then names the `requests` service, whose challenge the scenario solves as kit's
 forms do. On a developer's machine, start the engine with its sites' forms protected, and publish
 the site again. It needs only the mailbox and the scope.
+
+`unit-staff` and `invitations` need a unit under the home org, "Sailing course" (handle
+`sailing-course`), which the site's owner makes and administers. Its administrator is the account
+with a second factor: the owner invites it to the course, it accepts, and the owner makes it the
+course's `unit_admin`. `unit-staff` needs a second account, a member of the home org with no role;
+`invitations` signs up the members it invites, and needs the mailbox. Both give the administrator
+as `SDK_RECORD_FACTOR`, since it signs in and confirms who it is with its code.

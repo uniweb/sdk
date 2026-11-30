@@ -1,0 +1,867 @@
+{
+  "scenario": "unit-staff",
+  "about": "A unit's administrator gives and takes back its roles and entry grants, and archives and restores it",
+  "engine": "a site's engine, local",
+  "recorded": "2026-11-30",
+  "steps": [
+    {
+      "label": "the administrator signs in",
+      "request": {
+        "method": "POST",
+        "path": "/auth/login",
+        "body": {
+          "username": "dee@example.com",
+          "password": "<redacted>"
+        },
+        "as": "admin"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": "totp_required",
+          "challenge_token": "<redacted>"
+        }
+      }
+    },
+    {
+      "label": "the administrator, with their second factor",
+      "request": {
+        "method": "POST",
+        "path": "/auth/login/challenge",
+        "body": {
+          "challenge_token": "<redacted>",
+          "code": "<redacted>"
+        },
+        "as": "admin"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store",
+          "set-cookie": [
+            "uw_session"
+          ]
+        },
+        "body": {
+          "expires_at": "2026-01-01T00:00:05.000000Z",
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "username": "00000000-0000-7000-8000-000000000002",
+            "handle": "dee"
+          }
+        }
+      }
+    },
+    {
+      "label": "the units the administrator is placed in",
+      "request": {
+        "method": "GET",
+        "path": "/unit/mine",
+        "as": "admin"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "units": [
+            {
+              "unit": "00000000-0000-7000-8000-000000000003",
+              "id": 1,
+              "handle": "home",
+              "depth": 1,
+              "primary": true
+            },
+            {
+              "unit": "00000000-0000-7000-8000-000000000004",
+              "id": 2,
+              "handle": "home:sailing-course",
+              "name": "Sailing course",
+              "parent": "00000000-0000-7000-8000-000000000003",
+              "depth": 2,
+              "primary": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "who the second account is",
+      "request": {
+        "method": "GET",
+        "path": "/auth/me",
+        "as": "second"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000005",
+            "username": "00000000-0000-7000-8000-000000000006",
+            "handle": "eve",
+            "email": "eve@example.com"
+          },
+          "roles": [
+            {
+              "role": "content_reader",
+              "scope_unit_id": 3
+            }
+          ],
+          "workspace": {
+            "unit_uuid": "00000000-0000-7000-8000-000000000003",
+            "handle": "home"
+          },
+          "capabilities": {
+            "admin_app": false
+          },
+          "elevation": {
+            "available": true,
+            "has_password": true,
+            "email_code": true
+          }
+        }
+      }
+    },
+    {
+      "label": "the course's roles, before they confirm who they are",
+      "request": {
+        "method": "GET",
+        "path": "/unit/00000000-0000-7000-8000-000000000004/roles",
+        "as": "admin"
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 404,
+          "title": "Not Found"
+        }
+      }
+    },
+    {
+      "label": "the administrator confirms who they are",
+      "request": {
+        "method": "POST",
+        "path": "/auth/elevate",
+        "body": {
+          "password": "<redacted>",
+          "code": "<redacted>"
+        },
+        "as": "admin"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "elevated_until": "2026-01-01T00:00:04.000000Z"
+        }
+      }
+    },
+    {
+      "label": "the administrator, confirmed",
+      "request": {
+        "method": "GET",
+        "path": "/auth/me",
+        "as": "admin"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "username": "00000000-0000-7000-8000-000000000002",
+            "handle": "dee",
+            "email": "dee@example.com"
+          },
+          "roles": [
+            {
+              "role": "unit_admin",
+              "scope_unit_id": 4
+            }
+          ],
+          "workspace": {
+            "unit_uuid": "00000000-0000-7000-8000-000000000003",
+            "handle": "home"
+          },
+          "capabilities": {
+            "admin_app": false
+          },
+          "elevation": {
+            "available": true,
+            "has_password": true,
+            "email_code": true,
+            "until": "2026-01-01T00:00:04.000000Z"
+          }
+        }
+      }
+    },
+    {
+      "label": "the course's roles",
+      "request": {
+        "method": "GET",
+        "path": "/unit/00000000-0000-7000-8000-000000000004/roles",
+        "as": "admin"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "roles": [
+            {
+              "account": "00000000-0000-7000-8000-000000000007",
+              "account_id": 5,
+              "handle": "alice",
+              "role": "unit_admin"
+            },
+            {
+              "account": "00000000-0000-7000-8000-000000000001",
+              "account_id": 6,
+              "handle": "dee",
+              "role": "unit_admin"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "a content editor given at the course",
+      "request": {
+        "method": "PUT",
+        "path": "/unit/00000000-0000-7000-8000-000000000004/roles/00000000-0000-7000-8000-000000000005/content_editor",
+        "as": "admin"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "cache-control": "no-store"
+        }
+      }
+    },
+    {
+      "label": "the course's roles, with the editor",
+      "request": {
+        "method": "GET",
+        "path": "/unit/00000000-0000-7000-8000-000000000004/roles",
+        "as": "admin"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "roles": [
+            {
+              "account": "00000000-0000-7000-8000-000000000005",
+              "account_id": 7,
+              "handle": "eve",
+              "role": "content_editor"
+            },
+            {
+              "account": "00000000-0000-7000-8000-000000000007",
+              "account_id": 5,
+              "handle": "alice",
+              "role": "unit_admin"
+            },
+            {
+              "account": "00000000-0000-7000-8000-000000000001",
+              "account_id": 6,
+              "handle": "dee",
+              "role": "unit_admin"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "the course's administration, given to someone with no second factor",
+      "request": {
+        "method": "PUT",
+        "path": "/unit/00000000-0000-7000-8000-000000000004/roles/00000000-0000-7000-8000-000000000005/unit_admin",
+        "as": "admin"
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 409,
+          "title": "Conflict",
+          "detail": "a role scoped to an org goes only to a member of it — unit_admin to a member of the unit itself, and at a project to a member of its org too",
+          "reason": "not_an_org_member"
+        }
+      }
+    },
+    {
+      "label": "the editor's role, taken back",
+      "request": {
+        "method": "DELETE",
+        "path": "/unit/00000000-0000-7000-8000-000000000004/roles/00000000-0000-7000-8000-000000000005/content_editor",
+        "as": "admin"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "cache-control": "no-store"
+        }
+      }
+    },
+    {
+      "label": "the course's entry grants on notes",
+      "request": {
+        "method": "GET",
+        "path": "/unit/00000000-0000-7000-8000-000000000004/entry-grants",
+        "query": {
+          "model": "@acme/note"
+        },
+        "as": "admin"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entry_grants": []
+        }
+      }
+    },
+    {
+      "label": "notes at the course, given to the member to read",
+      "request": {
+        "method": "PUT",
+        "path": "/unit/00000000-0000-7000-8000-000000000004/entry-grants/accounts/00000000-0000-7000-8000-000000000005",
+        "query": {
+          "model": "@acme/note"
+        },
+        "body": {
+          "permission": "read"
+        },
+        "as": "admin"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model": "@acme/note",
+          "label": "Note",
+          "plural": "Notes",
+          "unit": "00000000-0000-7000-8000-000000000004",
+          "unit_name": "Sailing course",
+          "holder": "account",
+          "account_id": 7,
+          "permission": "read",
+          "granted_by": 6,
+          "granted_at": "2026-01-01T00:00:00.000000Z"
+        }
+      }
+    },
+    {
+      "label": "notes at the course, given to the course's members to edit",
+      "request": {
+        "method": "PUT",
+        "path": "/unit/00000000-0000-7000-8000-000000000004/entry-grants/members",
+        "query": {
+          "model": "@acme/note"
+        },
+        "body": {
+          "permission": "edit"
+        },
+        "as": "admin"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model": "@acme/note",
+          "label": "Note",
+          "plural": "Notes",
+          "unit": "00000000-0000-7000-8000-000000000004",
+          "unit_name": "Sailing course",
+          "holder": "members",
+          "permission": "edit",
+          "granted_by": 6,
+          "granted_at": "2026-01-01T00:00:01.000000Z"
+        }
+      }
+    },
+    {
+      "label": "the course's entry grants on notes, given",
+      "request": {
+        "method": "GET",
+        "path": "/unit/00000000-0000-7000-8000-000000000004/entry-grants",
+        "query": {
+          "model": "@acme/note"
+        },
+        "as": "admin"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entry_grants": [
+            {
+              "model": "@acme/note",
+              "label": "Note",
+              "plural": "Notes",
+              "unit": "00000000-0000-7000-8000-000000000004",
+              "unit_name": "Sailing course",
+              "holder": "account",
+              "account_id": 7,
+              "permission": "read",
+              "granted_by": 6,
+              "granted_at": "2026-01-01T00:00:00.000000Z"
+            },
+            {
+              "model": "@acme/note",
+              "label": "Note",
+              "plural": "Notes",
+              "unit": "00000000-0000-7000-8000-000000000004",
+              "unit_name": "Sailing course",
+              "holder": "members",
+              "permission": "edit",
+              "granted_by": 6,
+              "granted_at": "2026-01-01T00:00:01.000000Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "the member's grant, taken back",
+      "request": {
+        "method": "DELETE",
+        "path": "/unit/00000000-0000-7000-8000-000000000004/entry-grants/accounts/00000000-0000-7000-8000-000000000005",
+        "query": {
+          "model": "@acme/note"
+        },
+        "as": "admin"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "cache-control": "no-store"
+        }
+      }
+    },
+    {
+      "label": "the members' grant, taken back",
+      "request": {
+        "method": "DELETE",
+        "path": "/unit/00000000-0000-7000-8000-000000000004/entry-grants/members",
+        "query": {
+          "model": "@acme/note"
+        },
+        "as": "admin"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "cache-control": "no-store"
+        }
+      }
+    },
+    {
+      "label": "a note made in the course",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@acme/note"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000008",
+          "unit": "00000000-0000-7000-8000-000000000004",
+          "items": [
+            {
+              "section": "brief",
+              "data": {
+                "title": "Knots for the term"
+              }
+            }
+          ]
+        },
+        "as": "admin"
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000009",
+          "model_name": "@acme/note",
+          "id": 8,
+          "uuid": "00000000-0000-7000-8000-000000000008",
+          "model_id": 9,
+          "owner_id": 6,
+          "unit_id": 2,
+          "sort_date": null,
+          "brief": {
+            "title": "Knots for the term"
+          },
+          "disabled": false,
+          "created_by": 6,
+          "created_at": "2026-01-01T00:00:02.000000Z",
+          "updated_at": "2026-01-01T00:00:02.000000Z"
+        }
+      }
+    },
+    {
+      "label": "the note, read",
+      "request": {
+        "method": "GET",
+        "path": "/entities/00000000-0000-7000-8000-000000000008",
+        "query": {
+          "model": "@acme/note",
+          "locale": "en"
+        },
+        "as": "admin"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000009",
+          "model_name": "@acme/note",
+          "can_edit": true,
+          "can": {
+            "edit": true,
+            "delete": true,
+            "share": true,
+            "if_elevated": {
+              "edit": true,
+              "delete": true,
+              "share": true
+            }
+          },
+          "hydrated": {
+            "entity": {
+              "id": 8,
+              "uuid": "00000000-0000-7000-8000-000000000008",
+              "model_id": 9,
+              "owner_id": 6,
+              "unit_id": 2,
+              "sort_date": null,
+              "brief": {
+                "title": "Knots for the term"
+              },
+              "disabled": false,
+              "created_by": 6,
+              "created_at": "2026-01-01T00:00:02.000000Z",
+              "updated_at": "2026-01-01T00:00:02.000000Z"
+            },
+            "items": [
+              {
+                "id": 10,
+                "section_id": 11,
+                "parent_item_id": null,
+                "data": {
+                  "title": "Knots for the term"
+                },
+                "item_date": null,
+                "order_number": 1000000,
+                "updated_at": "2026-01-01T00:00:02.000000Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "the course archived",
+      "request": {
+        "method": "PUT",
+        "path": "/unit/00000000-0000-7000-8000-000000000004/archive",
+        "as": "admin"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "archived": true,
+          "archived_at": "2026-01-01T00:00:03.000000Z"
+        }
+      }
+    },
+    {
+      "label": "the administrator, the course archived",
+      "request": {
+        "method": "GET",
+        "path": "/auth/me",
+        "as": "admin"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "username": "00000000-0000-7000-8000-000000000002",
+            "handle": "dee",
+            "email": "dee@example.com"
+          },
+          "roles": [
+            {
+              "role": "unit_admin",
+              "scope_unit_id": 4
+            }
+          ],
+          "workspace": {
+            "unit_uuid": "00000000-0000-7000-8000-000000000003",
+            "handle": "home"
+          },
+          "capabilities": {
+            "admin_app": false
+          },
+          "elevation": {
+            "available": true,
+            "has_password": true,
+            "email_code": true,
+            "until": "2026-01-01T00:00:04.000000Z"
+          }
+        }
+      }
+    },
+    {
+      "label": "the note, written in the archived course",
+      "request": {
+        "method": "POST",
+        "path": "/entities/00000000-0000-7000-8000-000000000008/items",
+        "query": {
+          "model": "@acme/note"
+        },
+        "body": {
+          "kind": "update",
+          "item_id": 10,
+          "data": {
+            "title": "Knots for next term"
+          },
+          "if_unmodified_since": "2026-01-01T00:00:02.000000Z"
+        },
+        "as": "admin"
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 409,
+          "title": "Unit Archived",
+          "detail": "the unit is archived: its content reads, and nothing lands in it or changes until an administrator of it restores it",
+          "reason": "unit_archived",
+          "unit": "00000000-0000-7000-8000-000000000004"
+        }
+      }
+    },
+    {
+      "label": "the units, the course archived",
+      "request": {
+        "method": "GET",
+        "path": "/unit/mine",
+        "as": "admin"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "units": [
+            {
+              "unit": "00000000-0000-7000-8000-000000000003",
+              "id": 1,
+              "handle": "home",
+              "depth": 1,
+              "primary": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "the course restored",
+      "request": {
+        "method": "DELETE",
+        "path": "/unit/00000000-0000-7000-8000-000000000004/archive",
+        "as": "admin"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "archived": false
+        }
+      }
+    },
+    {
+      "label": "the administrator, the course restored",
+      "request": {
+        "method": "GET",
+        "path": "/auth/me",
+        "as": "admin"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "username": "00000000-0000-7000-8000-000000000002",
+            "handle": "dee",
+            "email": "dee@example.com"
+          },
+          "roles": [
+            {
+              "role": "unit_admin",
+              "scope_unit_id": 4
+            }
+          ],
+          "workspace": {
+            "unit_uuid": "00000000-0000-7000-8000-000000000003",
+            "handle": "home"
+          },
+          "capabilities": {
+            "admin_app": false
+          },
+          "elevation": {
+            "available": true,
+            "has_password": true,
+            "email_code": true,
+            "until": "2026-01-01T00:00:04.000000Z"
+          }
+        }
+      }
+    },
+    {
+      "label": "the note deleted",
+      "request": {
+        "method": "DELETE",
+        "path": "/entities/00000000-0000-7000-8000-000000000008",
+        "as": "admin"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        }
+      }
+    },
+    {
+      "label": "the administrator done confirming",
+      "request": {
+        "method": "DELETE",
+        "path": "/auth/elevate",
+        "as": "admin"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "elevated_until": null
+        }
+      }
+    },
+    {
+      "label": "the administrator, no longer confirmed",
+      "request": {
+        "method": "GET",
+        "path": "/auth/me",
+        "as": "admin"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "username": "00000000-0000-7000-8000-000000000002",
+            "handle": "dee",
+            "email": "dee@example.com"
+          },
+          "roles": [
+            {
+              "role": "content_reader",
+              "scope_unit_id": 4
+            }
+          ],
+          "workspace": {
+            "unit_uuid": "00000000-0000-7000-8000-000000000003",
+            "handle": "home"
+          },
+          "capabilities": {
+            "admin_app": false
+          },
+          "elevation": {
+            "available": true,
+            "has_password": true,
+            "email_code": true
+          }
+        }
+      }
+    }
+  ]
+}

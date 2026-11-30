@@ -2,7 +2,7 @@
   "scenario": "store",
   "about": "A buyer reads the store, previews a code, takes a free offering, pays for a priced one, and reads what they hold",
   "engine": "a site's engine, local",
-  "recorded": "2026-11-29",
+  "recorded": "2026-11-30",
   "steps": [
     {
       "label": "a buyer signs up",
@@ -897,7 +897,7 @@
         "body": {
           "status": 409,
           "title": "Conflict",
-          "detail": "this account already holds everything offering 68 of catalog 00000000-0000-7000-8000-000000000004 sells",
+          "detail": "this account already holds everything offering 1 of catalog 00000000-0000-7000-8000-000000000004 sells",
           "reason": "already_owned"
         }
       }
@@ -1276,7 +1276,7 @@
         "body": {
           "status": 400,
           "title": "Validation",
-          "detail": "offering 999999 not found in catalog 00000000-0000-7000-8000-000000000004"
+          "detail": "offering 17 not found in catalog 00000000-0000-7000-8000-000000000004"
         }
       }
     },
@@ -1302,7 +1302,7 @@
         "body": {
           "status": 403,
           "title": "Forbidden",
-          "detail": "offering 75 of catalog 00000000-0000-7000-8000-000000000004 is for members of teams this account is not in",
+          "detail": "offering 3 of catalog 00000000-0000-7000-8000-000000000004 is for members of teams this account is not in",
           "reason": "not_eligible"
         }
       }
@@ -1348,9 +1348,9 @@
         "body": {
           "status": 404,
           "title": "Not Found",
-          "detail": "subscription 999999 not found",
+          "detail": "subscription 18 not found",
           "kind": "subscription",
-          "key": "999999"
+          "key": "18"
         }
       }
     },
@@ -1370,9 +1370,9 @@
         "body": {
           "status": 404,
           "title": "Not Found",
-          "detail": "subscription 999999 not found",
+          "detail": "subscription 18 not found",
           "kind": "subscription",
-          "key": "999999"
+          "key": "18"
         }
       }
     },

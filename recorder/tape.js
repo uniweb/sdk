@@ -33,7 +33,7 @@ const TOKEN_ADDRESS = /^(?:checkout_url)$/
 /** A key whose value is a page's cursor: opaque, and made from what changes between recordings. */
 const CURSOR = /^(?:next_cursor|cursor)$/
 /** A row id the engine names in prose, after the noun it identifies: `entity 1796`, `section 55`. */
-const ROW_ID_IN_PROSE = /\b(entity|section|item|model|unit|account|owner|team) (\d+)(?![\w-])/g
+const ROW_ID_IN_PROSE = /\b(entity|section|item|model|unit|account|owner|team|invitation|offering|subscription) (\d+)(?![\w-])/g
 
 /** What a request to a sign-in route may carry that no tape keeps. */
 const REQUEST_SECRETS = new Set(['password', 'new_password', 'current_password', 'code', 'token', 'challenge_token', 'two_factor_code'])
@@ -115,6 +115,8 @@ function familyOf(key, holder) {
     if ('brief' in holder || 'model_name' in holder) return 'entity'
     if ('version' in holder && 'name' in holder) return 'model'
     if ('charge_kind' in holder && 'price' in holder) return 'offering'
+    if ('invited_by' in holder || 'invited_by_account_id' in holder) return 'invitation'
+    if ('offered_by' in holder) return 'offer'
     if ('cancel_at_period_end' in holder) return 'subscription'
   }
   return 'row'
@@ -126,6 +128,7 @@ function pathFamilyOf(segments, at) {
   if (before === 'notifications') return 'notification'
   if (before === 'teams') return 'team'
   if (before === 'subscriptions') return 'subscription'
+  if (before === 'invitations') return 'invitation'
   if (segments[at - 2] === 'grants') return 'account'
   return 'row'
 }
@@ -140,9 +143,13 @@ function pathIds(path, swap) {
 }
 
 /** Every string, row id and cursor in `value`, in the order a reader meets them. */
+/** A refusal's `key`, the id of the row its `kind` names, as a string of digits. */
+const isKeyedId = (key, value, holder) => key === 'key' && typeof holder?.kind === 'string' && /^\d+$/.test(value)
+
 function visit(value, on, key = null, holder = null) {
   if (typeof value === 'string') {
     if (key !== null && CURSOR.test(key)) return on.cursor(value)
+    if (isKeyedId(key, value, holder)) return on.rowId(Number(value), holder.kind)
     if (key === 'path') pathIds(value, (n, family) => on.rowId(n, family))
     return on.string(value)
   }
@@ -157,6 +164,7 @@ function visit(value, on, key = null, holder = null) {
 function rewrite(value, on, key = null, holder = null) {
   if (typeof value === 'string') {
     if (key !== null && CURSOR.test(key)) return on.cursor(value)
+    if (isKeyedId(key, value, holder)) return String(on.rowId(Number(value), holder.kind))
     const out = on.string(value)
     return key === 'path' ? pathIds(out, (n, family) => String(on.rowId(n, family))).join('/') : out
   }
