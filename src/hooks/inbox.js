@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { INBOX } from '../engine.js'
 import { cacheKey } from '../cache.js'
 import { countNotifications, dismissNotification, listNotifications, markAllNotificationsRead, markNotificationRead } from '../inbox.js'
+import { useWork } from './action.js'
 import { stateOf, useRead } from './read.js'
 
 const NONE = Object.freeze([])
@@ -69,17 +70,10 @@ export function useNotifications({ every = 0, list = true, onlyUnread = false, l
     })
   }, [first, next, onlyUnread, limit])
 
-  const [work, setWork] = useState({ working: false, error: null })
-  const act = useCallback(async (call) => {
-    setWork({ working: true, error: null })
-    try {
-      await call()
-      setWork({ working: false, error: null })
-    } catch (error) {
-      setWork({ working: false, error })
-      throw error
-    }
-  }, [])
+  const work = useWork()
+  const act = (call) => work.act(async () => {
+    await call()
+  })
 
   const status = list ? rows.status : count.status
   return {
@@ -93,7 +87,7 @@ export function useNotifications({ every = 0, list = true, onlyUnread = false, l
     dismiss: (id) => act(() => dismissNotification(id)),
     markAllRead: () => act(() => markAllNotificationsRead()),
     working: work.working,
-    actionError: work.error,
+    actionError: work.actionError,
     refresh: () => {
       counted.refresh()
       if (list) listed.refresh()

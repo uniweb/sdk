@@ -3,7 +3,7 @@ import { UNIT_ADMIN } from '../engine.js'
 import { cacheKey } from '../cache.js'
 import { typeName } from '../types.js'
 import { archiveUnit, grantUnitEntryGrant, grantUnitRole, listUnitEntryGrants, listUnitRoles, restoreUnit, revokeUnitEntryGrant, revokeUnitRole } from '../unit-admin.js'
-import { useWork } from './invitations.js'
+import { useWork } from './action.js'
 import { stateOf, useRead } from './read.js'
 
 const NONE = Object.freeze([])
