@@ -492,6 +492,20 @@ export const REASON = {
  *   (a checkout with a code no coupon has · with a code for an amount in another currency). An
  *   offering the buyer holds is `409 already_owned`, by the rule the store's `owned` reads (a checkout
  *   of an offering the buyer holds).
+ * - Asked `collection: 'in_page'` and the page's `locale`, a checkout on an engine with a payment
+ *   account answers the provider's form to mount, `{ collection: { mode: 'embedded_checkout',
+ *   provider: 'stripe', client_secret, publishable_key }, quote: { amount_due_cents, discount_cents,
+ *   currency } }`, with no `checkout_url`, the quote discounted by a code (pay-in-page › a checkout of
+ *   the priced offering, paid in the page · a checkout paid in the page, with a code). An engine
+ *   that simulates payments answers its own page, `checkout_url` (a checkout paid in the page, on an
+ *   engine that simulates payments). Another `collection` is `400` (pay-in-page › a checkout
+ *   collected in a way the engine does not know). A checkout opened and not paid leaves the store as
+ *   it was (pay-in-page › the store, after a checkout opened in the page).
+ * - The provider's session is Stripe's embedded checkout page, which never redirects and tells the
+ *   page it completed: the engine makes it at Stripe's API version `2026-09-30.endive`, `ui_mode:
+ *   'embedded_page'`, `redirect_on_completion: 'never'` (measured in Stripe's test mode on the
+ *   sessions pay-in-page made). That version's script mounts it with `createEmbeddedCheckoutPage`,
+ *   and has removed `initEmbeddedCheckout` (measured in the script).
  * - `POST /billing/coupon/validate { code, for: 'store' }` previews a code with the checkout's rules:
  *   `{ valid: true, discount: { type, value, currency?, duration } }`, or `{ valid: false, reason }`
  *   (a code previewed · … for an amount in another currency · … that no coupon has · … before it may
@@ -518,6 +532,17 @@ export const STORE = {
   currency: 'currency',
   none: REASON.store.noStore,
   checkout: '/checkout',
+  collection: 'collection',
+  inPage: 'in_page',
+  locale: 'locale',
+  mode: 'mode',
+  provider: 'provider',
+  clientSecret: 'client_secret',
+  publishableKey: 'publishable_key',
+  embeddedCheckout: 'embedded_checkout',
+  stripe: 'stripe',
+  stripeScript: 'https://js.stripe.com/endive/stripe.js',
+  quote: 'quote',
   offering: 'offering_id',
   successUrl: 'success_url',
   cancelUrl: 'cancel_url',

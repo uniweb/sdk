@@ -104,7 +104,7 @@ describe('a coupon code', () => {
 describe('buying', () => {
   it('takes a free offering at once, whatever code it is sent, and the buyer holds it', async () => {
     const fetchFn = site(store, 'the free offering taken, with a code no coupon has', 'what the buyer holds after taking it')
-    expect(await checkout({ catalog: STORE.catalog_uuid, offering: FREE, coupon: 'NO-SUCH-CODE', ...RETURNS })).toEqual({ url: null, held: true })
+    expect(await checkout({ catalog: STORE.catalog_uuid, offering: FREE, coupon: 'NO-SUCH-CODE', ...RETURNS })).toEqual({ url: null, held: true, payment: null })
     expect(fetchFn.calls[0].body).toEqual({
       catalog_uuid: STORE.catalog_uuid,
       offering_id: FREE.id,

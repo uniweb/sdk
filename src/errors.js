@@ -17,7 +17,8 @@
  *                 section that holds one. The same write fails the same way again
  *   csrf          a write went without the header the SDK always sends: a defect, never a state
  *   rate-limited  too many requests: try again later
- *   unavailable   the engine couldn't be reached, or failed
+ *   unavailable   the engine couldn't be reached, or failed, or a payment provider's form couldn't
+ *                 load
  *   full          the engine's storage is full: a new entry, item or upload is refused, and
  *                 reading, editing and deleting still work
  *   disabled      the site has no engine

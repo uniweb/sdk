@@ -2,8 +2,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { STORE } from '../engine.js'
 import { cacheKey } from '../cache.js'
-import { cancelSubscription, checkout, listEntitlements, listHolders, offeringState, previewCoupon, readStore, resumeSubscription } from '../store.js'
+import { cancelSubscription, checkout, listEntitlements, listHolders, offeringState, previewCoupon, readStore, resumeSubscription, untilOwned } from '../store.js'
 import { typeName } from '../types.js'
+import { useWork } from './action.js'
 import { stateOf, useRead } from './read.js'
 
 const NONE = Object.freeze([])
@@ -12,8 +13,9 @@ const NONE = Object.freeze([])
  * The site's store (`readStore`), and a checkout of one of its offerings.
  *
  * ```jsx
- * const { status, offerings, stateOf, buy } = useStore()
- * offerings.map((o) => <BuyButton key={o.id} state={stateOf(o)} onClick={() => buy(o, { coupon })} />)
+ * const { status, offerings, stateOf, buy, payment } = useStore()
+ * offerings.map((o) => <BuyButton key={o.id} state={stateOf(o)} onClick={() => buy(o, { coupon, inPage: true })} />)
+ * {payment && <Overlay onClose={payment.cancel}><div ref={payment.mount} /></Overlay>}
  * ```
  *
  * `status` is `ready`, `none` for a site that sells nothing, `absent` signed out, or `loading`.
@@ -21,6 +23,12 @@ const NONE = Object.freeze([])
  * free one at once, and sends the buyer to pay for a priced one; it takes `checkout`'s options, a
  * `coupon` among them. `working` is true while a checkout is out, and `actionError` holds the last
  * one refused.
+ *
+ * With `inPage: true`, a priced one is paid in the page: `payment` is the provider's form to mount
+ * (`checkout`), open until it is paid or cancelled. Once paid, the store is read until the
+ * offering says `owned`, as the payment's notice reaches the engine; `settling` is that offering's
+ * id meanwhile. An engine that can't take a payment in the page answers a page to pay on, and the
+ * buyer is sent there as without `inPage`.
  *
  * @param {{ entity?: string } | null} [options] - `entity`: only the offerings that sell one entry
  */
@@ -33,6 +41,32 @@ export function useStore(options) {
   })
   const state = stateOf(read, null, true, { store: null })
   const { act, working, actionError } = useWork()
+  const [payment, setPayment] = useState(null)
+  const [settling, setSettling] = useState(null)
+  const live = useRef(true)
+  useEffect(() => {
+    live.current = true
+    return () => {
+      live.current = false
+    }
+  }, [])
+  const follow = useCallback(
+    (open, id) => {
+      setPayment(open)
+      const close = () => live.current && setPayment((now) => (now === open ? null : now))
+      open.done.then(
+        async (outcome) => {
+          close()
+          if (outcome !== 'paid') return
+          if (live.current) setSettling(id)
+          await untilOwned(id, { entity })
+          if (live.current) setSettling((now) => (now === id ? null : now))
+        },
+        close,
+      )
+    },
+    [entity],
+  )
   const store = state.store
   return {
     ...state,
@@ -42,28 +76,14 @@ export function useStore(options) {
       act(async () => {
         const answer = await checkout({ ...more, catalog: store?.[STORE.catalog], offering })
         if (answer.url) globalThis.location?.assign(answer.url)
+        if (answer.payment) follow(answer.payment, typeof offering === 'object' ? offering?.id : offering)
         return answer
       }),
+    payment,
+    settling,
     working,
     actionError,
   }
-}
-
-/** An action's state beside a read's: `working` while it is out, and the last one refused. */
-function useWork() {
-  const [work, setWork] = useState({ working: false, error: null })
-  const act = useCallback(async (call) => {
-    setWork({ working: true, error: null })
-    try {
-      const answer = await call()
-      setWork({ working: false, error: null })
-      return answer
-    } catch (error) {
-      setWork({ working: false, error })
-      throw error
-    }
-  }, [])
-  return { act, working: work.working, actionError: work.error }
 }
 
 /**

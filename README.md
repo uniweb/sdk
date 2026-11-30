@@ -356,6 +356,26 @@ function Offer({ offering }) {
   What they paid for can land a moment after they come back, as the payment reaches the engine, so
   that page reads the store again until the offering says `owned`. A checkout of an offering the
   buyer holds is refused, with `reason: 'already_owned'`.
+- **Paying in the page,** `buy(offering, { inPage: true })`, opens the payment provider's form in
+  the page instead, and nothing navigates. `useStore()`'s `payment` is that form until it is paid
+  or cancelled: mount it in a frame of your own, `<div ref={payment.mount} />`, and close it with
+  `payment.cancel()`. `payment.quote` is what it will charge, a code's discount taken off, and the
+  form speaks the page's language, or `locale`. Once it is paid, the store is read until the
+  offering says `owned`, and `settling` names the offering meanwhile. The provider's script loads
+  from the provider the first time a form mounts. An engine with no payment account, as one that
+  simulates payments on a developer's machine, answers a page to pay on instead, and the buyer is
+  sent there as without `inPage`.
+
+```jsx
+const { buy, payment, settling } = useStore()
+<button onClick={() => buy(offering, { coupon: applied, inPage: true })}>Buy</button>
+{payment && (
+  <Overlay onClose={payment.cancel}>
+    <div ref={payment.mount} />
+  </Overlay>
+)}
+```
+
 - **A coupon code,** `useCoupon().check(code)`, is previewed with the rules the checkout applies:
   what a valid one takes off, or the `reason` one can't apply (`not_found`, `inactive`,
   `not_yet_valid`, `not_allowlisted`, `per_user_limit`, …). `couponReason(coupon, offering)` adds

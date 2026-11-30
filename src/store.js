@@ -11,6 +11,8 @@ import { readingClient, requireClient, send } from './client.js'
 import { invalidate } from './cache.js'
 import { withTypeName } from './types.js'
 import { UniwebError } from './errors.js'
+import { readLanguages } from './languages.js'
+import { canMount, paymentFrom } from './payment.js'
 
 /**
  * The site's store: `{ catalog_uuid, info, offerings, payments_ready }`, each offering as the
@@ -110,21 +112,27 @@ function absolute(value, name) {
 }
 
 /**
- * Buy an offering: where to send the buyer to pay, or `held` for a free one, which they hold at
- * once and which takes no code. The buyer comes back to `successUrl`, or to `cancelUrl` if they turn
- * back, both this page by default; what they paid for may land a moment after, as the payment's
- * notice reaches the engine, so a page they come back to reads the store until it says `owned`.
+ * Buy an offering: where to send the buyer to pay, the provider's form to pay in the page, or
+ * `held` for a free one, which they hold at once and which takes no code.
  *
- * @param {{ catalog: string, offering: object|number, coupon?: string, successUrl?: string, cancelUrl?: string }} options -
+ * - **Sent to pay**, `url`: the buyer comes back to `successUrl`, or to `cancelUrl` if they turn
+ *   back, both this page by default. What they paid for may land a moment after, as the payment's
+ *   notice reaches the engine, so a page they come back to reads the store until it says `owned`.
+ * - **Paid in the page**, with `inPage: true`: `payment`, the provider's form to mount
+ *   (`payment.mount`), whose `done` says `'paid'` or `'cancelled'`, and nothing navigates. The form
+ *   speaks `locale`, the page's language by default. An engine with no payment account to mount
+ *   one, as one that simulates payments, answers a `url` instead, so a Buy button handles both.
+ *
+ * @param {{ catalog: string, offering: object|number, coupon?: string, successUrl?: string, cancelUrl?: string, inPage?: boolean, locale?: string }} options -
  *   `catalog`: the store's `catalog_uuid`; `offering`: one of its offerings, or its `id`; `coupon`:
  *   a code the buyer typed
- * @returns {Promise<{ url: string|null, held: boolean }>}
+ * @returns {Promise<{ url: string|null, held: boolean, payment: object|null }>}
  * @throws {UniwebError} `auth` for a visitor not signed in; `invalid` with `reason:
  *   'coupon_not_applicable'` and `extensions.cause` for a code that can't apply, and for an offering
  *   the store doesn't sell; `forbidden` with `reason: 'not_eligible'` for one sold only to teams the
  *   buyer isn't in; `rule` with `reason: 'already_owned'` for one the buyer holds
  */
-export async function checkout({ catalog, offering, coupon, successUrl, cancelUrl } = {}) {
+export async function checkout({ catalog, offering, coupon, successUrl, cancelUrl, inPage = false, locale } = {}) {
   const id = typeof offering === 'object' ? offering?.id : offering
   if (!catalog) throw UniwebError.invalid('No Catalog', "checkout needs the store's catalog_uuid")
   if (!Number.isInteger(id)) throw UniwebError.invalid('No Offering', 'checkout needs an offering of the store, or its id')
@@ -137,12 +145,55 @@ export async function checkout({ catalog, offering, coupon, successUrl, cancelUr
   const code = coupon == null ? '' : String(coupon).trim()
   if (code) body[STORE.coupon] = code
   const client = requireClient()
-  const answer = await send(client, 'POST', STORE.checkout, { body })
+  if (inPage) {
+    const language = locale ?? readLanguages(client.website)[0]
+    const asked = { ...body, [STORE.collection]: STORE.inPage }
+    if (language) asked[STORE.locale] = language
+    const answer = await send(client, 'POST', STORE.checkout, { body: asked })
+    const collection = answer?.[STORE.collection]
+    if (!collection) return settled(client, answer)
+    if (canMount(collection)) return { url: null, held: false, payment: paymentFrom(collection, answer?.[STORE.quote] ?? null) }
+    // A form this copy doesn't mount: the provider's own page, asked again.
+  }
+  return settled(client, await send(client, 'POST', STORE.checkout, { body }))
+}
+
+/** A checkout's answer that names a page: where the buyer pays, or `null`, held at once. */
+function settled(client, answer) {
   const url = answer?.[STORE.checkoutUrl] ?? null
   // Held at once: the store and what the viewer holds read again.
   if (url === null) invalidate(client, (spec) => spec.store === true || spec.entitlements === true)
-  return { url, held: url === null }
+  return { url, held: url === null, payment: null }
 }
+
+/**
+ * After a payment in the page: the store read until the offering says `owned`, which it does once
+ * the payment's notice reaches the engine, and every read of the store and of what the viewer
+ * holds read again then, or once the wait ends without it.
+ *
+ * @param {number} id - the offering's id
+ * @param {{ entity?: string, waits?: number[] }} [options] - `waits`: the pauses before each read, in ms
+ * @returns {Promise<boolean>} whether the store came to say `owned`
+ */
+export async function untilOwned(id, { entity, waits = SETTLE_WAITS } = {}) {
+  const client = readingClient()
+  if (!client) return false
+  let owned = false
+  for (const wait of waits) {
+    await new Promise((resolve) => setTimeout(resolve, wait))
+    const read = await readStore({ entity }).catch(() => null)
+    const offering = read?.store?.[STORE.offerings]?.find((o) => o?.id === id)
+    if (offering?.[STORE.owned] === true) {
+      owned = true
+      break
+    }
+  }
+  invalidate(client, (spec) => spec.store === true || spec.entitlements === true)
+  return owned
+}
+
+/** About half a minute: a payment's notice usually lands within seconds. */
+const SETTLE_WAITS = [1000, 1000, 2000, 2000, 3000, 5000, 5000, 10000]
 
 /**
  * What the viewer holds: each `{ entity, sources, since }`, `entity` the entry they may read, and
