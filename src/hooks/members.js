@@ -22,8 +22,9 @@ import {
 } from '../members.js'
 import { confirmVisitorRequest, sendVisitorRequest } from '../visitor-requests.js'
 import { claimOffer } from '../invitations.js'
+import { signInWithProvider, takeProviderAnswer } from '../providers.js'
 import { ANONYMOUS, getClient, subscribe } from '../client.js'
-import { readSession } from '../session.js'
+import { readSession, refreshSession } from '../session.js'
 import { useAction } from './action.js'
 import { stateOf, useRead } from './read.js'
 
@@ -38,22 +39,37 @@ export function useSignInOptions() {
 }
 
 /**
- * Sign in with a password (`signIn`).
+ * Sign in with a password (`signIn`), or through a provider (`signInWithProvider`).
  *
  * ```jsx
- * const { signIn, status, error } = useSignIn()
+ * const { signIn, withProvider, returned, status, error } = useSignIn()
  * <form onSubmit={() => signIn({ username, password })}>…{error?.reason === 'email_not_verified' && <Resend />}</form>
+ * <button onClick={() => withProvider('google')}>Google</button>
+ * {returned?.outcome === 'link' && <p>An account here already uses that address: sign in with its password.</p>}
  * ```
+ *
+ * `withProvider(provider, { returnTo })` leaves for the provider's sign-in. `returned` is what it came
+ * back with, on the page it came back to (`readProviderReturn`): read once, taken off the address,
+ * and the session read again after `signed-in`.
  */
 export function useSignIn() {
   const { act, ...state } = useAction()
   const [challenge, setChallenge] = useState(null)
+  const [returned, setReturned] = useState(null)
+  useEffect(() => {
+    const answer = takeProviderAnswer('signIn')
+    if (!answer) return
+    setReturned(answer)
+    if (answer.outcome === 'signed-in') refreshSession()
+  }, [])
   return {
     ...state,
     challenge,
+    returned,
     signIn: (credentials) => act(async () => keepChallenge(setChallenge, await signIn(credentials))),
     completeChallenge: (code) => act(() => finishChallenge(setChallenge, code)),
     resendVerification: (credentials) => act(() => resendVerification(credentials)),
+    withProvider: (provider, options) => signInWithProvider(provider, options),
   }
 }
 

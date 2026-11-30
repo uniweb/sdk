@@ -5,7 +5,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ELEVATION } from '../engine.js'
 import { elevate, elevateWithCode, isElevated, lower, requestElevationCode } from '../elevation.js'
+import { elevateWithProvider, takeProviderAnswer } from '../providers.js'
 import { refreshSession } from '../session.js'
+import { UniwebError } from '../errors.js'
 import { useSession } from './session.js'
 
 /**
@@ -27,6 +29,10 @@ import { useSession } from './session.js'
  * - **`requestCode()`**, then **`elevateWithCode({ code })`**: a code mailed to the account's
  *   own address. `codeSent` is `{ expiresAt, resendAfterSeconds }` once one is mailed. A wrong
  *   code is an `error` whose `reason` is `email_code_wrong`, with `extensions.tries_left`.
+ * - **`withProvider(provider)`**: for an account that signs in through a provider and has no
+ *   password, a navigation to the provider, which comes back to this page confirmed. If the
+ *   identity the provider vouches for isn't the account's, `error` says so there, with `reason:
+ *   'oauth_step_up_not_linked'`.
  * - **`lower()`**: ends the confirmation early.
  *
  * `status` is `idle`, `working`, `done` or `error`. After each change, every entry and list on
@@ -43,6 +49,19 @@ export function useElevation() {
   const [now, setNow] = useState(() => Date.now())
   const [state, setState] = useState({ status: 'idle', error: null, codeSent: null })
   const turn = useRef(0)
+
+  // A provider's answer, on the page it came back to: confirmed, the session says so once read again.
+  const [returned, setReturned] = useState(null)
+  useEffect(() => {
+    const answer = takeProviderAnswer('elevation')
+    if (!answer) return
+    if (answer.elevated) refreshSession()
+    else {
+      setReturned(
+        new UniwebError({ title: 'Not Linked', detail: 'the identity the provider vouched for is not this account’s', reason: answer.reason, kind: 'auth' }),
+      )
+    }
+  }, [])
 
   useEffect(() => {
     const left = until ? Date.parse(until) - Date.now() : NaN
@@ -76,9 +95,13 @@ export function useElevation() {
     elevate: (credentials) => run(() => elevate(credentials)),
     requestCode: () => run(requestElevationCode, (codeSent) => ({ codeSent })),
     elevateWithCode: (fields) => run(() => elevateWithCode(fields), () => ({ codeSent: null })),
+    withProvider: (provider, options) => {
+      setReturned(null)
+      return elevateWithProvider(provider, options)
+    },
     lower: () => run(lower),
     codeSent: state.codeSent,
     status: state.status,
-    error: state.error,
+    error: state.error ?? (state.status === 'idle' ? returned : null),
   }
 }

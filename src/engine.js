@@ -127,6 +127,41 @@ export const CODE = { challenge: 'challenge_token', code: 'code', expiresAt: 'ex
 export const ELEVATION = { me: 'elevation', until: 'until', answer: 'elevated_until' }
 
 /**
+ * Signing in through a provider the engine offers, and confirming who the viewer is through one
+ * (provider-sign-in): a navigation, never a fetch.
+ *
+ * - `GET /auth/oauth/{provider}/authorize?redirect_uri=&state=` sends the browser to the provider,
+ *   `302`, with a cookie that ties the flow to this browser (a sign-in through Google, started).
+ *   `{provider}` is an `id` the sign-in options list (how visitors may sign in, through providers
+ *   too). One that would come back to an address the engine doesn't allow, or through a provider it
+ *   doesn't offer, is `400`, as a page (a sign-in coming back to an address the engine does not
+ *   allow · a sign-in through a provider the engine does not offer).
+ * - The way back is a `302` to `redirect_uri`, with the `state` sent and the answer: `error`, such
+ *   as `oauth_provider_refused` for a person who turned the provider down (the way back from a
+ *   provider that refused). After the provider's own sign-in, which needs a person's account there
+ *   and so is on no tape: `auth=ok`, with the session's cookie, or `link=<provider>` where an
+ *   account here already has the address the provider vouched for, and no session. A way back to a
+ *   browser that started no sign-in is `400`, as a page (the way back to a browser that started no
+ *   sign-in).
+ * - `GET /auth/elevate/{provider}/authorize?redirect_uri=&state=`, signed in, starts a confirmation
+ *   of who the viewer is the same way (an elevation through Google, started). It comes back with
+ *   `elevate=ok`, or `error=oauth_step_up_not_linked` for an identity that isn't the account's: after
+ *   the provider's own sign-in, as above.
+ */
+export const PROVIDER = {
+  signIn: (provider) => `/auth/oauth/${encodeURIComponent(provider)}/authorize`,
+  elevate: (provider) => `/auth/elevate/${encodeURIComponent(provider)}/authorize`,
+  redirect: 'redirect_uri',
+  state: 'state',
+  returned: 'auth',
+  ok: 'ok',
+  link: 'link',
+  error: 'error',
+  elevated: 'elevate',
+  notLinked: 'oauth_step_up_not_linked',
+}
+
+/**
  * The viewer's inbox, on a site's engine as on any (inbox). `GET /notifications` answers `{
  * notifications, next_cursor }`, newest first, and takes `unread=true` for the rows neither read
  * nor dismissed, `limit` and `cursor`. A list without `unread` keeps a dismissed row, with its

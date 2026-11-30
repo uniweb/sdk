@@ -123,8 +123,8 @@ await signIn({ username, password })                // a username, a handle or a
 ```
 
 `useSignInOptions` says what to draw: whether signing up is `open`, whether the site signs in by
-email (`email_sign_in`), the password's `min_length` and an emailed code's `length`. It is the same
-for every visitor, and is read before anyone signs in.
+email (`email_sign_in`), the `providers` it signs in through, the password's `min_length` and an
+emailed code's `length`. It is the same for every visitor, and is read before anyone signs in.
 
 - **Signing up:** `useSignUp().signUp({ email, password })`. The engine mails a link to confirm the
   address, and the account signs in once it is confirmed. It answers the same for an address
@@ -133,6 +133,13 @@ for every visitor, and is read before anyone signs in.
 - **By an emailed code:** `requestCode({ email })`, then `confirmCode(code)`, from
   `useEmailSignIn`. A wrong code is `invalid`, with `reason: 'email_code_wrong'` and
   `extensions.tries_left`.
+- **Through a provider:** `useSignIn().withProvider(id)`, for each of `options.providers`, such
+  as `google` or `microsoft`. The browser goes to the provider's sign-in and comes back to the page
+  it left, or to `returnTo`. There, `returned` says how it went: `signed-in`, which the session
+  then shows; `link`, where an account here already has the address the provider vouched for, and
+  signs in by its password or an emailed code; or `error`, with a `reason` such as
+  `oauth_provider_refused` when the person turned the provider down. `signInReturnPath()` reads a
+  sign-in page's `?next=`, a path on your site only.
 - **A second factor:** for an account with one, `signIn` and `confirmCode` answer `challenge: {
   kind: 'totp' }` and no session yet. Ask for the code the person's authenticator app shows, and
   finish with `completeChallenge(code)`, which the hooks hold too. A wrong code ends the attempt,
@@ -490,7 +497,10 @@ if (available && !elevated) {
 }
 ```
 
-An account with a second factor confirms with its code too: `elevate({ password, code })`.
+An account with a second factor confirms with its code too: `elevate({ password, code })`. One that
+signs in through a provider and has no password confirms there: `withProvider('google')` goes to
+the provider and comes back to the page confirmed, or with an `error` whose `reason` is
+`oauth_step_up_not_linked` when the identity the provider vouched for isn't the account's.
 `available` says the account holds something beyond reading. `elevated` turns false by itself when
 the confirmation ends, at `until`. After each change, every entry and list on the page is read
 again, since what the viewer may do to each changed.

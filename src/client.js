@@ -60,6 +60,8 @@ class Client {
     this.signInChallenge = null
     /** The second factor a sign-in waits on, kept out of the page. */
     this.factorChallenge = null
+    /** A provider's answer the page came back with, read once for every component that asks. */
+    this.providerAnswers = { signIn: undefined, elevation: undefined }
   }
 
   /** The site, read at use, so the editor's rebuild of it needs nothing here. */

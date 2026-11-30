@@ -30,6 +30,15 @@ export {
   signUp,
   verifyEmail,
 } from './members.js'
+export {
+  elevateWithProvider,
+  forgetElevationReturn,
+  forgetProviderReturn,
+  readElevationReturn,
+  readProviderReturn,
+  signInReturnPath,
+  signInWithProvider,
+} from './providers.js'
 export { mayDo, readMayCreate } from './may.js'
 export { uploadFiles } from './uploads.js'
 export { UPLOAD_NOTE } from './media/prepare.js'
