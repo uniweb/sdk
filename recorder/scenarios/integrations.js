@@ -25,7 +25,9 @@ export default {
     if (!importer || !exporter) return
     const made = new Set()
     const remember = (run) => {
-      for (const entry of run?.outcome?.entities ?? run?.changeset?.entities ?? []) if (entry?.entity) made.add(entry.entity)
+      // An applied run's outcome is a list, each `{ key, entity, result }`; a preview's entries are its changeset's.
+      const rows = Array.isArray(run?.outcome) ? run.outcome : (run?.changeset?.entities ?? [])
+      for (const entry of rows) if (entry?.entity) made.add(entry.entity)
     }
     try {
       const file = 'id,title,body\nk1,Knots,Reef and bowline\nk2,Hitches,Clove and half\n'

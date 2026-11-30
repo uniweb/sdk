@@ -9,6 +9,9 @@ service with `blueprint.yml` beside its `site.yml`.
 - **`task`**: a list section, `steps`, holding at most one step marked current, each step with a
   section of its own beneath it, `note`, which holds one item; and its labels in French. It is what
   the type scenarios write.
+- **`mappings/notes-in.yml`**: an inbound list of notes from a CSV, in the foundation's
+  `src/mappings/`, which the site's engine installs with the foundation. `installed-mapping` finds it
+  by its name and imports a file through it.
 - **`lists`**: a list a member keeps, of `colours`, which a note's `colour` takes its choices from,
   and of `countries`, each holding its `provinces`, which a note's `country` and `province` take
   theirs from. It is what the `choices` and `dependent-choices` scenarios read.
@@ -119,3 +122,6 @@ such as one on a developer's machine with their test clients, and any account si
 its member. It goes as far as the engine answers without the provider's own page, since what
 comes after needs a person's account at the provider: a sign-in completed there was measured by
 hand, once, and is on no tape.
+
+`factor-reset` resets the password of the account with a second factor (`SDK_RECORD_FACTOR`) to
+the one it has, through links mailed to its address, so it needs the mailbox too.

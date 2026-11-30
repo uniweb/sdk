@@ -1,0 +1,291 @@
+{
+  "scenario": "installed-mapping",
+  "about": "A member finds the foundation's own mapping by its name and imports a file through it",
+  "engine": "a site's engine, local",
+  "recorded": "2026-11-30",
+  "steps": [
+    {
+      "label": "the mapping, found by its registry name",
+      "request": {
+        "method": "GET",
+        "path": "/mappings",
+        "query": {
+          "package": "@acme/notes-in"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "name": "Notes from a file",
+          "model": "@acme/note",
+          "shape": "list",
+          "package": "@acme/notes-in",
+          "direction": "in",
+          "uuid": "00000000-0000-7000-8000-000000000001"
+        }
+      }
+    },
+    {
+      "label": "a name no mapping bears",
+      "request": {
+        "method": "GET",
+        "path": "/mappings",
+        "query": {
+          "package": "@acme/nothing"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 404,
+          "title": "Not Found",
+          "detail": "mapping @acme/nothing not found",
+          "kind": "mapping",
+          "key": "@acme/nothing"
+        }
+      }
+    },
+    {
+      "label": "no name",
+      "request": {
+        "method": "GET",
+        "path": "/mappings"
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 400,
+          "title": "Bad Request",
+          "detail": "name the mapping's registry name: `?package=@scope/name`"
+        }
+      }
+    },
+    {
+      "label": "a file of two notes, previewed through it",
+      "request": {
+        "method": "POST",
+        "path": "/mappings/00000000-0000-7000-8000-000000000001/imports",
+        "text": "id,title,body\nm1,Splices,Eye and back\nm2,Whippings,Common and sailmaker\n",
+        "type": "text/csv"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000002",
+          "mapping": "00000000-0000-7000-8000-000000000001",
+          "status": "previewed",
+          "changeset": {
+            "model": "@acme/note",
+            "shape": "list",
+            "entities": [
+              {
+                "key": "m1",
+                "action": "new",
+                "entity": null,
+                "singles": {
+                  "brief": {
+                    "data": {
+                      "title": "Splices",
+                      "body": "Eye and back"
+                    },
+                    "changed": [
+                      {
+                        "field": "title",
+                        "before": null,
+                        "after": "Splices"
+                      },
+                      {
+                        "field": "body",
+                        "before": null,
+                        "after": "Eye and back"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "key": "m2",
+                "action": "new",
+                "entity": null,
+                "singles": {
+                  "brief": {
+                    "data": {
+                      "title": "Whippings",
+                      "body": "Common and sailmaker"
+                    },
+                    "changed": [
+                      {
+                        "field": "title",
+                        "before": null,
+                        "after": "Whippings"
+                      },
+                      {
+                        "field": "body",
+                        "before": null,
+                        "after": "Common and sailmaker"
+                      }
+                    ]
+                  }
+                }
+              }
+            ],
+            "counts": {
+              "new": 2,
+              "changed": 0,
+              "unchanged": 0,
+              "invalid": 0,
+              "refused": 0,
+              "missing": 0
+            }
+          },
+          "outcome": null,
+          "created_at": "2026-01-01T00:00:00.000000Z",
+          "applied_at": null,
+          "expires_at": "2026-01-01T00:00:02.000000Z"
+        }
+      }
+    },
+    {
+      "label": "the run, applied",
+      "request": {
+        "method": "POST",
+        "path": "/imports/00000000-0000-7000-8000-000000000002/apply"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000002",
+          "mapping": "00000000-0000-7000-8000-000000000001",
+          "status": "applied",
+          "changeset": {
+            "model": "@acme/note",
+            "shape": "list",
+            "entities": [
+              {
+                "key": "m1",
+                "action": "new",
+                "entity": null,
+                "singles": {
+                  "brief": {
+                    "data": {
+                      "body": "Eye and back",
+                      "title": "Splices"
+                    },
+                    "changed": [
+                      {
+                        "field": "title",
+                        "before": null,
+                        "after": "Splices"
+                      },
+                      {
+                        "field": "body",
+                        "before": null,
+                        "after": "Eye and back"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "key": "m2",
+                "action": "new",
+                "entity": null,
+                "singles": {
+                  "brief": {
+                    "data": {
+                      "body": "Common and sailmaker",
+                      "title": "Whippings"
+                    },
+                    "changed": [
+                      {
+                        "field": "title",
+                        "before": null,
+                        "after": "Whippings"
+                      },
+                      {
+                        "field": "body",
+                        "before": null,
+                        "after": "Common and sailmaker"
+                      }
+                    ]
+                  }
+                }
+              }
+            ],
+            "counts": {
+              "new": 2,
+              "changed": 0,
+              "unchanged": 0,
+              "invalid": 0,
+              "refused": 0,
+              "missing": 0
+            }
+          },
+          "outcome": [
+            {
+              "key": "m1",
+              "entity": "00000000-0000-7000-8000-000000000003",
+              "result": "created"
+            },
+            {
+              "key": "m2",
+              "entity": "00000000-0000-7000-8000-000000000004",
+              "result": "created"
+            }
+          ],
+          "created_at": "2026-01-01T00:00:00.000000Z",
+          "applied_at": "2026-01-01T00:00:01.000000Z",
+          "expires_at": "2026-01-01T00:00:03.000000Z"
+        }
+      }
+    },
+    {
+      "label": "note 1 the import made, deleted",
+      "request": {
+        "method": "DELETE",
+        "path": "/entities/00000000-0000-7000-8000-000000000003"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        }
+      }
+    },
+    {
+      "label": "note 2 the import made, deleted",
+      "request": {
+        "method": "DELETE",
+        "path": "/entities/00000000-0000-7000-8000-000000000004"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        }
+      }
+    }
+  ]
+}

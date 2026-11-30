@@ -1,0 +1,147 @@
+{
+  "scenario": "factor-reset",
+  "about": "An account with a second factor resets its password from the mailed link, with its code",
+  "engine": "a site's engine, local",
+  "recorded": "2026-11-30",
+  "steps": [
+    {
+      "label": "a reset, asked",
+      "request": {
+        "method": "POST",
+        "path": "/auth/reset/request",
+        "body": {
+          "email": "dee@example.com"
+        },
+        "as": "resetter"
+      },
+      "response": {
+        "status": 202,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": "reset_requested"
+        }
+      }
+    },
+    {
+      "label": "the reset, without the code",
+      "request": {
+        "method": "POST",
+        "path": "/auth/reset/confirm",
+        "body": {
+          "token": "<redacted>",
+          "new_password": "<redacted>"
+        },
+        "as": "resetter"
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 400,
+          "title": "Validation",
+          "detail": "a valid two-factor code is required",
+          "reason": "two_factor_code_invalid"
+        }
+      }
+    },
+    {
+      "label": "the same link, with the code",
+      "request": {
+        "method": "POST",
+        "path": "/auth/reset/confirm",
+        "body": {
+          "token": "<redacted>",
+          "new_password": "<redacted>",
+          "code": "<redacted>"
+        },
+        "as": "resetter"
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 400,
+          "title": "Validation",
+          "detail": "invalid or expired reset token",
+          "reason": "reset_link_invalid"
+        }
+      }
+    },
+    {
+      "label": "a reset, asked again",
+      "request": {
+        "method": "POST",
+        "path": "/auth/reset/request",
+        "body": {
+          "email": "dee@example.com"
+        },
+        "as": "resetter"
+      },
+      "response": {
+        "status": 202,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": "reset_requested"
+        }
+      }
+    },
+    {
+      "label": "the reset, with the code",
+      "request": {
+        "method": "POST",
+        "path": "/auth/reset/confirm",
+        "body": {
+          "token": "<redacted>",
+          "new_password": "<redacted>",
+          "code": "<redacted>"
+        },
+        "as": "resetter"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "reset": true
+        }
+      }
+    },
+    {
+      "label": "a sign-in with the password, after the reset",
+      "request": {
+        "method": "POST",
+        "path": "/auth/login",
+        "body": {
+          "username": "dee@example.com",
+          "password": "<redacted>"
+        },
+        "as": "resetter"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": "totp_required",
+          "challenge_token": "<redacted>"
+        }
+      }
+    }
+  ]
+}

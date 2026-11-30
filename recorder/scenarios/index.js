@@ -17,10 +17,12 @@ import members from './members.js'
 import passwordElevation from './password-elevation.js'
 import integrationRoles from './integration-roles.js'
 import holders from './holders.js'
+import installedMapping from './installed-mapping.js'
 import integrationSend from './integration-send.js'
 import payInPage from './pay-in-page.js'
 import providerSignIn from './provider-sign-in.js'
 import integrations from './integrations.js'
+import factorReset from './factor-reset.js'
 import invitations from './invitations.js'
 import references from './references.js'
 import secondFactor from './second-factor.js'
@@ -43,4 +45,4 @@ import uploads from './uploads.js'
  * the second site's, whose owner connected a payment account in test mode. `provider-sign-in` needs
  * an engine that offers sign-in through Google and Microsoft.
  */
-export const scenarios = [session, account, definitions, entries, lists, itemUuids, itemOps, createPositions, access, translations, fieldRefusals, uploadNames, members, signUpNames, teamAccess, passwordElevation, accountName, inbox, units, types, uploads, choices, dependentChoices, feedback, adminLink, store, references, integrations, secondFactor, integrationRoles, visitorRequest, unitStaff, invitations, integrationSend, payInPage, subscription, holders, providerSignIn]
+export const scenarios = [session, account, definitions, entries, lists, itemUuids, itemOps, createPositions, access, translations, fieldRefusals, uploadNames, members, signUpNames, teamAccess, passwordElevation, accountName, inbox, units, types, uploads, choices, dependentChoices, feedback, adminLink, store, references, integrations, secondFactor, factorReset, integrationRoles, installedMapping, visitorRequest, unitStaff, invitations, integrationSend, payInPage, subscription, holders, providerSignIn]

@@ -1,0 +1,9 @@
+label: Notes from a file
+model: '@/note'
+direction: in
+shape: list
+format: { type: csv }
+key: id
+fields:
+  - { brief.title: title }
+  - { brief.body: body }
