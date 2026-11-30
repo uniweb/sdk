@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, renderHook, waitFor } from '@testing-library/react'
+import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
 import { createUniweb } from '@uniweb/core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getClient } from '../src/client.js'
@@ -133,6 +133,20 @@ describe('a mailed link', () => {
     expect(result.current.step).toBe('verify')
     await waitFor(() => expect(result.current.status).toBe('done'))
     await waitFor(() => expect(globalThis.location.search).toBe('?lang=en'))
+  })
+
+  it("waits for the person's click on a sign-in link, which a prefetch would otherwise spend", async () => {
+    globalThis.history.replaceState(null, '', `/?signin=${encodeURIComponent(TOKEN)}`)
+    const fetchFn = site('signed in by the mailed link', 'the viewer, signed in by the link')
+    const { result } = renderHook(() => useMailedLink())
+    expect(result.current.step).toBe('signin')
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(fetchFn.calls).toHaveLength(0)
+    expect(result.current.status).toBe('idle')
+    await act(() => result.current.confirm())
+    expect(result.current.status).toBe('done')
+    expect(fetchFn.calls[0].body).toEqual({ token: TOKEN })
+    await waitFor(() => expect(globalThis.location.search).toBe(''))
   })
 
   it('waits for the new password on a reset link', async () => {

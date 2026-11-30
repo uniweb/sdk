@@ -138,10 +138,12 @@ export function usePasswordReset() {
 
 /**
  * The step a mailed link came to finish on this page (`readMailedLink`), finished where it can be.
- * A confirmation of an address and a sign-in by link finish at once; a reset waits for the new
- * password, `confirm(password)`. The link's token leaves the page's address once its step is done.
+ * A confirmation of an address finishes at once, and an offer once someone is signed in. A sign-in
+ * by link and a visitor's request wait for the person's click, `confirm()`, and a reset for the new
+ * password, `confirm(password)`: whatever opens a link first, a prefetch included, would spend it.
+ * The link's token leaves the page's address once its step is done.
  *
- * @returns {{ step: string|null, status: string, error: Error|null, confirm?: (password: string) => Promise<*> }}
+ * @returns {{ step: string|null, status: string, error: Error|null, confirm?: (password?: string) => Promise<*> }}
  */
 export function useMailedLink() {
   const [link] = useState(() => readMailedLink())
@@ -151,40 +153,29 @@ export function useMailedLink() {
   const status = useSessionFor(link?.step === 'offer')
   const waitsForSignIn = link?.step === 'offer' && status !== 'authenticated'
   useEffect(() => {
-    // A reset and a visitor's request wait for the person: a link fetched is never a confirmation.
-    if (!link || started.current || link.step === 'reset' || link.step === 'request' || waitsForSignIn) return
+    // A link fetched is never a confirmation: whatever opens it first, a prefetch included, would spend it.
+    if (!link || started.current || WAIT_FOR_THE_PERSON.has(link.step) || waitsForSignIn) return
     started.current = true
-    const finish =
-      link.step === 'verify' ? () => verifyEmail(link.token) : link.step === 'offer' ? () => claimOffer(link.token) : () => confirmEmailLink(link.token)
+    const finish = link.step === 'verify' ? () => verifyEmail(link.token) : () => claimOffer(link.token)
     act(finish)
       .catch(() => {})
       .finally(forgetMailedLink)
   }, [link, act, waitsForSignIn])
   if (!link) return { step: null, ...state }
-  if (link.step === 'request') {
-    return {
-      step: 'request',
-      ...state,
-      confirm: () =>
-        act(async () => {
-          const answer = await confirmVisitorRequest(link.token)
-          forgetMailedLink()
-          return answer
-        }),
-    }
-  }
-  if (link.step !== 'reset') return { step: link.step, ...state }
-  return {
-    step: 'reset',
-    ...state,
-    confirm: (password) =>
-      act(async () => {
-        const answer = await confirmPasswordReset({ token: link.token, password })
-        forgetMailedLink()
-        return answer
-      }),
-  }
+  const confirmed = (call) =>
+    act(async () => {
+      const answer = await call()
+      forgetMailedLink()
+      return answer
+    })
+  if (link.step === 'signin') return { step: 'signin', ...state, confirm: () => confirmed(() => confirmEmailLink(link.token)) }
+  if (link.step === 'request') return { step: 'request', ...state, confirm: () => confirmed(() => confirmVisitorRequest(link.token)) }
+  if (link.step === 'reset') return { step: 'reset', ...state, confirm: (password) => confirmed(() => confirmPasswordReset({ token: link.token, password })) }
+  return { step: link.step, ...state }
 }
+
+/** The steps a person finishes with a click, never the page as it loads. */
+const WAIT_FOR_THE_PERSON = new Set(['signin', 'reset', 'request'])
 
 /**
  * A visitor's request, from a form a visitor with no account fills (`sendVisitorRequest`): `send`
