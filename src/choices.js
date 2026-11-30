@@ -15,19 +15,24 @@ import { UniwebError } from './errors.js'
  * ```js
  * const { items } = await listChoices({ schema: '@/cv', field: 'country', q: 'can', searchIn: 'name' })
  * // items[i].uuid is the value the field stores
+ * const provinces = await listChoices({ schema: '@/cv', field: 'province', parent: country })
  * ```
  *
- * Each item is `{ uuid, entity, data }`: `uuid` the value to store, `data` the item's content in
- * the page's language, and `entity` the list it is in. `q` finds the items whose field `searchIn`
- * holds it, ignoring case; `entity` narrows them to one list's. Pass `next` back as `cursor` for the
- * page after. `section` names the field's section where several sections have a field by that name.
+ * Each item is `{ uuid, entity, data }`, and `parent` in a nested list: `uuid` the value to store,
+ * `data` the item's content in the page's language, `entity` the list it is in, and `parent` the
+ * item it is under. `q` finds the items whose field `searchIn`
+ * holds it, ignoring case; `entity` narrows them to one list's. `parent` keeps a dependent list's
+ * items under the item chosen in the field it depends on: a field whose list is nested in another,
+ * as a country's provinces, given the country chosen. Pass `next` back as `cursor` for the page
+ * after. `section` names the field's section where several sections have a field by that name.
  *
- * @param {{ schema: string, field: string, section?: string, q?: string, searchIn?: string,
- *   entity?: string, cursor?: string, limit?: number, signal?: AbortSignal }} options
+ * @param {{ schema: string, field: string, section?: string, parent?: string, q?: string, searchIn?: string,
+ *   entity?: string, cursor?: string, limit?: number, signal?: AbortSignal }} options - `parent`: the
+ *   chosen item's uuid, as the field it depends on stores it
  * @returns {Promise<{ status: 'ready'|'absent', items: object[], next: string|null, hasMore: boolean }>}
  */
 export async function listChoices(options) {
-  const { schema, field, section, q, searchIn, entity, cursor, limit, signal } = withTypeName(options, 'listChoices')
+  const { schema, field, section, parent, q, searchIn, entity, cursor, limit, signal } = withTypeName(options, 'listChoices')
   if (!schema) throw UniwebError.invalid('No Type', 'listChoices needs a schema, the type whose field offers the choices')
   if (!field) throw UniwebError.invalid('No Field', 'listChoices needs the field whose choices to list')
   const none = { status: 'absent', items: [], next: null, hasMore: false }
@@ -42,6 +47,7 @@ export async function listChoices(options) {
   }
   const query = {
     [CHOICES.entity]: entity || undefined,
+    [CHOICES.parent]: parent || undefined,
     [CHOICES.field]: q ? searchIn : undefined,
     [CHOICES.q]: q || undefined,
     [CHOICES.cursor]: cursor || undefined,

@@ -460,7 +460,11 @@ export const ASSETS = {
  * `q`, ignoring case (choices › the colours to choose from · the colours a search finds · one
  * list's colours · a page of one colour). A field stores the chosen item's uuid, and reads back as
  * `{ item, brief }`; a value that is no item of the section is `409 Bad Reference` (choices › the note
- * read back · a note with a colour that is no choice).
+ * read back · a note with a colour that is no choice). A dependent list's field names a section
+ * nested in another, `countries/provinces`, and `parent` keeps its items under one item of the
+ * section above, each naming it in `parent`: the provinces of the country chosen
+ * (dependent-choices › the provinces of the country chosen · the provinces of another country · a
+ * note with a country and its province chosen).
  */
 export const CHOICES = {
   route: (uuid) => `/sections/${encodeURIComponent(uuid)}/items`,
@@ -468,6 +472,7 @@ export const CHOICES = {
   items: 'items',
   next: 'next_cursor',
   entity: 'entity',
+  parent: 'parent',
   field: 'field',
   q: 'q',
   cursor: 'cursor',

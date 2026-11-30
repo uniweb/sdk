@@ -14,9 +14,11 @@ const NONE = Object.freeze([])
  *
  * ```jsx
  * const { items } = useChoices({ schema: '@/cv', field: 'country', q: typed, searchIn: 'name' })
+ * // a dependent list: the provinces of the country chosen above, none until one is
+ * const provinces = useChoices(country ? { schema: '@/cv', field: 'province', parent: country } : null)
  * ```
  *
- * @param {{ schema: string, field: string, section?: string, q?: string, searchIn?: string, entity?: string, limit?: number } | null} options
+ * @param {{ schema: string, field: string, section?: string, parent?: string, q?: string, searchIn?: string, entity?: string, limit?: number } | null} options
  * @returns {{ status: string, items: object[], next: string|null, hasMore: boolean, error: Error|null, refresh: () => void }}
  */
 export function useChoices(options) {
@@ -27,13 +29,13 @@ export function useChoices(options) {
   } catch (error) {
     refused = error
   }
-  const { field, section, q, searchIn, entity, limit } = options ?? {}
+  const { field, section, parent, q, searchIn, entity, limit } = options ?? {}
   const read = useRead({
     keyOf: (client) =>
       schema && field && !refused
-        ? cacheKey(client, CHOICES.route(`${schema}#${field}`), { section, q, searchIn, entity, limit, languages: readLanguages(client.website).join(',') })
+        ? cacheKey(client, CHOICES.route(`${schema}#${field}`), { section, parent, q, searchIn, entity, limit, languages: readLanguages(client.website).join(',') })
         : null,
-    run: () => listChoices({ schema, field, section, q, searchIn, entity, limit }),
+    run: () => listChoices({ schema, field, section, parent, q, searchIn, entity, limit }),
     spec: { schema, choices: true },
   })
   return stateOf(read, refused, Boolean(options?.schema && field), { items: NONE, next: null, hasMore: false })

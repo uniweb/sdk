@@ -314,7 +314,14 @@ A field that takes its value from a list, such as a country, offers that list's 
 ```jsx
 const { items, hasMore } = useChoices({ schema: '@/cv', field: 'country', q: typed, searchIn: 'name' })
 // items[i].uuid is the value the field stores; items[i].data the item, in the page's language
+
+// a dependent list: the provinces of the country chosen above, nothing until one is
+const provinces = useChoices(country ? { schema: '@/cv', field: 'province', parent: country } : null)
 ```
+
+A dependent list is a list nested in another in the type that holds the choices, as each
+country's provinces (`options: '@/lists/countries/provinces'`). `parent` is the item chosen in the
+field it depends on, and only the items under it are read.
 
 ---
 
