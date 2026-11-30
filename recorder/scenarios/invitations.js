@@ -67,6 +67,8 @@ export default {
       const token = link.searchParams.get('offer')
       await t.call('the offer, claimed by a member signed in with another address', 'POST', '/offers/claim', { ...claimer, body: { token } })
       await t.call('the offer, claimed again', 'POST', '/offers/claim', { ...claimer, body: { token } })
+      await t.call('the offer, claimed by another account', 'POST', '/offers/claim', { ...invitee, body: { token } })
+      await t.call('an offer no one sent, claimed', 'POST', '/offers/claim', { ...claimer, body: { token: 'no-such-offer' } })
       const claimed = await t.call("the claimer's invitations waiting", 'GET', '/invitations/me', claimer)
       const second = claimed.body?.invitations?.[0]?.id
       if (second != null) await t.call('the claimed invitation, declined', 'POST', `/unit/invitations/${second}/decline`, claimer)

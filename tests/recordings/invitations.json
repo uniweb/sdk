@@ -513,6 +513,56 @@
       }
     },
     {
+      "label": "the offer, claimed by another account",
+      "request": {
+        "method": "POST",
+        "path": "/offers/claim",
+        "body": {
+          "token": "<redacted>"
+        },
+        "as": "invitee"
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 404,
+          "title": "Not Found",
+          "detail": "offer token not found",
+          "kind": "offer",
+          "key": "token"
+        }
+      }
+    },
+    {
+      "label": "an offer no one sent, claimed",
+      "request": {
+        "method": "POST",
+        "path": "/offers/claim",
+        "body": {
+          "token": "<redacted>"
+        },
+        "as": "claimer"
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 404,
+          "title": "Not Found",
+          "detail": "offer token not found",
+          "kind": "offer",
+          "key": "token"
+        }
+      }
+    },
+    {
       "label": "the claimer's invitations waiting",
       "request": {
         "method": "GET",

@@ -67,6 +67,13 @@ that names the role it needs, `content_editor`. Its member is an editor: an acco
 that the owner makes a content editor in the home org. Its second account is a member with no
 role. Both sign in by their sign-in bodies (`SDK_RECORD_LOGIN`, `SDK_RECORD_SECOND_LOGIN`).
 
+`integration-send` needs an integration that sends by hand: a mapping that writes a `note` as a
+JSON document (`title` and `body` from `brief`, read in English), and over it an integration on the
+`email` channel, run `manual`, switched on, "Send a note to the office", that mails
+`office@example.com`. Its second account is that address's holder: it signs up with the address,
+claims the offer the integration mails the address (`POST /offers/claim` with the link's token,
+signed in), and leaves the address unsubscribed. Its member is any member of the home org.
+
 `second-factor` signs in an account with a TOTP second factor: one with a password that has
 enrolled a factor and confirmed it with its first code. Give it as `SDK_RECORD_FACTOR`, its
 sign-in body with the factor's secret beside it, `{ "username", "password", "totp" }`, and the

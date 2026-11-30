@@ -1,0 +1,385 @@
+{
+  "scenario": "integration-send",
+  "about": "A member sends one note now through an email integration, once the address it mails has accepted",
+  "engine": "a site's engine, local",
+  "recorded": "2026-11-30",
+  "steps": [
+    {
+      "label": "a note to send",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@acme/note"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000001",
+          "items": [
+            {
+              "section": "brief",
+              "data": {
+                "title": "For the office",
+                "body": "Please file this"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000002",
+          "model_name": "@acme/note",
+          "id": 1,
+          "uuid": "00000000-0000-7000-8000-000000000001",
+          "model_id": 2,
+          "owner_id": 3,
+          "unit_id": 4,
+          "sort_date": null,
+          "brief": {
+            "body": "Please file this",
+            "title": "For the office"
+          },
+          "disabled": false,
+          "created_by": 3,
+          "created_at": "2026-01-01T00:00:00.000000Z",
+          "updated_at": "2026-01-01T00:00:00.000000Z"
+        }
+      }
+    },
+    {
+      "label": "the integrations the member may run",
+      "request": {
+        "method": "GET",
+        "path": "/integrations"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "integrations": [
+            {
+              "uuid": "00000000-0000-7000-8000-000000000003",
+              "name": "Notes from a file",
+              "direction": "import",
+              "model": "@acme/note",
+              "shape": "list",
+              "needs_target": false,
+              "max_bytes": 16777216,
+              "media_type": "text/csv",
+              "extension": "csv",
+              "can_run": true,
+              "can_run_if_elevated": true
+            },
+            {
+              "uuid": "00000000-0000-7000-8000-000000000004",
+              "name": "Notes to a file",
+              "direction": "export",
+              "model": "@acme/note",
+              "shape": "list",
+              "needs_target": false,
+              "max_bytes": 16777216,
+              "media_type": "text/csv",
+              "extension": "csv",
+              "can_run": true,
+              "can_run_if_elevated": true
+            },
+            {
+              "uuid": "00000000-0000-7000-8000-000000000005",
+              "name": "Send a note to the office",
+              "direction": "send",
+              "model": "@acme/note",
+              "shape": "document",
+              "needs_target": true,
+              "max_bytes": 16777216,
+              "media_type": "application/json",
+              "extension": "json",
+              "can_run": true,
+              "can_run_if_elevated": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "a send, with no address that may receive it",
+      "request": {
+        "method": "POST",
+        "path": "/integrations/00000000-0000-7000-8000-000000000005/send",
+        "body": {
+          "entity": "00000000-0000-7000-8000-000000000001"
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 409,
+          "title": "Conflict",
+          "detail": "no address of this integration may receive it yet: each is waiting for its holder to accept"
+        }
+      }
+    },
+    {
+      "label": "the holder, signed in",
+      "request": {
+        "method": "GET",
+        "path": "/auth/me",
+        "as": "second"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000006",
+            "username": "00000000-0000-7000-8000-000000000007",
+            "handle": "office",
+            "email": "office@example.com"
+          },
+          "roles": [],
+          "workspace": {
+            "unit_uuid": "00000000-0000-7000-8000-000000000008",
+            "handle": "home"
+          },
+          "capabilities": {
+            "admin_app": false
+          },
+          "elevation": {
+            "available": false,
+            "has_password": true,
+            "email_code": true
+          }
+        }
+      }
+    },
+    {
+      "label": "the addresses the holder controls",
+      "request": {
+        "method": "GET",
+        "path": "/integration-recipients",
+        "as": "second"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "recipients": [
+            {
+              "id": 5,
+              "integration": "00000000-0000-7000-8000-000000000005",
+              "integration_name": "Send a note to the office",
+              "address": "office@example.com",
+              "state": "unsubscribed"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "the address, accepted by its holder",
+      "request": {
+        "method": "PATCH",
+        "path": "/integration-recipients/5",
+        "body": {
+          "state": "active"
+        },
+        "as": "second"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "id": 5,
+          "integration": "00000000-0000-7000-8000-000000000005",
+          "integration_name": "Send a note to the office",
+          "address": "office@example.com",
+          "state": "active"
+        }
+      }
+    },
+    {
+      "label": "a send",
+      "request": {
+        "method": "POST",
+        "path": "/integrations/00000000-0000-7000-8000-000000000005/send",
+        "body": {
+          "entity": "00000000-0000-7000-8000-000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "queued": 1
+        }
+      }
+    },
+    {
+      "label": "a pack, of another type",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@acme/pack"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000009",
+          "items": [
+            {
+              "section": "brief",
+              "data": {
+                "title": "Not a note",
+                "notes": []
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-00000000000a",
+          "model_name": "@acme/pack",
+          "id": 6,
+          "uuid": "00000000-0000-7000-8000-000000000009",
+          "model_id": 7,
+          "owner_id": 3,
+          "unit_id": 4,
+          "sort_date": null,
+          "brief": {
+            "notes": [],
+            "title": "Not a note"
+          },
+          "disabled": false,
+          "created_by": 3,
+          "created_at": "2026-01-01T00:00:01.000000Z",
+          "updated_at": "2026-01-01T00:00:01.000000Z"
+        }
+      }
+    },
+    {
+      "label": "a send of an entry of another type",
+      "request": {
+        "method": "POST",
+        "path": "/integrations/00000000-0000-7000-8000-000000000005/send",
+        "body": {
+          "entity": "00000000-0000-7000-8000-000000000009"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 400,
+          "title": "Validation",
+          "detail": "entity 00000000-0000-7000-8000-000000000009 is not of @acme/note, the Model this integration sends"
+        }
+      }
+    },
+    {
+      "label": "the address, unsubscribed by its holder",
+      "request": {
+        "method": "PATCH",
+        "path": "/integration-recipients/5",
+        "body": {
+          "state": "unsubscribed"
+        },
+        "as": "second"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "id": 5,
+          "integration": "00000000-0000-7000-8000-000000000005",
+          "integration_name": "Send a note to the office",
+          "address": "office@example.com",
+          "state": "unsubscribed"
+        }
+      }
+    },
+    {
+      "label": "a send, the address unsubscribed",
+      "request": {
+        "method": "POST",
+        "path": "/integrations/00000000-0000-7000-8000-000000000005/send",
+        "body": {
+          "entity": "00000000-0000-7000-8000-000000000001"
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 409,
+          "title": "Conflict",
+          "detail": "no address of this integration may receive it yet: each is waiting for its holder to accept"
+        }
+      }
+    },
+    {
+      "label": "entry 1 made, deleted",
+      "request": {
+        "method": "DELETE",
+        "path": "/entities/00000000-0000-7000-8000-000000000001"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        }
+      }
+    },
+    {
+      "label": "entry 2 made, deleted",
+      "request": {
+        "method": "DELETE",
+        "path": "/entities/00000000-0000-7000-8000-000000000009"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        }
+      }
+    }
+  ]
+}
