@@ -11,3 +11,14 @@ sections:
     label: Colours
     fields:
       name: { type: string, required: true, label: Name }
+  countries:
+    many: true
+    label: Countries
+    fields:
+      name: { type: string, required: true, label: Name }
+    sections:
+      provinces:
+        many: true
+        label: Provinces
+        fields:
+          name: { type: string, required: true, label: Name }

@@ -1,0 +1,504 @@
+{
+  "scenario": "dependent-choices",
+  "about": "A dependent list: the provinces of the country chosen, and a note with both",
+  "engine": "a site's engine, local",
+  "recorded": "2026-11-30",
+  "steps": [
+    {
+      "label": "the note's definition, in English",
+      "request": {
+        "method": "GET",
+        "path": "/models/@acme/note",
+        "query": {
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model": {
+            "id": 1,
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "name": "@acme/note",
+            "data": {
+              "label": "Note",
+              "plural": "Notes",
+              "grantable": true
+            },
+            "version": 3,
+            "owner_id": 2,
+            "unit_id": null,
+            "owned": true,
+            "owner_cardinality": "unbounded",
+            "unit_cardinality": "unbounded",
+            "role": "content",
+            "created_at": "2026-01-01T00:00:00.000000Z",
+            "updated_at": "2026-01-01T00:00:01.000000Z"
+          },
+          "sections": [
+            {
+              "id": 3,
+              "model_id": 1,
+              "name": "brief",
+              "kind": "single",
+              "is_brief": true,
+              "parent_section_id": null,
+              "fields": [
+                {
+                  "key": "title",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "title",
+                      "kind": "string",
+                      "label": "Title",
+                      "required": true,
+                      "localized": true
+                    }
+                  }
+                },
+                {
+                  "key": "body",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "text",
+                    "kind": "text",
+                    "data": {
+                      "key": "body",
+                      "kind": "text",
+                      "label": "Body",
+                      "localized": true
+                    }
+                  }
+                },
+                {
+                  "key": "colour",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "item_ref",
+                    "kind": "item_ref",
+                    "data": {
+                      "key": "colour",
+                      "kind": "item_ref",
+                      "label": "Colour",
+                      "section_uuid": "00000000-0000-7000-8000-000000000002"
+                    }
+                  }
+                },
+                {
+                  "key": "country",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "item_ref",
+                    "kind": "item_ref",
+                    "data": {
+                      "key": "country",
+                      "kind": "item_ref",
+                      "label": "Country",
+                      "section_uuid": "00000000-0000-7000-8000-000000000003"
+                    }
+                  }
+                },
+                {
+                  "key": "province",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "item_ref",
+                    "kind": "item_ref",
+                    "data": {
+                      "key": "province",
+                      "kind": "item_ref",
+                      "label": "Province",
+                      "section_uuid": "00000000-0000-7000-8000-000000000004"
+                    }
+                  }
+                }
+              ],
+              "other_data": {},
+              "constraints": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "a list of countries and their provinces",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@acme/lists"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000005",
+          "items": [
+            {
+              "section": "brief",
+              "data": {
+                "title": "Places"
+              }
+            },
+            {
+              "section": "countries",
+              "uuid": "00000000-0000-7000-8000-000000000006",
+              "data": {
+                "name": "Canada"
+              }
+            },
+            {
+              "section": "countries/provinces",
+              "parent_item_uuid": "00000000-0000-7000-8000-000000000006",
+              "data": {
+                "name": "Quebec"
+              }
+            },
+            {
+              "section": "countries/provinces",
+              "parent_item_uuid": "00000000-0000-7000-8000-000000000006",
+              "data": {
+                "name": "Ontario"
+              }
+            },
+            {
+              "section": "countries",
+              "uuid": "00000000-0000-7000-8000-000000000007",
+              "data": {
+                "name": "France"
+              }
+            },
+            {
+              "section": "countries/provinces",
+              "parent_item_uuid": "00000000-0000-7000-8000-000000000007",
+              "data": {
+                "name": "Brittany"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000008",
+          "model_name": "@acme/lists",
+          "id": 4,
+          "uuid": "00000000-0000-7000-8000-000000000005",
+          "model_id": 5,
+          "owner_id": 6,
+          "unit_id": 7,
+          "sort_date": null,
+          "brief": {
+            "title": "Places"
+          },
+          "disabled": false,
+          "created_by": 6,
+          "created_at": "2026-01-01T00:00:02.000000Z",
+          "updated_at": "2026-01-01T00:00:02.000000Z"
+        }
+      }
+    },
+    {
+      "label": "the countries to choose from",
+      "request": {
+        "method": "GET",
+        "path": "/sections/00000000-0000-7000-8000-000000000003/items",
+        "query": {
+          "limit": 50,
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "items": [
+            {
+              "uuid": "00000000-0000-7000-8000-000000000006",
+              "entity": "00000000-0000-7000-8000-000000000005",
+              "data": {
+                "name": "Canada"
+              }
+            },
+            {
+              "uuid": "00000000-0000-7000-8000-000000000007",
+              "entity": "00000000-0000-7000-8000-000000000005",
+              "data": {
+                "name": "France"
+              }
+            }
+          ],
+          "next_cursor": null
+        }
+      }
+    },
+    {
+      "label": "the provinces of the country chosen",
+      "request": {
+        "method": "GET",
+        "path": "/sections/00000000-0000-7000-8000-000000000004/items",
+        "query": {
+          "parent": "00000000-0000-7000-8000-000000000006",
+          "limit": 50,
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "items": [
+            {
+              "uuid": "00000000-0000-7000-8000-000000000009",
+              "entity": "00000000-0000-7000-8000-000000000005",
+              "parent": "00000000-0000-7000-8000-000000000006",
+              "data": {
+                "name": "Quebec"
+              }
+            },
+            {
+              "uuid": "00000000-0000-7000-8000-00000000000a",
+              "entity": "00000000-0000-7000-8000-000000000005",
+              "parent": "00000000-0000-7000-8000-000000000006",
+              "data": {
+                "name": "Ontario"
+              }
+            }
+          ],
+          "next_cursor": null
+        }
+      }
+    },
+    {
+      "label": "the provinces of another country",
+      "request": {
+        "method": "GET",
+        "path": "/sections/00000000-0000-7000-8000-000000000004/items",
+        "query": {
+          "parent": "00000000-0000-7000-8000-000000000007",
+          "limit": 50,
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "items": [
+            {
+              "uuid": "00000000-0000-7000-8000-00000000000b",
+              "entity": "00000000-0000-7000-8000-000000000005",
+              "parent": "00000000-0000-7000-8000-000000000007",
+              "data": {
+                "name": "Brittany"
+              }
+            }
+          ],
+          "next_cursor": null
+        }
+      }
+    },
+    {
+      "label": "a note with a country and its province chosen",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@acme/note"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-00000000000c",
+          "items": [
+            {
+              "section": "brief",
+              "data": {
+                "title": "Where",
+                "country": "00000000-0000-7000-8000-000000000006",
+                "province": "00000000-0000-7000-8000-000000000009"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000001",
+          "model_name": "@acme/note",
+          "id": 8,
+          "uuid": "00000000-0000-7000-8000-00000000000c",
+          "model_id": 1,
+          "owner_id": 6,
+          "unit_id": 7,
+          "sort_date": null,
+          "brief": {
+            "title": "Where",
+            "country": {
+              "item": "00000000-0000-7000-8000-000000000006",
+              "brief": {
+                "name": "Canada"
+              }
+            },
+            "province": {
+              "item": "00000000-0000-7000-8000-000000000009",
+              "brief": {
+                "name": "Quebec"
+              }
+            }
+          },
+          "disabled": false,
+          "created_by": 6,
+          "created_at": "2026-01-01T00:00:03.000000Z",
+          "updated_at": "2026-01-01T00:00:03.000000Z"
+        }
+      }
+    },
+    {
+      "label": "the note read back",
+      "request": {
+        "method": "GET",
+        "path": "/entities/00000000-0000-7000-8000-00000000000c",
+        "query": {
+          "model": "@acme/note",
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000001",
+          "model_name": "@acme/note",
+          "can_edit": true,
+          "can": {
+            "edit": true,
+            "delete": true,
+            "share": true,
+            "if_elevated": {
+              "edit": true,
+              "delete": true,
+              "share": true
+            }
+          },
+          "hydrated": {
+            "entity": {
+              "id": 8,
+              "uuid": "00000000-0000-7000-8000-00000000000c",
+              "model_id": 1,
+              "owner_id": 6,
+              "unit_id": 7,
+              "sort_date": null,
+              "brief": {
+                "title": "Where",
+                "country": {
+                  "item": "00000000-0000-7000-8000-000000000006",
+                  "brief": {
+                    "name": "Canada"
+                  }
+                },
+                "province": {
+                  "item": "00000000-0000-7000-8000-000000000009",
+                  "brief": {
+                    "name": "Quebec"
+                  }
+                }
+              },
+              "disabled": false,
+              "created_by": 6,
+              "created_at": "2026-01-01T00:00:03.000000Z",
+              "updated_at": "2026-01-01T00:00:03.000000Z"
+            },
+            "items": [
+              {
+                "id": 9,
+                "section_id": 3,
+                "parent_item_id": null,
+                "data": {
+                  "title": "Where",
+                  "country": {
+                    "item": "00000000-0000-7000-8000-000000000006",
+                    "brief": {
+                      "name": "Canada"
+                    }
+                  },
+                  "province": {
+                    "item": "00000000-0000-7000-8000-000000000009",
+                    "brief": {
+                      "name": "Quebec"
+                    }
+                  }
+                },
+                "item_date": null,
+                "order_number": 1000000,
+                "updated_at": "2026-01-01T00:00:03.000000Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "note 1 deleted",
+      "request": {
+        "method": "DELETE",
+        "path": "/entities/00000000-0000-7000-8000-00000000000c"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        }
+      }
+    },
+    {
+      "label": "the list deleted",
+      "request": {
+        "method": "DELETE",
+        "path": "/entities/00000000-0000-7000-8000-000000000005"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        }
+      }
+    }
+  ]
+}

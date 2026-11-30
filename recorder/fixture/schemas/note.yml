@@ -5,3 +5,5 @@ fields:
   title: { type: string, required: true, label: Title }
   body: { type: text, label: Body }
   colour: { options: '@/lists/colours', label: Colour }
+  country: { options: '@/lists/countries', label: Country }
+  province: { options: '@/lists/countries/provinces', label: Province }

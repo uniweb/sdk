@@ -9,8 +9,9 @@ service with `blueprint.yml` beside its `site.yml`.
 - **`task`**: a list section, `steps`, holding at most one step marked current, each step with a
   section of its own beneath it, `note`, which holds one item; and its labels in French. It is what
   the type scenarios write.
-- **`lists`**: a list a member keeps, of `colours`, which a note's `colour` takes its choices from.
-  It is what the choices scenario reads.
+- **`lists`**: a list a member keeps, of `colours`, which a note's `colour` takes its choices from,
+  and of `countries`, each holding its `provinces`, which a note's `country` and `province` take
+  theirs from. It is what the `choices` and `dependent-choices` scenarios read.
 - **`enquiry`**: what a visitor with no account sends, its `name` and `message` marked
   `visitor_fills` and its `status` its staff's. It is what the visitor-request scenario sends.
 - **`pack`**: a pack of notes, `notes` a list of references a buyer of the pack reads along

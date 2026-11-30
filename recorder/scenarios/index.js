@@ -3,6 +3,7 @@ import accountName from './account-name.js'
 import adminLink from './admin-link.js'
 import account from './account.js'
 import choices from './choices.js'
+import dependentChoices from './dependent-choices.js'
 import definitions from './definitions.js'
 import entries from './entries.js'
 import feedback from './feedback.js'
@@ -40,4 +41,4 @@ import uploads from './uploads.js'
  * the second site's, whose owner connected a payment account in test mode. `provider-sign-in` needs
  * an engine that offers sign-in through Google and Microsoft.
  */
-export const scenarios = [session, account, definitions, entries, lists, itemUuids, itemOps, access, translations, fieldRefusals, uploadNames, members, teamAccess, passwordElevation, accountName, inbox, units, types, uploads, choices, feedback, adminLink, store, references, integrations, secondFactor, integrationRoles, visitorRequest, unitStaff, invitations, integrationSend, payInPage, subscription, holders, providerSignIn]
+export const scenarios = [session, account, definitions, entries, lists, itemUuids, itemOps, access, translations, fieldRefusals, uploadNames, members, teamAccess, passwordElevation, accountName, inbox, units, types, uploads, choices, dependentChoices, feedback, adminLink, store, references, integrations, secondFactor, integrationRoles, visitorRequest, unitStaff, invitations, integrationSend, payInPage, subscription, holders, providerSignIn]
