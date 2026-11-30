@@ -67,6 +67,16 @@ that names the role it needs, `content_editor`. Its member is an editor: an acco
 that the owner makes a content editor in the home org. Its second account is a member with no
 role. Both sign in by their sign-in bodies (`SDK_RECORD_LOGIN`, `SDK_RECORD_SECOND_LOGIN`).
 
+`pay-in-page` needs a second site made from the fixture, with an engine of its own, whose owner
+connects a payment account in its test mode in the Solution Owner Console: its secret and
+publishable keys, and its payment notices' secret. On a developer's machine, where the payment
+provider can't reach the engine, the notices come through the provider's command-line relay, the
+command the engine's Stripe settings name (`listen_command`), and the secret it signs them with is
+the one saved. Its store is `store`'s, a priced note and a free one, and a coupon, `SDK-QUARTER`,
+25% off, made once the keys are saved: one made before them isn't listed after. Its member is a
+buyer who holds neither, and stays so, since a checkout opened in the page and not paid buys
+nothing.
+
 `integration-send` needs an integration that sends by hand: a mapping that writes a `note` as a
 JSON document (`title` and `body` from `brief`, read in English), and over it an integration on the
 `email` channel, run `manual`, switched on, "Send a note to the office", that mails

@@ -1,7 +1,8 @@
 /**
  * The site's store, as a buyer meets it: the store read, whole and for one entry; the priced entry,
  * unread before it is paid for; a coupon code previewed, and a code for each way one can't apply; a
- * free offering taken at once, whatever code it is sent; a priced one paid for with a code each account may use once, through
+ * free offering taken at once, whatever code it is sent; a checkout asked to collect in the page,
+ * answered with the engine's own payment page; a priced one paid for with a code each account may use once, through
  * the engine's checkout; what the buyer holds after, and the entry they paid for read through it; a
  * checkout refused for a code no coupon has, a code in another currency, an offering the store
  * doesn't sell, one sold only to a team the buyer isn't in, one the buyer holds, and a visitor not
@@ -65,6 +66,8 @@ export default {
     await t.call('a checkout with a code for an amount in another currency', 'POST', '/checkout', { ...buyer, body: checkout(priced.id, { coupon: 'SDK-FIVE-USD' }) })
     await t.call('the free offering taken, with a code no coupon has', 'POST', '/checkout', { ...buyer, body: checkout(free.id, { coupon: 'NO-SUCH-CODE' }) })
     await t.call('what the buyer holds after taking it', 'GET', '/entitlements/me', buyer)
+    // An engine that simulates payments has no provider's form to mount, so it answers its own page.
+    await t.call('a checkout paid in the page, on an engine that simulates payments', 'POST', '/checkout', { ...buyer, body: checkout(priced.id, { collection: 'in_page', locale: 'en' }) })
     const opened = await t.call('a checkout of the priced offering, with a code', 'POST', '/checkout', { ...buyer, body: checkout(priced.id, { coupon: ONCE }) })
     const pay = opened.body?.checkout_url
     if (pay) {

@@ -1,0 +1,261 @@
+{
+  "scenario": "pay-in-page",
+  "about": "A buyer opens a checkout paid in the page, on an engine with a payment account in test mode",
+  "engine": "a site's engine, local, with a payment account in test mode",
+  "recorded": "2026-11-30",
+  "steps": [
+    {
+      "label": "who the buyer is",
+      "request": {
+        "method": "GET",
+        "path": "/auth/me"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "username": "00000000-0000-7000-8000-000000000002",
+            "handle": "buyer",
+            "email": "buyer@example.com"
+          },
+          "roles": [],
+          "workspace": {
+            "unit_uuid": "00000000-0000-7000-8000-000000000003",
+            "handle": "home"
+          },
+          "capabilities": {
+            "admin_app": false
+          },
+          "elevation": {
+            "available": false,
+            "has_password": true,
+            "email_code": true
+          }
+        }
+      }
+    },
+    {
+      "label": "the store, ready to take payments",
+      "request": {
+        "method": "GET",
+        "path": "/store"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "catalog_uuid": "00000000-0000-7000-8000-000000000004",
+          "info": {
+            "name": "SDK Store",
+            "currency": "CAD"
+          },
+          "offerings": [
+            {
+              "id": 1,
+              "price": 4900,
+              "currency": "CAD",
+              "charge_kind": "one_off",
+              "promo": {
+                "title": "Night Diving Pro"
+              },
+              "entry": {
+                "uuid": "00000000-0000-7000-8000-000000000005",
+                "model_name": "@acme/note",
+                "brief": {
+                  "title": "Night Diving Pro"
+                }
+              },
+              "owned": false,
+              "can_buy": true
+            },
+            {
+              "id": 2,
+              "price": 0,
+              "currency": "CAD",
+              "charge_kind": "one_off",
+              "promo": {
+                "title": "Free intro"
+              },
+              "entry": {
+                "uuid": "00000000-0000-7000-8000-000000000006",
+                "model_name": "@acme/note",
+                "brief": {
+                  "title": "Free intro"
+                }
+              },
+              "owned": false,
+              "can_buy": true
+            }
+          ],
+          "payments_ready": true
+        }
+      }
+    },
+    {
+      "label": "a checkout of the priced offering, paid in the page",
+      "request": {
+        "method": "POST",
+        "path": "/checkout",
+        "body": {
+          "catalog_uuid": "00000000-0000-7000-8000-000000000004",
+          "offering_id": 1,
+          "success_url": "{origin}/thanks",
+          "cancel_url": "{origin}/store",
+          "collection": "in_page",
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "collection": {
+            "mode": "embedded_checkout",
+            "provider": "stripe",
+            "client_secret": "<redacted>",
+            "publishable_key": "<redacted>"
+          },
+          "quote": {
+            "amount_due_cents": 4900,
+            "discount_cents": 0,
+            "currency": "cad"
+          }
+        }
+      }
+    },
+    {
+      "label": "a checkout paid in the page, with a code",
+      "request": {
+        "method": "POST",
+        "path": "/checkout",
+        "body": {
+          "catalog_uuid": "00000000-0000-7000-8000-000000000004",
+          "offering_id": 1,
+          "success_url": "{origin}/thanks",
+          "cancel_url": "{origin}/store",
+          "collection": "in_page",
+          "locale": "en",
+          "coupon": "SDK-QUARTER"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "collection": {
+            "mode": "embedded_checkout",
+            "provider": "stripe",
+            "client_secret": "<redacted>",
+            "publishable_key": "<redacted>"
+          },
+          "quote": {
+            "amount_due_cents": 3675,
+            "discount_cents": 1225,
+            "currency": "cad"
+          }
+        }
+      }
+    },
+    {
+      "label": "a checkout collected in a way the engine does not know",
+      "request": {
+        "method": "POST",
+        "path": "/checkout",
+        "body": {
+          "catalog_uuid": "00000000-0000-7000-8000-000000000004",
+          "offering_id": 1,
+          "success_url": "{origin}/thanks",
+          "cancel_url": "{origin}/store",
+          "collection": "by_mail",
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 400,
+          "title": "Bad Request",
+          "detail": "collection `by_mail`: expected `hosted` or `in_page`"
+        }
+      }
+    },
+    {
+      "label": "the store, after a checkout opened in the page",
+      "request": {
+        "method": "GET",
+        "path": "/store"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "catalog_uuid": "00000000-0000-7000-8000-000000000004",
+          "info": {
+            "name": "SDK Store",
+            "currency": "CAD"
+          },
+          "offerings": [
+            {
+              "id": 1,
+              "price": 4900,
+              "currency": "CAD",
+              "charge_kind": "one_off",
+              "promo": {
+                "title": "Night Diving Pro"
+              },
+              "entry": {
+                "uuid": "00000000-0000-7000-8000-000000000005",
+                "model_name": "@acme/note",
+                "brief": {
+                  "title": "Night Diving Pro"
+                }
+              },
+              "owned": false,
+              "can_buy": true
+            },
+            {
+              "id": 2,
+              "price": 0,
+              "currency": "CAD",
+              "charge_kind": "one_off",
+              "promo": {
+                "title": "Free intro"
+              },
+              "entry": {
+                "uuid": "00000000-0000-7000-8000-000000000006",
+                "model_name": "@acme/note",
+                "brief": {
+                  "title": "Free intro"
+                }
+              },
+              "owned": false,
+              "can_buy": true
+            }
+          ],
+          "payments_ready": true
+        }
+      }
+    }
+  ]
+}

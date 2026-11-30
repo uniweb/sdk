@@ -582,6 +582,32 @@
       }
     },
     {
+      "label": "a checkout paid in the page, on an engine that simulates payments",
+      "request": {
+        "method": "POST",
+        "path": "/checkout",
+        "body": {
+          "catalog_uuid": "00000000-0000-7000-8000-000000000004",
+          "offering_id": 1,
+          "success_url": "{origin}/thanks",
+          "cancel_url": "{origin}/store",
+          "collection": "in_page",
+          "locale": "en"
+        },
+        "as": "buyer"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "checkout_url": "{origin-2}/local/checkout/store/<redacted>"
+        }
+      }
+    },
+    {
       "label": "a checkout of the priced offering, with a code",
       "request": {
         "method": "POST",
