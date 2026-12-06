@@ -298,18 +298,33 @@ export const LIST = { rows: 'entities', matched: 'matched' }
  * item_date, order_number, updated_at }`, naming its section by id. No read carries an item's
  * uuid (item-uuids › the entry read back). An entry not there, not the viewer's to read, or not of
  * the type named is the same `404` (entries › a read naming another type · a read after the
- * delete).
+ * delete). `can_edit` is `false` for an entry the viewer may only read (access › read by the
+ * second account, shared).
  */
 export const READ = {
   typeUuid: 'model_uuid',
   typeName: 'model_name',
+  canEdit: 'can_edit',
   hydrated: 'hydrated',
   entity: 'entity',
   items: 'items',
 }
 
-/** An item on a read. Its `updated_at` is the token a write of it is guarded by. */
-export const ITEM = { id: 'id', section: 'section_id', parent: 'parent_item_id', token: 'updated_at' }
+/**
+ * An item on a read. Its `updated_at` is the token a write of it is guarded by. Its `order_number`
+ * places it among the items of its section under the same parent, lowest first (item-ops › the
+ * entry after the move).
+ */
+export const ITEM = { id: 'id', section: 'section_id', parent: 'parent_item_id', token: 'updated_at', order: 'order_number' }
+
+/**
+ * What a reference holds when a read serves it whole, by its field's kind: an entry's uuid by
+ * `entity`, beside its type's (`model`) and its `brief`, and a list item's by `item`, beside its
+ * `brief` (references › the pack read · the note read before). One whose entry was deleted reads as
+ * the bare uuid (references › the pack read after).
+ */
+export const REFERENCE = { entity_ref: 'entity', item_ref: 'item' }
+export const REFERENCE_BRIEF = 'brief'
 
 /**
  * A type's definition: `{ model, sections }`. A section is `{ id, name, kind, is_brief,

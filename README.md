@@ -683,12 +683,57 @@ starts over. The conversation is kept for the visit under its `name`, so a membe
 page and comes back finds it, until they sign out. `maxTokens`, `effort`, `showThinking` and
 `maxRounds` (20) shape each reply.
 
-`@uniweb/sdk/tools` holds what a tool is written with, with no React. `richTextOf(markdown)` reads
-what the agent writes as stored rich text, the way a project's files are read, and `markdownOf(doc)`
-writes a stored rich text back as Markdown for the agent to read. The Markdown reader and writer
-load the first time one is used, so a page that runs no tool carries neither. The agent's own words
-are Markdown too: `richTextOf(turn.text)` makes them rich text, which kit's `<Prose>` draws as it
-draws every rich text, HTML in them staying the text it is.
+`@uniweb/sdk/tools` holds what a tool is written with, with no React:
+
+| | |
+|---|---|
+| `richTextOf(markdown)` | what the agent writes as stored rich text, read as a project's files are, HTML in it staying the text it is |
+| `markdownOf(doc)` | a stored rich text as Markdown, for the agent to read |
+| `entryText(entity, definition, { handles })` | an entry as short YAML for the agent to read, set out as a draft of it is written: each list item with its id in a comment, each reference by its handle with what its brief says, a rich text as Markdown, never a secret |
+| `draftSchema(definition)` | the JSON Schema of a draft of an entry of a type, for a tool's `input_schema`, each field in the type's own words |
+| `itemsOfDraft(definition, draft, { handles })` | a draft checked against its type: `{ items, problems }`, the items `createEntity` takes, and each problem where it is, in words the agent corrects the draft by |
+| `Handles` | what a `run` is given as `handles`, for a tool's own tests |
+
+```jsx
+import { createEntity, useAgent, useDefinition, uuidv7 } from '@uniweb/sdk'
+import { draftSchema, itemsOfDraft } from '@uniweb/sdk/tools'
+import addTask from '../../tools/add_task.js'
+
+const definition = useDefinition({ schema: '@/task' })
+const agent = useAgent({
+  name: 'tasks',
+  tools:
+    definition.status === 'ready'
+      ? {
+          add_task: {
+            ...addTask,
+            input_schema: draftSchema(definition),
+            run: async (draft, { handles }) => {
+              const { items, problems } = await itemsOfDraft(definition, draft, { handles })
+              if (problems.length) throw new Error(`Not added. Correct these and send it again:\n${problems.join('\n')}`)
+              const uuid = uuidv7()
+              await createEntity({ schema: '@/task', uuid, items })
+              return `Added the task ${handles.of(uuid)}.`
+            },
+          },
+        }
+      : {},
+})
+```
+
+A draft is set out as its type, and as `entryText` shows an entry, so what the agent reads of an
+entry is what it writes of one: each section at the top by its name, a single section as an object
+of its fields, a list section as a list of them, and a binder as an object of its sections. An item
+holds the sections under it by name, and an item of a section whose items nest under each other
+holds its own under the section's name. A rich text is Markdown, a translated field is written in
+the page's language, and a reference is the handle or the uuid of what it names. A secret is never
+drafted, nor yet a reference that admits entries of more than one type. `itemsOfDraft` checks what
+the type declares of each field and the rules of its sections that a draft can break on its own,
+such as a value two items may not share; the engine checks every write.
+
+The Markdown reader and writer load the first time one is used, so a page that runs no tool
+carries neither. The agent's own words are Markdown too: `richTextOf(turn.text)` makes them rich
+text, which kit's `<Prose>` draws as it draws every rich text, HTML in them staying the text it is.
 
 Every message sends the whole conversation, files included, so a file costs again with each one:
 send it once, and keep what the agent made of it. `credits` is the member's month, `{ period, used,

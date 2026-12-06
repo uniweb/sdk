@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const manifest = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'))
 const IMPORT = /^\s*(?:import|export)\b[^'"]*?from\s*['"]([^'"]+)['"]/gm
+const LAZY = /\bimport\(\s*['"]([^'"./][^'"]*)['"]\s*\)/g
 
 /** Every module an entry point reaches, with the packages each imports. */
 function graph(entry) {
@@ -50,11 +51,9 @@ describe('the entry points', () => {
   })
 
   it('give the helpers for agent tools at @uniweb/sdk/tools, loading the Markdown reader and writer when first used', () => {
-    expect(packagesOf(manifest.exports['./tools'])).toEqual([])
-    const source = readFileSync(join(ROOT, manifest.exports['./tools']), 'utf8')
-    for (const lazy of ['@uniweb/content-reader', '@uniweb/content-reader/vocabulary', '@uniweb/content-writer']) {
-      expect(source).toContain(`import('${lazy}')`)
-    }
+    expect(packagesOf(manifest.exports['./tools'])).toEqual(['@uniweb/core', '@uniweb/schemas/rich-text-length'])
+    const loaded = [...graph(manifest.exports['./tools']).keys()].flatMap((file) => [...readFileSync(file, 'utf8').matchAll(LAZY)].map(([, name]) => name))
+    expect(loaded.sort()).toEqual(['@uniweb/content-reader', '@uniweb/content-reader/vocabulary', '@uniweb/content-writer'])
   })
 
   it('reach core by its bare name only, so a foundation bundles no second core', () => {

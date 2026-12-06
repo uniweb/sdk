@@ -28,7 +28,8 @@ export function formSections(definition) {
   return (definition?.sections ?? []).filter((s) => s.kind === 'single' && s.parent == null && s.append_only !== true)
 }
 
-const isRich = (field) => field.kind === 'richtext' || (field.kind === 'json' && field.format === 'richtext')
+/** Whether a field holds rich text: a `json` field of the `richtext` format. */
+export const isRich = (field) => field.kind === 'richtext' || (field.kind === 'json' && field.format === 'richtext')
 
 function controlType(field) {
   if (field.kind === 'item_ref' || field.kind === 'entity_ref') return 'ref'
@@ -116,9 +117,14 @@ export function checkEntityForm(form, values) {
   return errors
 }
 
-const DATE = { day: /^\d{4}-\d{2}-\d{2}$/, 'year-month': /^\d{4}-\d{2}$/, year: /^\d{4}$/ }
+/** What a `date` field holds, by its `format`: a day unless it names another. */
+export const DATE = { day: /^\d{4}-\d{2}-\d{2}$/, 'year-month': /^\d{4}-\d{2}$/, year: /^\d{4}$/ }
 
-function matchesWhole(pattern, value) {
+/** An email address, as a form checks one before the engine does. */
+export const EMAIL = /^[^@\s]+@[^@\s]+$/
+
+/** Whether the whole value matches a field's `pattern`; a pattern that doesn't compile refuses nothing. */
+export function matchesWhole(pattern, value) {
   try {
     return new RegExp(`^(?:${pattern})$`, 'u').test(value)
   } catch {
@@ -141,7 +147,7 @@ function checkControl(control, value) {
     }
     if (typeof v === 'string' && control.pattern && !matchesWhole(control.pattern, v)) return { rule: 'pattern', pattern: control.pattern }
     if (control.type === 'date' && typeof v === 'string' && !(DATE[control.format] ?? DATE.day).test(v)) return { rule: 'format', format: control.format ?? 'date' }
-    if (control.format === 'email' && typeof v === 'string' && !/^[^@\s]+@[^@\s]+$/.test(v)) return { rule: 'format', format: 'email' }
+    if (control.format === 'email' && typeof v === 'string' && !EMAIL.test(v)) return { rule: 'format', format: 'email' }
     if (control.enum && !control.enum.some((choice) => choice.value === v)) return { rule: 'one_of' }
   }
   return null

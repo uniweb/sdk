@@ -2,7 +2,7 @@
  * Writing an entry's items: made, rewritten, moved and deleted, one op or several taken all or
  * nothing. No React.
  */
-import { CONFLICT_ITEM, CONFLICT_TOKEN, ENTRIES, ITEM, KIND, OP, PARAM, POSITIONS, READ } from './engine.js'
+import { CONFLICT_ITEM, CONFLICT_TOKEN, ENTRIES, ITEM, KIND, OP, PARAM, POSITIONS, READ, REFERENCE } from './engine.js'
 import { requireClient, send } from './client.js'
 import { invalidate } from './cache.js'
 import { definitionOf, formOf, sectionId } from './definitions.js'
@@ -177,9 +177,6 @@ async function inLanguages(client, schema, uuid, ops, signal) {
   }
   return merged
 }
-
-/** What a reference holds when a read serves it whole: an entry's by `entity`, a list item's by `item`. */
-const REFERENCE = { entity_ref: 'entity', item_ref: 'item' }
 
 /**
  * An item's data, read whole, as the engine takes it back: each reference by its uuid, and a field
