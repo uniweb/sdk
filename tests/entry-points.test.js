@@ -49,6 +49,14 @@ describe('the entry points', () => {
     ])
   })
 
+  it('give the helpers for agent tools at @uniweb/sdk/tools, loading the Markdown reader and writer when first used', () => {
+    expect(packagesOf(manifest.exports['./tools'])).toEqual([])
+    const source = readFileSync(join(ROOT, manifest.exports['./tools']), 'utf8')
+    for (const lazy of ['@uniweb/content-reader', '@uniweb/content-reader/vocabulary', '@uniweb/content-writer']) {
+      expect(source).toContain(`import('${lazy}')`)
+    }
+  })
+
   it('reach core by its bare name only, so a foundation bundles no second core', () => {
     const everything = [...graph(manifest.exports['.']).values()].flat()
     expect(everything.filter((name) => name.startsWith('@uniweb/core/'))).toEqual([])

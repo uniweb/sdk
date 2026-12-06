@@ -7,7 +7,8 @@
     ".": "./src/index.js",
     "./client": "./src/functions.js",
     "./media": "./src/media/index.js",
-    "./rich-text": "./src/rich-text/index.js"
+    "./rich-text": "./src/rich-text/index.js",
+    "./tools": "./src/agent-tools.js"
   },
   "files": [
     "src"
@@ -38,6 +39,7 @@
   },
   "dependencies": {
     "@uniweb/content-reader": "workspace:~",
+    "@uniweb/content-writer": "workspace:~",
     "@uniweb/core": "workspace:~",
     "@uniweb/kit": "workspace:~",
     "@uniweb/schemas": "workspace:~"

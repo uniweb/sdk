@@ -683,6 +683,13 @@ starts over. The conversation is kept for the visit under its `name`, so a membe
 page and comes back finds it, until they sign out. `maxTokens`, `effort`, `showThinking` and
 `maxRounds` (20) shape each reply.
 
+`@uniweb/sdk/tools` holds what a tool is written with, with no React. `richTextOf(markdown)` reads
+what the agent writes as stored rich text, the way a project's files are read, and `markdownOf(doc)`
+writes a stored rich text back as Markdown for the agent to read. The Markdown reader and writer
+load the first time one is used, so a page that runs no tool carries neither. The agent's own words
+are Markdown too: `richTextOf(turn.text)` makes them rich text, which kit's `<Prose>` draws as it
+draws every rich text, HTML in them staying the text it is.
+
 Every message sends the whole conversation, files included, so a file costs again with each one:
 send it once, and keep what the agent made of it. `credits` is the member's month, `{ period, used,
 allowance }`. A message past it, or past the site's, is refused `spent`, `extensions.limit` saying
