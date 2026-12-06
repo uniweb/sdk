@@ -4,7 +4,7 @@
  * a field the type doesn't have. Anything the engine takes is deleted.
  */
 const ARTICLE = '@std/article'
-const CONVERSATION = '@std/conversation'
+const CONVERSATION = '@uniweb/conversation'
 
 export default {
   name: 'field-refusals',

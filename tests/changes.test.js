@@ -133,8 +133,8 @@ describe('what a change breaks', () => {
     expect(await problemsOf(CONVERSATION, conversation, [{ op: 'add', section: 'setup', fields: setup }, { op: 'add', section: 'setup', fields: setup }])).toEqual([
       'changes[1].fields: is item 2 of setup, which takes at most 1',
     ])
-    expect(await problemsOf(CONVERSATION, conversation, [{ op: 'add', section: 'parts', under: 13, fields: { index: 0, kind: 'text', text: 'Again' } }])).toEqual([
-      "changes[0].fields.index: is the same as item 14's, where each must differ",
+    expect(await problemsOf(CONVERSATION, conversation, [{ op: 'add', section: 'parts', under: 11, fields: { index: 0, kind: 'text', text: 'Again' } }])).toEqual([
+      "changes[0].fields.index: is the same as item 12's, where each must differ",
     ])
     expect(await problemsOf(TASK, task, [{ op: 'set', section: 'brief', fields: { title: null } }])).toEqual(['changes[0].fields.title: is required, so it is never cleared'])
   })

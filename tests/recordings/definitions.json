@@ -2,16 +2,16 @@
   "scenario": "definitions",
   "about": "Definitions read whole and in a language, and two names that reach none",
   "engine": "a local backend",
-  "recorded": "2026-11-29",
+  "recorded": "2026-12-06",
   "notes": [
-    "definition-in-declared-order: @std/conversation's sections answer as brief about setup tools< messages parts< content< (< marks a nested one)"
+    "definition-in-declared-order: @uniweb/conversation's sections answer as brief about setup tools< messages parts< content< (< marks a nested one)"
   ],
   "steps": [
     {
       "label": "a definition with nested sections",
       "request": {
         "method": "GET",
-        "path": "/models/@std/conversation"
+        "path": "/models/@uniweb/conversation"
       },
       "response": {
         "status": 200,
@@ -23,28 +23,29 @@
           "model": {
             "id": 1,
             "uuid": "00000000-0000-7000-8000-000000000001",
-            "name": "@std/conversation",
+            "name": "@uniweb/conversation",
             "data": {
               "icon": "lu-messages-square",
+              "label": "Conversation",
               "plural": "Conversations",
               "linkable": false,
               "grantable": true,
-              "description": "A person’s conversation with an AI agent: what they asked, what it answered and what its tools returned",
+              "description": "A person's conversation with one of the platform's agents: what they asked, what it answered and what its tools returned.",
               "open_to_members": false
             },
-            "version": 1,
-            "owner_id": 2,
-            "unit_id": 3,
+            "version": 3,
+            "owner_id": null,
+            "unit_id": null,
             "owned": true,
             "owner_cardinality": "unbounded",
             "unit_cardinality": "unbounded",
             "role": "content",
             "created_at": "2026-01-01T00:00:01.000000Z",
-            "updated_at": "2026-01-01T00:00:01.000000Z"
+            "updated_at": "2026-01-01T00:00:02.000000Z"
           },
           "sections": [
             {
-              "id": 4,
+              "id": 2,
               "model_id": 1,
               "name": "brief",
               "kind": "single",
@@ -63,16 +64,57 @@
                       "key": "title",
                       "kind": "string",
                       "max_length": 200,
-                      "description": "What it is about, in a few words, which the agent names it by after its first exchange"
+                      "description": "What it is about, in a few words, which the agent names it by after its first exchange."
+                    }
+                  }
+                },
+                {
+                  "key": "agent",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "agent",
+                      "kind": "string",
+                      "required": true,
+                      "description": "Which of the platform's agents it is held with, whose instructions its calls carry: `cms`, the CMS app's, for a person's content, or `admin`, a backend's Admin App's."
                     }
                   }
                 }
               ],
               "other_data": {},
-              "constraints": {}
+              "constraints": {
+                "rules": [
+                  {
+                    "kind": "requires_role",
+                    "role": "system_admin",
+                    "when": {
+                      "field": "agent",
+                      "equals": "admin"
+                    },
+                    "entry": true,
+                    "field": "agent"
+                  },
+                  {
+                    "kind": "write_once",
+                    "field": "agent"
+                  },
+                  {
+                    "kind": "one_of",
+                    "field": "agent",
+                    "values": [
+                      "cms",
+                      "admin"
+                    ]
+                  }
+                ]
+              }
             },
             {
-              "id": 5,
+              "id": 3,
               "model_id": 1,
               "name": "about",
               "kind": "multi",
@@ -92,12 +134,13 @@
                       "kind": "entity_ref",
                       "required": true,
                       "model_uuid": "00000000-0000-7000-8000-000000000002",
-                      "description": "A site it worked on, which it opened or made"
+                      "description": "A site it worked on, which it opened or made."
                     }
                   }
                 }
               ],
               "other_data": {
+                "description": "The sites it worked on.",
                 "append_only": true
               },
               "constraints": {
@@ -110,7 +153,7 @@
               }
             },
             {
-              "id": 6,
+              "id": 4,
               "model_id": 1,
               "name": "setup",
               "kind": "multi",
@@ -129,7 +172,7 @@
                       "key": "model",
                       "kind": "string",
                       "required": true,
-                      "description": "The model it is held with, from its first message to its last"
+                      "description": "The model it is held with, from its first message to its last."
                     }
                   }
                 },
@@ -146,7 +189,7 @@
                       "min": 1,
                       "kind": "int",
                       "required": true,
-                      "description": "The version of the platform’s own instructions it began with, which each of its calls names"
+                      "description": "The version of its agent's instructions it began with (`brief.agent`), which each of its calls names."
                     }
                   }
                 },
@@ -161,12 +204,13 @@
                     "data": {
                       "key": "system",
                       "kind": "text",
-                      "description": "The agent’s system prompt, as first sent"
+                      "description": "The agent's system prompt, as first sent."
                     }
                   }
                 }
               ],
               "other_data": {
+                "description": "What the conversation keeps for its life, written once.",
                 "append_only": true
               },
               "constraints": {
@@ -179,12 +223,12 @@
               }
             },
             {
-              "id": 7,
+              "id": 5,
               "model_id": 1,
               "name": "tools",
               "kind": "multi",
               "is_brief": false,
-              "parent_section_id": 6,
+              "parent_section_id": 4,
               "fields": [
                 {
                   "key": "name",
@@ -198,7 +242,7 @@
                       "key": "name",
                       "kind": "string",
                       "required": true,
-                      "description": "The tool’s name, which its calls name"
+                      "description": "The tool's name, which its calls name."
                     }
                   }
                 },
@@ -213,7 +257,7 @@
                     "data": {
                       "key": "description",
                       "kind": "text",
-                      "description": "What the model is told the tool does"
+                      "description": "What the model is told the tool does."
                     }
                   }
                 },
@@ -229,7 +273,7 @@
                       "key": "input_schema",
                       "kind": "json",
                       "required": true,
-                      "description": "The JSON Schema of what a call to it takes"
+                      "description": "The JSON Schema of what a call to it takes."
                     }
                   }
                 },
@@ -244,7 +288,7 @@
                     "data": {
                       "key": "strict",
                       "kind": "bool",
-                      "description": "Its calls are held to its input schema"
+                      "description": "Its calls are held to its input schema."
                     }
                   }
                 },
@@ -259,12 +303,13 @@
                     "data": {
                       "key": "eager_input_streaming",
                       "kind": "bool",
-                      "description": "A call’s input streams as the model writes it"
+                      "description": "A call's input streams as the model writes it."
                     }
                   }
                 }
               ],
               "other_data": {
+                "description": "The agent's tools, as first sent.",
                 "append_only": true
               },
               "constraints": {
@@ -277,7 +322,7 @@
               }
             },
             {
-              "id": 8,
+              "id": 6,
               "model_id": 1,
               "name": "messages",
               "kind": "multi",
@@ -297,7 +342,7 @@
                       "min": 0,
                       "kind": "int",
                       "required": true,
-                      "description": "Its place in the conversation, from 0"
+                      "description": "Its place in the conversation, from 0."
                     }
                   }
                 },
@@ -313,7 +358,7 @@
                       "key": "role",
                       "kind": "string",
                       "required": true,
-                      "description": "Who it is from: user for what the person sent and what the tools returned, assistant for the model, system for an instruction added partway"
+                      "description": "Who it is from: user for what the person sent and what the tools returned, assistant for the model, system for an instruction added partway."
                     }
                   }
                 },
@@ -329,7 +374,7 @@
                       "key": "at",
                       "kind": "datetime",
                       "required": true,
-                      "description": "When it was added"
+                      "description": "When it was added."
                     }
                   }
                 },
@@ -344,12 +389,13 @@
                     "data": {
                       "key": "stop_reason",
                       "kind": "string",
-                      "description": "For one from the model, why it stopped, as the provider says it, such as end_turn, tool_use, max_tokens or refusal"
+                      "description": "For one from the model, why it stopped, as the provider says it, such as end_turn, tool_use, max_tokens or refusal."
                     }
                   }
                 }
               ],
               "other_data": {
+                "description": "The conversation's messages, in order.",
                 "append_only": true
               },
               "constraints": {
@@ -371,12 +417,12 @@
               }
             },
             {
-              "id": 9,
+              "id": 7,
               "model_id": 1,
               "name": "parts",
               "kind": "multi",
               "is_brief": false,
-              "parent_section_id": 8,
+              "parent_section_id": 6,
               "fields": [
                 {
                   "key": "index",
@@ -391,7 +437,7 @@
                       "min": 0,
                       "kind": "int",
                       "required": true,
-                      "description": "Its place in its message, from 0"
+                      "description": "Its place in its message, from 0."
                     }
                   }
                 },
@@ -407,7 +453,7 @@
                       "key": "kind",
                       "kind": "string",
                       "required": true,
-                      "description": "The content block it is, as the provider names its type"
+                      "description": "The content block it is, as the provider names its type."
                     }
                   }
                 },
@@ -422,7 +468,7 @@
                     "data": {
                       "key": "text",
                       "kind": "text",
-                      "description": "A text part’s text, as it was sent, empty if it was"
+                      "description": "A text part's text, as it was sent, empty if it was."
                     }
                   }
                 },
@@ -440,7 +486,7 @@
                       "mime_types": [
                         "image/*"
                       ],
-                      "description": "An image part’s picture"
+                      "description": "An image part's picture."
                     }
                   }
                 },
@@ -459,7 +505,7 @@
                         "application/pdf",
                         "text/*"
                       ],
-                      "description": "A document part’s file, a PDF or a text"
+                      "description": "A document part's file, a PDF or a text."
                     }
                   }
                 },
@@ -474,7 +520,7 @@
                     "data": {
                       "key": "thinking",
                       "kind": "text",
-                      "description": "A thinking part’s reasoning, as the provider shows it, empty where it shows none"
+                      "description": "A thinking part's reasoning, as the provider shows it, empty where it shows none."
                     }
                   }
                 },
@@ -489,7 +535,7 @@
                     "data": {
                       "key": "signature",
                       "kind": "text",
-                      "description": "A thinking part’s signature, which binds it to the conversation that produced it"
+                      "description": "A thinking part's signature, which binds it to the conversation that produced it."
                     }
                   }
                 },
@@ -504,7 +550,7 @@
                     "data": {
                       "key": "redacted",
                       "kind": "text",
-                      "description": "A redacted_thinking part’s reasoning, which the provider encrypted"
+                      "description": "A redacted_thinking part's reasoning, which the provider encrypted."
                     }
                   }
                 },
@@ -519,7 +565,7 @@
                     "data": {
                       "key": "tool_use_id",
                       "kind": "string",
-                      "description": "The call a tool_use part makes, and the call a tool_result part answers"
+                      "description": "The call a tool_use part makes, and the call a tool_result part answers."
                     }
                   }
                 },
@@ -534,7 +580,7 @@
                     "data": {
                       "key": "tool",
                       "kind": "string",
-                      "description": "The tool a tool_use part calls"
+                      "description": "The tool a tool_use part calls."
                     }
                   }
                 },
@@ -549,7 +595,7 @@
                     "data": {
                       "key": "input",
                       "kind": "json",
-                      "description": "What a tool_use part passes its tool, shaped by the tool’s input schema"
+                      "description": "What a tool_use part passes its tool, shaped by the tool's input schema."
                     }
                   }
                 },
@@ -564,12 +610,13 @@
                     "data": {
                       "key": "is_error",
                       "kind": "bool",
-                      "description": "A tool_result part answers with an error"
+                      "description": "A tool_result part answers with an error."
                     }
                   }
                 }
               ],
               "other_data": {
+                "description": "Its content blocks, in order.",
                 "append_only": true
               },
               "constraints": {
@@ -676,12 +723,12 @@
               }
             },
             {
-              "id": 10,
+              "id": 8,
               "model_id": 1,
               "name": "content",
               "kind": "multi",
               "is_brief": false,
-              "parent_section_id": 9,
+              "parent_section_id": 7,
               "fields": [
                 {
                   "key": "index",
@@ -696,7 +743,7 @@
                       "min": 0,
                       "kind": "int",
                       "required": true,
-                      "description": "Its place in its tool result, from 0"
+                      "description": "Its place in its tool result, from 0."
                     }
                   }
                 },
@@ -712,7 +759,7 @@
                       "key": "kind",
                       "kind": "string",
                       "required": true,
-                      "description": "The content block it is, as the provider names its type"
+                      "description": "The content block it is, as the provider names its type."
                     }
                   }
                 },
@@ -727,7 +774,7 @@
                     "data": {
                       "key": "text",
                       "kind": "text",
-                      "description": "A text part’s text, as it was sent, empty if it was"
+                      "description": "A text part's text, as it was sent, empty if it was."
                     }
                   }
                 },
@@ -745,7 +792,7 @@
                       "mime_types": [
                         "image/*"
                       ],
-                      "description": "An image part’s picture"
+                      "description": "An image part's picture."
                     }
                   }
                 },
@@ -764,12 +811,13 @@
                         "application/pdf",
                         "text/*"
                       ],
-                      "description": "A document part’s file, a PDF or a text"
+                      "description": "A document part's file, a PDF or a text."
                     }
                   }
                 }
               ],
               "other_data": {
+                "description": "A tool result's content blocks, in order.",
                 "append_only": true
               },
               "constraints": {
@@ -815,7 +863,7 @@
       "label": "the same definition in French",
       "request": {
         "method": "GET",
-        "path": "/models/@std/conversation",
+        "path": "/models/@uniweb/conversation",
         "query": {
           "locale": "fr"
         }
@@ -830,28 +878,29 @@
           "model": {
             "id": 1,
             "uuid": "00000000-0000-7000-8000-000000000001",
-            "name": "@std/conversation",
+            "name": "@uniweb/conversation",
             "data": {
               "icon": "lu-messages-square",
+              "label": "Conversation",
               "plural": "Conversations",
               "linkable": false,
               "grantable": true,
-              "description": "A person’s conversation with an AI agent: what they asked, what it answered and what its tools returned",
+              "description": "A person's conversation with one of the platform's agents: what they asked, what it answered and what its tools returned.",
               "open_to_members": false
             },
-            "version": 1,
-            "owner_id": 2,
-            "unit_id": 3,
+            "version": 3,
+            "owner_id": null,
+            "unit_id": null,
             "owned": true,
             "owner_cardinality": "unbounded",
             "unit_cardinality": "unbounded",
             "role": "content",
             "created_at": "2026-01-01T00:00:01.000000Z",
-            "updated_at": "2026-01-01T00:00:01.000000Z"
+            "updated_at": "2026-01-01T00:00:02.000000Z"
           },
           "sections": [
             {
-              "id": 4,
+              "id": 2,
               "model_id": 1,
               "name": "brief",
               "kind": "single",
@@ -870,16 +919,57 @@
                       "key": "title",
                       "kind": "string",
                       "max_length": 200,
-                      "description": "What it is about, in a few words, which the agent names it by after its first exchange"
+                      "description": "What it is about, in a few words, which the agent names it by after its first exchange."
+                    }
+                  }
+                },
+                {
+                  "key": "agent",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "agent",
+                      "kind": "string",
+                      "required": true,
+                      "description": "Which of the platform's agents it is held with, whose instructions its calls carry: `cms`, the CMS app's, for a person's content, or `admin`, a backend's Admin App's."
                     }
                   }
                 }
               ],
               "other_data": {},
-              "constraints": {}
+              "constraints": {
+                "rules": [
+                  {
+                    "kind": "requires_role",
+                    "role": "system_admin",
+                    "when": {
+                      "field": "agent",
+                      "equals": "admin"
+                    },
+                    "entry": true,
+                    "field": "agent"
+                  },
+                  {
+                    "kind": "write_once",
+                    "field": "agent"
+                  },
+                  {
+                    "kind": "one_of",
+                    "field": "agent",
+                    "values": [
+                      "cms",
+                      "admin"
+                    ]
+                  }
+                ]
+              }
             },
             {
-              "id": 5,
+              "id": 3,
               "model_id": 1,
               "name": "about",
               "kind": "multi",
@@ -899,12 +989,13 @@
                       "kind": "entity_ref",
                       "required": true,
                       "model_uuid": "00000000-0000-7000-8000-000000000002",
-                      "description": "A site it worked on, which it opened or made"
+                      "description": "A site it worked on, which it opened or made."
                     }
                   }
                 }
               ],
               "other_data": {
+                "description": "The sites it worked on.",
                 "append_only": true
               },
               "constraints": {
@@ -917,7 +1008,7 @@
               }
             },
             {
-              "id": 6,
+              "id": 4,
               "model_id": 1,
               "name": "setup",
               "kind": "multi",
@@ -936,7 +1027,7 @@
                       "key": "model",
                       "kind": "string",
                       "required": true,
-                      "description": "The model it is held with, from its first message to its last"
+                      "description": "The model it is held with, from its first message to its last."
                     }
                   }
                 },
@@ -953,7 +1044,7 @@
                       "min": 1,
                       "kind": "int",
                       "required": true,
-                      "description": "The version of the platform’s own instructions it began with, which each of its calls names"
+                      "description": "The version of its agent's instructions it began with (`brief.agent`), which each of its calls names."
                     }
                   }
                 },
@@ -968,12 +1059,13 @@
                     "data": {
                       "key": "system",
                       "kind": "text",
-                      "description": "The agent’s system prompt, as first sent"
+                      "description": "The agent's system prompt, as first sent."
                     }
                   }
                 }
               ],
               "other_data": {
+                "description": "What the conversation keeps for its life, written once.",
                 "append_only": true
               },
               "constraints": {
@@ -986,12 +1078,12 @@
               }
             },
             {
-              "id": 7,
+              "id": 5,
               "model_id": 1,
               "name": "tools",
               "kind": "multi",
               "is_brief": false,
-              "parent_section_id": 6,
+              "parent_section_id": 4,
               "fields": [
                 {
                   "key": "name",
@@ -1005,7 +1097,7 @@
                       "key": "name",
                       "kind": "string",
                       "required": true,
-                      "description": "The tool’s name, which its calls name"
+                      "description": "The tool's name, which its calls name."
                     }
                   }
                 },
@@ -1020,7 +1112,7 @@
                     "data": {
                       "key": "description",
                       "kind": "text",
-                      "description": "What the model is told the tool does"
+                      "description": "What the model is told the tool does."
                     }
                   }
                 },
@@ -1036,7 +1128,7 @@
                       "key": "input_schema",
                       "kind": "json",
                       "required": true,
-                      "description": "The JSON Schema of what a call to it takes"
+                      "description": "The JSON Schema of what a call to it takes."
                     }
                   }
                 },
@@ -1051,7 +1143,7 @@
                     "data": {
                       "key": "strict",
                       "kind": "bool",
-                      "description": "Its calls are held to its input schema"
+                      "description": "Its calls are held to its input schema."
                     }
                   }
                 },
@@ -1066,12 +1158,13 @@
                     "data": {
                       "key": "eager_input_streaming",
                       "kind": "bool",
-                      "description": "A call’s input streams as the model writes it"
+                      "description": "A call's input streams as the model writes it."
                     }
                   }
                 }
               ],
               "other_data": {
+                "description": "The agent's tools, as first sent.",
                 "append_only": true
               },
               "constraints": {
@@ -1084,7 +1177,7 @@
               }
             },
             {
-              "id": 8,
+              "id": 6,
               "model_id": 1,
               "name": "messages",
               "kind": "multi",
@@ -1104,7 +1197,7 @@
                       "min": 0,
                       "kind": "int",
                       "required": true,
-                      "description": "Its place in the conversation, from 0"
+                      "description": "Its place in the conversation, from 0."
                     }
                   }
                 },
@@ -1120,7 +1213,7 @@
                       "key": "role",
                       "kind": "string",
                       "required": true,
-                      "description": "Who it is from: user for what the person sent and what the tools returned, assistant for the model, system for an instruction added partway"
+                      "description": "Who it is from: user for what the person sent and what the tools returned, assistant for the model, system for an instruction added partway."
                     }
                   }
                 },
@@ -1136,7 +1229,7 @@
                       "key": "at",
                       "kind": "datetime",
                       "required": true,
-                      "description": "When it was added"
+                      "description": "When it was added."
                     }
                   }
                 },
@@ -1151,12 +1244,13 @@
                     "data": {
                       "key": "stop_reason",
                       "kind": "string",
-                      "description": "For one from the model, why it stopped, as the provider says it, such as end_turn, tool_use, max_tokens or refusal"
+                      "description": "For one from the model, why it stopped, as the provider says it, such as end_turn, tool_use, max_tokens or refusal."
                     }
                   }
                 }
               ],
               "other_data": {
+                "description": "The conversation's messages, in order.",
                 "append_only": true
               },
               "constraints": {
@@ -1178,12 +1272,12 @@
               }
             },
             {
-              "id": 9,
+              "id": 7,
               "model_id": 1,
               "name": "parts",
               "kind": "multi",
               "is_brief": false,
-              "parent_section_id": 8,
+              "parent_section_id": 6,
               "fields": [
                 {
                   "key": "index",
@@ -1198,7 +1292,7 @@
                       "min": 0,
                       "kind": "int",
                       "required": true,
-                      "description": "Its place in its message, from 0"
+                      "description": "Its place in its message, from 0."
                     }
                   }
                 },
@@ -1214,7 +1308,7 @@
                       "key": "kind",
                       "kind": "string",
                       "required": true,
-                      "description": "The content block it is, as the provider names its type"
+                      "description": "The content block it is, as the provider names its type."
                     }
                   }
                 },
@@ -1229,7 +1323,7 @@
                     "data": {
                       "key": "text",
                       "kind": "text",
-                      "description": "A text part’s text, as it was sent, empty if it was"
+                      "description": "A text part's text, as it was sent, empty if it was."
                     }
                   }
                 },
@@ -1247,7 +1341,7 @@
                       "mime_types": [
                         "image/*"
                       ],
-                      "description": "An image part’s picture"
+                      "description": "An image part's picture."
                     }
                   }
                 },
@@ -1266,7 +1360,7 @@
                         "application/pdf",
                         "text/*"
                       ],
-                      "description": "A document part’s file, a PDF or a text"
+                      "description": "A document part's file, a PDF or a text."
                     }
                   }
                 },
@@ -1281,7 +1375,7 @@
                     "data": {
                       "key": "thinking",
                       "kind": "text",
-                      "description": "A thinking part’s reasoning, as the provider shows it, empty where it shows none"
+                      "description": "A thinking part's reasoning, as the provider shows it, empty where it shows none."
                     }
                   }
                 },
@@ -1296,7 +1390,7 @@
                     "data": {
                       "key": "signature",
                       "kind": "text",
-                      "description": "A thinking part’s signature, which binds it to the conversation that produced it"
+                      "description": "A thinking part's signature, which binds it to the conversation that produced it."
                     }
                   }
                 },
@@ -1311,7 +1405,7 @@
                     "data": {
                       "key": "redacted",
                       "kind": "text",
-                      "description": "A redacted_thinking part’s reasoning, which the provider encrypted"
+                      "description": "A redacted_thinking part's reasoning, which the provider encrypted."
                     }
                   }
                 },
@@ -1326,7 +1420,7 @@
                     "data": {
                       "key": "tool_use_id",
                       "kind": "string",
-                      "description": "The call a tool_use part makes, and the call a tool_result part answers"
+                      "description": "The call a tool_use part makes, and the call a tool_result part answers."
                     }
                   }
                 },
@@ -1341,7 +1435,7 @@
                     "data": {
                       "key": "tool",
                       "kind": "string",
-                      "description": "The tool a tool_use part calls"
+                      "description": "The tool a tool_use part calls."
                     }
                   }
                 },
@@ -1356,7 +1450,7 @@
                     "data": {
                       "key": "input",
                       "kind": "json",
-                      "description": "What a tool_use part passes its tool, shaped by the tool’s input schema"
+                      "description": "What a tool_use part passes its tool, shaped by the tool's input schema."
                     }
                   }
                 },
@@ -1371,12 +1465,13 @@
                     "data": {
                       "key": "is_error",
                       "kind": "bool",
-                      "description": "A tool_result part answers with an error"
+                      "description": "A tool_result part answers with an error."
                     }
                   }
                 }
               ],
               "other_data": {
+                "description": "Its content blocks, in order.",
                 "append_only": true
               },
               "constraints": {
@@ -1483,12 +1578,12 @@
               }
             },
             {
-              "id": 10,
+              "id": 8,
               "model_id": 1,
               "name": "content",
               "kind": "multi",
               "is_brief": false,
-              "parent_section_id": 9,
+              "parent_section_id": 7,
               "fields": [
                 {
                   "key": "index",
@@ -1503,7 +1598,7 @@
                       "min": 0,
                       "kind": "int",
                       "required": true,
-                      "description": "Its place in its tool result, from 0"
+                      "description": "Its place in its tool result, from 0."
                     }
                   }
                 },
@@ -1519,7 +1614,7 @@
                       "key": "kind",
                       "kind": "string",
                       "required": true,
-                      "description": "The content block it is, as the provider names its type"
+                      "description": "The content block it is, as the provider names its type."
                     }
                   }
                 },
@@ -1534,7 +1629,7 @@
                     "data": {
                       "key": "text",
                       "kind": "text",
-                      "description": "A text part’s text, as it was sent, empty if it was"
+                      "description": "A text part's text, as it was sent, empty if it was."
                     }
                   }
                 },
@@ -1552,7 +1647,7 @@
                       "mime_types": [
                         "image/*"
                       ],
-                      "description": "An image part’s picture"
+                      "description": "An image part's picture."
                     }
                   }
                 },
@@ -1571,12 +1666,13 @@
                         "application/pdf",
                         "text/*"
                       ],
-                      "description": "A document part’s file, a PDF or a text"
+                      "description": "A document part's file, a PDF or a text."
                     }
                   }
                 }
               ],
               "other_data": {
+                "description": "A tool result's content blocks, in order.",
                 "append_only": true
               },
               "constraints": {
@@ -1635,7 +1731,7 @@
         },
         "body": {
           "model": {
-            "id": 11,
+            "id": 9,
             "uuid": "00000000-0000-7000-8000-000000000003",
             "name": "@std/article",
             "data": {
@@ -1645,8 +1741,8 @@
               "description": "A blog post, news item, or documentation page"
             },
             "version": 1,
-            "owner_id": 2,
-            "unit_id": 3,
+            "owner_id": 10,
+            "unit_id": 11,
             "owned": true,
             "owner_cardinality": "unbounded",
             "unit_cardinality": "unbounded",
@@ -1657,7 +1753,7 @@
           "sections": [
             {
               "id": 12,
-              "model_id": 11,
+              "model_id": 9,
               "name": "brief",
               "kind": "single",
               "is_brief": true,
@@ -1778,7 +1874,7 @@
             },
             {
               "id": 13,
-              "model_id": 11,
+              "model_id": 9,
               "name": "body",
               "kind": "single",
               "is_brief": false,

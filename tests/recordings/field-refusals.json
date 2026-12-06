@@ -2,7 +2,7 @@
   "scenario": "field-refusals",
   "about": "Writes the engine refuses for a field: required and missing, of the wrong kind, outside its choices, not of the type",
   "engine": "a local backend",
-  "recorded": "2026-11-29",
+  "recorded": "2026-12-06",
   "steps": [
     {
       "label": "an article missing its required title",
@@ -88,7 +88,7 @@
         "method": "POST",
         "path": "/entities",
         "query": {
-          "model": "@std/conversation"
+          "model": "@uniweb/conversation"
         },
         "body": {
           "uuid": "00000000-0000-7000-8000-000000000003",

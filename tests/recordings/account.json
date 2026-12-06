@@ -2,7 +2,7 @@
   "scenario": "account",
   "about": "The viewer's units, inbox, what they may create, and a store where there is none",
   "engine": "a local backend",
-  "recorded": "2026-11-29",
+  "recorded": "2026-12-06",
   "steps": [
     {
       "label": "the units the viewer is placed in",
@@ -83,7 +83,7 @@
         "method": "GET",
         "path": "/capabilities",
         "query": {
-          "models": "@std/article,@std/conversation,@std/nothing-by-this-name"
+          "models": "@std/article,@uniweb/conversation,@std/nothing-by-this-name"
         }
       },
       "response": {
@@ -98,7 +98,7 @@
               "create": true,
               "create_if_elevated": true
             },
-            "@std/conversation": {
+            "@uniweb/conversation": {
               "create": true,
               "create_if_elevated": true
             }

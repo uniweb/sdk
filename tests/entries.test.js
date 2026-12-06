@@ -8,7 +8,7 @@ import { answering, BASE, tape, WITH_ENGINE, WITHOUT_ENGINE } from './replay.js'
 
 const ARTICLE = '@std/article'
 const NAV = '@std/nav'
-const CONVERSATION = '@std/conversation'
+const CONVERSATION = '@uniweb/conversation'
 
 const entries = tape('entries')
 const lists = tape('lists')

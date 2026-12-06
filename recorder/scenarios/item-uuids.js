@@ -1,11 +1,11 @@
 /**
  * Items named by uuid on a create, and what a write is refused for: the parent named both ways,
  * before its item, in another entry; one uuid twice, one that is no UUID, one an item has; a
- * second item where a rule takes one; and a part that breaks a rule. On `@std/conversation`, whose
+ * second item where a rule takes one; and a part that breaks a rule. On `@uniweb/conversation`, whose
  * messages hold parts, whose `setup` a `max_items` rule holds to one item, and whose parts carry
  * `required_when` rules.
  */
-const MODEL = '@std/conversation'
+const MODEL = '@uniweb/conversation'
 const AT = '2026-11-29T12:00:00Z'
 
 const message = (index, extra = {}) => ({ section: 'messages', data: { index, role: 'user', at: AT }, ...extra })

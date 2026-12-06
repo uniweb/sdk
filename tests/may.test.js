@@ -30,9 +30,9 @@ describe('what the viewer may do', () => {
     globalThis.uniweb = undefined
     createUniweb(WITH_ENGINE)
     getClient().fetchFn = answering(account, 'what the viewer may create')
-    const { status, types } = await readMayCreate({ schemas: ['@std/article', '@std/conversation', '@std/nothing-by-this-name'] })
+    const { status, types } = await readMayCreate({ schemas: ['@std/article', '@uniweb/conversation', '@std/nothing-by-this-name'] })
     expect(status).toBe('ready')
-    expect(types).toEqual({ '@std/article': 'now', '@std/conversation': 'now', '@std/nothing-by-this-name': null })
+    expect(types).toEqual({ '@std/article': 'now', '@uniweb/conversation': 'now', '@std/nothing-by-this-name': null })
   })
 
   it('create: answers under the name asked, which a published build names in full', async () => {
@@ -41,9 +41,9 @@ describe('what the viewer may do', () => {
     createUniweb(WITH_ENGINE)
     const fetchFn = answering(account, 'what the viewer may create')
     getClient().fetchFn = fetchFn
-    const { types } = await readMayCreate({ schemas: ['@/article', '@/conversation', '@/nothing-by-this-name'] })
-    expect(fetchFn.calls[0].query.models).toBe('@std/article,@std/conversation,@std/nothing-by-this-name')
-    expect(types).toEqual({ '@/article': 'now', '@/conversation': 'now', '@/nothing-by-this-name': null })
+    const { types } = await readMayCreate({ schemas: ['@/article', '@uniweb/conversation', '@/nothing-by-this-name'] })
+    expect(fetchFn.calls[0].query.models).toBe('@std/article,@uniweb/conversation,@std/nothing-by-this-name')
+    expect(types).toEqual({ '@/article': 'now', '@uniweb/conversation': 'now', '@/nothing-by-this-name': null })
   })
 
   it('create: absent with no engine, asking nothing', async () => {

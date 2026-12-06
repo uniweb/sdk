@@ -9,7 +9,7 @@ export default {
     await t.call('the inbox, unread only', 'GET', '/notifications', { query: { unread: 'true' } })
     await t.call('the inbox, counted', 'GET', '/notifications/count')
     await t.call('what the viewer may create', 'GET', '/capabilities', {
-      query: { models: '@std/article,@std/conversation,@std/nothing-by-this-name' },
+      query: { models: '@std/article,@uniweb/conversation,@std/nothing-by-this-name' },
     })
     await t.call('the store, on a backend with none', 'GET', '/store')
   },
