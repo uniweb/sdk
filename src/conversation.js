@@ -10,7 +10,7 @@ import { AGENT } from './engine.js'
 import { readAgentFor } from './agent.js'
 import { receiveStream, requireClient, viewerKey } from './client.js'
 import { UniwebError } from './errors.js'
-import { attachmentOf } from './attachments.js'
+import { attachedLine, attachmentOf, fileName, uniqueName } from './attachments.js'
 import { Handles } from './handles.js'
 import { inputProblems } from './input-check.js'
 import { eventsOf, ReplyReader } from './replies.js'
@@ -64,7 +64,8 @@ const DEFAULTS = Object.freeze({ instructions: null, maxTokens: null, effort: nu
  * shows it; `credits` the viewer's month as the engine counted it after the last call, `{ period,
  * charged, used, allowance }`. A turn is one of:
  * - `{ kind: 'member', text, files }`: what the member sent, each file `{ name, kind, file }`, its kind
- *   `picture`, `pdf` or `text`;
+ *   `picture`, `pdf` or `text`, and its name the one the agent knows it by: its own, or where an
+ *   earlier file of the conversation has that name, it with a number, `photo (2).jpg`;
  * - `{ kind: 'agent', text, streaming }`: the agent's words, in Markdown, `streaming` while they come;
  * - `{ kind: 'thinking', text, streaming }`: the agent's thinking, summarized, with `showThinking`;
  * - `{ kind: 'tool', id, name, input, status, answer, written?, held?, confirmed? }`: a tool the agent
@@ -81,7 +82,7 @@ const DEFAULTS = Object.freeze({ instructions: null, maxTokens: null, effort: nu
  * @param {string} name - the page's name for the conversation
  * @param {object} [options]
  * @param {string} [options.instructions] - the foundation's, which the engine sends after the owner's
- * @param {Record<string, { description: string, input_schema?: object|(() => object|Promise<object>), run: (input: object, context: { signal: AbortSignal, handles: import('./handles.js').Handles, confirm: (held: *) => Promise<boolean> }) => Promise<*>|* }>} [options.tools] -
+ * @param {Record<string, { description: string, input_schema?: object|(() => object|Promise<object>), run: (input: object, context: { signal: AbortSignal, handles: import('./handles.js').Handles, files: Map<string, { name: string, kind: string, file: Blob }>, confirm: (held: *) => Promise<boolean> }) => Promise<*>|* }>} [options.tools] -
  *   each tool by its name: its declaration, as `src/tools/` holds it, and the `run` that does what the
  *   agent asks. Only the tools the owner offers are sent, so the agent never sees another. An
  *   `input_schema` that is a function is asked for the schema once, when the first message fixes the
@@ -90,9 +91,10 @@ const DEFAULTS = Object.freeze({ instructions: null, maxTokens: null, effort: nu
  *   problems, and the tool doesn't run (`input-check.js`). It checks what a schema can't say as it
  *   would a form's. It answers the agent with text, or with any other value, sent as JSON, and throws
  *   to refuse, its message the words the agent is told. `signal` aborts when the member stops;
- *   `handles` names entries briefly for this conversation (`handles.js`); `confirm(held)` holds the
- *   work for the member to confirm, its turn showing `held`, and answers whether they did, `false`
- *   once they stop
+ *   `handles` names entries briefly for this conversation (`handles.js`); `files` holds the files
+ *   the member attached in it, by the name the agent knows each by, as their turn shows them;
+ *   `confirm(held)` holds the work for the member to confirm, its turn showing `held`, and answers
+ *   whether they did, `false` once they stop
  * @param {number} [options.maxTokens] - the longest reply, in tokens; the engine's default when left out
  * @param {'low'|'medium'|'high'} [options.effort] - how hard the agent works at each reply; the model's
  *   default when left out
@@ -135,6 +137,8 @@ export class Conversation {
     this.holds = new Map()
     /** The short names its tools give entries. */
     this.handles = new Handles()
+    /** The files the member attached, by the name the agent knows each by. */
+    this.files = new Map()
     this.listeners = new Set()
     this.controller = null
     this.state = Object.freeze({ status: 'idle', turns: EMPTY, error: null, credits: null })
@@ -190,12 +194,20 @@ export class Conversation {
     if (!words && !picked.length) throw UniwebError.invalid('Empty Message', 'send needs the member’s words, or files')
     const signal = this.begin()
     try {
-      const attachments = await Promise.all(picked.map((file) => attachmentOf(file)))
-      const content = attachments.map((attachment) => attachment.block)
+      // Each file is named once in the conversation, so the agent can name it to a tool.
+      const taken = new Set(this.files.keys())
+      const names = picked.map((file) => {
+        const name = uniqueName(fileName(file), taken)
+        taken.add(name)
+        return name
+      })
+      const attachments = await Promise.all(picked.map((file, i) => attachmentOf(file, names[i])))
+      const content = attachments.flatMap(({ block, kind, name }) => (kind === 'picture' ? [{ [BLOCK.type]: BLOCK.text, [BLOCK.text]: attachedLine(name) }, block] : [block]))
       if (words) content.push({ [BLOCK.type]: BLOCK.text, [BLOCK.text]: words })
       this.unsend = this.mark()
       this.addMember(content)
       const shown = Object.freeze(attachments.map(({ name, kind, file }) => Object.freeze({ name, kind, file })))
+      for (const attached of shown) this.files.set(attached.name, attached)
       this.show([...this.state.turns, Object.freeze({ kind: 'member', text: words, files: shown })])
       await this.answer(signal)
     } catch (error) {
@@ -394,7 +406,7 @@ export class Conversation {
     try {
       // A tool still running when the member stops is waited for no longer, whether or not it heeds
       // the signal; what it finishes after is not sent.
-      const context = { signal, handles: this.handles, confirm: (held) => this.hold(id, held, signal) }
+      const context = { signal, handles: this.handles, files: new Map(this.files), confirm: (held) => this.hold(id, held, signal) }
       const answer = await Promise.race([(async () => tool.run(call[BLOCK.input], context))(), untilStopped(signal)])
       return this.result(call, textOf(answer), false, 'done')
     } catch (error) {
@@ -432,15 +444,20 @@ export class Conversation {
     return out
   }
 
-  /** How to put the conversation back as it is now: what the call carries, and with `shown`, the page's turns. */
+  /**
+   * How to put the conversation back as it is now: what the call carries and the files it names, and
+   * with `shown`, the page's turns.
+   */
   mark() {
     const length = this.messages.length
     const last = this.messages.at(-1)
     const content = last?.[TURN.content]
+    const files = new Map(this.files)
     const turns = this.state.turns
     return ({ shown = false } = {}) => {
       this.messages.length = length
       if (last) last[TURN.content] = content
+      this.files = files
       if (shown) this.show(turns)
     }
   }

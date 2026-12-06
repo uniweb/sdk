@@ -171,10 +171,18 @@ function keyText(key) {
   return /^[A-Za-z_][\w-]*$/.test(key) && !RESERVED.test(key) ? key : JSON.stringify(key)
 }
 
-/** What a brief says first, on one line: a reference's, or an entry's. */
-export function briefWords(brief, languages = readLanguages()) {
+/** The kinds of field whose value a brief's words may be. */
+const WORDS = new Set(['string', 'text'])
+
+/**
+ * What a brief says first, on one line: a reference's, or an entry's. With its type's brief
+ * fields, the first of its text fields, in the order the type declares them, that holds any; with
+ * none, the first text the brief holds, in the order the engine sends it.
+ */
+export function briefWords(brief, languages = readLanguages(), fields = null) {
   if (!isObject(brief)) return null
-  for (const value of Object.values(brief)) {
+  const values = Array.isArray(fields) ? fields.filter((field) => WORDS.has(field?.kind)).map((field) => brief[field.key]) : Object.values(brief)
+  for (const value of values) {
     const shown = isLanguageMap(value) ? inLanguage(value, languages) : value
     if (typeof shown === 'string' && shown.trim()) {
       const line = shown.replace(/\s+/g, ' ').trim()

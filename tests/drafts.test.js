@@ -192,6 +192,26 @@ describe('a draft made into the items of a new entry', () => {
     ])
   })
 
+  it('holds a file the member attached where a file field names it, and takes any other as an address', async () => {
+    const photo = { name: 'bread.png', kind: 'picture', file: new File(['png'], 'bread.png', { type: 'image/png' }) }
+    const files = new Map([[photo.name, photo]])
+    const draft = (image) => ({ brief: { title: 'Fresh bread', image } })
+    const attached = await itemsOfDraft(ARTICLE, draft('bread.png'), { language: 'en', files })
+    expect(attached.problems).toEqual([])
+    expect(attached.items[0].data.image).toBe(photo)
+    const served = 'https://example.com/files/bread.webp'
+    expect((await itemsOfDraft(ARTICLE, draft(served), { language: 'en', files })).items[0].data.image).toBe(served)
+    expect((await itemsOfDraft(ARTICLE, draft(' /files/bread.webp '), { language: 'en' })).items[0].data.image).toBe('/files/bread.webp')
+    expect((await itemsOfDraft(ARTICLE, draft('rye.png'), { language: 'en', files })).problems).toEqual([
+      'brief.image: is no file\'s address, nor the name of a file the member attached: they attached "bread.png"',
+    ])
+    expect((await itemsOfDraft(ARTICLE, draft('rye.png'), { language: 'en', files: new Map() })).problems).toEqual([
+      "brief.image: is no file's address, nor the name of a file the member attached: they attached none",
+    ])
+    expect((await itemsOfDraft(ARTICLE, draft('bread.png'), { language: 'en' })).problems).toEqual(["brief.image: is no file's address"])
+    expect(draftSchema(ARTICLE, { language: 'en' }).properties.brief.properties.image.description).toMatch(/A file's address, or the name of a file the member attached$/)
+  })
+
   it('refuses what is no draft at all', async () => {
     expect((await itemsOfDraft(TASK, 'Bake')).problems).toEqual(['the entry: is a string, where an object of its sections is expected'])
   })

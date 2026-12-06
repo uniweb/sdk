@@ -10,8 +10,11 @@ const entries = tape('entries')
 const lists = tape('lists')
 const itemOps = tape('item-ops')
 const positions = tape('create-positions')
+const uploads = tape('uploads')
 /** The list tape's entries are articles, whose definition the entries tape holds. */
 const articles = { scenario: 'lists, with the article definition', steps: [...lists.steps, ...entries.steps] }
+/** The article, and the uploads tape's plans for the files a write names. */
+const withFiles = { scenario: 'entries, with uploads', steps: [...entries.steps, ...uploads.steps] }
 
 const stepOf = (recording, label) => recording.steps.find((s) => s.label === label)
 const sentBy = (recording, label) => stepOf(recording, label).request.body
@@ -21,6 +24,10 @@ const TASK = '00000000-0000-7000-8000-000000000002'
 const ARTICLE = '00000000-0000-7000-8000-000000000003'
 const NAV = '00000000-0000-7000-8000-000000000002'
 const DECLARED = { description: 'Work on the entries.' }
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64')
+
+/** Files as a member's turn shows them, and as a tool's `run` is given them, by name. */
+const attached = (...files) => new Map(files.map((each) => [each.name, Object.freeze(each)]))
 
 /** A site with an engine, its engine answering from a tape in order. */
 function site(content, recording, ...labels) {
@@ -165,6 +172,26 @@ describe('add', () => {
     expect(made.calls).toHaveLength(2)
   })
 
+  it("uploads a file the member attached that the draft names, as the member's own, once they confirm", async () => {
+    const fetchFn = site(WITH_ENGINE, withFiles, 'the definition in English', 'a plan for no entry', 'a create with its items, naming its own uuid')
+    const list = { name: 'list.txt', kind: 'text', file: new File(['Bread, milk and eggs.\n'], 'list.txt', { type: 'text/plain' }) }
+    const files = attached(list)
+    let asked = null
+    const confirm = vi.fn(async (held) => {
+      asked = fetchFn.calls.length
+      // What the member confirms holds the file as their turn shows it.
+      expect(held.items[0].data.image).toBe(files.get('list.txt'))
+      return true
+    })
+    const answer = await entryTools('@std/article', { confirm: true })
+      .add(DECLARED)
+      .run({ brief: { title: 'Fresh bread', image: 'list.txt' } }, { handles: new Handles(), files, confirm })
+    expect(asked).toBe(1)
+    expect(fetchFn.calls[1].body).not.toHaveProperty('entity')
+    expect(fetchFn.calls[2].body.items[0].data).toEqual({ title: { en: 'Fresh bread' }, image: stepOf(uploads, 'a plan for no entry').response.body.uploads[0].serve_url })
+    expect(answer).toBe('Added 00000003: Fresh bread.')
+  })
+
   it('writes nothing where its writes wait for a confirm that nothing asks for', async () => {
     site(WITH_ENGINE, types, 'the definition in English')
     await expect(entryTools('@acme/task', { confirm: true }).add(DECLARED).run(DRAFT, { handles: new Handles() })).rejects.toThrow(
@@ -234,6 +261,27 @@ describe('change', () => {
       .run({ entry: TASK, changes: [{ op: 'set', item: 11, fields: { note: { text: 'Then test' } } }] }, { handles: new Handles() })
     expect(fetchFn.calls.at(-1).body).toEqual({ ...sentBy(types, 'a note under the other step'), data: { text: { en: 'Then test' } } })
     expect(answer).toBe('Changed 00000002: item 13 added.')
+  })
+
+  it('uploads a file the member attached that a change names, for the entry, then writes it', async () => {
+    const fetchFn = site(
+      WITH_ENGINE,
+      withFiles,
+      'a read in English',
+      'the definition in English',
+      'a plan for two files',
+      'the bytes of dot.png',
+      'a read with no language',
+      'an item written, guarded by its token',
+    )
+    const files = attached({ name: 'dot.png', kind: 'picture', file: new File([PNG], 'dot.png', { type: 'image/png' }) })
+    const answer = await entryTools('@std/article')
+      .change(DECLARED)
+      .run({ entry: ARTICLE, changes: [{ op: 'set', section: 'brief', fields: { image: 'dot.png' } }] }, { handles: new Handles(), files })
+    const [png] = stepOf(uploads, 'a plan for two files').response.body.uploads.map((slot) => slot.serve_url)
+    expect(fetchFn.calls[2].body).toMatchObject({ entity: ARTICLE, files: [{ path: 'dot.png' }] })
+    expect(fetchFn.calls.at(-1).body).toMatchObject({ kind: 'update', item_id: 11, data: { image: png } })
+    expect(answer).toBe('Changed 00000003: item 11 set.')
   })
 
   it('answers what the type refuses, and writes nothing', async () => {

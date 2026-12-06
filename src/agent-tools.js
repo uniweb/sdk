@@ -14,6 +14,8 @@
  * - `draftSchema(definition)` and `itemsOfDraft(definition, draft)`: a draft of an entry of a type,
  *   described for a tool's `input_schema`, then checked against the type and made into the items of
  *   a new entry.
+ * - `uploadAttached(items)`: the files the member attached that a draft's items name, uploaded, and
+ *   the address each is served from in its place.
  * - `Handles`: what a tool's `run` is given as `handles`, short names for entries in a conversation.
  *
  * The agent's own words are Markdown too: `richTextOf(text)` makes them rich text, which kit's
@@ -24,3 +26,4 @@ export { entryText } from './entry-text.js'
 export { draftSchema, itemsOfDraft } from './drafts.js'
 export { Handles } from './handles.js'
 export { entryTools } from './entry-tools.js'
+export { uploadAttached } from './attached.js'

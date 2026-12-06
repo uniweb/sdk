@@ -4,13 +4,14 @@
  * owner's one tool, and the turns that send the tool's answer back with the reply as it streamed:
  * an answer, an error, and a result with the member's words after it; the same call with the tool's
  * input streamed as the model writes it; thinking summarized, and the reply sent back with its
- * thinking; a lower effort; a PNG, a JPEG, a PDF and a text sent with a message; a reply cut off at
- * its bound; and each refusal a page meets. Needs `--owner`, and the engine as
- * `recorder/agent.js` says.
+ * thinking; a lower effort; a PNG, a JPEG, a PDF and a text sent with a message, each picture after
+ * the line that names it, as a conversation sends one; a reply cut off at its bound; and each
+ * refusal a page meets. Needs `--owner`, and the engine as `recorder/agent.js` says.
  *
  * Every message but the first streams, as a page streams what a member waits on. The model's
  * words differ each recording: what the engine answers around them is what the tape shows.
  */
+import { attachedLine } from '../../src/attachments.js'
 import { BLUE_JPEG, LOOKUP, OFF_THE_LIST, STREAMED, pdfOf, replyOf, restore, setAgent, squareOf } from '../agent.js'
 
 const ASK = '/solution-agent/messages'
@@ -97,6 +98,7 @@ export default {
       await t.call('a message with a picture, streamed', 'POST', ASK, {
         headers: STREAMED,
         body: asking([
+          { type: 'text', text: attachedLine('square.png') },
           { type: 'image', source: { type: 'base64', media_type: 'image/png', data: squareOf(32, [220, 30, 30]) } },
           { type: 'text', text: 'What colour is this square?' },
         ]),
@@ -104,6 +106,7 @@ export default {
       await t.call('a message with a JPEG picture, streamed', 'POST', ASK, {
         headers: STREAMED,
         body: asking([
+          { type: 'text', text: attachedLine('square.jpg') },
           { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: BLUE_JPEG } },
           { type: 'text', text: 'What colour is this square?' },
         ]),

@@ -659,33 +659,43 @@ which does what the agent asks, in the page, as the member: the agent can do not
 couldn't do on a screen. A `run` is given an input that fits the tool's `input_schema`: one that
 doesn't is answered with its problems, and the agent sends it again. It checks what a schema can't
 say as it would a form's. It answers with text, or any other value, sent as JSON, and throws to
-refuse, the agent then told why. Its second argument holds `signal`, which aborts when the member
-stops; `handles`, which names entries briefly for the conversation: `handles.of(uuid)` gives an
-entry's handle, its uuid's last 8 hex digits, and `handles.uuid(text)` the entry a handle names, or
-a uuid as it is; and `confirm(held)`, which holds the tool's work until the member answers: its
-turn's `status` is `held`, and its `held` what the tool gave, until the page calls
-`agent.confirm(turn.id)` or `agent.cancel(turn.id)`. `confirm` answers whether the member confirmed,
-and `false` once they stop. An `input_schema` may be a
-function, asked once, when the conversation's first message fixes its tools, for a schema made from
-what the page reads, such as a type's definition. Only the tools the owner offers are sent.
+refuse, the agent then told why. Its second argument holds:
+
+- `signal`, which aborts when the member stops;
+- `handles`, which names entries briefly for the conversation: `handles.of(uuid)` gives an entry's
+  handle, its uuid's last 8 hex digits, and `handles.uuid(text)` the entry a handle names, or a uuid
+  as it is;
+- `files`, the files the member attached in the conversation, a `Map` from the name the agent knows
+  each by to `{ name, kind, file }`, as their turn shows it;
+- `confirm(held)`, which holds the tool's work until the member answers: its turn's `status` is
+  `held`, and its `held` what the tool gave, until the page calls `agent.confirm(turn.id)` or
+  `agent.cancel(turn.id)`. `confirm` answers whether the member confirmed, and `false` once they
+  stop.
+
+An `input_schema` may be a function, asked once, when the conversation's first message fixes its
+tools, for a schema made from what the page reads, such as a type's definition. Only the tools the
+owner offers are sent.
 
 `turns` is the conversation as the page draws it:
 
 | kind | holds |
 |---|---|
-| `member` | `text`, and `files`, each `{ name, kind, file }`, its kind `picture`, `pdf` or `text` |
+| `member` | `text`, and `files`, each `{ name, kind, file }`, its kind `picture`, `pdf` or `text`, and its name the one the agent knows it by |
 | `agent` | `text`, in Markdown, and `streaming` while it comes |
 | `thinking` | `text`, the agent's thinking summarized, and `streaming`, with `showThinking: true` |
 | `tool` | `id`, `name`, `input`, `status` and `answer`, what the agent was told: `writing` while the agent writes the input (`written` counts it), `asked`, `working`, `held` while it waits for the member to confirm what it holds (`held`), `done`, `error`, `stopped` when the member stopped it running, or `skipped`; once the member answered a hold, `confirmed` |
 | `note` | `note`, why the agent stopped other than by answering: `cut-off` at the reply's length, `rounds` at the message's limit of steps, `stopped` by the member, or `declined` by the model's provider, the member's message then left out so they can say it otherwise |
 
 `send(text, { files })` sends the member's words, with pictures, PDFs and texts, read by their
-bytes: a picture larger than 1024 pixels goes as a smaller copy. `working` is true while the agent
-answers or a tool runs, and `actionError` says why the last message failed. `stop()` stops the reply
-or the tool running, `retry()` asks again where the last message went unanswered, `reset()` starts
-over, and `confirm(id)` and `cancel(id)` answer a tool turn that is `held`. The conversation is kept for the visit under its `name`, so a member who leaves the
-page and comes back finds it, until they sign out. `maxTokens`, `effort`, `showThinking` and
-`maxRounds` (20) shape each reply.
+bytes: a picture larger than 1024 pixels goes as a smaller copy. Each file is named once in the
+conversation, by its own name, or where an earlier file has that name, by it with a number
+(`photo (2).jpg`), and the agent is told each name, so it can give a tool the file. `working` is
+true while the agent answers or a tool runs, and `actionError` says why the last message failed.
+`stop()` stops the reply or the tool running, `retry()` asks again where the last message went
+unanswered, `reset()` starts over, and `confirm(id)` and `cancel(id)` answer a tool turn that is
+`held`. The conversation is kept for the visit under its `name`, so a member who leaves the page and
+comes back finds it, until they sign out. `maxTokens`, `effort`, `showThinking` and `maxRounds` (20)
+shape each reply.
 
 `@uniweb/sdk/tools` holds the tools an agent needs for a type's entries, and what a tool of your
 own is written with, with no React. `entryTools(schema)` makes the first, each from its declaration
@@ -741,6 +751,12 @@ write for the member: the turn holds `{ action: 'add', schema, items }`, `{ acti
 schema, entry, brief, ops }` or `{ action: 'remove', schema, entry, brief }`, `entry` the entry's
 uuid, until the page confirms or cancels it. `add` also takes the `unit` the entry lands in.
 
+A file field takes a file's address, or the name of a file the member attached, such as a photo for
+a listing. The file is uploaded once the member has confirmed the write and just before it: for the
+entry a change writes, and as the member's own for an entry an add makes, as a form uploads a new
+entry's files. Until then, what a held write holds has the file in the field, `{ name, kind, file }`
+as the member's turn shows it, so the page can show the picture it would save.
+
 A tool of your own is written with these:
 
 | | |
@@ -749,24 +765,25 @@ A tool of your own is written with these:
 | `markdownOf(doc)` | a stored rich text as Markdown, for the agent to read |
 | `entryText(entity, definition, { handles })` | an entry as short YAML for the agent to read, set out as a draft of it is written: each list item with its id in a comment, each reference by its handle with what its brief says, a rich text as Markdown, never a secret |
 | `draftSchema(definition)` | the JSON Schema of a draft of an entry of a type, for a tool's `input_schema`, each field in the type's own words |
-| `itemsOfDraft(definition, draft, { handles })` | a draft checked against its type: `{ items, problems }`, the items `createEntity` takes, and each problem where it is, in words the agent corrects the draft by |
+| `itemsOfDraft(definition, draft, { handles, files })` | a draft checked against its type: `{ items, problems }`, the items `createEntity` takes, and each problem where it is, in words the agent corrects the draft by; with `files`, a file field may name a file the member attached, which the items hold in its place |
+| `uploadAttached(items, { entity })` | the items, or a write's ops, with each file the member attached that they hold uploaded and its address in its place; `entity` the entry the files are for, left out for an entry not made yet |
 | `Handles` | what a `run` is given as `handles`, for a tool's own tests |
 
 ```jsx
 import { createEntity, readDefinition, uuidv7 } from '@uniweb/sdk/client'
-import { draftSchema, itemsOfDraft } from '@uniweb/sdk/tools'
+import { draftSchema, itemsOfDraft, uploadAttached } from '@uniweb/sdk/tools'
 import draftCourse from '../../tools/draft_course.js'
 
 const draft_course = {
   ...draftCourse,
   input_schema: async () => draftSchema(await readDefinition({ schema: '@/course' })),
-  run: async (draft, { handles, confirm }) => {
+  run: async (draft, { handles, files, confirm }) => {
     const definition = await readDefinition({ schema: '@/course' })
-    const { items, problems } = await itemsOfDraft(definition, draft, { handles })
+    const { items, problems } = await itemsOfDraft(definition, draft, { handles, files })
     if (problems.length) throw new Error(`Not saved. Correct these and send it again:\n${problems.join('\n')}`)
     if (!(await confirm({ items }))) return 'The instructor kept it unsaved.'
     const uuid = uuidv7()
-    await createEntity({ schema: '@/course', uuid, items })
+    await createEntity({ schema: '@/course', uuid, items: await uploadAttached(items) })
     return `Saved the course ${handles.of(uuid)}.`
   },
 }
@@ -777,10 +794,11 @@ entry is what it writes of one: each section at the top by its name, a single se
 of its fields, a list section as a list of them, and a binder as an object of its sections. An item
 holds the sections under it by name, and an item of a section whose items nest under each other
 holds its own under the section's name. A rich text is Markdown, a translated field is written in
-the page's language, and a reference is the handle or the uuid of what it names. A secret is never
-drafted, nor yet a reference that admits entries of more than one type. `itemsOfDraft` checks what
-the type declares of each field and the rules of its sections that a draft can break on its own,
-such as a value two items may not share; the engine checks every write.
+the page's language, a reference is the handle or the uuid of what it names, and a file is its
+address or the name of a file the member attached. A secret is never drafted, nor yet a reference
+that admits entries of more than one type. `itemsOfDraft` checks what the type declares of each
+field and the rules of its sections that a draft can break on its own, such as a value two items may
+not share; the engine checks every write.
 
 The Markdown reader and writer load the first time one is used, so a page that runs no tool
 carries neither. The agent's own words are Markdown too: `richTextOf(turn.text)` makes them rich

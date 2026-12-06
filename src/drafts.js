@@ -12,8 +12,9 @@
  * ```
  *
  * A rich text is written as Markdown, a translated field in one language, the page's, a reference to
- * another entry or to a list's item by its handle or its uuid, and a file by its address. A secret is
- * never drafted, nor yet a reference that admits entries of more than one type.
+ * another entry or to a list's item by its handle or its uuid, and a file by its address, or by the
+ * name of a file the member attached in the conversation. A secret is never drafted, nor yet a
+ * reference that admits entries of more than one type.
  */
 import { richTextLength } from '@uniweb/schemas/rich-text-length'
 import { DATE, EMAIL, isRich, matchesWhole } from './entity-form.js'
@@ -21,6 +22,9 @@ import { readLanguages } from './languages.js'
 import { markdownReader } from './markdown.js'
 import { drafted, holdsRichText, isObject, join, kindOf, same, shapeOf } from './shape.js'
 import { isUuid, uuidv7 } from './uuid.js'
+
+/** A file's address: on the web, or from the root of the site's own. */
+const ADDRESS = /^(?:https?:\/\/|\/)\S*$/i
 
 /** How a date is written, by its field's `format`. */
 const DATE_WRITTEN = { day: 'YYYY-MM-DD', 'year-month': 'YYYY-MM', year: 'YYYY' }
@@ -147,7 +151,7 @@ function hintOf(field) {
   if (field.kind === 'datetime') return 'A date and time, ISO 8601'
   if (field.kind === 'entity_ref') return "An entry's handle or uuid"
   if (field.kind === 'item_ref') return "A list item's handle or uuid"
-  if (field.kind === 'file') return "A file's address"
+  if (field.kind === 'file') return "A file's address, or the name of a file the member attached"
   return null
 }
 
@@ -155,14 +159,15 @@ function hintOf(field) {
  * A draft of a type, checked against it and made into the items of a new entry, as `createEntity`
  * takes them: a rich text read from its Markdown, a translated field set in `language`, a reference
  * named by its handle written by its uuid, and an item that others nest under given a uuid they
- * name as their parent.
+ * name as their parent. A file field that names a file the member attached holds the file, as their
+ * turn shows it, `{ name, kind, file }`, until `uploadAttached` puts its address in its place.
  *
  * ```js
- * run: async ({ course }, { handles }) => {
- *   const { items, problems } = await itemsOfDraft(definition, course, { handles })
+ * run: async ({ course }, { handles, files }) => {
+ *   const { items, problems } = await itemsOfDraft(definition, course, { handles, files })
  *   if (problems.length) return `Not added. Correct these and send it again:\n${problems.join('\n')}`
  *   const uuid = uuidv7()
- *   await createEntity({ schema: '@/course', uuid, items })
+ *   await createEntity({ schema: '@/course', uuid, items: await uploadAttached(items) })
  *   return `Added ${handles.of(uuid)}.`
  * }
  * ```
@@ -177,10 +182,12 @@ function hintOf(field) {
  * @param {object} [options]
  * @param {string|null} [options.language] - the one a translated field is written in, the page's by default
  * @param {import('./handles.js').Handles} [options.handles] - the conversation's, for a reference named by a handle
+ * @param {Map<string, { name: string, kind: string, file: Blob }>} [options.files] - the files the member
+ *   attached, as a tool's `run` is given them, for a file field that names one
  * @returns {Promise<{ items: Array<{ section: string, data: object, uuid?: string, parent?: string }>, problems: string[] }>}
  */
-export async function itemsOfDraft(definition, draft, { language = pageLanguage(), handles = null } = {}) {
-  const ctx = await draftContext(definition, { language, handles })
+export async function itemsOfDraft(definition, draft, { language = pageLanguage(), handles = null, files = null } = {}) {
+  const ctx = await draftContext(definition, { language, handles, files })
   if (!isObject(draft)) {
     ctx.problems.push(`the entry: is ${kindOf(draft)}, where an object of its sections is expected`)
     return { items: [], problems: ctx.problems }
@@ -199,13 +206,14 @@ export async function itemsOfDraft(definition, draft, { language = pageLanguage(
  * placed with what it holds, for the rules, and the problems found.
  *
  * @param {{ sections: object[] }} definition
- * @param {{ language: string|null, handles: import('./handles.js').Handles|null }} options
+ * @param {{ language: string|null, handles: import('./handles.js').Handles|null, files?: Map<string, object>|null }} options
  */
-export async function draftContext(definition, { language, handles }) {
+export async function draftContext(definition, { language, handles, files = null }) {
   return {
     shape: shapeOf(definition),
     language,
     handles,
+    files: files instanceof Map ? files : null,
     rich: holdsRichText(definition) ? await markdownReader() : null,
     items: [],
     placed: [],
@@ -304,6 +312,14 @@ export function valueOf(field, given, where, ctx) {
   return out.length ? out : undefined
 }
 
+/** The files the member attached, for a problem with a name that is none of them. */
+function attachedNames(files) {
+  if (!files) return ''
+  const names = [...files.keys()].map((name) => JSON.stringify(name))
+  if (!names.length) return ', nor the name of a file the member attached: they attached none'
+  return `, nor the name of a file the member attached: they attached ${names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`}`
+}
+
 function oneValue(field, value, where, ctx) {
   const bad = (words) => {
     ctx.problems.push(`${where}: ${words}`)
@@ -351,9 +367,14 @@ function oneValue(field, value, where, ctx) {
       value = uuid
       break
     }
-    case 'file':
-      if (typeof value !== 'string') return wrong("a file's address")
+    case 'file': {
+      if (typeof value !== 'string') return wrong("a file's address, or the name of a file the member attached")
+      const attached = ctx.files?.get(value) ?? ctx.files?.get(value.trim())
+      if (attached) return attached
+      if (!ADDRESS.test(value.trim())) return bad(`is no file's address${attachedNames(ctx.files)}`)
+      value = value.trim()
       break
+    }
   }
   if (Array.isArray(field.enum) && !field.enum.some((choice) => same(choice, value))) {
     return bad(`must be one of ${field.enum.map((choice) => JSON.stringify(choice)).join(', ')}`)

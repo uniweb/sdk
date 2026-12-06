@@ -47,10 +47,12 @@ const DOES = { set: 'sets', remove: 'removes', move: 'moves' }
  * @param {object} [options]
  * @param {string|null} [options.language] - the language a translated field is written in
  * @param {import('./handles.js').Handles|null} [options.handles] - for a reference named by a handle
+ * @param {Map<string, object>|null} [options.files] - the files the member attached, for a file field
+ *   that names one, which the op's data holds until `uploadAttached` puts its address in its place
  * @returns {Promise<{ ops: object[], problems: string[] }>} no ops where there is a problem
  */
-export async function planChanges(definition, read, changes, { language = null, handles = null } = {}) {
-  const ctx = await draftContext(definition, { language, handles })
+export async function planChanges(definition, read, changes, { language = null, handles = null, files = null } = {}) {
+  const ctx = await draftContext(definition, { language, handles, files })
   if (!Array.isArray(changes) || !changes.length) {
     ctx.problems.push(`changes: ${Array.isArray(changes) ? 'names no change' : `is ${kindOf(changes)}, where a list of changes is expected`}`)
     return { ops: [], problems: ctx.problems }

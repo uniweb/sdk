@@ -9,6 +9,10 @@
  *
  * What a file is, is read from its bytes, never from its name. Anything else is refused before
  * anything is sent, and so is a picture this browser can't read in a format the agent doesn't take.
+ *
+ * A conversation names each file once, so the agent can name it to a tool: by its own name, or where
+ * an earlier file has that name, by it with a number (`photo (2).jpg`). A PDF and a text carry the
+ * name as their title, and a picture comes after a line that gives it (`attachedLine`).
  */
 import { AGENT } from './engine.js'
 import { UniwebError } from './errors.js'
@@ -35,15 +39,35 @@ const PICTURES = new Set(['jpeg', 'png', 'gif', 'webp', 'bmp', 'tiff', 'heic', '
 /** How far into a file a PDF's header may start. */
 const PDF_HEADER_WITHIN = 1024
 
+/** A file's own name, or `file` for a `Blob` with none. */
+export function fileName(file) {
+  return typeof file?.name === 'string' && file.name.trim() ? file.name.trim() : 'file'
+}
+
+/** A name no file in `taken` has: the name itself, else it with a number, `photo (2).jpg`. */
+export function uniqueName(name, taken) {
+  if (!taken.has(name)) return name
+  const dot = name.lastIndexOf('.')
+  const [stem, ext] = dot > 0 ? [name.slice(0, dot), name.slice(dot)] : [name, '']
+  let n = 2
+  while (taken.has(`${stem} (${n})${ext}`)) n++
+  return `${stem} (${n})${ext}`
+}
+
+/** The line a picture comes after, which gives the agent its name. */
+export function attachedLine(name) {
+  return `Attached ${JSON.stringify(name)}:`
+}
+
 /**
  * A member's file, as the agent is sent it, and how the conversation shows it.
  *
  * @param {Blob & { name?: string }} file - a `File` the member picked, or any `Blob`
+ * @param {string} [name] - the name the conversation gives it, its own by default
  * @returns {Promise<{ block: object, kind: 'picture'|'pdf'|'text', name: string, file: Blob }>}
  * @throws {UniwebError} `invalid` for a file the agent doesn't read, its name in `extensions.file`
  */
-export async function attachmentOf(file) {
-  const name = typeof file?.name === 'string' && file.name ? file.name : 'file'
+export async function attachmentOf(file, name = fileName(file)) {
   if (typeof file?.arrayBuffer !== 'function') throw unreadable(name, 'is not a file')
   const bytes = new Uint8Array(await file.arrayBuffer())
   if (!bytes.length) throw unreadable(name, 'is empty')

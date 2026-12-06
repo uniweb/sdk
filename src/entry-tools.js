@@ -3,6 +3,7 @@
  * foundation names. Each does a whole job in one call, as the member, and answers in a few lines
  * that say what it did, or what to correct. No React.
  */
+import { uploadAttached } from './attached.js'
 import { ENTRIES, OP, PAGE_SIZE, PARAM, READ } from './engine.js'
 import { requireClient, send } from './client.js'
 import { readDefinition } from './definitions.js'
@@ -73,13 +74,16 @@ const ENTRY_INPUT = { type: 'object', properties: { entry: ENTRY }, required: ['
  * type refuses is answered with each problem, where it is, and nothing is written. A write is
  * guarded by the items as the member or the agent was last shown them, so one made over someone
  * else's change is answered with what to read again. The engine checks every write, and refuses
- * what the member may not do.
+ * what the member may not do. A file field may name a file the member attached in the conversation,
+ * which is uploaded just before the write: for the entry it changes, and as the member's own for an
+ * entry not made yet, as a form's files are.
  *
  * `confirm` holds each write for the member, through the conversation's `confirm`: the tool's turn
  * shows `held` until they confirm or cancel it. What it holds says what the write would do:
  * `{ action: 'add', schema, items }`, `{ action: 'change', schema, entry, brief, ops }` or `{
  * action: 'remove', schema, entry, brief }`, `entry` the entry's uuid, `items` as `createEntity`
- * takes them and `ops` as `writeItems` takes them.
+ * takes them and `ops` as `writeItems` takes them, a file the member attached standing in a field
+ * as their turn shows it, until it is uploaded.
  *
  * @param {string} schema - the type, `@/x` for the foundation's own
  * @param {object} [options]
@@ -170,19 +174,20 @@ async function read({ schema }, { entry }, { signal, handles } = {}) {
 }
 
 async function add({ schema, confirm, unit }, draft, context = {}) {
-  const { signal, handles } = context
+  const { signal, handles, files } = context
   const definition = await definitionFor(schema, signal)
-  const { items, problems } = await itemsOfDraft(definition, draft, { handles })
+  const { items, problems } = await itemsOfDraft(definition, draft, { handles, files })
   if (problems.length) throw new Error(notDone('Not added', problems, 'add it again'))
   if (!(await allowed(confirm, { action: 'add', schema, items }, context))) return 'Not added: the member cancelled it.'
   const uuid = uuidv7()
-  const row = await createEntity({ schema, uuid, unit, items, signal })
-  const brief = briefWords(row?.brief)
+  // The files of an entry not made yet are the member's own, as a form's are.
+  const row = await createEntity({ schema, uuid, unit, items: await uploadAttached(items, { signal }), signal })
+  const brief = wordsOf(row?.brief, definition)
   return `Added ${nameOf(row?.uuid ?? uuid, handles)}${brief ? `: ${brief}` : ''}.`
 }
 
 async function change({ schema, confirm }, { entry, changes }, context = {}) {
-  const { signal, handles } = context
+  const { signal, handles, files } = context
   const uuid = entryOf(entry, handles)
   const client = requireClient()
   // The entry as it is, to plan from. This read guards nothing: each item's write is guarded by the
@@ -197,13 +202,14 @@ async function change({ schema, confirm }, { entry, changes }, context = {}) {
   if (!held) throw new Error(`There is no entry ${entry} the member may read.`)
   if (held[READ.canEdit] === false) throw new Error(`The member may read ${entry}, not change it.`)
   const language = readLanguages(client.website)[0] ?? null
-  const { ops, problems } = await planChanges(definition, held, changes, { language, handles })
+  const { ops, problems } = await planChanges(definition, held, changes, { language, handles, files })
   if (problems.length) throw new Error(notDone('Not changed', problems, 'send the changes again'))
-  const brief = briefWords(held[READ.hydrated]?.[READ.entity]?.brief)
+  const brief = wordsOf(held[READ.hydrated]?.[READ.entity]?.brief, definition)
   if (!(await allowed(confirm, { action: 'change', schema, entry: uuid, brief, ops }, context))) return 'Not changed: the member cancelled it.'
+  const written = await uploadAttached(ops, { entity: uuid, signal })
   let answer
   try {
-    answer = await writeItems({ schema, uuid, ops: ops.length === 1 ? ops[0] : ops, signal })
+    answer = await writeItems({ schema, uuid, ops: written.length === 1 ? written[0] : written, signal })
   } catch (error) {
     if (error.kind === 'conflict') {
       throw new Error(`Not changed: item ${error.extensions?.[OP.item]} changed since the entry was read. Read it again, and make the changes on what it holds now.`)
@@ -216,10 +222,10 @@ async function change({ schema, confirm }, { entry, changes }, context = {}) {
 async function remove({ schema, confirm }, { entry }, context = {}) {
   const { signal, handles } = context
   const uuid = entryOf(entry, handles)
-  const { status, entity } = await readEntity({ schema, uuid, signal })
+  const [{ status, entity }, definition] = await Promise.all([readEntity({ schema, uuid, signal }), definitionFor(schema, signal)])
   if (status !== 'ready') throw new Error(`There is no entry ${entry} the member may read.`)
   if (mayDo(entity, 'delete') === 'no') throw new Error(`The member may not remove ${entry}.`)
-  const brief = briefWords(entity?.[READ.hydrated]?.[READ.entity]?.brief)
+  const brief = wordsOf(entity?.[READ.hydrated]?.[READ.entity]?.brief, definition)
   if (!(await allowed(confirm, { action: 'remove', schema, entry: uuid, brief }, context))) return 'Not removed: the member cancelled it.'
   await deleteEntity({ uuid, schema, signal })
   return `Removed ${nameOf(uuid, handles)}${brief ? `: ${brief}` : ''}.`
@@ -275,6 +281,9 @@ function entryOf(entry, handles) {
 }
 
 const nameOf = (uuid, handles) => (handles ? handles.of(uuid) : uuid)
+
+/** What an entry's brief says first, by the fields its type declares for it. */
+const wordsOf = (brief, definition) => briefWords(brief, readLanguages(), definition.sections.find((section) => section.brief)?.fields ?? null)
 
 /** Whether the write goes ahead: at once, or once the member confirms it where the tool holds its writes. */
 async function allowed(confirm, held, context) {

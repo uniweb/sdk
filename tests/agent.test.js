@@ -131,7 +131,7 @@ describe('a conversation', () => {
     const run = vi.fn(async ({ word }) => `${word}: ${definition}`)
     const chat = openConversation('glossary', { instructions: SYSTEM, tools: lookup(run), maxTokens: 2048 })
     await chat.send(QUESTION)
-    expect(run).toHaveBeenCalledWith({ word: 'reef' }, { signal: expect.any(AbortSignal), handles: expect.any(Handles), confirm: expect.any(Function) })
+    expect(run).toHaveBeenCalledWith({ word: 'reef' }, { signal: expect.any(AbortSignal), handles: expect.any(Handles), files: new Map(), confirm: expect.any(Function) })
     const [, first, second] = fetchFn.calls
     // What the tape shows the engine taking, to the key.
     expect(first.body.request).toEqual(sent('a message the model answers with a tool call, its input streamed as written'))
@@ -338,7 +338,35 @@ describe("a member's files", () => {
   it('are read by their bytes, never their name', async () => {
     const fetchFn = site('a message with a picture, streamed')
     await openConversation('files').send('What colour is this square?', { files: [file(png, 'notes.txt', 'text/plain')] })
-    expect(fetchFn.calls[0].body.request.messages[0].content[0].type).toBe('image')
+    const [named, picture] = fetchFn.calls[0].body.request.messages[0].content
+    expect(named).toEqual({ type: 'text', text: 'Attached "notes.txt":' })
+    expect(picture.type).toBe('image')
+  })
+
+  it('are each named once in the conversation, which a tool is given them by', async () => {
+    const fetchFn = site(
+      'the door, to a member the owner admitted',
+      'a message with a picture, streamed',
+      'a message the model answers with a tool call, its input streamed as written',
+      "the tool's answer, streamed",
+    )
+    const run = vi.fn(async ({ word }, { files }) => `${word}: ${[...files.keys()].join(', ')}`)
+    const chat = openConversation('named', { tools: lookup(run) })
+    await chat.send('What colour are these squares?', { files: [file(png, 'square.png', 'image/png'), file(png, 'square.png', 'image/png')] })
+    const content = fetchFn.calls[1].body.request.messages[0].content
+    expect(content.filter((block) => block.type === 'text').map((block) => block.text)).toEqual([
+      'Attached "square.png":',
+      'Attached "square (2).png":',
+      'What colour are these squares?',
+    ])
+    const text = file(sent('a message with a text, streamed').messages[0].content[0].source.data, 'square.png', 'text/plain')
+    await chat.send(QUESTION, { files: [text] })
+    // A PDF or a text is titled with its name, the picture before it having taken the file's own.
+    expect(fetchFn.calls[2].body.request.messages.at(-1).content[0]).toMatchObject({ type: 'document', title: 'square (3).png' })
+    expect(chat.state.turns.filter((turn) => turn.kind === 'member').flatMap((turn) => turn.files.map((each) => each.name))).toEqual(['square.png', 'square (2).png', 'square (3).png'])
+    const [, { files }] = run.mock.calls[0]
+    expect([...files.keys()]).toEqual(['square.png', 'square (2).png', 'square (3).png'])
+    expect(files.get('square (3).png')).toEqual({ name: 'square (3).png', kind: 'text', file: text })
   })
 
   it("are refused before anything is sent when the agent doesn't read them", async () => {
@@ -371,12 +399,15 @@ describe("the engine's refusals", () => {
   it('a conversation past the size the engine takes, which leaves the message out', async () => {
     const fetchFn = site('a message past the size the engine takes', 'a message, streamed')
     const chat = openConversation('large')
-    await expect(chat.send('A very long message.')).rejects.toMatchObject({ kind: 'too-large', status: 413 })
+    const picture = () => file(Buffer.from(squareOf(32, [220, 30, 30]), 'base64'), 'square.png', 'image/png')
+    await expect(chat.send('A very long message.', { files: [picture()] })).rejects.toMatchObject({ kind: 'too-large', status: 413 })
     expect(chat.state).toMatchObject({ status: 'error', turns: [] })
     await chat.retry()
     expect(fetchFn.calls).toHaveLength(1)
-    await chat.send(FISH)
-    expect(fetchFn.calls[1].body.request.messages).toEqual([{ role: 'user', content: [{ type: 'text', text: FISH }] }])
+    // The file left out with its message: its name is free again.
+    await chat.send(FISH, { files: [picture()] })
+    expect(fetchFn.calls[1].body.request.messages[0].content[0]).toEqual({ type: 'text', text: 'Attached "square.png":' })
+    expect(fetchFn.calls[1].body.request.messages[0].content.at(-1)).toEqual({ type: 'text', text: FISH })
   })
 
   it('a message the engine refused is asked again by retry, as it was', async () => {
