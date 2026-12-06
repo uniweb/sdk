@@ -5,7 +5,7 @@
  * conversation. Its content is items, each in a section of its type, and its brief is the summary
  * a list shows. Each function names the type (`schema`), as the engine reads an entry by its type.
  */
-import { CREATE, ENTRIES, LIST, OP, PAGE_SIZE, PARAM, READ } from './engine.js'
+import { CREATE, ENTRIES, LIST, OP, PAGE_SIZE, PARAM, READ, SECTION_ITEMS } from './engine.js'
 import { readingClient, requireClient, send } from './client.js'
 import { invalidate } from './cache.js'
 import { definitionOf, labelItems } from './definitions.js'
@@ -89,6 +89,57 @@ export async function listEntities(options) {
   const entities = Array.isArray(body?.[LIST.rows]) ? body[LIST.rows] : []
   const matched = typeof body?.[LIST.matched] === 'number' ? body[LIST.matched] : entities.length
   return { status: 'ready', entities, matched, hasMore: size !== null && size > 0 && entities.length >= size }
+}
+
+/**
+ * The entries of a type whose brief holds a word, as the engine finds them: the word looked for in
+ * each of the brief's fields of text (`textFields`), as written with its case ignored, every page
+ * of each, and each entry once, in the order found. Each is `{ uuid, brief }`, its brief in the
+ * page's language, which is the language a translated field is searched in. The package doesn't
+ * export it: the agent's find tool reads it.
+ *
+ * @param {object} options
+ * @param {object} options.brief - the type's brief section, as `readDefinition` gives it, with its `uuid`
+ * @param {string} options.word
+ * @param {number} [options.limit] - a page's size, the largest the engine gives by default
+ * @param {AbortSignal} [options.signal]
+ * @returns {Promise<{ uuid: string, brief: object }[]>}
+ */
+export async function entriesHolding({ brief, word, limit = SECTION_ITEMS.largest, signal }) {
+  const client = readingClient()
+  if (!client) return []
+  const locale = localeOf(client, undefined, 'entriesHolding')
+  const each = await Promise.all(
+    textFields(brief).map(async (field) => {
+      const items = []
+      let cursor = null
+      do {
+        const query = {
+          [SECTION_ITEMS.field]: field.key,
+          [SECTION_ITEMS.q]: word,
+          [SECTION_ITEMS.limit]: limit,
+          [SECTION_ITEMS.cursor]: cursor,
+          [PARAM.locale]: locale,
+        }
+        const body = await send(client, 'GET', SECTION_ITEMS.route(brief.uuid), { query, signal })
+        if (Array.isArray(body?.[SECTION_ITEMS.items])) items.push(...body[SECTION_ITEMS.items])
+        cursor = typeof body?.[SECTION_ITEMS.next] === 'string' ? body[SECTION_ITEMS.next] : null
+      } while (cursor)
+      return items
+    }),
+  )
+  const found = new Map()
+  for (const item of each.flat()) {
+    const uuid = item?.[SECTION_ITEMS.entity]
+    if (typeof uuid === 'string' && !found.has(uuid)) found.set(uuid, { uuid, brief: item[SECTION_ITEMS.data] ?? {} })
+  }
+  return [...found.values()]
+}
+
+/** The fields of a brief the engine looks for words in: each holds one `string` or `text` value. */
+export function textFields(brief) {
+  const fields = Array.isArray(brief?.fields) ? brief.fields : []
+  return fields.filter((field) => SECTION_ITEMS.searched.has(field.kind) && !field.multi)
 }
 
 /**

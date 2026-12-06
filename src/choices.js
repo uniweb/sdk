@@ -2,7 +2,7 @@
  * A field's choices: the items of a list a field takes its value from, such as a country, read a
  * page at a time and searched. No React.
  */
-import { CHOICES, PAGE_SIZE, PARAM } from './engine.js'
+import { SECTION_ITEMS, PAGE_SIZE, PARAM } from './engine.js'
 import { readingClient, send } from './client.js'
 import { definitionOf, formOf } from './definitions.js'
 import { localeOf } from './entries.js'
@@ -46,23 +46,23 @@ export async function listChoices(options) {
     throw error
   }
   const query = {
-    [CHOICES.entity]: entity || undefined,
-    [CHOICES.parent]: parent || undefined,
-    [CHOICES.field]: q ? searchIn : undefined,
-    [CHOICES.q]: q || undefined,
-    [CHOICES.cursor]: cursor || undefined,
-    [CHOICES.limit]: limit ?? PAGE_SIZE,
+    [SECTION_ITEMS.entity]: entity || undefined,
+    [SECTION_ITEMS.parent]: parent || undefined,
+    [SECTION_ITEMS.field]: q ? searchIn : undefined,
+    [SECTION_ITEMS.q]: q || undefined,
+    [SECTION_ITEMS.cursor]: cursor || undefined,
+    [SECTION_ITEMS.limit]: limit ?? PAGE_SIZE,
     [PARAM.locale]: localeOf(client, undefined, 'listChoices'),
   }
   let body
   try {
-    body = await send(client, 'GET', CHOICES.route(list), { query, signal })
+    body = await send(client, 'GET', SECTION_ITEMS.route(list), { query, signal })
   } catch (error) {
     if (error.kind === 'absent' || error.kind === 'auth') return none
     throw error
   }
-  const items = Array.isArray(body?.[CHOICES.items]) ? body[CHOICES.items] : []
-  const next = typeof body?.[CHOICES.next] === 'string' ? body[CHOICES.next] : null
+  const items = Array.isArray(body?.[SECTION_ITEMS.items]) ? body[SECTION_ITEMS.items] : []
+  const next = typeof body?.[SECTION_ITEMS.next] === 'string' ? body[SECTION_ITEMS.next] : null
   return { status: 'ready', items, next, hasMore: next !== null }
 }
 
@@ -73,7 +73,7 @@ function sectionOf({ sections }, { schema, field, section }) {
     .flatMap((s) => s.fields.filter((f) => f.key === field))
   if (!found.length) throw UniwebError.invalid('Unknown Field', `${schema} has no field '${field}'${section ? ` in ${section}` : ''}`)
   if (found.length > 1) throw UniwebError.invalid('Ambiguous Field', `${schema} has several fields '${field}': name the section`)
-  const list = found[0][CHOICES.section]
+  const list = found[0][SECTION_ITEMS.section]
   if (!list) throw UniwebError.invalid('No Choices', `${schema}'s field '${field}' takes its value from no list`)
   return list
 }

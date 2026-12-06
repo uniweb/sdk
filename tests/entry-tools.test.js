@@ -11,6 +11,7 @@ const lists = tape('lists')
 const itemOps = tape('item-ops')
 const positions = tape('create-positions')
 const uploads = tape('uploads')
+const search = tape('entry-search')
 /** The list tape's entries are articles, whose definition the entries tape holds. */
 const articles = { scenario: 'lists, with the article definition', steps: [...lists.steps, ...entries.steps] }
 /** The article, and the uploads tape's plans for the files a write names. */
@@ -97,14 +98,32 @@ describe('find', () => {
     expect(handles.uuid('00000004')).toBe('00000000-0000-7000-8000-000000000004')
   })
 
-  it('finds those whose brief holds every word, case and accents ignored', async () => {
-    site(WITH_ENGINE, articles, 'the whole list in one answer', 'the definition in English')
+  it('finds those whose brief holds every word, the engine looking for the longest in each field of text', async () => {
+    const fetchFn = site(WITH_ENGINE, search, 'the definition, each section with its uuid', 'title holding "quince"', 'excerpt holding "quince"', 'author holding "quince"')
+    const text = await entryTools('@std/article').find(DECLARED).run({ words: 'LIGHT quince' }, { handles: new Handles() })
+    expect(text).toBe(['# 1 entry holds "LIGHT quince".', '- # 00000005', '  title: Quince at first light', '  date: "2026-11-01"'].join('\n'))
+    expect(fetchFn.calls.slice(1).map(({ query }) => [query.field, query.q])).toEqual([
+      ['title', 'quince'],
+      ['excerpt', 'quince'],
+      ['author', 'quince'],
+    ])
+  })
+
+  it('finds a word by the accents it is written with', async () => {
     const find = entryTools('@std/article').find(DECLARED)
-    expect(await find.run({ words: 'FIRST lîght' }, { handles: new Handles() })).toBe(
-      ['# 1 entry holds "FIRST lîght", newest first.', '- # 00000002', '  title: First light', '  date: "2026-11-01"'].join('\n'),
+    site(WITH_ENGINE, search, 'the definition, each section with its uuid', 'title holding "crème"', 'excerpt holding "crème"', 'author holding "crème"')
+    expect(await find.run({ words: 'crème' }, { handles: new Handles() })).toBe(
+      ['# 1 entry holds "crème".', '- # 00000006', '  title: Crème brûlée with quince', '  date: "2026-11-02"'].join('\n'),
     )
-    site(WITH_ENGINE, articles, 'the whole list in one answer', 'the definition in English')
-    expect(await find.run({ words: 'rye' }, { handles: new Handles() })).toBe('# No entry holds "rye".')
+    site(WITH_ENGINE, search, 'the definition, each section with its uuid', 'title holding "creme"', 'excerpt holding "creme"', 'author holding "creme"')
+    expect(await find.run({ words: 'creme' }, { handles: new Handles() })).toBe('# No entry holds "creme".')
+  })
+
+  it("looks through the member's own for each word, case and accents ignored", async () => {
+    const fetchFn = site(WITH_ENGINE, search, "the viewer's own, whole", 'the definition, each section with its uuid')
+    const text = await entryTools('@std/article').find(DECLARED).run({ words: 'CREME', mine: true }, { handles: new Handles() })
+    expect(fetchFn.calls[0].query).toMatchObject({ scope: 'mine', paginate: 'false' })
+    expect(text).toBe(['# 1 entry holds "CREME", newest first.', '- # 00000006', '  title: Crème brûlée with quince', '  date: "2026-11-02"'].join('\n'))
   })
 
   it("keeps to the member's own", async () => {

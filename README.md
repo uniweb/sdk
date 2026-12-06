@@ -727,11 +727,17 @@ const agent = useAgent({
 
 | tool | the agent sends | it does |
 |---|---|---|
-| `find` | `words`, `mine`, `offset` | lists the entries the member may read, newest first, 50 at a time, each by its handle and its brief; with `words`, those whose brief holds each of them, case and accents ignored |
+| `find` | `words`, `mine`, `offset` | lists the entries the member may read, 50 at a time, each by its handle and its brief: the newest first, or with `words` those whose brief holds each word, case ignored and accents as written |
 | `read` | `entry`, a handle or a uuid | answers the entry as `entryText` sets it out |
 | `add` | a draft of the entry, as `draftSchema` describes it | makes the entry |
 | `change` | `entry`, and `changes` | sets fields, and adds, removes and moves items, all in one write or none of it |
 | `remove` | `entry` | removes the entry, with its items |
+
+With `words`, the engine finds the entries: it looks for the longest word, as written with its case
+ignored, in each field of the brief that holds one string or text value, and `find` keeps those
+whose brief holds every other word too. So a word that is only in a list of values, a date or a
+number is found beside a word of the brief's text, never alone. With `mine` as well, the member's
+own entries are listed whole and looked through for each word.
 
 A change names an item by its id, as the entry's text shows it (`# item 10`), and a section by its
 name as the text sets it out:
