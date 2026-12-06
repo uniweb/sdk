@@ -11,6 +11,8 @@ import { readAgentFor } from './agent.js'
 import { receiveStream, requireClient, viewerKey } from './client.js'
 import { UniwebError } from './errors.js'
 import { attachmentOf } from './attachments.js'
+import { Handles } from './handles.js'
+import { inputProblems } from './input-check.js'
 import { eventsOf, ReplyReader } from './replies.js'
 
 const { block: BLOCK, body: BODY, turn: TURN, role: ROLE, tool: TOOL, stop: STOP } = AGENT
@@ -30,6 +32,7 @@ const TOLD = {
   unfinished:
     'Your input to this tool was cut off before it was complete, at the length a reply may have, so the tool did not run. Send less in one call, and split the work across several calls.',
   rounds: (n) => `Not run: this message reached its limit of ${n} steps. Say what is done and what is left, and ask whether to go on.`,
+  misfit: (problems) => `Not run: the input doesn't fit this tool's input_schema.\n${problems.map((p) => `- ${p}`).join('\n')}\nCall it again with the input corrected.`,
   skipped: 'Not run: the member stopped the work before it ran.',
   stopped: 'The member stopped this while it ran, so it may have done part of its work.',
 }
@@ -76,11 +79,14 @@ const DEFAULTS = Object.freeze({ instructions: null, maxTokens: null, effort: nu
  * @param {string} name - the page's name for the conversation
  * @param {object} [options]
  * @param {string} [options.instructions] - the foundation's, which the engine sends after the owner's
- * @param {Record<string, { description: string, input_schema?: object, run: (input: object, context: { signal: AbortSignal }) => Promise<*>|* }>} [options.tools] -
+ * @param {Record<string, { description: string, input_schema?: object, run: (input: object, context: { signal: AbortSignal, handles: import('./handles.js').Handles }) => Promise<*>|* }>} [options.tools] -
  *   each tool by its name: its declaration, as `src/tools/` holds it, and the `run` that does what the
- *   agent asks. A `run` answers the agent with text, or with any other value, sent as JSON, and throws
- *   to refuse, its message the words the agent is told. It checks its input as it would a form's. Only
- *   the tools the owner offers are sent, so the agent never sees another
+ *   agent asks. Only the tools the owner offers are sent, so the agent never sees another. A `run` is
+ *   given an input that fits the tool's `input_schema`: one that doesn't is answered with its
+ *   problems, and the tool doesn't run (`input-check.js`). It checks what a schema can't say as it
+ *   would a form's. It answers the agent with text, or with any other value, sent as JSON, and throws
+ *   to refuse, its message the words the agent is told. `signal` aborts when the member stops;
+ *   `handles` names entries briefly for this conversation (`handles.js`)
  * @param {number} [options.maxTokens] - the longest reply, in tokens; the engine's default when left out
  * @param {'low'|'medium'|'high'} [options.effort] - how hard the agent works at each reply; the model's
  *   default when left out
@@ -119,6 +125,8 @@ export class Conversation {
     this.unsend = null
     /** Each tool call's state, by its id: `{ status, answer }`. */
     this.calls = new Map()
+    /** The short names its tools give entries. */
+    this.handles = new Handles()
     this.listeners = new Set()
     this.controller = null
     this.state = Object.freeze({ status: 'idle', turns: EMPTY, error: null, credits: null })
@@ -348,12 +356,15 @@ export class Conversation {
     if (unfinished.has(id)) return this.result(call, TOLD.unfinished, true, 'error')
     const tool = this.tools.get(name)
     if (!tool) return this.result(call, TOLD.unknown(name), true, 'error')
+    const problems = inputProblems(call[BLOCK.input], tool.input_schema ?? NO_INPUT)
+    if (problems.length) return this.result(call, TOLD.misfit(problems), true, 'error')
     this.setCall(id, { status: 'working', answer: null })
     if (signal.aborted) return this.result(call, TOLD.skipped, true, 'skipped')
     try {
       // A tool still running when the member stops is waited for no longer, whether or not it heeds
       // the signal; what it finishes after is not sent.
-      const answer = await Promise.race([(async () => tool.run(call[BLOCK.input], { signal }))(), untilStopped(signal)])
+      const context = { signal, handles: this.handles }
+      const answer = await Promise.race([(async () => tool.run(call[BLOCK.input], context))(), untilStopped(signal)])
       return this.result(call, textOf(answer), false, 'done')
     } catch (error) {
       if (signal.aborted) return this.result(call, TOLD.stopped, true, 'stopped')

@@ -1,6 +1,7 @@
 import { createUniweb } from '@uniweb/core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { forgetViewer, getClient } from '../src/client.js'
+import { Handles } from '../src/handles.js'
 import { AGENT_REASON, openConversation, readAgent, UniwebError } from '../src/index.js'
 import { BLUE_JPEG, LOOKUP, pdfOf, replyOf, squareOf } from '../recorder/agent.js'
 import { answering, tape, WITH_ENGINE, WITHOUT_ENGINE } from './replay.js'
@@ -130,7 +131,7 @@ describe('a conversation', () => {
     const run = vi.fn(async ({ word }) => `${word}: ${definition}`)
     const chat = openConversation('glossary', { instructions: SYSTEM, tools: lookup(run), maxTokens: 2048 })
     await chat.send(QUESTION)
-    expect(run).toHaveBeenCalledWith({ word: 'reef' }, { signal: expect.any(AbortSignal) })
+    expect(run).toHaveBeenCalledWith({ word: 'reef' }, { signal: expect.any(AbortSignal), handles: expect.any(Handles) })
     const [, first, second] = fetchFn.calls
     // What the tape shows the engine taking, to the key.
     expect(first.body.request).toEqual(sent('a message the model answers with a tool call, its input streamed as written'))
@@ -166,6 +167,19 @@ describe('a conversation', () => {
     const tools = { ...lookup(async () => ''), delete_course: { description: 'Delete a course.', run: async () => '' } }
     await openConversation('fish', { tools }).send(FISH)
     expect(fetchFn.calls[1].body.request.tools.map((tool) => tool.name)).toEqual(['lookup_word'])
+  })
+
+  it("answers an input that doesn't fit the tool's schema with its problems, never running the tool", async () => {
+    const fetchFn = site('the door, to a member the owner admitted', 'a message the model answers with a tool call, streamed', "the tool's answer, streamed")
+    const run = vi.fn()
+    const strict = { ...LOOKUP.input_schema, properties: { word: { type: 'string', maxLength: 3 } }, additionalProperties: false }
+    const chat = openConversation('glossary', { tools: { lookup_word: { description: LOOKUP.description, input_schema: strict, run } } })
+    await chat.send(QUESTION)
+    expect(run).not.toHaveBeenCalled()
+    const [result] = fetchFn.calls[2].body.request.messages.at(-1).content
+    expect(result).toMatchObject({ type: 'tool_result', is_error: true })
+    expect(result.content).toBe("Not run: the input doesn't fit this tool's input_schema.\n- word: is 4 characters long, more than 3\nCall it again with the input corrected.")
+    expect(chat.state.turns[1]).toMatchObject({ kind: 'tool', status: 'error', answer: result.content })
   })
 
   it("tells the agent a tool's refusal in words, as an error", async () => {

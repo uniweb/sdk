@@ -656,9 +656,14 @@ Your foundation declares each tool in a file of its own in `src/tools/`, named f
 `{ label, description, input_schema }`, where the label and description are what the owner chooses
 by, and the description and `input_schema` what the agent reads. The page gives each tool its `run`,
 which does what the agent asks, in the page, as the member: the agent can do nothing the member
-couldn't do on a screen. A `run` answers with text, or any other value, sent as JSON, and throws to
-refuse, the agent then told why. It checks its input as it would a form's. Only the tools the owner
-offers are sent, and a tool that changes something can leave the change for the member to confirm.
+couldn't do on a screen. A `run` is given an input that fits the tool's `input_schema`: one that
+doesn't is answered with its problems, and the agent sends it again. It checks what a schema can't
+say as it would a form's. It answers with text, or any other value, sent as JSON, and throws to
+refuse, the agent then told why. Its second argument holds `signal`, which aborts when the member
+stops, and `handles`, which names entries briefly for the conversation: `handles.of(uuid)` gives an
+entry's handle, its uuid's last 8 hex digits, and `handles.uuid(text)` the entry a handle names, or
+a uuid as it is. Only the tools the owner offers are sent, and a tool that changes something can
+leave the change for the member to confirm.
 
 `turns` is the conversation as the page draws it:
 
