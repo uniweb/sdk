@@ -660,10 +660,14 @@ couldn't do on a screen. A `run` is given an input that fits the tool's `input_s
 doesn't is answered with its problems, and the agent sends it again. It checks what a schema can't
 say as it would a form's. It answers with text, or any other value, sent as JSON, and throws to
 refuse, the agent then told why. Its second argument holds `signal`, which aborts when the member
-stops, and `handles`, which names entries briefly for the conversation: `handles.of(uuid)` gives an
+stops; `handles`, which names entries briefly for the conversation: `handles.of(uuid)` gives an
 entry's handle, its uuid's last 8 hex digits, and `handles.uuid(text)` the entry a handle names, or
-a uuid as it is. Only the tools the owner offers are sent, and a tool that changes something can
-leave the change for the member to confirm.
+a uuid as it is; and `confirm(held)`, which holds the tool's work until the member answers: its
+turn's `status` is `held`, and its `held` what the tool gave, until the page calls
+`agent.confirm(turn.id)` or `agent.cancel(turn.id)`. `confirm` answers whether the member confirmed,
+and `false` once they stop. An `input_schema` may be a
+function, asked once, when the conversation's first message fixes its tools, for a schema made from
+what the page reads, such as a type's definition. Only the tools the owner offers are sent.
 
 `turns` is the conversation as the page draws it:
 
@@ -672,18 +676,72 @@ leave the change for the member to confirm.
 | `member` | `text`, and `files`, each `{ name, kind, file }`, its kind `picture`, `pdf` or `text` |
 | `agent` | `text`, in Markdown, and `streaming` while it comes |
 | `thinking` | `text`, the agent's thinking summarized, and `streaming`, with `showThinking: true` |
-| `tool` | `name`, `input`, `status` and `answer`, what the agent was told: `writing` while the agent writes the input (`written` counts it), `asked`, `working`, `done`, `error`, `stopped` when the member stopped it running, or `skipped` |
+| `tool` | `id`, `name`, `input`, `status` and `answer`, what the agent was told: `writing` while the agent writes the input (`written` counts it), `asked`, `working`, `held` while it waits for the member to confirm what it holds (`held`), `done`, `error`, `stopped` when the member stopped it running, or `skipped`; once the member answered a hold, `confirmed` |
 | `note` | `note`, why the agent stopped other than by answering: `cut-off` at the reply's length, `rounds` at the message's limit of steps, `stopped` by the member, or `declined` by the model's provider, the member's message then left out so they can say it otherwise |
 
 `send(text, { files })` sends the member's words, with pictures, PDFs and texts, read by their
 bytes: a picture larger than 1024 pixels goes as a smaller copy. `working` is true while the agent
 answers or a tool runs, and `actionError` says why the last message failed. `stop()` stops the reply
-or the tool running, `retry()` asks again where the last message went unanswered, and `reset()`
-starts over. The conversation is kept for the visit under its `name`, so a member who leaves the
+or the tool running, `retry()` asks again where the last message went unanswered, `reset()` starts
+over, and `confirm(id)` and `cancel(id)` answer a tool turn that is `held`. The conversation is kept for the visit under its `name`, so a member who leaves the
 page and comes back finds it, until they sign out. `maxTokens`, `effort`, `showThinking` and
 `maxRounds` (20) shape each reply.
 
-`@uniweb/sdk/tools` holds what a tool is written with, with no React:
+`@uniweb/sdk/tools` holds the tools an agent needs for a type's entries, and what a tool of your
+own is written with, with no React. `entryTools(schema)` makes the first, each from its declaration
+in `src/tools/`, which needs no `input_schema`:
+
+```jsx
+import { useAgent } from '@uniweb/sdk'
+import { entryTools } from '@uniweb/sdk/tools'
+import findTasks from '../../tools/find_tasks.js'
+import readTask from '../../tools/read_task.js'
+import addTask from '../../tools/add_task.js'
+import changeTask from '../../tools/change_task.js'
+import removeTask from '../../tools/remove_task.js'
+
+const tasks = entryTools('@/task')
+const agent = useAgent({
+  name: 'tasks',
+  instructions: 'You help a member plan their tasks.',
+  tools: {
+    find_tasks: tasks.find(findTasks),
+    read_task: tasks.read(readTask),
+    add_task: tasks.add(addTask),
+    change_task: tasks.change(changeTask),
+    remove_task: tasks.remove(removeTask, { confirm: true }),
+  },
+})
+```
+
+| tool | the agent sends | it does |
+|---|---|---|
+| `find` | `words`, `mine`, `offset` | lists the entries the member may read, newest first, 50 at a time, each by its handle and its brief; with `words`, those whose brief holds each of them, case and accents ignored |
+| `read` | `entry`, a handle or a uuid | answers the entry as `entryText` sets it out |
+| `add` | a draft of the entry, as `draftSchema` describes it | makes the entry |
+| `change` | `entry`, and `changes` | sets fields, and adds, removes and moves items, all in one write or none of it |
+| `remove` | `entry` | removes the entry, with its items |
+
+A change names an item by its id, as the entry's text shows it (`# item 10`), and a section by its
+name as the text sets it out:
+
+| change | does |
+|---|---|
+| `{ op: 'set', item: 10, fields }` | writes the fields named, and keeps the rest: `null` clears one, and a section the item holds is set by its name, as an object, made where the item has none |
+| `{ op: 'set', section: 'brief', fields }` | the same, for a section that holds one item, with `under` for one under an item |
+| `{ op: 'add', section: 'steps', after: 10, fields }` | a new item, written as a draft writes it, with the items under it: `under` names the item a list is under, and `after` is `first`, `last` or an item's id |
+| `{ op: 'remove', item: 10 }` | the item, and the items under it |
+| `{ op: 'move', item: 9, under: null, after: 'first' }` | the item elsewhere in its list, or under another item, `null` for the top |
+
+Each tool answers in a few lines: what it did, the ids of the items it made, or each problem where
+it is, with nothing written. A write is guarded by the items as the agent or the member was last
+shown them, so a change over someone else's is answered with what to read again, and the engine
+checks every write as the member's. `confirm: true`, for all of a type's tools or for one, holds each
+write for the member: the turn holds `{ action: 'add', schema, items }`, `{ action: 'change',
+schema, entry, brief, ops }` or `{ action: 'remove', schema, entry, brief }`, `entry` the entry's
+uuid, until the page confirms or cancels it. `add` also takes the `unit` the entry lands in.
+
+A tool of your own is written with these:
 
 | | |
 |---|---|
@@ -695,30 +753,23 @@ page and comes back finds it, until they sign out. `maxTokens`, `effort`, `showT
 | `Handles` | what a `run` is given as `handles`, for a tool's own tests |
 
 ```jsx
-import { createEntity, useAgent, useDefinition, uuidv7 } from '@uniweb/sdk'
+import { createEntity, readDefinition, uuidv7 } from '@uniweb/sdk/client'
 import { draftSchema, itemsOfDraft } from '@uniweb/sdk/tools'
-import addTask from '../../tools/add_task.js'
+import draftCourse from '../../tools/draft_course.js'
 
-const definition = useDefinition({ schema: '@/task' })
-const agent = useAgent({
-  name: 'tasks',
-  tools:
-    definition.status === 'ready'
-      ? {
-          add_task: {
-            ...addTask,
-            input_schema: draftSchema(definition),
-            run: async (draft, { handles }) => {
-              const { items, problems } = await itemsOfDraft(definition, draft, { handles })
-              if (problems.length) throw new Error(`Not added. Correct these and send it again:\n${problems.join('\n')}`)
-              const uuid = uuidv7()
-              await createEntity({ schema: '@/task', uuid, items })
-              return `Added the task ${handles.of(uuid)}.`
-            },
-          },
-        }
-      : {},
-})
+const draft_course = {
+  ...draftCourse,
+  input_schema: async () => draftSchema(await readDefinition({ schema: '@/course' })),
+  run: async (draft, { handles, confirm }) => {
+    const definition = await readDefinition({ schema: '@/course' })
+    const { items, problems } = await itemsOfDraft(definition, draft, { handles })
+    if (problems.length) throw new Error(`Not saved. Correct these and send it again:\n${problems.join('\n')}`)
+    if (!(await confirm({ items }))) return 'The instructor kept it unsaved.'
+    const uuid = uuidv7()
+    await createEntity({ schema: '@/course', uuid, items })
+    return `Saved the course ${handles.of(uuid)}.`
+  },
+}
 ```
 
 A draft is set out as its type, and as `entryText` shows an entry, so what the agent reads of an

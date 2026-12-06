@@ -32,8 +32,9 @@ const IDLE = Object.freeze({ status: 'idle', turns: Object.freeze([]), error: nu
  * conversation as `openConversation` shows it, `working` whether the agent is answering or a tool
  * runs, and `actionError` why the last message failed. `send(text, { files })` sends the member's
  * words and files; `stop()` stops the reply or the tool running; `retry()` asks again where the last
- * message went unanswered; `reset()` starts a new conversation. A reply still coming when the
- * component goes away is stopped, since its tools may drive the page.
+ * message went unanswered; `reset()` starts a new conversation. `confirm(id)` and `cancel(id)` answer
+ * a tool turn whose `status` is `held`, the member confirming what it holds or not. A reply still
+ * coming when the component goes away is stopped, since its tools may drive the page.
  *
  * The page's options are taken at the conversation's first message, but for each tool's `run`, which
  * is always the latest render's.
@@ -41,7 +42,7 @@ const IDLE = Object.freeze({ status: 'idle', turns: Object.freeze([]), error: nu
  * @param {object} [options] - `name`, `'agent'` unless given, and as `openConversation` takes them
  * @returns {{ status: string, agent: object|null, error: Error|null, refresh: () => void, credits: object|null,
  *   turns: object[], working: boolean, actionError: Error|null, send: (text?: string, options?: { files?: Iterable<Blob> }) => Promise<void>,
- *   stop: () => void, retry: () => Promise<void>, reset: () => void }}
+ *   stop: () => void, retry: () => Promise<void>, reset: () => void, confirm: (id: string) => void, cancel: (id: string) => void }}
  */
 export function useAgent({ name = 'agent', instructions, tools, maxTokens, effort, showThinking, maxRounds } = {}) {
   const read = useRead({ keyOf: (client) => agentKey(client), run: () => readAgent(), spec: AGENT_SPEC })
@@ -80,6 +81,8 @@ export function useAgent({ name = 'agent', instructions, tools, maxTokens, effor
     conversation?.close()
     setGeneration((n) => n + 1)
   }, [conversation])
+  const confirm = useCallback((id) => conversation?.confirm(id), [conversation])
+  const cancel = useCallback((id) => conversation?.cancel(id), [conversation])
 
   const door = stateOf(read, refused, true, { agent: null })
   return {
@@ -92,6 +95,8 @@ export function useAgent({ name = 'agent', instructions, tools, maxTokens, effor
     stop,
     retry,
     reset,
+    confirm,
+    cancel,
   }
 }
 

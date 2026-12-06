@@ -50,8 +50,8 @@ describe('the entry points', () => {
     ])
   })
 
-  it('give the helpers for agent tools at @uniweb/sdk/tools, loading the Markdown reader and writer when first used', () => {
-    expect(packagesOf(manifest.exports['./tools'])).toEqual(['@uniweb/core', '@uniweb/schemas/rich-text-length'])
+  it('give the entry tools and the helpers for agent tools at @uniweb/sdk/tools, with no React, loading the Markdown reader and writer when first used', () => {
+    expect(packagesOf(manifest.exports['./tools'])).toEqual(['@uniweb/core', '@uniweb/schemas/refs', '@uniweb/schemas/rich-text-length'])
     const loaded = [...graph(manifest.exports['./tools']).keys()].flatMap((file) => [...readFileSync(file, 'utf8').matchAll(LAZY)].map(([, name]) => name))
     expect(loaded.sort()).toEqual(['@uniweb/content-reader', '@uniweb/content-reader/vocabulary', '@uniweb/content-writer'])
   })

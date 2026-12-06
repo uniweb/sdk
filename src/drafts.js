@@ -106,11 +106,6 @@ function described(schema, section) {
   return typeof words === 'string' && words && !schema.$ref ? { description: words, ...schema } : schema
 }
 
-function mostItems(section) {
-  const rule = (section.rules ?? []).find((each) => each?.kind === 'max_items' && Number.isInteger(each.value))
-  return rule ? rule.value : null
-}
-
 function fieldSchema(field) {
   const one = valueSchema(field)
   const schema = field.multi ? { type: 'array', items: one } : one
@@ -185,28 +180,37 @@ function hintOf(field) {
  * @returns {Promise<{ items: Array<{ section: string, data: object, uuid?: string, parent?: string }>, problems: string[] }>}
  */
 export async function itemsOfDraft(definition, draft, { language = pageLanguage(), handles = null } = {}) {
-  const shape = shapeOf(definition)
-  const ctx = {
-    shape,
-    language,
-    handles,
-    rich: holdsRichText(definition) ? await markdownReader() : null,
-    items: [],
-    placed: [],
-    lists: [],
-    problems: [],
-  }
+  const ctx = await draftContext(definition, { language, handles })
   if (!isObject(draft)) {
     ctx.problems.push(`the entry: is ${kindOf(draft)}, where an object of its sections is expected`)
     return { items: [], problems: ctx.problems }
   }
   for (const [key, value] of Object.entries(draft)) {
-    const target = shape.top.get(key)
+    const target = ctx.shape.top.get(key)
     if (target) place(target.section, value, key, null, ctx)
-    else ctx.problems.push(`${join('', key)}: is not a section of the type; it has ${[...shape.top.keys()].join(', ')}`)
+    else ctx.problems.push(`${join('', key)}: is not a section of the type; it has ${[...ctx.shape.top.keys()].join(', ')}`)
   }
   checkRules(ctx)
   return { items: ctx.items, problems: ctx.problems }
+}
+
+/**
+ * What checking a draft of a type keeps as it goes: the type's shape, the items made, each item
+ * placed with what it holds, for the rules, and the problems found.
+ *
+ * @param {{ sections: object[] }} definition
+ * @param {{ language: string|null, handles: import('./handles.js').Handles|null }} options
+ */
+export async function draftContext(definition, { language, handles }) {
+  return {
+    shape: shapeOf(definition),
+    language,
+    handles,
+    rich: holdsRichText(definition) ? await markdownReader() : null,
+    items: [],
+    placed: [],
+    problems: [],
+  }
 }
 
 /** A section's value in a draft: an object for a single section or a binder, a list for a list section. */
@@ -228,7 +232,6 @@ function place(section, value, where, parent, ctx) {
     return placeItem(section, value, where, parent, ctx)
   }
   if (!Array.isArray(value)) return problem(`is ${kindOf(value)}, where a list of its items is expected`)
-  ctx.lists.push({ section, where, count: value.length })
   value.forEach((item, index) => {
     const at = `${where}[${index}]`
     if (isObject(item)) placeItem(section, item, at, parent, ctx)
@@ -236,13 +239,16 @@ function place(section, value, where, parent, ctx) {
   })
 }
 
-/** One item of a draft: its fields made into what is stored, then the items under it. */
-function placeItem(section, value, where, parent, ctx) {
+/**
+ * One item of a draft: its fields made into what is stored, then the items under it. `parent` is
+ * the item it nests under: a new item's uuid, or the id of an item the entry holds.
+ */
+export function placeItem(section, value, where, parent, ctx) {
   const keys = ctx.shape.keysOf(section)
   const record = { section: section.path ?? section.name, data: {} }
-  if (parent) record.parent = parent
+  if (parent != null) record.parent = parent
   ctx.items.push(record)
-  const placed = { section, where, parent, given: {}, bad: new Set() }
+  const placed = { section, where, parent: parent ?? null, given: {}, bad: new Set(), written: true }
   ctx.placed.push(placed)
   const nested = []
   for (const [key, given] of Object.entries(value)) {
@@ -272,18 +278,18 @@ function placeItem(section, value, where, parent, ctx) {
   for (const [child, given, at] of nested) place(child, given, at, record.uuid, ctx)
 }
 
-function takes(keys) {
+export function takes(keys) {
   return [...keys].filter(([, target]) => !target.field || drafted(target.field)).map(([key]) => key).join(', ')
 }
 
-function undrafted(field) {
+export function undrafted(field) {
   return field.kind === 'secret'
     ? 'is a secret, which the member sets in the page and the agent never writes'
     : 'points at entries of more than one type, which a draft does not write'
 }
 
 /** A field's value as stored, or `undefined` for none; a problem is told where it is. */
-function valueOf(field, given, where, ctx) {
+export function valueOf(field, given, where, ctx) {
   if (given == null) return undefined
   if (!field.multi) return oneValue(field, given, where, ctx)
   if (!Array.isArray(given)) {
@@ -355,29 +361,39 @@ function oneValue(field, value, where, ctx) {
   return value
 }
 
-/** The rules of each section a draft can break on its own, as a write would be refused for them. */
-function checkRules(ctx) {
-  for (const list of ctx.lists) {
-    const most = mostItems(list.section)
-    if (most != null && list.count > most) ctx.problems.push(`${list.where}: has ${list.count} items, more than ${most}`)
-  }
+/**
+ * The rules of each section a write can break, as the engine checks them (backend's
+ * `entity-store-design.md` §4.5): an item's rules on each item written, and a section's on every
+ * item of a section written to, once the write is made. `ctx.placed` holds each item as the write
+ * leaves it, `written` for those it writes.
+ */
+export function checkRules(ctx) {
   const bySection = new Map()
   for (const placed of ctx.placed) {
     if (!bySection.has(placed.section.id)) bySection.set(placed.section.id, [])
     bySection.get(placed.section.id).push(placed)
   }
   for (const placed of bySection.values()) {
-    for (const rule of placed[0].section.rules ?? []) {
+    if (!placed.some((each) => each.written)) continue
+    const section = placed[0].section
+    // An entry's items of a section, wherever they nest.
+    const most = mostItems(section)
+    const over = most != null && placed.length > most ? placed.slice(most).find((each) => each.written) : null
+    if (over) ctx.problems.push(`${over.where}: is item ${placed.indexOf(over) + 1} of ${section.path ?? section.name}, which takes at most ${most}`)
+    for (const rule of section.rules ?? []) {
       if (typeof rule?.field !== 'string') continue
       if (rule.kind === 'unique_field') unique(rule, placed, ctx)
       else if (rule.kind === 'at_most_one_where') {
         const holding = placed.filter((each) => same(each.given[rule.field], rule.equals))
-        for (const each of holding.slice(1)) {
-          ctx.problems.push(`${join(each.where, rule.field)}: is ${JSON.stringify(rule.equals)}, as it is for ${holding[0].where}, where only one item may be`)
+        for (const each of holding) {
+          const other = holding.find((one) => one !== each)
+          if (each.written && other && (holding.indexOf(each) > holding.indexOf(other) || !other.written)) {
+            ctx.problems.push(`${join(each.where, rule.field)}: is ${JSON.stringify(rule.equals)}, as it is for ${other.where}, where only one item may be`)
+          }
         }
       } else if (rule.kind === 'required_when' && isObject(rule.when)) {
         for (const each of placed) {
-          if (when(rule.when, each) && each.given[rule.field] === undefined && !each.bad.has(rule.field)) {
+          if (each.written && when(rule.when, each) && each.given[rule.field] === undefined && !each.bad.has(rule.field)) {
             ctx.problems.push(`${join(each.where, rule.field)}: is required where ${rule.when.field} is ${JSON.stringify(rule.when.equals)}`)
           }
         }
@@ -386,12 +402,18 @@ function checkRules(ctx) {
   }
 }
 
+/** The most items an entry holds of a section, or `null` where the type sets none. */
+export function mostItems(section) {
+  const rule = (section.rules ?? []).find((each) => each?.kind === 'max_items' && Number.isInteger(each.value))
+  return rule ? rule.value : null
+}
+
 /** A field no two items share: in the whole entry, or among the items under one parent (`scope: 'siblings'`). */
 function unique(rule, placed, ctx) {
   const groups = new Map()
   for (const each of placed) {
     if (rule.when && !when(rule.when, each)) continue
-    const group = rule.scope === 'siblings' ? (each.parent ?? '') : ''
+    const group = rule.scope === 'siblings' ? String(each.parent ?? '') : ''
     if (!groups.has(group)) groups.set(group, [])
     groups.get(group).push(each)
   }
@@ -401,8 +423,11 @@ function unique(rule, placed, ctx) {
       const value = each.given[rule.field]
       if (value === undefined) continue
       const first = seen.find((other) => same(other.given[rule.field], value))
-      if (first) ctx.problems.push(`${join(each.where, rule.field)}: is the same as ${first.where}'s, where each must differ`)
-      else seen.push(each)
+      if (!first) seen.push(each)
+      else if (each.written || first.written) {
+        const [named, other] = each.written ? [each, first] : [first, each]
+        ctx.problems.push(`${join(named.where, rule.field)}: is the same as ${other.where}'s, where each must differ`)
+      }
     }
   }
 }

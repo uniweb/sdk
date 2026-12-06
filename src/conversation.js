@@ -67,10 +67,12 @@ const DEFAULTS = Object.freeze({ instructions: null, maxTokens: null, effort: nu
  *   `picture`, `pdf` or `text`;
  * - `{ kind: 'agent', text, streaming }`: the agent's words, in Markdown, `streaming` while they come;
  * - `{ kind: 'thinking', text, streaming }`: the agent's thinking, summarized, with `showThinking`;
- * - `{ kind: 'tool', id, name, input, status, answer, written? }`: a tool the agent asked for. `status`
- *   is `writing` while the agent writes its input (`written`, how much so far, in characters),
- *   `asked`, `working` while it runs, `done`, `error`, `stopped` when the member stopped it running,
- *   or `skipped` when it didn't run; `answer`, what the agent was told;
+ * - `{ kind: 'tool', id, name, input, status, answer, written?, held?, confirmed? }`: a tool the agent
+ *   asked for. `status` is `writing` while the agent writes its input (`written`, how much so far, in
+ *   characters), `asked`, `working` while it runs, `held` while it waits for the member to confirm
+ *   what it holds (`held`, as the tool gave it), `done`, `error`, `stopped` when the member stopped it
+ *   running, or `skipped` when it didn't run; `answer`, what the agent was told; `confirmed`, once the
+ *   member answered, whether they confirmed;
  * - `{ kind: 'note', note }`: why the agent stopped other than by answering: `cut-off` at the length a
  *   reply may have (`maxTokens`), `rounds` at the message's limit, `stopped` by the member, or
  *   `declined` by the model's provider, the member's message then left out of the conversation, so
@@ -79,14 +81,18 @@ const DEFAULTS = Object.freeze({ instructions: null, maxTokens: null, effort: nu
  * @param {string} name - the page's name for the conversation
  * @param {object} [options]
  * @param {string} [options.instructions] - the foundation's, which the engine sends after the owner's
- * @param {Record<string, { description: string, input_schema?: object, run: (input: object, context: { signal: AbortSignal, handles: import('./handles.js').Handles }) => Promise<*>|* }>} [options.tools] -
+ * @param {Record<string, { description: string, input_schema?: object|(() => object|Promise<object>), run: (input: object, context: { signal: AbortSignal, handles: import('./handles.js').Handles, confirm: (held: *) => Promise<boolean> }) => Promise<*>|* }>} [options.tools] -
  *   each tool by its name: its declaration, as `src/tools/` holds it, and the `run` that does what the
- *   agent asks. Only the tools the owner offers are sent, so the agent never sees another. A `run` is
+ *   agent asks. Only the tools the owner offers are sent, so the agent never sees another. An
+ *   `input_schema` that is a function is asked for the schema once, when the first message fixes the
+ *   tools, for a schema made from what the page reads, such as a type's definition. A `run` is
  *   given an input that fits the tool's `input_schema`: one that doesn't is answered with its
  *   problems, and the tool doesn't run (`input-check.js`). It checks what a schema can't say as it
  *   would a form's. It answers the agent with text, or with any other value, sent as JSON, and throws
  *   to refuse, its message the words the agent is told. `signal` aborts when the member stops;
- *   `handles` names entries briefly for this conversation (`handles.js`)
+ *   `handles` names entries briefly for this conversation (`handles.js`); `confirm(held)` holds the
+ *   work for the member to confirm, its turn showing `held`, and answers whether they did, `false`
+ *   once they stop
  * @param {number} [options.maxTokens] - the longest reply, in tokens; the engine's default when left out
  * @param {'low'|'medium'|'high'} [options.effort] - how hard the agent works at each reply; the model's
  *   default when left out
@@ -123,8 +129,10 @@ export class Conversation {
     this.fixed = null
     /** Puts the conversation back as it was before the last message the member sent. */
     this.unsend = null
-    /** Each tool call's state, by its id: `{ status, answer }`. */
+    /** Each tool call's state, by its id: `{ status, answer, held?, confirmed? }`. */
     this.calls = new Map()
+    /** The member's answer to each held call, by its id, awaited by its tool. */
+    this.holds = new Map()
     /** The short names its tools give entries. */
     this.handles = new Handles()
     this.listeners = new Set()
@@ -217,6 +225,24 @@ export class Conversation {
     this.controller?.abort()
   }
 
+  /**
+   * The member confirms what a tool holds (a turn whose `status` is `held`), and the tool goes on.
+   *
+   * @param {string} id - the tool turn's
+   */
+  confirm(id) {
+    this.holds.get(id)?.(true)
+  }
+
+  /**
+   * The member cancels what a tool holds, and the tool goes on without doing it.
+   *
+   * @param {string} id - the tool turn's
+   */
+  cancel(id) {
+    this.holds.get(id)?.(false)
+  }
+
   /** Stop, and forget the conversation: opening its name again starts a new one. */
   close() {
     this.stop()
@@ -303,12 +329,16 @@ export class Conversation {
    */
   async fix() {
     const offered = this.tools.size ? await this.offered() : null
-    const tools = []
-    for (const [name, tool] of this.tools) {
-      if (offered && !offered.includes(name)) continue
-      tools.push({ [TOOL.name]: name, [TOOL.description]: tool.description, [TOOL.inputSchema]: tool.input_schema ?? NO_INPUT, [TOOL.inputStreamed]: true })
-    }
-    return { ...this.options, tools }
+    const sent = [...this.tools].filter(([name]) => !offered || offered.includes(name))
+    const made = await Promise.all(sent.map(([name, tool]) => schemaOf(name, tool)))
+    const schemas = new Map(sent.map(([name], i) => [name, made[i]]))
+    const tools = sent.map(([name, tool], i) => ({
+      [TOOL.name]: name,
+      [TOOL.description]: tool.description,
+      [TOOL.inputSchema]: made[i],
+      [TOOL.inputStreamed]: true,
+    }))
+    return { ...this.options, tools, schemas }
   }
 
   /** The names of the tools the owner offers; `null` for every one, and where the engine can't say. */
@@ -356,20 +386,42 @@ export class Conversation {
     if (unfinished.has(id)) return this.result(call, TOLD.unfinished, true, 'error')
     const tool = this.tools.get(name)
     if (!tool) return this.result(call, TOLD.unknown(name), true, 'error')
-    const problems = inputProblems(call[BLOCK.input], tool.input_schema ?? NO_INPUT)
+    // The input is checked against the schema the agent was sent, which the first message fixed.
+    const problems = inputProblems(call[BLOCK.input], this.fixed.schemas.get(name) ?? NO_INPUT)
     if (problems.length) return this.result(call, TOLD.misfit(problems), true, 'error')
     this.setCall(id, { status: 'working', answer: null })
     if (signal.aborted) return this.result(call, TOLD.skipped, true, 'skipped')
     try {
       // A tool still running when the member stops is waited for no longer, whether or not it heeds
       // the signal; what it finishes after is not sent.
-      const context = { signal, handles: this.handles }
+      const context = { signal, handles: this.handles, confirm: (held) => this.hold(id, held, signal) }
       const answer = await Promise.race([(async () => tool.run(call[BLOCK.input], context))(), untilStopped(signal)])
       return this.result(call, textOf(answer), false, 'done')
     } catch (error) {
       if (signal.aborted) return this.result(call, TOLD.stopped, true, 'stopped')
       return this.result(call, wordsFor(error), true, 'error')
     }
+  }
+
+  /**
+   * A tool's work held for the member to confirm: its turn shows what is held until they confirm or
+   * cancel it, and the answer is whether they confirmed. A member who stops has confirmed nothing.
+   */
+  hold(id, held, signal) {
+    if (signal.aborted) return Promise.resolve(false)
+    return new Promise((resolve) => {
+      const decide = (confirmed) => {
+        if (this.holds.get(id) !== decide) return
+        this.holds.delete(id)
+        signal.removeEventListener('abort', stopped)
+        this.setCall(id, { status: 'working', confirmed })
+        resolve(confirmed)
+      }
+      const stopped = () => decide(false)
+      this.holds.set(id, decide)
+      signal.addEventListener('abort', stopped, { once: true })
+      this.setCall(id, { status: 'held', held, confirmed: null })
+    })
   }
 
   /** A tool's result as the agent is sent it, its state shown on the page. */
@@ -435,13 +487,15 @@ export class Conversation {
       answer: call?.answer ?? null,
     }
     if (written !== null) turn.written = written
+    if (call && 'held' in call) Object.assign(turn, { held: call.held, confirmed: call.confirmed })
     return Object.freeze(turn)
   }
 
   /** A tool call's state changed: its turn shows it. */
   setCall(id, state) {
-    this.calls.set(id, state)
-    this.show(this.state.turns.map((turn) => (turn.kind === 'tool' && turn.id === id ? Object.freeze({ ...turn, status: state.status, answer: state.answer }) : turn)))
+    const call = { ...this.calls.get(id), ...state }
+    this.calls.set(id, call)
+    this.show(this.state.turns.map((turn) => (turn.kind === 'tool' && turn.id === id ? Object.freeze({ ...turn, ...call }) : turn)))
   }
 
   /** A note: why the agent stopped other than by answering. */
@@ -481,13 +535,23 @@ function toolsOf(tools) {
     if (!TOOL_NAME.test(name)) throw UniwebError.invalid('Tool Name', `a tool's name is 1 to 128 letters, digits, _ or -; got ${JSON.stringify(name)}`)
     if (!tool || typeof tool !== 'object') throw UniwebError.invalid('Tool', `${name} is its declaration, with a run`)
     if (typeof tool.description !== 'string' || !tool.description.trim()) throw UniwebError.invalid('Tool Description', `${name} needs a description: what it does, for the model`)
-    if (tool.input_schema !== undefined && (!tool.input_schema || typeof tool.input_schema !== 'object' || Array.isArray(tool.input_schema))) {
-      throw UniwebError.invalid('Tool Input', `${name}'s input_schema is a JSON Schema object`)
+    if (tool.input_schema !== undefined && typeof tool.input_schema !== 'function' && !isSchema(tool.input_schema)) {
+      throw UniwebError.invalid('Tool Input', `${name}'s input_schema is a JSON Schema object, or a function that answers one`)
     }
     if (typeof tool.run !== 'function') throw UniwebError.invalid('Tool Run', `${name} needs a run: what the page does when the agent asks for it`)
     out.set(name, tool)
   }
   return out
+}
+
+const isSchema = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+
+/** A tool's input schema as the agent is sent it: as declared, or as its function answers it. */
+async function schemaOf(name, tool) {
+  if (typeof tool.input_schema !== 'function') return tool.input_schema ?? NO_INPUT
+  const schema = await tool.input_schema()
+  if (!isSchema(schema)) throw UniwebError.invalid('Tool Input', `${name}'s input_schema answered ${JSON.stringify(schema)}, where a JSON Schema object is expected`)
+  return schema
 }
 
 /** What a tool answered, as text for the agent: its words, or any other value as JSON. */

@@ -160,7 +160,7 @@ describe('a draft made into the items of a new entry', () => {
       'setup[0].instructions_version: is 0, below the minimum 1',
       'messages[1].role: must be one of "user", "assistant", "system"',
       'messages[1].at: is not a date and time, written as ISO 8601',
-      'setup: has 2 items, more than 1',
+      'setup[1]: is item 2 of setup, which takes at most 1',
       'setup[0].tools[1].name: is the same as setup[0].tools[0]\'s, where each must differ',
       "messages[1].index: is the same as messages[0]'s, where each must differ",
       "messages[0].parts[1].index: is the same as messages[0].parts[0]'s, where each must differ",

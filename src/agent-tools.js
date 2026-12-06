@@ -7,6 +7,8 @@
  * file's text would be. The Markdown reader and writer load the first time one is used, so a page
  * that never runs a tool carries neither.
  *
+ * - `entryTools(schema)`: tools that find, read, add, change and remove entries of a type, each a
+ *   whole job in one call, as the member.
  * - `richTextOf(markdown)` and `markdownOf(doc)`: Markdown and stored rich text, each from the other.
  * - `entryText(entity, definition)`: an entry as short text for the agent to read.
  * - `draftSchema(definition)` and `itemsOfDraft(definition, draft)`: a draft of an entry of a type,
@@ -21,3 +23,4 @@ export { richTextOf, markdownOf } from './markdown.js'
 export { entryText } from './entry-text.js'
 export { draftSchema, itemsOfDraft } from './drafts.js'
 export { Handles } from './handles.js'
+export { entryTools } from './entry-tools.js'

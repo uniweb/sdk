@@ -184,7 +184,7 @@ async function inLanguages(client, schema, uuid, ops, signal) {
  * (references › the pack written in French, its notes as the whole read gave it · the note written
  * in French, its colour as the whole read gave it).
  */
-function asWritten(data, fields) {
+export function asWritten(data, fields) {
   if (!data || typeof data !== 'object') return data
   const out = { ...data }
   for (const field of fields) {

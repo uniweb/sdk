@@ -131,7 +131,7 @@ describe('a conversation', () => {
     const run = vi.fn(async ({ word }) => `${word}: ${definition}`)
     const chat = openConversation('glossary', { instructions: SYSTEM, tools: lookup(run), maxTokens: 2048 })
     await chat.send(QUESTION)
-    expect(run).toHaveBeenCalledWith({ word: 'reef' }, { signal: expect.any(AbortSignal), handles: expect.any(Handles) })
+    expect(run).toHaveBeenCalledWith({ word: 'reef' }, { signal: expect.any(AbortSignal), handles: expect.any(Handles), confirm: expect.any(Function) })
     const [, first, second] = fetchFn.calls
     // What the tape shows the engine taking, to the key.
     expect(first.body.request).toEqual(sent('a message the model answers with a tool call, its input streamed as written'))
@@ -160,6 +160,26 @@ describe('a conversation', () => {
     expect(states.map((s) => s.status)).toEqual(['writing', 'asked', 'working', 'done'])
     expect(states[0]).toMatchObject({ input: null, written: expect.any(Number) })
     expect(states[1].input).toEqual({ word: 'reef' })
+  })
+
+  it('sends a schema a tool makes when the first message fixes the tools, made once and checked against', async () => {
+    const fetchFn = site('the door, to a member the owner admitted', 'a message the model answers with a tool call, its input streamed as written', "the tool's answer, streamed")
+    const made = vi.fn(async () => LOOKUP.input_schema)
+    const run = vi.fn(async ({ word }) => `${word}: a ridge.`)
+    const chat = openConversation('glossary', { instructions: SYSTEM, tools: { lookup_word: { description: LOOKUP.description, input_schema: made, run } }, maxTokens: 2048 })
+    expect(made).not.toHaveBeenCalled()
+    await chat.send(QUESTION)
+    expect(made).toHaveBeenCalledTimes(1)
+    expect(fetchFn.calls[1].body.request).toEqual(sent('a message the model answers with a tool call, its input streamed as written'))
+    expect(fetchFn.calls[2].body.request.tools).toEqual(fetchFn.calls[1].body.request.tools)
+    expect(run).toHaveBeenCalledTimes(1)
+  })
+
+  it('refuses a message whose tool makes no schema, keeping it to ask again', async () => {
+    site('the door, to a member the owner admitted')
+    const chat = openConversation('glossary', { tools: { lookup_word: { description: LOOKUP.description, input_schema: async () => null, run: async () => '' } } })
+    await expect(chat.send(QUESTION)).rejects.toMatchObject({ kind: 'invalid', title: 'Tool Input' })
+    expect(chat.state).toMatchObject({ status: 'error', turns: [{ kind: 'member', text: QUESTION }] })
   })
 
   it('sends only the tools the owner offers', async () => {
@@ -240,6 +260,59 @@ describe('a conversation', () => {
     expect(chat.state.turns.at(-1)).toEqual({ kind: 'note', note: 'declined' })
     await chat.send(FISH)
     expect(fetchFn.calls[1].body.request.messages).toEqual([{ role: 'user', content: [{ type: 'text', text: FISH }] }])
+  })
+})
+
+describe('a tool that holds its work for the member to confirm', () => {
+  /** A conversation whose tool asks the member to confirm, answered as `answer` says once its turn is held. */
+  function held(answer) {
+    const fetchFn = site('the door, to a member the owner admitted', 'a message the model answers with a tool call, streamed', "the tool's answer, streamed")
+    const run = vi.fn(async ({ word }, { confirm }) => ((await confirm({ define: word })) ? `${word}: a ridge.` : `Not looked up: the member cancelled it.`))
+    const chat = openConversation('glossary', { tools: lookup(run) })
+    const seen = []
+    chat.subscribe(() => {
+      const tool = chat.state.turns.find((turn) => turn.kind === 'tool')
+      if (tool && seen.at(-1) !== tool.status) {
+        seen.push(tool.status)
+        if (tool.status === 'held') answer(chat, tool)
+      }
+    })
+    return { fetchFn, run, chat, seen }
+  }
+
+  it('shows what it holds until the member confirms it, then runs on', async () => {
+    const { fetchFn, chat, seen } = held((chat, tool) => setTimeout(() => chat.confirm(tool.id), 1))
+    await chat.send(QUESTION)
+    expect(seen).toEqual(['writing', 'asked', 'working', 'held', 'working', 'done'])
+    expect(chat.state.turns[1]).toMatchObject({ kind: 'tool', status: 'done', held: { define: 'reef' }, confirmed: true, answer: 'reef: a ridge.' })
+    expect(fetchFn.calls[2].body.request.messages.at(-1).content[0]).toMatchObject({ type: 'tool_result', content: 'reef: a ridge.' })
+  })
+
+  it('tells the tool when the member cancels, and the agent what the tool says of it', async () => {
+    const { fetchFn, chat } = held((chat, tool) => setTimeout(() => chat.cancel(tool.id), 1))
+    await chat.send(QUESTION)
+    expect(chat.state.turns[1]).toMatchObject({ status: 'done', held: { define: 'reef' }, confirmed: false, answer: 'Not looked up: the member cancelled it.' })
+    expect(fetchFn.calls[2].body.request.messages.at(-1).content[0].content).toBe('Not looked up: the member cancelled it.')
+  })
+
+  it('confirms nothing for a member who stops instead', async () => {
+    let confirmed
+    site('the door, to a member the owner admitted', 'a message the model answers with a tool call, streamed')
+    const chat = openConversation('glossary', {
+      tools: lookup(async (input, { confirm }) => {
+        confirmed = await confirm({ define: input.word })
+        return 'never sent'
+      }),
+    })
+    chat.subscribe(() => {
+      if (chat.state.turns.some((turn) => turn.kind === 'tool' && turn.status === 'held')) chat.stop()
+    })
+    await chat.send(QUESTION)
+    expect(confirmed).toBe(false)
+    expect(chat.state.turns.slice(-2)).toMatchObject([{ kind: 'tool', status: 'stopped', confirmed: false }, { kind: 'note', note: 'stopped' }])
+    // An answer after the stop finds nothing held.
+    chat.confirm(chat.state.turns[1].id)
+    expect(chat.state.turns[1].confirmed).toBe(false)
   })
 })
 

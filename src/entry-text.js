@@ -48,26 +48,42 @@ import { holdsRichText, isObject, shapeOf } from './shape.js'
  */
 export async function entryText(entity, definition, { handles = null, languages = readLanguages() } = {}) {
   const hydrated = entity?.[READ.hydrated]
-  const groups = new Map()
+  const ctx = await textContext(definition, { handles, languages })
   for (const item of hydrated?.[READ.items] ?? []) {
     const key = groupOf(item?.[ITEM.section], item?.[ITEM.parent])
-    if (!groups.has(key)) groups.set(key, [])
-    groups.get(key).push(item)
+    if (!ctx.groups.has(key)) ctx.groups.set(key, [])
+    ctx.groups.get(key).push(item)
   }
-  for (const items of groups.values()) items.sort((a, b) => (a?.[ITEM.order] ?? 0) - (b?.[ITEM.order] ?? 0))
-  const ctx = {
-    shape: shapeOf(definition),
-    write: holdsRichText(definition) ? await markdownWriter() : null,
-    name: (uuid) => (handles ? handles.of(uuid) : uuid),
-    languages,
-    groups,
-  }
+  for (const items of ctx.groups.values()) items.sort((a, b) => (a?.[ITEM.order] ?? 0) - (b?.[ITEM.order] ?? 0))
   const uuid = hydrated?.[READ.entity]?.uuid
   const type = entity?.[READ.typeName]
   const lines = [`# ${uuid ? `${ctx.name(uuid)}, an entry` : 'An entry'}${type ? ` of ${type}` : ''}`]
   if (entity?.[READ.canEdit] === false) lines.push('# The member may read it, not change it.')
   for (const [key, { section }] of ctx.shape.top) lines.push(...sectionLines(key, section, null, 0, ctx))
   return lines.join('\n')
+}
+
+/**
+ * What writing an entry's fields as text keeps: the type's shape, the Markdown writer where the type
+ * holds a rich text, and how an entry is named. `listed` is for the briefs of a list, where a
+ * reference that comes without its brief says nothing of whether its entry is there.
+ */
+export async function textContext(definition, { handles = null, languages = readLanguages(), listed = false } = {}) {
+  return {
+    shape: shapeOf(definition),
+    write: holdsRichText(definition) ? await markdownWriter() : null,
+    name: (uuid) => (handles ? handles.of(uuid) : uuid),
+    languages,
+    groups: new Map(),
+    listed,
+  }
+}
+
+/** The fields an item's data holds, each as its section declares it, in its order: a brief's, in a list. */
+export function fieldsLines(section, data, indent, ctx) {
+  const out = []
+  for (const field of section?.fields ?? []) out.push(...fieldLines(field.key, field, data?.[field.key], indent, ctx))
+  return out
 }
 
 function groupOf(section, parent) {
@@ -121,9 +137,10 @@ function valueLines(field, value, head, indent, ctx) {
     const uuid = isObject(value) ? value[target] : value
     if (typeof uuid !== 'string') return [`${head} ${JSON.stringify(value)}`]
     const brief = isObject(value) ? briefWords(value[REFERENCE_BRIEF], ctx.languages) : null
-    // A handle is quoted, since one may read as a number; a reference read with no brief is one
-    // whose entry is no longer there.
-    return [`${head} ${JSON.stringify(ctx.name(uuid))} # ${brief ?? 'no longer there'}`]
+    // A handle is quoted, since one may read as a number. A reference an entry's read serves with no
+    // brief is one whose entry is no longer there.
+    const words = brief ?? (ctx.listed ? null : 'no longer there')
+    return [`${head} ${JSON.stringify(ctx.name(uuid))}${words ? ` # ${words}` : ''}`]
   }
   if (typeof value === 'string') return textLines(head, value, indent, false)
   if (typeof value === 'number' || typeof value === 'boolean') return [`${head} ${value}`]
@@ -154,8 +171,8 @@ function keyText(key) {
   return /^[A-Za-z_][\w-]*$/.test(key) && !RESERVED.test(key) ? key : JSON.stringify(key)
 }
 
-/** What a reference's brief says first, on one line. */
-function briefWords(brief, languages) {
+/** What a brief says first, on one line: a reference's, or an entry's. */
+export function briefWords(brief, languages = readLanguages()) {
   if (!isObject(brief)) return null
   for (const value of Object.values(brief)) {
     const shown = isLanguageMap(value) ? inLanguage(value, languages) : value
