@@ -44,6 +44,14 @@ describe("an entry's form, from its type", () => {
     expect(brief.data.author).toBe('Alice')
   })
 
+  it('writes a reference to entries of one type by their uuids, as the engine takes them', () => {
+    const references = tape('references')
+    const pack = formOf(stepOf(references, "the pack's definition, in English").response.body)
+    const made = stepOf(references, 'a pack that points at both').request.body.items[0].data
+    const [brief] = itemsOfEntityForm(pack, { brief: { title: 'Ropework', notes: made.notes } })
+    expect(brief.data).toEqual(made)
+  })
+
   it("puts the engine's refusal of a field beside that field", () => {
     const refused = stepOf(refusals, 'an article missing its required title').response.body
     const error = UniwebError.fromAnswer(400, refused)

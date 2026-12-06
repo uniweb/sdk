@@ -179,7 +179,10 @@ function storedValue(field, value, current) {
     if (field.kind === 'decimal') return Number(v)
     if (field.kind === 'bool') return v === true || v === 'true'
     if (field.kind === 'entity_ref' && typeof v === 'string') {
-      const model = field.model_uuid ?? (current && typeof current === 'object' ? current.model : null)
+      // A reference to one type is its entry's uuid: the engine refuses it written whole (references ›
+      // the pack written in French, its notes as the whole read gave it).
+      if (field.model_uuid) return v
+      const model = current && typeof current === 'object' ? current.model : null
       return model ? { model, entity: v } : { entity: v }
     }
     return v
