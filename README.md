@@ -684,10 +684,11 @@ owner offers are sent.
 | `agent` | `text`, in Markdown, and `streaming` while it comes |
 | `thinking` | `text`, the agent's thinking summarized, and `streaming`, with `showThinking: true` |
 | `tool` | `id`, `name`, `input`, `status` and `answer`, what the agent was told: `writing` while the agent writes the input (`written` counts it), `asked`, `working`, `held` while it waits for the member to confirm what it holds (`held`), `done`, `error`, `stopped` when the member stopped it running, or `skipped`; once the member answered a hold, `confirmed` |
-| `note` | `note`, why the agent stopped other than by answering: `cut-off` at the reply's length, `rounds` at the message's limit of steps, `stopped` by the member, or `declined` by the model's provider, the member's message then left out so they can say it otherwise |
+| `note` | `note`, why the agent stopped other than by answering: `cut-off` at the reply's length, `rounds` at the message's limit of steps, `stopped` by the member, or `declined` by the model's provider, the reply left out with what it answered: the member's message, so they can say it otherwise, or after a tool, its results |
 
 `send(text, { files })` sends the member's words, with pictures, PDFs and texts, read by their
-bytes: a picture larger than 1024 pixels goes as a smaller copy. Each file is named once in the
+bytes: a picture larger than 1024 pixels goes as a smaller copy, and one that size or smaller as it
+is, without its location and camera data. Each file is named once in the
 conversation, by its own name, or where an earlier file has that name, by it with a number
 (`photo (2).jpg`), and the agent is told each name, so it can give a tool the file. `working` is
 true while the agent answers or a tool runs, and `actionError` says why the last message failed.
@@ -809,6 +810,10 @@ send it once, and keep what the agent made of it. `credits` is the member's mont
 allowance }`. A message past it, or past the site's, is refused `spent`, `extensions.limit` saying
 whose month ran out. A conversation larger than the engine takes is refused `too-large`, and the
 message is left out, so the member can send it with less.
+
+What the agent did stays in the conversation: a reply, once taken, is never taken back. A reply
+declined after a tool, or a call refused `too-large` there, leaves out only the tool's results,
+and the member's next message tells the agent its call's result is not in the conversation.
 
 ---
 

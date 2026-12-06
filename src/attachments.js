@@ -3,7 +3,7 @@
  *
  * | the file is | what the agent is sent |
  * |---|---|
- * | a picture | a copy no larger than 1024 pixels on its longest side, upright, as a JPEG, where this browser can make one; the file itself when it is no larger and a JPEG, PNG, GIF or WebP |
+ * | a picture | a copy no larger than 1024 pixels on its longest side, upright, as a JPEG, where this browser can make one; the file itself when it is no larger and a JPEG, PNG, GIF or WebP, without its location and camera data |
  * | a PDF | its bytes |
  * | a text in UTF-8, such as Markdown, CSV or JSON | its words, titled with the file's name |
  *
@@ -18,6 +18,7 @@ import { AGENT } from './engine.js'
 import { UniwebError } from './errors.js'
 import { encode, makeCanvas } from './media/encode.js'
 import { FORMAT_BYTES, formatOfBytes } from './media/formats.js'
+import { withoutPrivateData } from './media/private-data.js'
 
 const { block: BLOCK, source: SOURCE, mediaType: MEDIA } = AGENT
 
@@ -92,9 +93,10 @@ export async function attachmentOf(file, name = fileName(file)) {
  * The picture the agent is sent: the file itself where it is no larger than `PICTURE_SIDE` and in a
  * format the agent takes; else a copy that size, upright, as a JPEG on white. Where this browser
  * can't read the picture or make a copy, the file itself if the agent takes its format, else `null`.
+ * The file itself goes without its location and camera data, as an upload does, its pixels untouched.
  */
 async function pictureFor(file, bytes, format) {
-  const asItIs = TAKEN[format] ? { type: TAKEN[format], bytes } : null
+  const asItIs = TAKEN[format] ? { type: TAKEN[format], bytes: withoutPrivateData(bytes, format) } : null
   if (typeof createImageBitmap !== 'function') return asItIs
   let bitmap
   try {

@@ -1,9 +1,13 @@
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { createUniweb } from '@uniweb/core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { forgetViewer, getClient } from '../src/client.js'
 import { Handles } from '../src/handles.js'
 import { AGENT_REASON, openConversation, readAgent, UniwebError } from '../src/index.js'
 import { BLUE_JPEG, LOOKUP, pdfOf, replyOf, squareOf } from '../recorder/agent.js'
+import { withoutPrivateData } from '../src/media/private-data.js'
 import { answering, tape, WITH_ENGINE, WITHOUT_ENGINE } from './replay.js'
 
 /** The agent's three tapes, as one: their labels are their own. */
@@ -261,6 +265,50 @@ describe('a conversation', () => {
     await chat.send(FISH)
     expect(fetchFn.calls[1].body.request.messages).toEqual([{ role: 'user', content: [{ type: 'text', text: FISH }] }])
   })
+
+  it('keeps what the agent did when a reply after a tool is declined, and answers the call with the next message', async () => {
+    // As above, a recorded reply stands in for a declined one, after the tool's answer.
+    const fetchFn = site(
+      'the door, to a member the owner admitted',
+      'a message the model answers with a tool call, streamed',
+      "the tool's answer, streamed",
+      "the tool's answer with the member's words after it, streamed",
+    )
+    const declined = step("the tool's answer, streamed").response.body.replace('"stop_reason":"end_turn"', '"stop_reason":"refusal"')
+    const replay = getClient().fetchFn
+    getClient().fetchFn = Object.assign(
+      async (url, init) => {
+        const res = await replay(url, init)
+        return fetchFn.calls.length === 3 ? new Response(declined, { status: 200, headers: res.headers }) : res
+      },
+      { calls: fetchFn.calls },
+    )
+    const chat = openConversation('glossary', { tools: lookup(async ({ word }) => `${word}: a ridge.`) })
+    await chat.send(QUESTION)
+    expect(kinds(chat)).toEqual(['member', 'tool', 'agent', 'note'])
+    expect(chat.state.turns[1]).toMatchObject({ status: 'done', answer: 'reef: a ridge.' })
+    expect(chat.state.turns.at(-1)).toEqual({ kind: 'note', note: 'declined' })
+    await chat.send('Go on.')
+    const call = replyOf(step('a message the model answers with a tool call, streamed').response.body).content.find((b) => b.type === 'tool_use')
+    // The member's question and the agent's call stay; the results the declined reply read are not
+    // in the conversation, and the call is answered so.
+    expect(fetchFn.calls[3].body.request.messages).toEqual([
+      { role: 'user', content: [{ type: 'text', text: QUESTION }] },
+      { role: 'assistant', content: fetchFn.calls[2].body.request.messages[1].content },
+      {
+        role: 'user',
+        content: [
+          {
+            type: 'tool_result',
+            tool_use_id: call.id,
+            content: 'This call’s result is not in the conversation, so whether it did its work is unknown: check before doing it again.',
+            is_error: true,
+          },
+          { type: 'text', text: 'Go on.' },
+        ],
+      },
+    ])
+  })
 })
 
 describe('a tool that holds its work for the member to confirm', () => {
@@ -319,6 +367,17 @@ describe('a tool that holds its work for the member to confirm', () => {
 describe("a member's files", () => {
   const png = Buffer.from(squareOf(32, [220, 30, 30]), 'base64')
   const jpeg = Buffer.from(BLUE_JPEG, 'base64')
+  const latin1 = (bytes) => Buffer.from(bytes).toString('latin1')
+  /** The private values the media fixtures carry, as they appear in their bytes. */
+  const PRIVATE = ['TestCam', 'Test Lens', '45.4215', '45,25']
+  /**
+   * A block as the tape sent it, a picture as the SDK sends it: the recorded JPEG carries EXIF and
+   * IPTC data, which the SDK leaves out, its pixels untouched.
+   */
+  const withoutPrivate = (block) =>
+    block.type === 'image'
+      ? { ...block, source: { ...block.source, data: Buffer.from(withoutPrivateData(new Uint8Array(Buffer.from(block.source.data, 'base64')), 'jpeg')).toString('base64') } }
+      : block
 
   it.each([
     ['a picture', 'a message with a picture, streamed', () => file(png, 'square.png', 'image/png'), 'picture'],
@@ -331,8 +390,18 @@ describe("a member's files", () => {
     const picked = made()
     const recorded = sent(label).messages[0].content
     await chat.send(recorded.at(-1).text, { files: [picked] })
-    expect(fetchFn.calls[0].body.request.messages[0].content).toEqual(recorded)
+    expect(fetchFn.calls[0].body.request.messages[0].content).toEqual(recorded.map(withoutPrivate))
     expect(chat.state.turns[0].files).toEqual([{ name: picked.name, kind, file: picked }])
+  })
+
+  it('a picture sent as it is goes without its location and camera data', async () => {
+    const fetchFn = site('a message with a JPEG picture, streamed')
+    const photo = new Uint8Array(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'fixtures', 'media', 'upright.jpg')))
+    expect(PRIVATE.filter((s) => latin1(photo).includes(s))).toEqual(['TestCam', 'Test Lens'])
+    await openConversation('files').send('What is it?', { files: [file(photo, 'upright.jpg', 'image/jpeg')] })
+    const sentBytes = Buffer.from(fetchFn.calls[0].body.request.messages[0].content[1].source.data, 'base64')
+    expect(PRIVATE.filter((s) => latin1(sentBytes).includes(s))).toEqual([])
+    expect(sentBytes.length).toBeLessThan(photo.length)
   })
 
   it('are read by their bytes, never their name', async () => {

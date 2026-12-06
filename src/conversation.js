@@ -35,6 +35,7 @@ const TOLD = {
   misfit: (problems) => `Not run: the input doesn't fit this tool's input_schema.\n${problems.map((p) => `- ${p}`).join('\n')}\nCall it again with the input corrected.`,
   skipped: 'Not run: the member stopped the work before it ran.',
   stopped: 'The member stopped this while it ran, so it may have done part of its work.',
+  lost: 'This call’s result is not in the conversation, so whether it did its work is unknown: check before doing it again.',
 }
 
 const EMPTY = Object.freeze([])
@@ -76,8 +77,12 @@ const DEFAULTS = Object.freeze({ instructions: null, maxTokens: null, effort: nu
  *   member answered, whether they confirmed;
  * - `{ kind: 'note', note }`: why the agent stopped other than by answering: `cut-off` at the length a
  *   reply may have (`maxTokens`), `rounds` at the message's limit, `stopped` by the member, or
- *   `declined` by the model's provider, the member's message then left out of the conversation, so
- *   they can say it otherwise.
+ *   `declined` by the model's provider: the reply is left out of the conversation, and so is what it
+ *   answered, the member's message, so they can say it otherwise, or after a tool, its results.
+ *
+ * What the agent did stays in the conversation: a reply once taken is never taken back. A tool call
+ * whose result the conversation doesn't hold, such as one whose results a declined reply read, is
+ * answered with the member's next message, the agent told that its result is not in the conversation.
  *
  * @param {string} name - the page's name for the conversation
  * @param {object} [options]
@@ -129,8 +134,11 @@ export class Conversation {
     this.messages = []
     /** What the first message sent besides the conversation, sent again unchanged after it. */
     this.fixed = null
-    /** Puts the conversation back as it was before the last message the member sent. */
-    this.unsend = null
+    /**
+     * What the call to the agent would take back if its reply is declined or the conversation is too
+     * large: the member's message, or after a tool, its results. `{ member, restore }`.
+     */
+    this.takeBack = null
     /** Each tool call's state, by its id: `{ status, answer, held?, confirmed? }`. */
     this.calls = new Map()
     /** The member's answer to each held call, by its id, awaited by its tool. */
@@ -184,9 +192,10 @@ export class Conversation {
    * @param {{ files?: Iterable<Blob> }} [options] - pictures, PDFs and texts (`attachments.js`)
    * @returns {Promise<void>} once the agent has answered, or the member stopped it
    * @throws {UniwebError} the engine's refusal, such as `spent` once the month's credits are, or
-   *   `too-large` for a conversation larger than the engine takes, which puts the conversation back as
-   *   it was before the message, on the page too, so the member can send it with less; `invalid` for
-   *   an empty message or a file the agent doesn't read; `disabled` on a site with no engine
+   *   `too-large` for a conversation larger than the engine takes, which takes back what the call
+   *   added since the agent's last reply: the member's message, on the page too, so they can send it
+   *   with less, or after a tool, its results; `invalid` for an empty message or a file the agent
+   *   doesn't read; `disabled` on a site with no engine
    */
   async send(text = '', { files } = {}) {
     const words = typeof text === 'string' ? text.trim() : ''
@@ -202,10 +211,12 @@ export class Conversation {
         return name
       })
       const attachments = await Promise.all(picked.map((file, i) => attachmentOf(file, names[i])))
+      // A call the conversation holds no result for is answered first, as the provider requires.
+      const lost = this.unanswered().map((call) => resultOf(call, TOLD.lost, true))
       const content = attachments.flatMap(({ block, kind, name }) => (kind === 'picture' ? [{ [BLOCK.type]: BLOCK.text, [BLOCK.text]: attachedLine(name) }, block] : [block]))
       if (words) content.push({ [BLOCK.type]: BLOCK.text, [BLOCK.text]: words })
-      this.unsend = this.mark()
-      this.addMember(content)
+      this.takeBack = { member: true, restore: this.mark() }
+      this.addMember([...lost, ...content])
       const shown = Object.freeze(attachments.map(({ name, kind, file }) => Object.freeze({ name, kind, file })))
       for (const attached of shown) this.files.set(attached.name, attached)
       this.show([...this.state.turns, Object.freeze({ kind: 'member', text: words, files: shown })])
@@ -295,24 +306,20 @@ export class Conversation {
       try {
         ;({ reply, unfinished } = await this.ask(signal))
       } catch (error) {
-        // A conversation too large to send is put back as it was before the member's message, on the
-        // page too, so they can send it again with less.
-        if (error?.kind === 'too-large') {
-          this.unsend?.({ shown: true })
-          this.unsend = null
-        }
+        // A conversation too large to send gives back what the call added: the member's message, on
+        // the page too, so they can send it again with less, or a tool's results.
+        if (error?.kind === 'too-large') this.giveBack(true)
         throw error
       }
       if (reply[AGENT.stopReason] === STOP.declined) {
         // A reply the provider's safeguards declined is not taken into the conversation, and neither
-        // is the member's message, so they can say it otherwise.
-        this.unsend?.()
-        this.unsend = null
+        // is what it answered: the member's message, so they can say it otherwise, or a tool's results.
+        this.giveBack(false)
         this.note('declined')
         break
       }
       const content = reply[BLOCK.content]
-      if (content.length) this.messages.push({ [TURN.role]: ROLE.agent, [TURN.content]: content })
+      if (content.length) this.take(reply)
       const calls = content.filter((block) => block[BLOCK.type] === BLOCK.toolUse)
       if (!calls.length) {
         if (reply[AGENT.stopReason] === STOP.cut) this.note('cut-off')
@@ -439,9 +446,7 @@ export class Conversation {
   /** A tool's result as the agent is sent it, its state shown on the page. */
   result(call, text, isError, status) {
     this.setCall(call[BLOCK.id], { status, answer: text })
-    const out = { [BLOCK.type]: BLOCK.toolResult, [BLOCK.toolUseId]: call[BLOCK.id], [BLOCK.content]: text }
-    if (isError) out[BLOCK.isError] = true
-    return out
+    return resultOf(call, text, isError)
   }
 
   /**
@@ -460,6 +465,29 @@ export class Conversation {
       this.files = files
       if (shown) this.show(turns)
     }
+  }
+
+  /**
+   * A reply taken into the conversation, for good: a call declined or refused after it takes back no
+   * more than what comes after it.
+   */
+  take(reply) {
+    this.messages.push({ [TURN.role]: ROLE.agent, [TURN.content]: reply[BLOCK.content] })
+    this.takeBack = { member: false, restore: this.mark() }
+  }
+
+  /** What the call took back, and with the member's message, the page's turns too where `shown`. */
+  giveBack(shown) {
+    const { member, restore } = this.takeBack ?? {}
+    restore?.({ shown: shown && member })
+    this.takeBack = null
+  }
+
+  /** The tool calls of the reply the conversation ends on, which no result answers yet. */
+  unanswered() {
+    const last = this.messages.at(-1)
+    if (last?.[TURN.role] !== ROLE.agent) return []
+    return last[TURN.content].filter((block) => block[BLOCK.type] === BLOCK.toolUse)
   }
 
   /** The member's blocks, joined to the member's turn the conversation ends on, else a turn of their own. */
@@ -528,6 +556,13 @@ export class Conversation {
     this.state = Object.freeze({ ...this.state, ...patch })
     for (const listener of this.listeners) listener()
   }
+}
+
+/** A tool's result as the agent is sent it. */
+function resultOf(call, text, isError) {
+  const out = { [BLOCK.type]: BLOCK.toolResult, [BLOCK.toolUseId]: call[BLOCK.id], [BLOCK.content]: text }
+  if (isError) out[BLOCK.isError] = true
+  return out
 }
 
 /** Refuses once the signal is aborted. */
