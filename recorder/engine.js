@@ -91,15 +91,38 @@ export async function signIn(jar, { url, login, code, base, mailbox }) {
  *
  * @param {{ base: string, jars: Record<string, ReturnType<typeof cookieJar>> }} engine
  */
-export function scenarioContext({ base, jars, mailbox = null, scope = null, addresses = {}, logins = {}, factor = null }) {
+export function scenarioContext({ base, jars, mailbox = null, scope = null, addresses = {}, logins = {}, factor = null, owner = null }) {
   const steps = []
   const notes = []
+  /**
+   * What the engine's administrator sets before a scenario asks, on the Solution Owner Console's
+   * routes, such as the solution agent's settings. It is no step, since a site's code never asks it:
+   * a scenario says on its tape what it set. A refusal stops the scenario, since its answers would
+   * be about an engine set otherwise.
+   */
+  async function asOwner(method, path, body) {
+    if (!owner) throw new Error('setting the engine needs --owner')
+    const headers = { accept: 'application/json' }
+    if (body !== undefined) headers['content-type'] = 'application/json'
+    if (UNSAFE.has(method)) headers[CSRF_HEADER] = '1'
+    const res = await owner.jar.send(new URL(owner.base + path), { method, headers, body: body === undefined ? undefined : JSON.stringify(body) })
+    const raw = await res.text()
+    let answer = null
+    try {
+      answer = raw ? JSON.parse(raw) : null
+    } catch {
+      answer = raw
+    }
+    if (!res.ok) throw new Error(`the owner's ${method} ${path}: ${res.status} ${answer?.reason ?? answer?.title ?? ''}`)
+    return answer
+  }
   /** A visitor the scenario signs up or in itself: a jar of their own, made when first used. */
   const persona = (name) => (jars[name] ??= cookieJar())
   /**
    * One request, recorded. `path` is a route of the engine's, under the base. A file's bytes go as
    * `bytes`, to `url`, an address the engine gave, with the `headers` it named: the tape keeps the
-   * address, how many bytes, and the headers' names.
+   * address, how many bytes, and the headers' names. `bytes` sent to a route, such as a request too
+   * large to keep, is kept as its length and its type.
    */
   async function call(label, method, path, { query, body, bytes, text, url: given, headers: named, as = 'member', csrf = true } = {}) {
     const url = given ? new URL(given, base) : new URL(base + path)
@@ -128,7 +151,9 @@ export function scenarioContext({ base, jars, mailbox = null, scope = null, addr
       label,
       request: {
         method,
-        ...(given ? { url: url.href, bytes: bytes?.length, headers: Object.keys(named || {}), body } : { path, query, body, text, type: text === undefined ? undefined : headers['content-type'] }),
+        ...(given
+          ? { url: url.href, bytes: bytes?.length, headers: Object.keys(named || {}), body }
+          : { path, query, body, text, bytes: bytes?.length, type: text === undefined && bytes === undefined ? undefined : headers['content-type'] }),
         as: as === 'member' ? undefined : as,
         csrf: csrf ? undefined : false,
       },
@@ -138,5 +163,5 @@ export function scenarioContext({ base, jars, mailbox = null, scope = null, addr
   }
   /** An address no account holds yet, new each recording; a tape names it `<tag>@example.com`. */
   const address = (tag) => `sdk-${tag}-${uuidv7().slice(-8)}@example.com`
-  return { call, note: (text) => notes.push(text), uuid: uuidv7, steps, notes, mailbox, scope, addresses, address, logins, base, factor }
+  return { call, owner: asOwner, note: (text) => notes.push(text), uuid: uuidv7, steps, notes, mailbox, scope, addresses, address, logins, base, factor }
 }

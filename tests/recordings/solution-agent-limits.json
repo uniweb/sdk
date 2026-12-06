@@ -1,0 +1,157 @@
+{
+  "scenario": "solution-agent-limits",
+  "about": "The solution agent's bounds: a request past the size the engine takes, then the door and a message with the member's month spent, then with the site's",
+  "engine": "a local backend",
+  "recorded": "2026-12-06",
+  "notes": [
+    "The owner turned the agent on with the default limits, then with the member's month at 1 credit, which the member has used, then with the site's month at 1 credit and the member's at 2000."
+  ],
+  "steps": [
+    {
+      "label": "a message past the size the engine takes",
+      "request": {
+        "method": "POST",
+        "path": "/solution-agent/messages",
+        "bytes": 34603093,
+        "type": "application/json"
+      },
+      "response": {
+        "status": 413,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 413,
+          "title": "Payload Too Large"
+        }
+      }
+    },
+    {
+      "label": "the door, the member's month spent",
+      "request": {
+        "method": "GET",
+        "path": "/solution-agent"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "available": true,
+          "can_use": true,
+          "tools": [
+            "lookup_word"
+          ],
+          "model": "claude-sonnet-5-5",
+          "credits": {
+            "period": "2026-12",
+            "used": 15,
+            "allowance": 1
+          }
+        }
+      }
+    },
+    {
+      "label": "a message past the member's month",
+      "request": {
+        "method": "POST",
+        "path": "/solution-agent/messages",
+        "body": {
+          "request": {
+            "max_tokens": 1024,
+            "stream": true,
+            "messages": [
+              {
+                "role": "user",
+                "content": "Hello."
+              }
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 402,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 402,
+          "title": "Payment Required",
+          "detail": "your agent credits for this month are spent",
+          "reason": "agent_credits_exhausted",
+          "period": "2026-12",
+          "used": 15,
+          "allowance": 1,
+          "limit": "member"
+        }
+      }
+    },
+    {
+      "label": "the door, the site's month spent",
+      "request": {
+        "method": "GET",
+        "path": "/solution-agent"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "available": true,
+          "can_use": true,
+          "tools": [
+            "lookup_word"
+          ],
+          "model": "claude-sonnet-5-5",
+          "credits": {
+            "period": "2026-12",
+            "used": 15,
+            "allowance": 2000
+          }
+        }
+      }
+    },
+    {
+      "label": "a message past the site's month",
+      "request": {
+        "method": "POST",
+        "path": "/solution-agent/messages",
+        "body": {
+          "request": {
+            "max_tokens": 1024,
+            "stream": true,
+            "messages": [
+              {
+                "role": "user",
+                "content": "Hello."
+              }
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 402,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 402,
+          "title": "Payment Required",
+          "detail": "the site's agent credits for this month are spent",
+          "reason": "agent_credits_exhausted",
+          "period": "2026-12",
+          "used": 15,
+          "allowance": 1,
+          "limit": "site"
+        }
+      }
+    }
+  ]
+}

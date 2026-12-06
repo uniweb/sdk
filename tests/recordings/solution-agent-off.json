@@ -1,0 +1,65 @@
+{
+  "scenario": "solution-agent-off",
+  "about": "The solution agent while its owner has it off: the door, and a message refused",
+  "engine": "a local backend",
+  "recorded": "2026-12-06",
+  "notes": [
+    "The owner holds a model key and admits the team Agent users, the member in it, with the agent off."
+  ],
+  "steps": [
+    {
+      "label": "the door, while the owner has it off",
+      "request": {
+        "method": "GET",
+        "path": "/solution-agent"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "available": false,
+          "can_use": true,
+          "tools": [
+            "lookup_word"
+          ],
+          "model": "claude-sonnet-5-5",
+          "credits": null
+        }
+      }
+    },
+    {
+      "label": "a message, while the owner has it off",
+      "request": {
+        "method": "POST",
+        "path": "/solution-agent/messages",
+        "body": {
+          "request": {
+            "max_tokens": 1024,
+            "stream": true,
+            "messages": [
+              {
+                "role": "user",
+                "content": "Hello."
+              }
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 503,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 503,
+          "title": "Service Unavailable",
+          "detail": "this backend offers no agent: its owner has not turned it on or set a model key, or it holds no prices to count its calls at"
+        }
+      }
+    }
+  ]
+}

@@ -13,6 +13,10 @@
  *   --mailbox       where the engine's mail is read, `{to}` standing for the address
  *   --scope         the organization the engine fixture's foundation is registered in, `@org`
  *                   (`recorder/fixture/`), for the scenarios that write its types
+ *   --owner         a URL whose answer signs in an administrator of the engine, whom the
+ *                   Solution Owner Console admits. A scenario that needs the engine set a way
+ *                   first, such as the solution agent's, sets it through them, on the console's
+ *                   routes at that URL's origin
  *   --engine        what was recorded against, in words, kept on each tape
  *
  *   SDK_RECORD_FACTOR  an account whose second factor is a code, for the scenario that signs one in:
@@ -42,6 +46,7 @@ const { values, positionals } = parseArgs({
     'second-code': { type: 'string' },
     mailbox: { type: 'string' },
     scope: { type: 'string' },
+    owner: { type: 'string' },
     engine: { type: 'string' },
   },
 })
@@ -60,7 +65,9 @@ const mailbox = mailboxOf(values.mailbox)
 /** An account whose second factor is a code: its sign-in body and its TOTP secret, kept off every tape. */
 const factor = process.env.SDK_RECORD_FACTOR ? JSON.parse(process.env.SDK_RECORD_FACTOR) : null
 /** What a scenario may need beside its accounts. */
-const has = { mailbox: Boolean(mailbox), fixture: Boolean(values.scope), factor: Boolean(factor) }
+const has = { mailbox: Boolean(mailbox), fixture: Boolean(values.scope), factor: Boolean(factor), owner: Boolean(values.owner) }
+/** Where the engine's administrator sets what it offers: the Solution Owner Console's routes, at their sign-in's origin. */
+const ownerBase = values.owner ? `${new URL(values.owner).origin}/admin/api` : null
 
 function jsonEnv(name) {
   return process.env[name] ? { login: JSON.parse(process.env[name]) } : null
@@ -102,7 +109,12 @@ for (const scenario of chosen) {
     const addresses = Object.fromEntries(people.filter((who) => accounts[who].code).map((who) => [who, accounts[who].code]))
     // A sign-in body's fields, for a scenario that confirms who an account is by its password.
     const logins = Object.fromEntries(people.filter((who) => accounts[who].login).map((who) => [who, accounts[who].login]))
-    const t = scenarioContext({ base, jars, mailbox, scope: values.scope ?? null, addresses, logins, factor })
+    let owner = null
+    if (scenario.needs.includes('owner')) {
+      owner = { jar: cookieJar(), base: ownerBase }
+      await signIn(owner.jar, { url: values.owner })
+    }
+    const t = scenarioContext({ base, jars, mailbox, scope: values.scope ?? null, addresses, logins, factor, owner })
     await scenario.run(t)
     const tape = {
       scenario: scenario.name,

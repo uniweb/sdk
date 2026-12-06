@@ -248,9 +248,14 @@ export function tapeOf(steps, { origin }) {
     // A password or a one-time token is secret wherever it is sent; a code only on the sign-in routes,
     // since elsewhere one may be a coupon's.
     if (request.body !== undefined) req.body = redact(request.body, signIn ? REQUEST_SECRETS : ANYWHERE_SECRETS)
-    // A file sent as it is, such as an import's: test data, kept with its media type.
+    // A file sent as it is, such as an import's: test data, kept with its media type. Bytes sent to
+    // a route, such as a request too large to keep, by their length and type.
     if (request.text !== undefined) {
       req.text = request.text
+      if (request.type) req.type = request.type
+    }
+    if (request.url === undefined && request.bytes !== undefined) {
+      req.bytes = request.bytes
       if (request.type) req.type = request.type
     }
     if (request.as) req.as = request.as

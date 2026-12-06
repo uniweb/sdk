@@ -86,6 +86,10 @@ every option:
 - `--scope`: the organization the fixture's foundation is registered in, for the scenarios that
   write its types. `recorder/fixture/README.md` says how to make the fixture and what each scenario
   needs of it.
+- `--owner`: a URL whose answer signs in an administrator of the engine, whom the Solution Owner
+  Console admits. A scenario that needs the engine set a way first, such as the solution agent's,
+  sets it through them and puts back what it found; that setting is no step of the tape, which says
+  in a note what was set. `recorder/agent.js` says what the agent's scenarios need set by hand.
 - `--engine`: what was recorded against, in words, kept on each tape.
 - `SDK_RECORD_FACTOR`: an account whose second factor is a code, for the scenario that signs one in:
   its sign-in body and its TOTP secret, `{ "username", "password", "totp" }`.
