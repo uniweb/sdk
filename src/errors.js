@@ -23,6 +23,10 @@
  *                 load
  *   full          the engine's storage is full: a new entry, item or upload is refused, and
  *                 reading, editing and deleting still work
+ *   spent         what may be spent this month is spent, such as the agent's credits: `reason`
+ *                 names it, and `extensions` say whose month and how much of it
+ *   too-large     the request is larger than the engine takes: send less at a time, such as fewer
+ *                 or smaller files
  *   disabled      the site has no engine
  *   unknown       none of the above
  */
@@ -45,6 +49,8 @@ export function kindOf(status, title, extensions) {
   if (status === 404) return 'absent'
   if (status === 400 || status === 422) return 'invalid'
   if (status === 409) return extensions?.[CONFLICT_TOKEN] != null ? 'conflict' : 'rule'
+  if (status === 402) return 'spent'
+  if (status === 413) return 'too-large'
   if (status === 429) return 'rate-limited'
   if (status === 507) return 'full'
   if (status === 0 || status >= 500) return 'unavailable'

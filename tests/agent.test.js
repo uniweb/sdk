@@ -1,0 +1,415 @@
+import { createUniweb } from '@uniweb/core'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { forgetViewer, getClient } from '../src/client.js'
+import { AGENT_REASON, openConversation, readAgent, UniwebError } from '../src/index.js'
+import { BLUE_JPEG, LOOKUP, pdfOf, replyOf, squareOf } from '../recorder/agent.js'
+import { answering, tape, WITH_ENGINE, WITHOUT_ENGINE } from './replay.js'
+
+/** The agent's three tapes, as one: their labels are their own. */
+const all = { scenario: 'solution-agent', steps: ['solution-agent', 'solution-agent-off', 'solution-agent-limits'].flatMap((name) => tape(name).steps) }
+const step = (label) => all.steps.find((s) => s.label === label)
+/** What the tape's request sent the engine. */
+const sent = (label) => step(label).request.body.request
+/** The words of the reply a step streamed. */
+const said = (label) => replyOf(step(label).response.body).content.filter((b) => b.type === 'text').map((b) => b.text).join('')
+
+const MEMBER = Object.freeze({ status: 'authenticated', viewer: Object.freeze({ account: Object.freeze({ uuid: 'member' }) }), error: null })
+const FISH = 'Name one fish that lives on a coral reef.'
+const SYSTEM = sent('a message the model answers with a tool call, streamed').system
+const QUESTION = sent('a message the model answers with a tool call, streamed').messages[0].content[0].text
+const lookup = (run) => ({ lookup_word: { description: LOOKUP.description, input_schema: LOOKUP.input_schema, run } })
+
+/** A site with an engine and a member signed in, its engine answering from the tapes in order. */
+function site(...labels) {
+  globalThis.uniweb = undefined
+  createUniweb(WITH_ENGINE)
+  const client = getClient()
+  client.session = MEMBER
+  client.fetchFn = answering(all, ...labels)
+  return client.fetchFn
+}
+
+/** The answers as a network gives them: a stream a frame at a time, failing once its request is stopped. */
+function slowly(fetchFn) {
+  async function slow(url, init = {}) {
+    const res = await fetchFn(url, init)
+    if (!/event-stream/.test(res.headers.get('content-type') ?? '')) return res
+    const frames = (await res.text()).split(/(?<=\n\n)/)
+    const encoder = new TextEncoder()
+    const body = new ReadableStream({
+      async pull(controller) {
+        await new Promise((done) => setTimeout(done, 1))
+        if (init.signal?.aborted) controller.error(init.signal.reason)
+        else if (frames.length) controller.enqueue(encoder.encode(frames.shift()))
+        else controller.close()
+      },
+    })
+    return new Response(body, { status: res.status, headers: res.headers })
+  }
+  getClient().fetchFn = Object.assign(slow, { calls: fetchFn.calls })
+  return fetchFn
+}
+
+const kinds = (chat) => chat.state.turns.map((turn) => turn.kind)
+const file = (bytes, name, type) => new File([bytes], name, { type })
+
+beforeEach(() => {
+  vi.stubGlobal('__FOUNDATION_SCOPE__', null)
+})
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
+describe('the agent, as its owner offers it', () => {
+  it('is ready for a member the owner admitted, with the tools, model and credits it names', async () => {
+    site('the door, to a member the owner admitted')
+    const { status, agent } = await readAgent()
+    expect(status).toBe('ready')
+    expect(agent).toMatchObject({ tools: ['lookup_word'], model: expect.any(String), credits: { period: expect.any(String), used: expect.any(Number), allowance: expect.any(Number) } })
+  })
+
+  it('is forbidden to a member the owner did not admit, with no credits', async () => {
+    site('the door, to a member the owner did not admit')
+    expect(await readAgent()).toMatchObject({ status: 'forbidden', agent: { credits: null } })
+  })
+
+  it('is none while the owner has it off', async () => {
+    site('the door, while the owner has it off')
+    expect((await readAgent()).status).toBe('none')
+  })
+
+  it('is absent to a visitor not signed in, whose session ends', async () => {
+    site('the door, to a visitor not signed in')
+    expect(await readAgent()).toEqual({ status: 'absent', agent: null })
+    expect(getClient().session.status).toBe('anonymous')
+  })
+
+  it('is absent on a site with no engine, asking nothing', async () => {
+    globalThis.uniweb = undefined
+    createUniweb(WITHOUT_ENGINE)
+    const fetchFn = (getClient().fetchFn = answering(all))
+    expect(await readAgent()).toEqual({ status: 'absent', agent: null })
+    expect(fetchFn.calls).toHaveLength(0)
+  })
+
+  it("says the member's own month, never the site's", async () => {
+    site("the door, the member's month spent", "the door, the site's month spent")
+    const mine = (await readAgent()).agent.credits
+    expect(mine.used).toBeGreaterThanOrEqual(mine.allowance)
+    const site_ = (await readAgent()).agent.credits
+    expect(site_.used).toBeLessThan(site_.allowance)
+  })
+})
+
+describe('a conversation', () => {
+  it("sends the member's words, and streams the agent's reply with what it cost", async () => {
+    const fetchFn = slowly(site('a message, streamed'))
+    const chat = openConversation('fish')
+    const grew = []
+    chat.subscribe(() => {
+      const last = chat.state.turns.at(-1)
+      if (last?.kind === 'agent') grew.push(last)
+    })
+    await chat.send(`  ${FISH} `)
+    expect(chat.state.status).toBe('done')
+    expect(chat.state.turns).toEqual([
+      { kind: 'member', text: FISH, files: [] },
+      { kind: 'agent', text: said('a message, streamed'), streaming: false },
+    ])
+    expect(grew.some((turn) => turn.streaming && turn.text.length < said('a message, streamed').length)).toBe(true)
+    expect(chat.state.credits).toMatchObject({ charged: expect.any(Number), used: expect.any(Number), allowance: expect.any(Number) })
+    // No tools, so the agent's offer isn't read; the model is the owner's, so none is named.
+    expect(fetchFn.calls).toHaveLength(1)
+    expect(fetchFn.calls[0].body).toEqual({ request: { messages: [{ role: 'user', content: [{ type: 'text', text: FISH }] }], stream: true } })
+    expect(fetchFn.calls[0].headers.accept).toBe('text/event-stream')
+  })
+
+  it("runs the tool the agent asks for, as the page gives it, and sends the reply back as it came", async () => {
+    const fetchFn = site('the door, to a member the owner admitted', 'a message the model answers with a tool call, its input streamed as written', "the tool's answer, streamed")
+    const definition = 'a ridge of rock, sand or coral near the surface of the sea.'
+    const run = vi.fn(async ({ word }) => `${word}: ${definition}`)
+    const chat = openConversation('glossary', { instructions: SYSTEM, tools: lookup(run), maxTokens: 2048 })
+    await chat.send(QUESTION)
+    expect(run).toHaveBeenCalledWith({ word: 'reef' }, { signal: expect.any(AbortSignal) })
+    const [, first, second] = fetchFn.calls
+    // What the tape shows the engine taking, to the key.
+    expect(first.body.request).toEqual(sent('a message the model answers with a tool call, its input streamed as written'))
+    const recorded = sent("the tool's answer, streamed").messages
+    const call = replyOf(step('a message the model answers with a tool call, its input streamed as written').response.body).content[0]
+    expect(second.body.request.messages).toEqual([
+      recorded[0],
+      { role: 'assistant', content: [call] },
+      { role: 'user', content: [{ type: 'tool_result', tool_use_id: call.id, content: `reef: ${definition}` }] },
+    ])
+    expect(second.body.request.tools).toEqual(first.body.request.tools)
+    expect(kinds(chat)).toEqual(['member', 'tool', 'agent'])
+    expect(chat.state.turns[1]).toEqual({ kind: 'tool', id: call.id, name: 'lookup_word', input: { word: 'reef' }, status: 'done', answer: `reef: ${definition}` })
+    expect(chat.state.turns[2].text).toBe(said("the tool's answer, streamed"))
+  })
+
+  it("shows a tool's input as the agent writes it, then the tool at work", async () => {
+    slowly(site('the door, to a member the owner admitted', 'a message the model answers with a tool call, its input streamed as written', "the tool's answer, streamed"))
+    const states = []
+    const chat = openConversation('glossary', { tools: lookup(async () => 'reef: a ridge.') })
+    chat.subscribe(() => {
+      const tool = chat.state.turns.find((turn) => turn.kind === 'tool')
+      if (tool && states.at(-1)?.status !== tool.status) states.push(tool)
+    })
+    await chat.send(QUESTION)
+    expect(states.map((s) => s.status)).toEqual(['writing', 'asked', 'working', 'done'])
+    expect(states[0]).toMatchObject({ input: null, written: expect.any(Number) })
+    expect(states[1].input).toEqual({ word: 'reef' })
+  })
+
+  it('sends only the tools the owner offers', async () => {
+    const fetchFn = site('the door, to a member the owner admitted', 'a message, streamed')
+    const tools = { ...lookup(async () => ''), delete_course: { description: 'Delete a course.', run: async () => '' } }
+    await openConversation('fish', { tools }).send(FISH)
+    expect(fetchFn.calls[1].body.request.tools.map((tool) => tool.name)).toEqual(['lookup_word'])
+  })
+
+  it("tells the agent a tool's refusal in words, as an error", async () => {
+    const fetchFn = site('the door, to a member the owner admitted', 'a message the model answers with a tool call, streamed', "the tool's answer, an error, streamed")
+    const refuse = async () => {
+      throw new UniwebError({ status: 403, title: 'Forbidden', detail: 'the glossary is closed to this member.' })
+    }
+    const chat = openConversation('glossary', { instructions: SYSTEM, tools: lookup(refuse) })
+    await chat.send(QUESTION)
+    expect(fetchFn.calls[2].body.request.messages.at(-1)).toEqual(sent("the tool's answer, an error, streamed").messages.at(-1))
+    expect(chat.state.turns[1]).toMatchObject({ status: 'error', answer: 'Refused (forbidden): the glossary is closed to this member.' })
+    expect(chat.state.status).toBe('done')
+  })
+
+  it("shows the agent's thinking when asked, and sends it back with its signature", async () => {
+    const fetchFn = site('a message with its thinking summarized, streamed', 'a message after a reply with its thinking, streamed')
+    const chat = openConversation('depth', { showThinking: true, maxTokens: 1024 })
+    await chat.send(sent('a message with its thinking summarized, streamed').messages[0].content[0].text)
+    expect(kinds(chat)).toEqual(['member', 'thinking', 'agent'])
+    expect(fetchFn.calls[0].body.request).toEqual(sent('a message with its thinking summarized, streamed'))
+    await chat.send('And for an advanced diver?')
+    expect(fetchFn.calls[1].body.request).toEqual(sent('a message after a reply with its thinking, streamed'))
+  })
+
+  it('asks for the effort it is given', async () => {
+    const fetchFn = site('a message at a lower effort, streamed')
+    await openConversation('fish', { effort: 'low' }).send(FISH)
+    expect(fetchFn.calls[0].body.request.output_config).toEqual(sent('a message at a lower effort, streamed').output_config)
+  })
+
+  it('notes a reply cut off at its bound', async () => {
+    const fetchFn = site('a message cut off at its bound, streamed')
+    const chat = openConversation('reef', { maxTokens: 16 })
+    await chat.send('Describe a coral reef in three sentences.')
+    expect(fetchFn.calls[0].body.request.max_tokens).toBe(16)
+    expect(chat.state.turns.at(-1)).toEqual({ kind: 'note', note: 'cut-off' })
+    expect(chat.state.turns.at(-2)).toMatchObject({ kind: 'agent', text: said('a message cut off at its bound, streamed'), streaming: false })
+  })
+
+  it('leaves a declined reply, and the message it answered, out of the conversation', async () => {
+    // The provider documents `refusal` for a reply its safeguards decline; no tape shows one, so a
+    // recorded reply stands in, its stop reason that one.
+    const fetchFn = site('a message, streamed', 'a message, streamed')
+    const declined = step('a message, streamed').response.body.replace('"stop_reason":"end_turn"', '"stop_reason":"refusal"')
+    const replay = getClient().fetchFn
+    let first = true
+    getClient().fetchFn = Object.assign(
+      async (url, init) => {
+        const res = await replay(url, init)
+        if (!first) return res
+        first = false
+        return new Response(declined, { status: 200, headers: res.headers })
+      },
+      { calls: fetchFn.calls },
+    )
+    const chat = openConversation('fish')
+    await chat.send('Something it declines.')
+    expect(chat.state.turns.at(-1)).toEqual({ kind: 'note', note: 'declined' })
+    await chat.send(FISH)
+    expect(fetchFn.calls[1].body.request.messages).toEqual([{ role: 'user', content: [{ type: 'text', text: FISH }] }])
+  })
+})
+
+describe("a member's files", () => {
+  const png = Buffer.from(squareOf(32, [220, 30, 30]), 'base64')
+  const jpeg = Buffer.from(BLUE_JPEG, 'base64')
+
+  it.each([
+    ['a picture', 'a message with a picture, streamed', () => file(png, 'square.png', 'image/png'), 'picture'],
+    ['a JPEG picture', 'a message with a JPEG picture, streamed', () => file(jpeg, 'square.jpg', 'image/jpeg'), 'picture'],
+    ['a PDF', 'a message with a PDF, streamed', () => file(Buffer.from(pdfOf('Coral grows about one centimetre a year.'), 'base64'), 'notes.pdf', 'application/pdf'), 'pdf'],
+    ['a text', 'a message with a text, streamed', () => file(sent('a message with a text, streamed').messages[0].content[0].source.data, 'plan.txt', 'text/plain'), 'text'],
+  ])('go as the engine takes %s', async (_, label, made, kind) => {
+    const fetchFn = site(label)
+    const chat = openConversation('files')
+    const picked = made()
+    const recorded = sent(label).messages[0].content
+    await chat.send(recorded.at(-1).text, { files: [picked] })
+    expect(fetchFn.calls[0].body.request.messages[0].content).toEqual(recorded)
+    expect(chat.state.turns[0].files).toEqual([{ name: picked.name, kind, file: picked }])
+  })
+
+  it('are read by their bytes, never their name', async () => {
+    const fetchFn = site('a message with a picture, streamed')
+    await openConversation('files').send('What colour is this square?', { files: [file(png, 'notes.txt', 'text/plain')] })
+    expect(fetchFn.calls[0].body.request.messages[0].content[0].type).toBe('image')
+  })
+
+  it("are refused before anything is sent when the agent doesn't read them", async () => {
+    const fetchFn = site()
+    const chat = openConversation('files')
+    const zip = file(new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0xff, 0xfe, 0x00, 0x01]), 'notes.zip', 'application/zip')
+    await expect(chat.send('Read this.', { files: [zip] })).rejects.toMatchObject({ kind: 'invalid', status: 0, extensions: { file: 'notes.zip' } })
+    await expect(chat.send('Read this.', { files: [file(new Uint8Array(0), 'empty.txt', 'text/plain')] })).rejects.toMatchObject({ kind: 'invalid' })
+    expect(fetchFn.calls).toHaveLength(0)
+    expect(chat.state).toMatchObject({ status: 'error', turns: [] })
+  })
+})
+
+describe("the engine's refusals", () => {
+  it.each([
+    ['a message offering a tool the owner does not', { kind: 'invalid', status: 400, reason: AGENT_REASON.toolNotAllowed, extensions: { tool: 'delete_course' } }],
+    ['a message from a member the owner did not admit', { kind: 'forbidden', status: 403, reason: AGENT_REASON.notAllowed }],
+    ['a message, while the owner has it off', { kind: 'unavailable', status: 503 }],
+    ["a message past the member's month", { kind: 'spent', status: 402, reason: AGENT_REASON.creditsSpent, extensions: { limit: 'member' } }],
+    ["a message past the site's month", { kind: 'spent', status: 402, reason: AGENT_REASON.creditsSpent, extensions: { limit: 'site' } }],
+    ['a message from a visitor not signed in', { kind: 'auth', status: 401 }],
+  ])('%s', async (label, error) => {
+    site(label)
+    const chat = openConversation('refused')
+    await expect(chat.send('Hello.')).rejects.toMatchObject(error)
+    expect(chat.state).toMatchObject({ status: 'error', error })
+    expect(kinds(chat)).toEqual(['member'])
+  })
+
+  it('a conversation past the size the engine takes, which leaves the message out', async () => {
+    const fetchFn = site('a message past the size the engine takes', 'a message, streamed')
+    const chat = openConversation('large')
+    await expect(chat.send('A very long message.')).rejects.toMatchObject({ kind: 'too-large', status: 413 })
+    expect(chat.state).toMatchObject({ status: 'error', turns: [] })
+    await chat.retry()
+    expect(fetchFn.calls).toHaveLength(1)
+    await chat.send(FISH)
+    expect(fetchFn.calls[1].body.request.messages).toEqual([{ role: 'user', content: [{ type: 'text', text: FISH }] }])
+  })
+
+  it('a message the engine refused is asked again by retry, as it was', async () => {
+    const fetchFn = site('a message, while the owner has it off', 'a message, streamed')
+    const chat = openConversation('again')
+    await expect(chat.send(FISH)).rejects.toMatchObject({ kind: 'unavailable' })
+    await chat.retry()
+    expect(fetchFn.calls[1].body).toEqual(fetchFn.calls[0].body)
+    expect(chat.state).toMatchObject({ status: 'done', error: null })
+    expect(kinds(chat)).toEqual(['member', 'agent'])
+    await chat.retry()
+    expect(fetchFn.calls).toHaveLength(2)
+  })
+})
+
+describe('stopping', () => {
+  it('stops a reply as it streams, keeping what came, and asks it again on retry', async () => {
+    const fetchFn = slowly(site('a message, streamed', 'a message, streamed'))
+    const chat = openConversation('stop')
+    chat.subscribe(() => {
+      const last = chat.state.turns.at(-1)
+      if (last?.kind === 'agent' && last.text) chat.stop()
+    })
+    await chat.send(FISH)
+    expect(chat.state.status).toBe('done')
+    expect(chat.state.turns.at(-1)).toEqual({ kind: 'note', note: 'stopped' })
+    expect(chat.state.turns.at(-2)).toMatchObject({ kind: 'agent', streaming: false })
+    getClient().fetchFn = answering(all, 'a message, streamed')
+    await chat.retry()
+    expect(getClient().fetchFn.calls[0].body).toEqual(fetchFn.calls[0].body)
+  })
+
+  it("stops a tool as it runs, telling the agent, and sends the member's next words after its result", async () => {
+    const fetchFn = site('the door, to a member the owner admitted', 'a message the model answers with a tool call, streamed', "the tool's answer with the member's words after it, streamed")
+    let chat
+    const run = (input, { signal }) => {
+      setTimeout(() => chat.stop(), 1)
+      return new Promise((_, refuse) => signal.addEventListener('abort', () => refuse(signal.reason)))
+    }
+    chat = openConversation('glossary', { instructions: SYSTEM, tools: lookup(run) })
+    await chat.send(QUESTION)
+    expect(chat.state.turns.at(-2)).toMatchObject({ kind: 'tool', status: 'stopped' })
+    expect(chat.state.turns.at(-1)).toEqual({ kind: 'note', note: 'stopped' })
+    const words = sent("the tool's answer with the member's words after it, streamed").messages.at(-1).content.at(-1).text
+    await chat.send(words)
+    const last = fetchFn.calls.at(-1).body.request.messages.at(-1).content
+    expect(last).toEqual([{ type: 'tool_result', tool_use_id: expect.any(String), content: expect.any(String), is_error: true }, { type: 'text', text: words }])
+  })
+
+  it('waits no longer for a tool that runs on after the member stops', async () => {
+    site('the door, to a member the owner admitted', 'a message the model answers with a tool call, streamed')
+    let chat
+    const run = () => {
+      setTimeout(() => chat.stop(), 1)
+      return new Promise(() => {})
+    }
+    chat = openConversation('glossary', { tools: lookup(run) })
+    await chat.send(QUESTION)
+    expect(chat.state.turns.slice(-2)).toMatchObject([{ kind: 'tool', status: 'stopped' }, { kind: 'note', note: 'stopped' }])
+  })
+
+  it("answers a message's last round of tools without running them", async () => {
+    const run = vi.fn()
+    site('the door, to a member the owner admitted', 'a message the model answers with a tool call, streamed')
+    const chat = openConversation('rounds', { tools: lookup(run), maxRounds: 1 })
+    await chat.send(QUESTION)
+    expect(run).not.toHaveBeenCalled()
+    expect(chat.state.turns.slice(-2)).toMatchObject([{ kind: 'tool', status: 'skipped' }, { kind: 'note', note: 'rounds' }])
+  })
+
+  it('refuses a message while the agent answers another', async () => {
+    slowly(site('a message, streamed'))
+    const chat = openConversation('busy')
+    const first = chat.send(FISH)
+    await expect(chat.send('And another?')).rejects.toMatchObject({ kind: 'invalid' })
+    await first
+  })
+})
+
+describe('where a conversation is kept', () => {
+  it("is the site's, for the visit, by its page's name and the viewer's", () => {
+    site()
+    const chat = openConversation('kept')
+    expect(openConversation('kept')).toBe(chat)
+    expect(openConversation('another')).not.toBe(chat)
+    getClient().session = Object.freeze({ ...MEMBER, viewer: { account: { uuid: 'someone-else' } } })
+    expect(openConversation('kept')).not.toBe(chat)
+  })
+
+  it('keeps what a page gave it when another opens it with nothing', async () => {
+    const fetchFn = site('the door, to a member the owner admitted', 'a message, streamed')
+    openConversation('kept', { instructions: SYSTEM, tools: lookup(async () => ''), effort: 'low' })
+    await openConversation('kept').send(FISH)
+    expect(fetchFn.calls[1].body.request).toMatchObject({ system: SYSTEM, output_config: { effort: 'low' }, tools: [{ name: 'lookup_word' }] })
+  })
+
+  it('is forgotten when the viewer signs out, and closed by its page', () => {
+    site()
+    const chat = openConversation('kept')
+    forgetViewer(getClient())
+    expect(openConversation('kept')).not.toBe(chat)
+    const next = openConversation('kept')
+    next.close()
+    expect(openConversation('kept')).not.toBe(next)
+  })
+
+  it('refuses to send on a site with no engine, and to open with no runtime', async () => {
+    globalThis.uniweb = undefined
+    createUniweb(WITHOUT_ENGINE)
+    await expect(openConversation('none').send(FISH)).rejects.toMatchObject({ kind: 'disabled' })
+    globalThis.uniweb = undefined
+    expect(() => openConversation('none')).toThrow(expect.objectContaining({ kind: 'disabled' }))
+  })
+
+  it("refuses options that aren't, before anything is asked", () => {
+    site()
+    expect(() => openConversation('')).toThrow(expect.objectContaining({ kind: 'invalid' }))
+    expect(() => openConversation('t', { tools: { 'not a name': { description: 'x', run() {} } } })).toThrow(expect.objectContaining({ kind: 'invalid' }))
+    expect(() => openConversation('t', { tools: { lookup_word: { run() {} } } })).toThrow(expect.objectContaining({ kind: 'invalid' }))
+    expect(() => openConversation('t', { tools: { lookup_word: { description: 'x' } } })).toThrow(expect.objectContaining({ kind: 'invalid' }))
+    expect(() => openConversation('t', { maxRounds: 0 })).toThrow(expect.objectContaining({ kind: 'invalid' }))
+  })
+})

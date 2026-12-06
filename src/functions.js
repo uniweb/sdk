@@ -3,7 +3,7 @@
  * in an event handler. A section type uses the hooks, from `@uniweb/sdk`.
  */
 export { UniwebError } from './errors.js'
-export { ACCOUNT_REASON, COUPON_REASON, STORE_REASON } from './reasons.js'
+export { ACCOUNT_REASON, AGENT_REASON, COUPON_REASON, STORE_REASON } from './reasons.js'
 export { request } from './request.js'
 export { adminHref, currentSession, readSession, refreshSession, setAccountName, signOut } from './session.js'
 export { createEntity, deleteEntity, listEntities, readEntity } from './entries.js'
@@ -61,3 +61,5 @@ export {
 export { confirmVisitorRequest, sendVisitorRequest } from './visitor-requests.js'
 export { acceptInvitation, claimOffer, declineInvitation, listInvitations } from './invitations.js'
 export { archiveUnit, grantUnitEntryGrant, grantUnitRole, listUnitEntryGrants, listUnitRoles, restoreUnit, revokeUnitEntryGrant, revokeUnitRole } from './unit-admin.js'
+export { readAgent } from './agent.js'
+export { openConversation } from './conversation.js'

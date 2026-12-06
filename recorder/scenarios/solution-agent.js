@@ -1,15 +1,17 @@
 /**
  * A member's conversation with the solution agent, on the owner's key: the door as it answers
  * each viewer; a message answered whole and streamed; a turn the model answers with a call to the
- * owner's one tool, and the turn that sends the tool's answer back with the reply as it streamed;
- * thinking summarized; a lower effort; a picture, a PDF and a text sent with a message; a reply cut
- * off at its bound; and each refusal a page meets. Needs `--owner`, and the engine as
+ * owner's one tool, and the turns that send the tool's answer back with the reply as it streamed:
+ * an answer, an error, and a result with the member's words after it; the same call with the tool's
+ * input streamed as the model writes it; thinking summarized, and the reply sent back with its
+ * thinking; a lower effort; a PNG, a JPEG, a PDF and a text sent with a message; a reply cut off at
+ * its bound; and each refusal a page meets. Needs `--owner`, and the engine as
  * `recorder/agent.js` says.
  *
  * Every message but the first streams, as a page streams what a member waits on. The model's
  * words differ each recording: what the engine answers around them is what the tape shows.
  */
-import { LOOKUP, OFF_THE_LIST, STREAMED, pdfOf, replyOf, restore, setAgent, squareOf } from '../agent.js'
+import { BLUE_JPEG, LOOKUP, OFF_THE_LIST, STREAMED, pdfOf, replyOf, restore, setAgent, squareOf } from '../agent.js'
 
 const ASK = '/solution-agent/messages'
 
@@ -43,26 +45,49 @@ export default {
       const reply = replyOf(first.body)
       const call = reply.content.find((block) => block.type === 'tool_use')
       if (!call) throw new Error(`the model answered without a tool call (${reply.stop_reason})`)
-      await t.call("the tool's answer, streamed", 'POST', ASK, {
+      const answered = (result, more = []) => ({
+        request: {
+          max_tokens: 2048,
+          stream: true,
+          system,
+          tools: [LOOKUP],
+          messages: [asked, { role: 'assistant', content: reply.content }, { role: 'user', content: [{ type: 'tool_result', tool_use_id: call.id, ...result }, ...more] }],
+        },
+      })
+      await t.call("the tool's answer, streamed", 'POST', ASK, { headers: STREAMED, body: answered({ content: 'reef: a ridge of rock, sand or coral near the surface of the sea.' }) })
+      await t.call("the tool's answer, an error, streamed", 'POST', ASK, {
+        headers: STREAMED,
+        body: answered({ content: 'Refused (forbidden): the glossary is closed to this member.', is_error: true }),
+      })
+      // A member who stopped the work and wrote again: their words after the tool's result, in one turn.
+      await t.call("the tool's answer with the member's words after it, streamed", 'POST', ASK, {
+        headers: STREAMED,
+        body: answered({ content: 'Not run: the member stopped the work before it ran.', is_error: true }, [{ type: 'text', text: 'Never mind the glossary: just say it in one line.' }]),
+      })
+
+      // The tool marked to stream its input as the model writes it, as a long input is sent.
+      await t.call('a message the model answers with a tool call, its input streamed as written', 'POST', ASK, {
+        headers: STREAMED,
+        body: { request: { max_tokens: 2048, stream: true, system, tools: [{ ...LOOKUP, eager_input_streaming: true }], messages: [asked] } },
+      })
+
+      const thinking = { type: 'adaptive', display: 'summarized' }
+      const depth = { role: 'user', content: [{ type: 'text', text: 'Is 30 metres a safe depth for a beginner?' }] }
+      const thought = await t.call('a message with its thinking summarized, streamed', 'POST', ASK, {
+        headers: STREAMED,
+        body: { request: { max_tokens: 1024, stream: true, thinking, messages: [depth] } },
+      })
+      // The reply goes back as it came, its thinking and the thinking's signature included.
+      await t.call('a message after a reply with its thinking, streamed', 'POST', ASK, {
         headers: STREAMED,
         body: {
           request: {
-            max_tokens: 2048,
+            max_tokens: 1024,
             stream: true,
-            system,
-            tools: [LOOKUP],
-            messages: [
-              asked,
-              { role: 'assistant', content: reply.content },
-              { role: 'user', content: [{ type: 'tool_result', tool_use_id: call.id, content: 'reef: a ridge of rock, sand or coral near the surface of the sea.' }] },
-            ],
+            thinking,
+            messages: [depth, { role: 'assistant', content: replyOf(thought.body).content }, { role: 'user', content: [{ type: 'text', text: 'And for an advanced diver?' }] }],
           },
         },
-      })
-
-      await t.call('a message with its thinking summarized, streamed', 'POST', ASK, {
-        headers: STREAMED,
-        body: asking('Is 30 metres a safe depth for a beginner?', { thinking: { type: 'adaptive', display: 'summarized' } }),
       })
       await t.call('a message at a lower effort, streamed', 'POST', ASK, {
         headers: STREAMED,
@@ -76,10 +101,17 @@ export default {
           { type: 'text', text: 'What colour is this square?' },
         ]),
       })
+      await t.call('a message with a JPEG picture, streamed', 'POST', ASK, {
+        headers: STREAMED,
+        body: asking([
+          { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: BLUE_JPEG } },
+          { type: 'text', text: 'What colour is this square?' },
+        ]),
+      })
       await t.call('a message with a PDF, streamed', 'POST', ASK, {
         headers: STREAMED,
         body: asking([
-          { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: pdfOf('Coral grows about one centimetre a year.') } },
+          { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: pdfOf('Coral grows about one centimetre a year.') }, title: 'notes.pdf' },
           { type: 'text', text: 'How fast does coral grow, by this note?' },
         ]),
       })

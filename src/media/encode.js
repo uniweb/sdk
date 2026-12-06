@@ -47,7 +47,8 @@ const MAX_SIDE = { webp: 16383, jpeg: 65535 }
 /** How many rows are read back at a time when looking for transparency, so little is held at once. */
 const ROWS_READ = 256
 
-function makeCanvas(width, height) {
+/** A canvas of that size, offscreen where this browser makes one; `null` where it makes none that large. */
+export function makeCanvas(width, height) {
   try {
     if (typeof OffscreenCanvas === 'function') return new OffscreenCanvas(width, height)
     if (typeof document === 'undefined') return null
@@ -60,7 +61,8 @@ function makeCanvas(width, height) {
   }
 }
 
-function encode(canvas, type, quality) {
+/** What is drawn on a canvas, encoded as `type`, or `null` where this browser refuses. */
+export function encode(canvas, type, quality) {
   if (typeof canvas.convertToBlob === 'function') return canvas.convertToBlob({ type, quality }).catch(() => null)
   return new Promise((done) => canvas.toBlob(done, type, quality))
 }

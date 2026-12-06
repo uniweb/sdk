@@ -62,6 +62,8 @@ class Client {
     this.factorChallenge = null
     /** A provider's answer the page came back with, read once for every component that asks. */
     this.providerAnswers = { signIn: undefined, elevation: undefined }
+    /** The viewer's conversations with the site's agent, by the name each page gives one (`conversation.js`), made when first needed. */
+    this.conversations = null
   }
 
   /** The site, read at use, so the editor's rebuild of it needs nothing here. */
@@ -131,7 +133,7 @@ export function viewerKey(client) {
   return client.session.viewer?.account?.uuid ?? 'anonymous'
 }
 
-/** Drop what was read for the current viewer: their reads, definitions and tokens leave memory. */
+/** Drop what was read for the current viewer: their reads, definitions, tokens and conversations leave memory. */
 export function forgetViewer(client) {
   const store = client.website?.dataStore
   for (const key of client.keys.keys()) {
@@ -141,6 +143,8 @@ export function forgetViewer(client) {
   client.keys.clear()
   client.definitions.clear()
   client.ledger = null
+  for (const conversation of client.conversations?.values() ?? []) conversation.stop()
+  client.conversations = null
   client.elevationChallenge = null
   client.signInChallenge = null
   client.factorChallenge = null
@@ -184,8 +188,29 @@ export async function receiveFile(client, method, path, { onUnauthorized = 'sess
   return { file: await res.blob(), type, name: fileNameOf(res.headers.get('content-disposition')) }
 }
 
-/** The request itself: JSON for a body, or a file sent as it is with its media type. */
-async function exchange(client, method, path, { query, body, file, type, signal } = {}) {
+/**
+ * One request whose answer streams, such as the agent's reply: the answer with its body unread, for
+ * the caller to read as it comes. A refusal is a `UniwebError`, as `send` makes it.
+ *
+ * @param {Client} client
+ * @param {string} method
+ * @param {string} path
+ * @param {{ body?: *, signal?: AbortSignal, accept: string, onUnauthorized?: 'session-lost'|'ignore' }} options -
+ *   `accept`: the media type the stream comes as
+ * @returns {Promise<Response>}
+ * @throws {UniwebError}
+ */
+export async function receiveStream(client, method, path, { onUnauthorized = 'session-lost', ...options }) {
+  const res = await exchange(client, method, path, options)
+  if (!res.ok) throw await refusal(client, res, onUnauthorized)
+  return res
+}
+
+/**
+ * The request itself: JSON for a body, or a file sent as it is with its media type. It accepts JSON
+ * unless the caller names what it accepts.
+ */
+async function exchange(client, method, path, { query, body, file, type, signal, accept = 'application/json' } = {}) {
   const base = client.base
   if (base === null) throw UniwebError.disabled()
   const fetchFn = client.fetchFn ?? globalThis.fetch
@@ -193,7 +218,7 @@ async function exchange(client, method, path, { query, body, file, type, signal 
     method,
     signal,
     credentials: isCrossOrigin(base) ? 'include' : 'same-origin',
-    headers: { accept: 'application/json' },
+    headers: { accept },
   }
   if (UNSAFE.has(method)) init.headers[CSRF_HEADER] = '1'
   if (file !== undefined) {

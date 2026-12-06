@@ -512,6 +512,137 @@ export const CHOICES = {
 export const FEEDBACK = { route: '/feedback', message: 'message', kind: 'kind', rating: 'rating', page: 'page', language: 'language', id: 'id' }
 
 /**
+ * The site's agent, which a member works with on the owner's model key (solution-agent,
+ * solution-agent-off, solution-agent-limits).
+ *
+ * - `GET /solution-agent` answers `{ available, can_use, tools, model, credits }`. `available` is
+ *   whether the owner turned it on with a key, `false` while it is off (solution-agent-off › the
+ *   door, while the owner has it off). `can_use` is whether the owner admitted this member, whatever
+ *   `available` says (the door, to a member the owner admitted · did not admit · while the owner has
+ *   it off). `tools` names the tools the owner offers, `null` for every one a foundation declares;
+ *   `model` is the owner's; `credits` the member's month, `{ period, used, allowance }`, `null` to a
+ *   member not admitted. The site's month is not on it: with the site's spent it still says the
+ *   member's (solution-agent-limits › the door, the site's month spent · the member's month spent). A
+ *   visitor not signed in is `401` (the door, to a visitor not signed in).
+ * - `POST /solution-agent/messages { request }` sends `request`, a Messages API request body, to the
+ *   model provider. Streamed (`stream: true`), it answers `200 text/event-stream`: the provider's
+ *   events as they come, each an `event:` line and a `data:` line of JSON, then the engine's own,
+ *   `uniweb_credits`, `{ instructions_version, period, charged, used, allowance }` (a message,
+ *   streamed). Whole, it answers `{ instructions_version, credits, message }` (a message, answered
+ *   whole).
+ * - The request takes `model`, `max_tokens`, `system`, `messages`, `tools`, `tool_choice`, `thinking`,
+ *   `output_config`, `stop_sequences`, `stream` and `cache_control`, and another key is `400` (a
+ *   message with a key the door does not take). `model` is the owner's or left out, and another is
+ *   `400` (… naming a model the owner did not choose). A tool the owner does not offer is `400
+ *   tool_not_allowed`, naming it as `tool` (… offering a tool the owner does not). A forced tool is
+ *   the provider's refusal, `400` with its `provider_error` (… forcing a tool), and no messages is
+ *   `400` (… with no messages). `thinking: { type: 'adaptive', display: 'summarized' }` streams the
+ *   model's thinking as words, and `output_config: { effort }` sets how hard it works (a message with
+ *   its thinking summarized · at a lower effort). A tool marked `eager_input_streaming` streams its
+ *   input as the model writes it (… a tool call, its input streamed as written).
+ * - Refused: `403 solution_agent_not_allowed` to a member the owner did not admit (a message from a
+ *   member the owner did not admit); `503` while it is off (solution-agent-off › a message, while the
+ *   owner has it off); `402 agent_credits_exhausted` past a month, with `period`, `used`,
+ *   `allowance`, and `limit`, `member` or `site`, the month spent (solution-agent-limits › a message
+ *   past the member's month · past the site's month); `413` past the size the engine takes, a
+ *   request of 33 MiB refused (… past the size the engine takes); `401` to a visitor not signed in.
+ * - A reply streams as `message_start`; each content block as `content_block_start`, its
+ *   `content_block_delta`s and `content_block_stop`, `index` naming it; then `message_delta`, with the
+ *   reply's `stop_reason`, and `message_stop`; `ping` between. A text grows by `text_delta`s; a
+ *   thinking block by `thinking_delta`s, then one `signature_delta`; a tool call's input by
+ *   `input_json_delta` strings that join into its JSON. A block starts with its fields, a tool call's
+ *   `id`, `name` and `caller`, and the reply goes back in the next request as it came, a thinking
+ *   block with its signature (a message after a reply with its thinking). A tool call's
+ *   `tool_result` goes in the member's turn after it, `is_error` when the tool refused, and the
+ *   member's own words after the results in that turn (the tool's answer · an error · with the
+ *   member's words after it, streamed). A reply stops `end_turn`, `tool_use`, or `max_tokens` at its
+ *   bound (a message cut off at its bound); the provider documents `refusal` for a reply its
+ *   safeguards decline, which no tape shows.
+ * - Pictures, PDFs and texts go in a member's turn as `image` and `document` blocks: a picture's and
+ *   a PDF's bytes in base64, a text as it is, a document with its `title` (a message with a picture ·
+ *   with a JPEG picture · with a PDF · with a text).
+ */
+export const AGENT = {
+  door: '/solution-agent',
+  messages: '/solution-agent/messages',
+  /** The door's answer. */
+  available: 'available',
+  canUse: 'can_use',
+  tools: 'tools',
+  /** The call's one key, holding the Messages API body, and what a streamed answer comes as. */
+  request: 'request',
+  streamed: 'text/event-stream',
+  /** The engine's own event, after the provider's. */
+  creditsEvent: 'uniweb_credits',
+  /** A refused month's: whose it is, `member` or `site`. */
+  limit: 'limit',
+  /** The Messages API body the SDK sends. */
+  body: {
+    system: 'system',
+    messages: 'messages',
+    tools: 'tools',
+    maxTokens: 'max_tokens',
+    thinking: 'thinking',
+    output: 'output_config',
+    effort: 'effort',
+    stream: 'stream',
+  },
+  thinkingShown: { type: 'adaptive', display: 'summarized' },
+  /** A tool as the call carries it. */
+  tool: { name: 'name', description: 'description', inputSchema: 'input_schema', inputStreamed: 'eager_input_streaming' },
+  /** A turn of the conversation. */
+  turn: { role: 'role', content: 'content' },
+  role: { member: 'user', agent: 'assistant' },
+  /** A content block, and what each kind holds. */
+  block: {
+    type: 'type',
+    text: 'text',
+    thinking: 'thinking',
+    signature: 'signature',
+    toolUse: 'tool_use',
+    toolResult: 'tool_result',
+    image: 'image',
+    document: 'document',
+    id: 'id',
+    name: 'name',
+    input: 'input',
+    toolUseId: 'tool_use_id',
+    content: 'content',
+    isError: 'is_error',
+    source: 'source',
+    title: 'title',
+    citations: 'citations',
+  },
+  /** Where a picture's or a document's bytes are. */
+  source: { type: 'type', base64: 'base64', text: 'text', mediaType: 'media_type', data: 'data' },
+  /**
+   * The media types a picture, a PDF and a text go as. The engine passes a member's blocks to the
+   * provider as they are: a PNG, a JPEG, a PDF and a text are on a tape, and GIF and WebP are the
+   * other pictures the provider documents taking.
+   */
+  mediaType: { jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', pdf: 'application/pdf', text: 'text/plain' },
+  /** The events a reply streams, and what each carries. */
+  event: {
+    replyStart: 'message_start',
+    blockStart: 'content_block_start',
+    blockDelta: 'content_block_delta',
+    blockStop: 'content_block_stop',
+    replyDelta: 'message_delta',
+    replyStop: 'message_stop',
+  },
+  reply: 'message',
+  index: 'index',
+  startBlock: 'content_block',
+  delta: 'delta',
+  usage: 'usage',
+  stopReason: 'stop_reason',
+  /** A delta's kinds, and the field each grows. */
+  deltaType: { text: 'text_delta', thinking: 'thinking_delta', signature: 'signature_delta', input: 'input_json_delta', citation: 'citations_delta' },
+  deltaField: { text: 'text', thinking: 'thinking', signature: 'signature', input: 'partial_json', citation: 'citation' },
+  stop: { done: 'end_turn', tools: 'tool_use', cut: 'max_tokens', declined: 'refusal' },
+}
+
+/**
  * The reasons a refusal names that a page words for a person, each as a tape shows it.
  *
  * - Signing in and the account (members): `password_too_short` (a sign-up with a password too short
@@ -524,6 +655,10 @@ export const FEEDBACK = { route: '/feedback', message: 'message', kind: 'kind', 
  *   checkout of an offering sold only to a team the buyer is not in), `coupon_not_applicable` (a
  *   checkout with a code no coupon has) and `already_owned` (a checkout of an offering the buyer
  *   holds).
+ * - The site's agent (solution-agent, solution-agent-limits): `solution_agent_not_allowed` (a
+ *   message from a member the owner did not admit), `tool_not_allowed` (a message offering a tool
+ *   the owner does not) and `agent_credits_exhausted` (a message past the member's month · past the
+ *   site's month).
  * - A coupon code, as its preview's `reason` and a refused checkout's `cause` (store): `not_found`,
  *   `not_yet_valid`, `not_allowlisted`, `inactive` and `per_user_limit` (a code previewed that no
  *   coupon has · before it may be used · that only those on its list may use · that its owner
@@ -542,6 +677,7 @@ export const REASON = {
     twoFactorCodeInvalid: 'two_factor_code_invalid',
   },
   store: { noStore: 'no_store', notEligible: 'not_eligible', couponNotApplicable: 'coupon_not_applicable', alreadyOwned: 'already_owned' },
+  agent: { notAllowed: 'solution_agent_not_allowed', toolNotAllowed: 'tool_not_allowed', creditsSpent: 'agent_credits_exhausted' },
   coupon: {
     notFound: 'not_found',
     notYetValid: 'not_yet_valid',

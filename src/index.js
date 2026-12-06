@@ -19,3 +19,4 @@ export { useCoupon, useEntitlements, useHolders, useStore } from './hooks/store.
 export { useImport, useIntegrations, useMapping, useRecipients, useSendEntry } from './hooks/integrations.js'
 export { useInvitations } from './hooks/invitations.js'
 export { useUnitEntryGrants, useUnitStaff } from './hooks/unit-admin.js'
+export { useAgent } from './hooks/agent.js'

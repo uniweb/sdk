@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { ACCOUNT_REASON, COUPON_REASON, STORE_REASON } from '../src/index.js'
+import { ACCOUNT_REASON, AGENT_REASON, COUPON_REASON, STORE_REASON } from '../src/index.js'
 
 const DIR = join(dirname(fileURLToPath(import.meta.url)), 'recordings')
 const tapes = readdirSync(DIR)
@@ -17,6 +17,7 @@ const named = new Set(
 describe('the words of a refusal', () => {
   it.each([
     ['ACCOUNT_REASON', ACCOUNT_REASON],
+    ['AGENT_REASON', AGENT_REASON],
     ['STORE_REASON', STORE_REASON],
     ['COUPON_REASON', COUPON_REASON],
   ])('%s names only reasons a tape shows an engine answering', (_, reasons) => {
@@ -24,6 +25,6 @@ describe('the words of a refusal', () => {
   })
 
   it('are fixed', () => {
-    expect(Object.isFrozen(ACCOUNT_REASON) && Object.isFrozen(STORE_REASON) && Object.isFrozen(COUPON_REASON)).toBe(true)
+    expect([ACCOUNT_REASON, AGENT_REASON, STORE_REASON, COUPON_REASON].every((reasons) => Object.isFrozen(reasons))).toBe(true)
   })
 })

@@ -16,5 +16,12 @@ export const ACCOUNT_REASON = Object.freeze({ ...REASON.account })
 /** The site's store and a checkout. */
 export const STORE_REASON = Object.freeze({ ...REASON.store })
 
+/**
+ * The site's agent: a member the owner did not admit (`notAllowed`), a tool the owner does not
+ * offer (`toolNotAllowed`, its name in `extensions.tool`), and a month's credits spent
+ * (`creditsSpent`, `extensions.limit` saying whose month, `member` or `site`).
+ */
+export const AGENT_REASON = Object.freeze({ ...REASON.agent })
+
 /** Why a coupon code can't apply. */
 export const COUPON_REASON = Object.freeze({ ...REASON.coupon })

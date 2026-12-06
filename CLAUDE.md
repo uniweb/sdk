@@ -8,8 +8,8 @@ build step: it ships its `src` as written, so every export carries complete JSDo
 
 The Solution Development Kit: what a foundation uses to build a site's web app on its Application
 Engine, the site's `backend` service. It covers members' sign-in, the entries they make and who may
-read them, forms, uploads and rich text, what the site sells, and each member's inbox, in the
-developer's words, so a foundation writes no routes, tokens or fetch code. A foundation imports it
+read them, forms, uploads and rich text, what the site sells, each member's inbox, and the site's
+agent, in the developer's words, so a foundation writes no routes, tokens or fetch code. A foundation imports it
 as it imports `@uniweb/kit`, bundles it, and keeps only what it uses. On a site without an engine,
 it does nothing.
 
@@ -25,8 +25,8 @@ It holds no mock engine, no wire in its exports, no screens, and no site editing
 2. **Every engine fact lives in one internal module, `src/engine.js`, beside the recorded answer
    that shows it.** A route, parameter, body key, response field or refusal reason used anywhere
    else is imported from there, and nothing in it is exported. The words of a refusal a page puts to
-   a person (`ACCOUNT_REASON`, `STORE_REASON`, `COUPON_REASON`) are exported from `src/reasons.js`,
-   built from it.
+   a person (`ACCOUNT_REASON`, `STORE_REASON`, `COUPON_REASON`, `AGENT_REASON`) are exported from
+   `src/reasons.js`, built from it.
 3. **With no engine, nothing happens.** No request leaves, the session is `anonymous` at once, every
    read answers `absent`, and every action refuses with `disabled`.
 4. **The address is read, never made.** `resolveService(website, 'backend')` is its only source, and

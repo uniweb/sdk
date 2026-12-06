@@ -3,8 +3,8 @@
 The Solution Development Kit: what a Uniweb foundation uses to build a site's web app on its
 Application Engine, the site's `backend` service.
 
-With an engine, a site's members sign in, keep entries of their own and share them, and read their
-inbox. Your foundation builds every screen they use with this package and the site's
+With an engine, a site's members sign in, keep entries of their own and share them, read their
+inbox, and work with the site's agent. Your foundation builds every screen they use with this package and the site's
 `blueprint.yml`. It names types, entries and people; it writes no routes, tokens or fetch code, and
 handles no cookies. On a site without an engine the package does nothing, so the same foundation
 serves a site that has one and a site that doesn't.
@@ -89,6 +89,8 @@ one; `detail` is prose for developers and changes.
 | `rate-limited` | too many requests, such as codes mailed to one address; `extensions` says when to try again |
 | `unavailable` | the engine couldn't be reached, or failed |
 | `full` | the engine's storage is full: a new entry, item or upload is refused, while reading, editing and deleting still work |
+| `spent` | what may be spent this month is spent, such as the agent's credits: `reason` names it, and `extensions` say whose month and how much of it |
+| `too-large` | the request is larger than the engine takes: send less at a time, such as fewer or smaller files |
 | `disabled` | the site has no engine |
 | `step-up` | a change to how the viewer signs in, such as a second factor, asked long after they signed in: they confirm who they are (`useElevation`), and the change is asked again. `extensions.has_password` and `email_code` say how they can confirm |
 | `csrf` | a write went without the header the SDK always sends: a defect, never a state to draw |
@@ -106,9 +108,9 @@ try {
 }
 ```
 
-`ACCOUNT_REASON`, `STORE_REASON` and `COUPON_REASON` name the reasons a page words for a person:
-signing in, the store, and why a coupon code can't apply. The engine may name others, so word a
-fallback.
+`ACCOUNT_REASON`, `STORE_REASON`, `COUPON_REASON` and `AGENT_REASON` name the reasons a page words
+for a person: signing in, the store, why a coupon code can't apply, and the site's agent. The engine
+may name others, so word a fallback.
 
 ---
 
@@ -626,6 +628,64 @@ list. Nothing is pushed, so a badge reads its count on a cadence, `every`, while
 
 ---
 
+## The site's agent
+
+```jsx
+import { useAgent } from '@uniweb/sdk'
+import draftCourse from '../../tools/draft_course.js'
+
+function Drafting() {
+  const agent = useAgent({
+    name: 'drafting',
+    instructions: 'You help an instructor draft a course from their notes.',
+    tools: { draft_course: { ...draftCourse, run: (course) => showPreview(course) } },
+  })
+  if (agent.status !== 'ready') return null
+  return <Chat turns={agent.turns} working={agent.working} onSend={agent.send} onStop={agent.stop} />
+}
+```
+
+The agent is the site owner's. In the Solution Owner Console they turn it on with their own model
+key, admit the members who may use it, choose which of your foundation's tools it offers, add
+instructions of their own, and limit what it may spend each month, for the site and for each
+member. `status` is `ready` for a member the owner admitted, `forbidden` for one they didn't, `none`
+while the owner has it off, and `absent` with no one signed in or no engine: show the agent only
+where it is `ready`. `agent` is what the engine says of it: `tools`, `model` and `credits`.
+
+Your foundation declares each tool in a file of its own in `src/tools/`, named for the tool:
+`{ label, description, input_schema }`, where the label and description are what the owner chooses
+by, and the description and `input_schema` what the agent reads. The page gives each tool its `run`,
+which does what the agent asks, in the page, as the member: the agent can do nothing the member
+couldn't do on a screen. A `run` answers with text, or any other value, sent as JSON, and throws to
+refuse, the agent then told why. It checks its input as it would a form's. Only the tools the owner
+offers are sent, and a tool that changes something can leave the change for the member to confirm.
+
+`turns` is the conversation as the page draws it:
+
+| kind | holds |
+|---|---|
+| `member` | `text`, and `files`, each `{ name, kind, file }`, its kind `picture`, `pdf` or `text` |
+| `agent` | `text`, in Markdown, and `streaming` while it comes |
+| `thinking` | `text`, the agent's thinking summarized, and `streaming`, with `showThinking: true` |
+| `tool` | `name`, `input`, `status` and `answer`, what the agent was told: `writing` while the agent writes the input (`written` counts it), `asked`, `working`, `done`, `error`, `stopped` when the member stopped it running, or `skipped` |
+| `note` | `note`, why the agent stopped other than by answering: `cut-off` at the reply's length, `rounds` at the message's limit of steps, `stopped` by the member, or `declined` by the model's provider, the member's message then left out so they can say it otherwise |
+
+`send(text, { files })` sends the member's words, with pictures, PDFs and texts, read by their
+bytes: a picture larger than 1024 pixels goes as a smaller copy. `working` is true while the agent
+answers or a tool runs, and `actionError` says why the last message failed. `stop()` stops the reply
+or the tool running, `retry()` asks again where the last message went unanswered, and `reset()`
+starts over. The conversation is kept for the visit under its `name`, so a member who leaves the
+page and comes back finds it, until they sign out. `maxTokens`, `effort`, `showThinking` and
+`maxRounds` (20) shape each reply.
+
+Every message sends the whole conversation, files included, so a file costs again with each one:
+send it once, and keep what the agent made of it. `credits` is the member's month, `{ period, used,
+allowance }`. A message past it, or past the site's, is refused `spent`, `extensions.limit` saying
+whose month ran out. A conversation larger than the engine takes is refused `too-large`, and the
+message is left out, so the member can send it with less.
+
+---
+
 ## Outside React
 
 `@uniweb/sdk/client` holds every function with no React, for code outside a component or an event
@@ -644,6 +704,7 @@ every read kept on the page is read again.
 ## See also
 
 - [Building a Solution](https://github.com/uniweb/docs/blob/main/web-apps/building-a-solution.md)
+- [An Agent for Your Members](https://github.com/uniweb/docs/blob/main/web-apps/an-agent-for-members.md)
 - [Blueprint](https://github.com/uniweb/docs/blob/main/reference/blueprint.md)
 - [Data Schemas](https://github.com/uniweb/docs/blob/main/development/data-schemas.md)
 
