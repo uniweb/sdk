@@ -62,6 +62,22 @@ describe('a tool input checked against its schema', () => {
     expect(inputProblems('x', { not: { type: 'string' } })).toEqual(['the input: is a form it must not take'])
   })
 
+  it('checks a value against then where it fits if, and against else where it does not', () => {
+    const lesson = {
+      type: 'object',
+      properties: { kind: { enum: ['video', 'reading'] }, url: { type: 'string' }, body: { type: 'string' } },
+      if: { properties: { kind: { const: 'video' } }, required: ['kind'] },
+      then: { required: ['url'] },
+      else: { required: ['body'] },
+    }
+    expect(inputProblems({ kind: 'video', url: 'https://example.com/v' }, lesson)).toEqual([])
+    expect(inputProblems({ kind: 'video' }, lesson)).toEqual(['url: is required'])
+    expect(inputProblems({ kind: 'reading' }, lesson)).toEqual(['body: is required'])
+    expect(inputProblems({ modules: [{ kind: 'video' }] }, { properties: { modules: { items: lesson } } })).toEqual(['modules[0].url: is required'])
+    expect(inputProblems({ kind: 'reading' }, { if: { required: ['kind'] }, else: { required: ['body'] } })).toEqual([])
+    expect(inputProblems({}, { then: { required: ['url'] } })).toEqual([])
+  })
+
   it('checks lists, keys and patterns', () => {
     expect(inputProblems([1, 2, 1], { type: 'array', uniqueItems: true, maxItems: 2 })).toEqual(['the input: has 3 items, more than 2', 'the input[2]: repeats an earlier item, where each must differ'])
     expect(inputProblems(['a', 1], { prefixItems: [{ type: 'string' }, { type: 'string' }] })).toEqual(['the input[1]: is an integer, where a string is expected'])

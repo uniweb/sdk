@@ -8,8 +8,8 @@
  * `properties`, `required`, `additionalProperties`, `patternProperties`, `minProperties`,
  * `maxProperties`, `items`, `prefixItems`, `minItems`, `maxItems`, `uniqueItems`, `minLength`,
  * `maxLength`, `pattern`, `minimum`, `maximum`, `exclusiveMinimum`, `exclusiveMaximum`,
- * `multipleOf`, `allOf`, `anyOf`, `oneOf`, `not`, and `$ref` within the schema (`#/$defs/…`). A
- * keyword not among them, such as `format`, describes and refuses nothing.
+ * `multipleOf`, `allOf`, `anyOf`, `oneOf`, `not`, `if` with `then` and `else`, and `$ref` within the
+ * schema (`#/$defs/…`). A keyword not among them, such as `format`, describes and refuses nothing.
  */
 
 /** The problems told at most, so a badly wrong input is answered in a few lines. */
@@ -66,6 +66,11 @@ function check(value, schema, path, at) {
     if (fitting !== 1) report(at, path, fitting ? `fits ${fitting} of the forms it may take, where it must fit one` : `fits none of the ${schema.oneOf.length} forms it may take`)
   }
   if (schema.not !== undefined && fits(value, schema.not, deeper)) report(at, path, 'is a form it must not take')
+  // A condition: a value that fits `if` is checked against `then`, and one that doesn't against `else`.
+  if (schema.if !== undefined) {
+    const branch = fits(value, schema.if, deeper) ? schema.then : schema.else
+    if (branch !== undefined) check(value, branch, path, deeper)
+  }
 }
 
 function checkText(value, schema, path, at) {
