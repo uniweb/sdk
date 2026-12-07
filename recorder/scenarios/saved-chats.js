@@ -18,7 +18,7 @@
  */
 import { createHash } from 'node:crypto'
 import { attachedLine } from '../../src/attachments.js'
-import { BLUE_JPEG, LOOKUP, SPELL, STREAMED, pdfOf, replyOf, restore, setAgent } from '../agent.js'
+import { AN_HOUR, BLUE_JPEG, LOOKUP, SPELL, STREAMED, pdfOf, replyOf, restore, setAgent } from '../agent.js'
 
 const ASK = '/solution-agent/messages'
 const CONVERSATION = '@uniweb/conversation'
@@ -53,7 +53,7 @@ export default {
     const made = []
     try {
       const system = 'You help the instructors of a diving school with their course notes.'
-      const request = (messages) => ({ max_tokens: 512, stream: true, system, tools: [LOOKUP], messages })
+      const request = (messages) => ({ max_tokens: 512, stream: true, cache_control: AN_HOUR, system, tools: [LOOKUP], messages })
       const first = { role: 'user', content: [{ type: 'text', text: 'Name one fish that lives on a coral reef.' }] }
       const opened = await t.call("a conversation's first message, streamed", 'POST', ASK, { headers: STREAMED, body: { request: request([first]) } })
       const version = versionOf(opened.body)
@@ -89,7 +89,7 @@ export default {
       await setAgent(t, { tools: [LOOKUP.name, SPELL.name] })
       t.note('Then the owner gave their instructions again, and offered lookup_word and spell_word.')
       await t.call('the door, offering two tools', 'GET', '/solution-agent')
-      const both = (messages) => ({ max_tokens: 512, stream: true, system, tools: [LOOKUP, SPELL], messages })
+      const both = (messages) => ({ max_tokens: 512, stream: true, cache_control: AN_HOUR, system, tools: [LOOKUP, SPELL], messages })
       const twice = await t.call("a conversation's first message, with two tools, streamed", 'POST', ASK, { headers: STREAMED, body: { request: both([first]) } })
       const began = versionOf(twice.body)
       const said = replyOf(twice.body)
@@ -147,7 +147,7 @@ export default {
       }
       const [picture, pdf, text] = slots.map((slot) => slot?.serve_url)
       if (!picture || !pdf || !text) return t.note('The plan gave no address for one of the files.')
-      const asked = (content) => ({ request: { max_tokens: 256, stream: true, messages: [{ role: 'user', content }] } })
+      const asked = (content) => ({ request: { max_tokens: 256, stream: true, cache_control: AN_HOUR, messages: [{ role: 'user', content }] } })
       const byAddress = await t.call('a message with a picture by its address, streamed', 'POST', ASK, {
         headers: STREAMED,
         body: asked([{ type: 'text', text: attachedLine('square.jpg') }, { type: 'image', source: { type: 'url', url: picture } }, { type: 'text', text: 'What colour is it?' }]),

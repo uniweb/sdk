@@ -33,10 +33,12 @@ const TOLD = {
   unknown: (name) => `There is no tool named ${name} here.`,
   unfinished:
     'Your input to this tool was cut off before it was complete, at the length a reply may have, so the tool did not run. Send less in one call, and split the work across several calls.',
+  broken: 'Not run: your reply broke off while you wrote this call, before its input was complete.',
   rounds: (n) => `Not run: this message reached its limit of ${n} steps. Say what is done and what is left, and ask whether to go on.`,
   misfit: (problems) => `Not run: the input doesn't fit this tool's input_schema.\n${problems.map((p) => `- ${p}`).join('\n')}\nCall it again with the input corrected.`,
   skipped: 'Not run: the member stopped the work before it ran.',
   stopped: 'The member stopped this while it ran, so it may have done part of its work.',
+  unconfirmed: 'The member stopped the work while this waited for them to confirm it, so they did not confirm it.',
   lost: 'This call’s result is not in the conversation, so whether it did its work is unknown: check before doing it again.',
 }
 
@@ -47,7 +49,17 @@ const ROUNDS = /^Not run: this message reached its limit of \d+ steps\./
 const SHOWN = new Map([
   [TOLD.skipped, 'skipped'],
   [TOLD.stopped, 'stopped'],
+  [TOLD.unconfirmed, 'stopped'],
 ])
+
+/** The most of a tool's answer the agent is sent, in characters. */
+const MAX_ANSWER = 100_000
+
+/**
+ * The pauses before a call that brought nothing, failing in a way that passes, is made again: two,
+ * in milliseconds, the second longer.
+ */
+const PAUSES = [1000, 3000]
 
 /** A text holds no NUL, which the engine keeps no text with, so a conversation saved is the one sent. */
 const NUL = /\u0000/g
@@ -92,13 +104,30 @@ const DEFAULTS = Object.freeze({ instructions: null, maxTokens: null, effort: nu
  *   running, or `skipped` when it didn't run; `answer`, what the agent was told; `confirmed`, once the
  *   member answered, whether they confirmed;
  * - `{ kind: 'note', note }`: why the agent stopped other than by answering: `cut-off` at the length a
- *   reply may have (`maxTokens`), `rounds` at the message's limit, `stopped` by the member, or
- *   `declined` by the model's provider: the reply is left out of the conversation, and so is what it
- *   answered, the member's message, so they can say it otherwise, or after a tool, its results.
+ *   reply may have (`maxTokens`), `interrupted` when its reply broke off, such as when the connection
+ *   dropped, `rounds` at the message's limit, `stopped` by the member, or `declined` by the model's
+ *   provider: the reply is left out of the conversation, and so is what it answered, the member's
+ *   message, so they can say it otherwise, or after a tool, its results.
  *
  * What the agent did stays in the conversation: a reply once taken is never taken back. A tool call
  * whose result the conversation doesn't hold, such as one whose results a declined reply read, is
  * answered with the member's next message, the agent told that its result is not in the conversation.
+ *
+ * **A reply that ends early** is kept as far as it came, whether the member stopped it, it broke off,
+ * or it reached the length a reply may have, so the page shows what the agent will be sent, and the
+ * member goes on from it, such as by asking the agent to go on. A thinking block that came without
+ * its signature can't be sent back, so it is left out of both, and a tool call cut off before its
+ * input ended is answered as not run. The calls the agent finished asking for run, and the turn goes
+ * on, unless the member stopped it. A call that brought nothing to keep, because the provider was
+ * busy, the engine couldn't be reached, or the reply broke off before anything came, is made again
+ * after a pause, twice at most, the second pause longer, and the member's stop ends the wait. A
+ * tool's answer is sent whole up to 100,000 characters, and cut there, the agent told how long it was.
+ *
+ * **What a long conversation costs.** Every call sends the conversation whole, which the provider
+ * keeps cached for an hour after the call that last sent it: a call within the hour reads what came
+ * before for a small part of what sending it costs, and one after it sends it all again. A file the
+ * member attached goes again with every call: by its address where the conversation is saved, and as
+ * its bytes otherwise, which count toward the most the engine takes in one call.
  *
  * **Saved as it goes.** With `save`, the conversation is kept on the engine, the member's own
  * (`saved-conversations.js`): after each reply taken into it, every message up to it, each as it was
@@ -207,6 +236,8 @@ export class Conversation {
      * large: the member's message, or after a tool, its results. `{ member, restore }`.
      */
     this.takeBack = null
+    /** The tool calls the member stopped while they waited to be confirmed, by id. */
+    this.unconfirmed = new Set()
     /** Each tool call's state, by its id: `{ status, answer, held?, confirmed? }`. */
     this.calls = new Map()
     /** The member's answer to each held call, by its id, awaited by its tool. */
@@ -316,7 +347,7 @@ export class Conversation {
 
   /**
    * Ask again where the last message went unanswered, such as after the engine couldn't be reached.
-   * Nothing is asked where the agent has answered.
+   * Nothing is asked where the agent has answered, by a reply that ended early too.
    *
    * @returns {Promise<void>}
    * @throws {UniwebError}
@@ -331,7 +362,10 @@ export class Conversation {
     }
   }
 
-  /** Stop the reply, or the tool running: what streamed stays on the page, and is charged. */
+  /**
+   * Stop the reply, or the tool running. The reply stays in the conversation as far as it came, and
+   * what streamed is charged.
+   */
   stop() {
     this.controller?.abort()
   }
@@ -391,9 +425,9 @@ export class Conversation {
     this.fixed ??= await this.fix()
     if (this.options.save) this.saver ??= new Saver(this, { title: this.opening ?? '' })
     for (let round = 1; ; round += 1) {
-      let reply, unfinished
+      let reply, unfinished, early
       try {
-        ;({ reply, unfinished } = await this.ask(signal))
+        ;({ reply, unfinished, early } = await this.ask(signal))
       } catch (error) {
         // A conversation too large to send gives back what the call added: the member's message, on
         // the page too, so they can send it again with less, or a tool's results.
@@ -410,8 +444,15 @@ export class Conversation {
       const content = reply[BLOCK.content]
       if (content.length) this.take(reply)
       const calls = content.filter((block) => block[BLOCK.type] === BLOCK.toolUse)
+      if (early === 'stopped') {
+        // A reply the member stopped is kept as far as it came, and none of its calls runs.
+        if (calls.length) this.addResults(calls.map((call) => this.result(call, TOLD.skipped, true, 'skipped')))
+        this.note('stopped')
+        break
+      }
       if (!calls.length) {
-        if (reply[AGENT.stopReason] === STOP.cut) this.note('cut-off')
+        if (early) this.note('interrupted')
+        else if (reply[AGENT.stopReason] === STOP.cut) this.note('cut-off')
         break
       }
       if (round >= this.fixed.maxRounds) {
@@ -420,7 +461,7 @@ export class Conversation {
         break
       }
       const results = []
-      for (const call of calls) results.push(await this.runTool(call, unfinished, signal))
+      for (const call of calls) results.push(await this.runTool(call, { unfinished, early }, signal))
       this.addResults(results)
       if (signal.aborted) {
         this.note('stopped')
@@ -461,14 +502,17 @@ export class Conversation {
 
   /**
    * One call to the agent, its reply shown as it streams. A tool the owner stopped offering is taken
-   * away from the conversation and the call made again, as often as the engine names another.
+   * away from the conversation and the call made again, as often as the engine names another. A call
+   * that brought nothing, failing in a way that passes, is made again after a pause (`PAUSES`).
    */
   async ask(signal) {
-    for (;;) {
+    for (let tries = 0; ; ) {
       try {
         return await this.call(signal)
       } catch (error) {
-        if (!this.takeAway(error)) throw error
+        if (this.takeAway(error)) continue
+        if (signal.aborted || !passes(error) || tries >= PAUSES.length) throw error
+        await pause(PAUSES[tries++], signal)
       }
     }
   }
@@ -503,7 +547,7 @@ export class Conversation {
   /** One call to the agent, as `ask` makes it. */
   async call(signal) {
     const fixed = this.fixed
-    const request = { [BODY.messages]: this.messages, [BODY.stream]: true }
+    const request = { [BODY.messages]: this.messages, [BODY.stream]: true, [BODY.cache]: AGENT.cachedAnHour }
     if (fixed.instructions) request[BODY.system] = fixed.instructions
     if (fixed.tools.length) request[BODY.tools] = fixed.tools
     if (fixed.maxTokens) request[BODY.maxTokens] = fixed.maxTokens
@@ -529,17 +573,27 @@ export class Conversation {
       this.showReply(from, reader)
       return { reply, unfinished: reader.unfinished }
     } catch (error) {
-      this.showReply(from, reader, true)
-      throw error
+      // A reply whose stream ended before it did, stopped by the member or broken off, is kept as far
+      // as it came; one that brought nothing to keep leaves the page as it was, and is a failure.
+      const kept = reader.asFarAsItCame()
+      if (kept) {
+        this.showReply(from, reader, true)
+        return { reply: kept, unfinished: reader.unfinished, early: signal.aborted ? 'stopped' : 'interrupted' }
+      }
+      this.show(this.state.turns.slice(0, from))
+      throw signal.aborted || error instanceof UniwebError ? error : UniwebError.unreachable(error)
     }
   }
 
-  /** One tool the agent asked for, run as the page gives it, and what the agent is told. */
-  async runTool(call, unfinished, signal) {
+  /**
+   * One tool the agent asked for, run as the page gives it, and what the agent is told. `unfinished`
+   * holds the calls the reply cut off before their input ended, `early` why it ended before it did.
+   */
+  async runTool(call, { unfinished, early }, signal) {
     const id = call[BLOCK.id]
     const name = call[BLOCK.name]
     if (signal.aborted) return this.result(call, TOLD.skipped, true, 'skipped')
-    if (unfinished.has(id)) return this.result(call, TOLD.unfinished, true, 'error')
+    if (unfinished.has(id)) return this.result(call, early ? TOLD.broken : TOLD.unfinished, true, 'error')
     const tool = this.tools.get(name)
     if (!tool) return this.result(call, TOLD.unknown(name), true, 'error')
     // The input is checked against the schema the agent was sent, which the first message fixed.
@@ -554,7 +608,7 @@ export class Conversation {
       const answer = await Promise.race([(async () => tool.run(call[BLOCK.input], context))(), untilStopped(signal)])
       return this.result(call, textOf(answer), false, 'done')
     } catch (error) {
-      if (signal.aborted) return this.result(call, TOLD.stopped, true, 'stopped')
+      if (signal.aborted) return this.result(call, this.unconfirmed.has(id) ? TOLD.unconfirmed : TOLD.stopped, true, 'stopped')
       return this.result(call, wordsFor(error), true, 'error')
     }
   }
@@ -573,7 +627,10 @@ export class Conversation {
         this.setCall(id, { status: 'working', confirmed })
         resolve(confirmed)
       }
-      const stopped = () => decide(false)
+      const stopped = () => {
+        this.unconfirmed.add(id)
+        decide(false)
+      }
       this.holds.set(id, decide)
       signal.addEventListener('abort', stopped, { once: true })
       this.setCall(id, { status: 'held', held, confirmed: null })
@@ -582,8 +639,9 @@ export class Conversation {
 
   /** A tool's result as the agent is sent it, its state shown on the page. */
   result(call, text, isError, status) {
-    this.setCall(call[BLOCK.id], { status, answer: text })
-    return resultOf(call, text, isError)
+    const told = bounded(text)
+    this.setCall(call[BLOCK.id], { status, answer: told })
+    return resultOf(call, told, isError)
   }
 
   /**
@@ -859,6 +917,40 @@ function resultOf(call, text, isError) {
   const out = { [BLOCK.type]: BLOCK.toolResult, [BLOCK.toolUseId]: call[BLOCK.id], [BLOCK.content]: text.replace(NUL, '') }
   if (isError) out[BLOCK.isError] = true
   return out
+}
+
+/** A tool's answer as the agent is sent it: whole, or cut at `MAX_ANSWER` characters, saying so. */
+function bounded(text) {
+  if (text.length <= MAX_ANSWER) return text
+  // Never between the two halves of a character outside the Basic Multilingual Plane.
+  const end = /[\uD800-\uDBFF]/.test(text[MAX_ANSWER - 1]) ? MAX_ANSWER - 1 : MAX_ANSWER
+  const [held, most] = [text.length, MAX_ANSWER].map((n) => n.toLocaleString('en'))
+  return `${text.slice(0, end)}\n\n[The answer is cut here: it held ${held} characters, and an answer you are sent holds at most ${most}.]`
+}
+
+/**
+ * Whether a call that failed may answer if made again in a moment: the provider busy, or the engine
+ * unreachable or failing, but not unavailable as it answers when it offers no agent, which a moment
+ * doesn't change.
+ */
+function passes(error) {
+  if (!(error instanceof UniwebError)) return false
+  return error.kind === 'rate-limited' || (error.kind === 'unavailable' && error.status !== 503)
+}
+
+/** A pause of `ms` milliseconds, ended by the member stopping. */
+function pause(ms, signal) {
+  return new Promise((resolve, refuse) => {
+    const stopped = () => {
+      clearTimeout(timer)
+      refuse(signal.reason)
+    }
+    const timer = setTimeout(() => {
+      signal.removeEventListener('abort', stopped)
+      resolve()
+    }, ms)
+    signal.addEventListener('abort', stopped, { once: true })
+  })
 }
 
 /** Refuses once the signal is aborted. */

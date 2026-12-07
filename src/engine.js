@@ -587,6 +587,17 @@ export const FEEDBACK = { route: '/feedback', message: 'message', kind: 'kind', 
  *   `allowance`, and `limit`, `member` or `site`, the month spent (solution-agent-limits › a message
  *   past the member's month · past the site's month); `413` past the size the engine takes, a
  *   request of 33 MiB refused (… past the size the engine takes); `401` to a visitor not signed in.
+ * - A call is cached as it is sent: with no `cache_control`, for five minutes, and the same
+ *   conversation sent again in that time is read from the cache. A message of 80,045 tokens cost 201
+ *   credits sent, and 9 sent again at once (solution-agent-limits › a long message, within the rest
+ *   of the member's month · the same long message again, at once). `cache_control: { type:
+ *   'ephemeral', ttl: '1h' }` keeps it an hour, its writing charged at twice the input's price:
+ *   20,047 tokens, 81 credits (… a long message cached for an hour). The door takes it with
+ *   instructions, tools and thinking (solution-agent, every message), and a later call reads what an
+ *   earlier one kept, writing only what it adds: 570 tokens read, 48 written (saved-chats › the same
+ *   message, both tools taken away last, streamed). A short call is not kept: one of 504 tokens was
+ *   not (… the same message, the tool taken away last, streamed), one of 549 was (solution-agent ›
+ *   the tool's answer, streamed).
  * - A reply streams as `message_start`; each content block as `content_block_start`, its
  *   `content_block_delta`s and `content_block_stop`, `index` naming it; then `message_delta`, with the
  *   reply's `stop_reason`, and `message_stop`; `ping` between. A text grows by `text_delta`s; a
@@ -636,8 +647,11 @@ export const AGENT = {
     output: 'output_config',
     effort: 'effort',
     stream: 'stream',
+    cache: 'cache_control',
   },
   thinkingShown: { type: 'adaptive', display: 'summarized' },
+  /** How long the provider keeps a call cached: an hour. */
+  cachedAnHour: { type: 'ephemeral', ttl: '1h' },
   /** A tool as the call carries it. */
   tool: { name: 'name', description: 'description', inputSchema: 'input_schema', inputStreamed: 'eager_input_streaming' },
   /** A turn of the conversation. */

@@ -55,6 +55,51 @@ function slowly(fetchFn) {
   return fetchFn
 }
 
+/**
+ * The answers as a network gives them when the connection drops: the first stream's first `kept`
+ * frames, or `frames` in their place, then a failure, as a reply broken off; every answer after it
+ * whole.
+ */
+function breaking(fetchFn, kept, frames) {
+  let broken = false
+  async function cut(url, init = {}) {
+    const res = await fetchFn(url, init)
+    if (broken || !/event-stream/.test(res.headers.get('content-type') ?? '')) return res
+    broken = true
+    const left = frames ?? (await res.text()).split(/(?<=\n\n)/).slice(0, kept)
+    const encoder = new TextEncoder()
+    const body = new ReadableStream({
+      pull(controller) {
+        if (left.length) controller.enqueue(encoder.encode(left.shift()))
+        else controller.error(new TypeError('terminated'))
+      },
+    })
+    return new Response(body, { status: res.status, headers: res.headers })
+  }
+  getClient().fetchFn = Object.assign(cut, { calls: fetchFn.calls })
+  return fetchFn
+}
+
+/** A stream a step recorded, as its events, each `{ event, data }`. */
+const eventsIn = (label) =>
+  step(label)
+    .response.body.split('\n\n')
+    .filter(Boolean)
+    .map((frame) => ({ event: frame.match(/^event: (.*)$/m)[1], data: JSON.parse(frame.match(/^data: (.*)$/m)[1]) }))
+/** An event as a stream carries it. */
+const frameOf = ({ event, data }) => `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`
+
+/** What `sending` comes to, the pauses before each call made again run at once. */
+async function pausing(sending) {
+  let settled = false
+  sending.then(
+    () => (settled = true),
+    () => (settled = true),
+  )
+  for (let i = 0; !settled && i < 100; i += 1) await vi.advanceTimersByTimeAsync(500)
+  return sending
+}
+
 const kinds = (chat) => chat.state.turns.map((turn) => turn.kind)
 const file = (bytes, name, type) => new File([bytes], name, { type })
 
@@ -123,9 +168,12 @@ describe('a conversation', () => {
     ])
     expect(grew.some((turn) => turn.streaming && turn.text.length < said('a message, streamed').length)).toBe(true)
     expect(chat.state.credits).toMatchObject({ charged: expect.any(Number), used: expect.any(Number), allowance: expect.any(Number) })
-    // No tools, so the agent's offer isn't read; the model is the owner's, so none is named.
+    // No tools, so the agent's offer isn't read; the model is the owner's, so none is named; and the
+    // call asks the provider to keep it cached for an hour.
     expect(fetchFn.calls).toHaveLength(1)
-    expect(fetchFn.calls[0].body).toEqual({ request: { messages: [{ role: 'user', content: [{ type: 'text', text: FISH }] }], stream: true } })
+    expect(fetchFn.calls[0].body).toEqual({
+      request: { messages: [{ role: 'user', content: [{ type: 'text', text: FISH }] }], stream: true, cache_control: { type: 'ephemeral', ttl: '1h' } },
+    })
     expect(fetchFn.calls[0].headers.accept).toBe('text/event-stream')
   })
 
@@ -357,7 +405,10 @@ describe('a tool that holds its work for the member to confirm', () => {
     })
     await chat.send(QUESTION)
     expect(confirmed).toBe(false)
-    expect(chat.state.turns.slice(-2)).toMatchObject([{ kind: 'tool', status: 'stopped', confirmed: false }, { kind: 'note', note: 'stopped' }])
+    expect(chat.state.turns.slice(-2)).toMatchObject([
+      { kind: 'tool', status: 'stopped', confirmed: false, answer: 'The member stopped the work while this waited for them to confirm it, so they did not confirm it.' },
+      { kind: 'note', note: 'stopped' },
+    ])
     // An answer after the stop finds nothing held.
     chat.confirm(chat.state.turns[1].id)
     expect(chat.state.turns[1].confirmed).toBe(false)
@@ -493,20 +544,53 @@ describe("the engine's refusals", () => {
 })
 
 describe('stopping', () => {
-  it('stops a reply as it streams, keeping what came, and asks it again on retry', async () => {
+  it('stops a reply as it streams, keeping it as far as it came, and goes on from it', async () => {
     const fetchFn = slowly(site('a message, streamed', 'a message, streamed'))
     const chat = openConversation('stop')
+    let stopped = false
     chat.subscribe(() => {
       const last = chat.state.turns.at(-1)
-      if (last?.kind === 'agent' && last.text) chat.stop()
+      if (!stopped && last?.kind === 'agent' && last.text) {
+        stopped = true
+        chat.stop()
+      }
     })
     await chat.send(FISH)
     expect(chat.state.status).toBe('done')
-    expect(chat.state.turns.at(-1)).toEqual({ kind: 'note', note: 'stopped' })
-    expect(chat.state.turns.at(-2)).toMatchObject({ kind: 'agent', streaming: false })
-    getClient().fetchFn = answering(all, 'a message, streamed')
+    const text = chat.state.turns[1].text
+    expect(chat.state.turns).toEqual([
+      { kind: 'member', text: FISH, files: [] },
+      { kind: 'agent', text, streaming: false },
+      { kind: 'note', note: 'stopped' },
+    ])
+    // The agent answered, as far as it came: nothing is asked again.
     await chat.retry()
-    expect(getClient().fetchFn.calls[0].body).toEqual(fetchFn.calls[0].body)
+    expect(fetchFn.calls).toHaveLength(1)
+    await chat.send('And another?')
+    expect(fetchFn.calls[1].body.request.messages).toEqual([
+      { role: 'user', content: [{ type: 'text', text: FISH }] },
+      { role: 'assistant', content: [{ type: 'text', text }] },
+      { role: 'user', content: [{ type: 'text', text: 'And another?' }] },
+    ])
+  })
+
+  it('skips the calls of a reply the member stops', async () => {
+    const run = vi.fn()
+    const fetchFn = slowly(site('the door, to a member the owner admitted', 'a message the model answers with a tool call, streamed'))
+    const chat = openConversation('glossary', { tools: lookup(run) })
+    let stopped = false
+    chat.subscribe(() => {
+      const tool = chat.state.turns.find((turn) => turn.kind === 'tool')
+      // The call is asked for once its block ends; the reply goes on to its end.
+      if (!stopped && tool?.status === 'asked') {
+        stopped = true
+        chat.stop()
+      }
+    })
+    await chat.send(QUESTION)
+    expect(run).not.toHaveBeenCalled()
+    expect(chat.state.turns.slice(1)).toMatchObject([{ kind: 'tool', status: 'skipped' }, { kind: 'note', note: 'stopped' }])
+    expect(fetchFn.calls).toHaveLength(2)
   })
 
   it("stops a tool as it runs, telling the agent, and sends the member's next words after its result", async () => {
@@ -553,6 +637,156 @@ describe('stopping', () => {
     const first = chat.send(FISH)
     await expect(chat.send('And another?')).rejects.toMatchObject({ kind: 'invalid' })
     await first
+  })
+})
+
+describe('a reply that broke off', () => {
+  it('is kept as far as it came, with a note, and the member goes on from it', async () => {
+    const fetchFn = breaking(site('a message, streamed', 'a message, streamed'), 4)
+    const chat = openConversation('broken')
+    await chat.send(FISH)
+    expect(chat.state.status).toBe('done')
+    expect(chat.state.turns).toEqual([
+      { kind: 'member', text: FISH, files: [] },
+      { kind: 'agent', text: said('a message, streamed'), streaming: false },
+      { kind: 'note', note: 'interrupted' },
+    ])
+    await chat.send('Go on.')
+    expect(fetchFn.calls[1].body.request.messages.slice(1)).toEqual([
+      { role: 'assistant', content: [{ type: 'text', text: said('a message, streamed') }] },
+      { role: 'user', content: [{ type: 'text', text: 'Go on.' }] },
+    ])
+  })
+
+  it('keeps its thinking where the thinking came whole, signature and all', async () => {
+    const thought = 'a message with its thinking summarized, streamed'
+    const words = eventsIn(thought).findIndex((e) => e.data.content_block?.type === 'text')
+    const fetchFn = breaking(site(thought, 'a message after a reply with its thinking, streamed'), words + 2)
+    const chat = openConversation('depth', { showThinking: true, maxTokens: 1024 })
+    await chat.send(sent(thought).messages[0].content[0].text)
+    expect(kinds(chat)).toEqual(['member', 'thinking', 'agent', 'note'])
+    await chat.send('And for an advanced diver?')
+    const kept = fetchFn.calls[1].body.request.messages[1].content
+    expect(kept.map((block) => block.type)).toEqual(['thinking', 'text'])
+    expect(kept[0].signature).toEqual(sent('a message after a reply with its thinking, streamed').messages[1].content[0].signature)
+  })
+
+  it('answers a call it broke off in as not run, and the turn goes on', async () => {
+    const run = vi.fn()
+    // Words, then a call broken off while its input was written: the recorded call's events after
+    // the recorded words', its block the reply's second.
+    const call = eventsIn('a message the model answers with a tool call, its input streamed as written')
+    const words = eventsIn('a message, streamed')
+    const second = (e) => ({ ...e, data: { ...e.data, index: 1 } })
+    const started = call.findIndex((e) => e.event === 'content_block_start')
+    const frames = [call[0], ...words.slice(1, 5).filter((e) => e.event !== 'ping'), second(call[started]), second(call[started + 2])].map(frameOf)
+    const fetchFn = breaking(
+      site('the door, to a member the owner admitted', 'a message the model answers with a tool call, its input streamed as written', "the tool's answer, an error, streamed"),
+      0,
+      frames,
+    )
+    const chat = openConversation('glossary', { tools: lookup(run) })
+    await chat.send(QUESTION)
+    expect(run).not.toHaveBeenCalled()
+    const broke = 'Not run: your reply broke off while you wrote this call, before its input was complete.'
+    expect(chat.state.turns.slice(1, 3)).toMatchObject([{ kind: 'agent', text: said('a message, streamed') }, { kind: 'tool', status: 'error', answer: broke }])
+    expect(chat.state.status).toBe('done')
+    expect(fetchFn.calls[2].body.request.messages.slice(1)).toEqual([
+      { role: 'assistant', content: [{ type: 'text', text: said('a message, streamed') }, { ...call[started].data.content_block, input: {} }] },
+      { role: 'user', content: [{ type: 'tool_result', tool_use_id: call[started].data.content_block.id, content: broke, is_error: true }] },
+    ])
+  })
+})
+
+describe('asking again', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  /** The engine unreachable, `times` times, before the tapes answer. */
+  function unreachable(fetchFn, times) {
+    const reach = getClient().fetchFn
+    getClient().fetchFn = Object.assign(
+      async (url, init) => {
+        if (times-- > 0) throw new TypeError('fetch failed')
+        return reach(url, init)
+      },
+      { calls: reach.calls },
+    )
+    return fetchFn
+  }
+
+  it('asks again after a pause where the engine could not be reached', async () => {
+    const fetchFn = unreachable(site('a message, streamed'), 2)
+    const chat = openConversation('again')
+    await pausing(chat.send(FISH))
+    expect(chat.state.status).toBe('done')
+    expect(kinds(chat)).toEqual(['member', 'agent'])
+    expect(fetchFn.calls).toHaveLength(1)
+  })
+
+  it('asks again where the reply broke off before anything came, leaving nothing of it on the page', async () => {
+    const thought = 'a message with its thinking summarized, streamed'
+    // The thinking breaks off before its signature, so there is nothing to send back.
+    const fetchFn = breaking(site(thought, thought), 6)
+    const chat = openConversation('depth', { showThinking: true, maxTokens: 1024 })
+    await pausing(chat.send(sent(thought).messages[0].content[0].text))
+    expect(kinds(chat)).toEqual(['member', 'thinking', 'agent'])
+    expect(fetchFn.calls).toHaveLength(2)
+    expect(fetchFn.calls[1].body).toEqual(fetchFn.calls[0].body)
+  })
+
+  it('fails as unavailable once it has asked twice more, and the member asks again', async () => {
+    const fetchFn = unreachable(site('a message, streamed'), 3)
+    const chat = openConversation('again')
+    await expect(pausing(chat.send(FISH))).rejects.toMatchObject({ kind: 'unavailable' })
+    expect(chat.state.status).toBe('error')
+    expect(fetchFn.calls).toHaveLength(0)
+    await chat.retry()
+    expect(chat.state.status).toBe('done')
+  })
+
+  it('never asks again while the owner has the agent off', async () => {
+    const fetchFn = site('a message, while the owner has it off')
+    const chat = openConversation('off')
+    await expect(chat.send(FISH)).rejects.toMatchObject({ kind: 'unavailable', status: 503 })
+    expect(fetchFn.calls).toHaveLength(1)
+  })
+
+  it('waits no longer once the member stops', async () => {
+    const fetchFn = unreachable(site('a message, streamed'), 1)
+    const chat = openConversation('again')
+    const sending = chat.send(FISH)
+    await vi.advanceTimersByTimeAsync(10)
+    chat.stop()
+    await sending
+    expect(chat.state.turns).toEqual([
+      { kind: 'member', text: FISH, files: [] },
+      { kind: 'note', note: 'stopped' },
+    ])
+    expect(fetchFn.calls).toHaveLength(0)
+  })
+})
+
+describe("a tool's answer", () => {
+  it('is sent whole up to 100,000 characters, and cut there, the agent told how long it was', async () => {
+    const fetchFn = site('the door, to a member the owner admitted', 'a message the model answers with a tool call, streamed', "the tool's answer, streamed")
+    const chat = openConversation('glossary', { tools: lookup(async () => 'reef '.repeat(30_000)) })
+    await chat.send(QUESTION)
+    const told = fetchFn.calls[2].body.request.messages.at(-1).content[0].content
+    expect(told).toBe(`${'reef '.repeat(20_000)}\n\n[The answer is cut here: it held 150,000 characters, and an answer you are sent holds at most 100,000.]`)
+    expect(chat.state.turns[1].answer).toBe(told)
+  })
+
+  it('is never cut between the halves of a character', async () => {
+    const fetchFn = site('the door, to a member the owner admitted', 'a message the model answers with a tool call, streamed', "the tool's answer, streamed")
+    const chat = openConversation('glossary', { tools: lookup(async () => `${'a'.repeat(99_999)}🐠 and more`) })
+    await chat.send(QUESTION)
+    const told = fetchFn.calls[2].body.request.messages.at(-1).content[0].content
+    expect(told.startsWith(`${'a'.repeat(99_999)}\n\n[The answer is cut here`)).toBe(true)
   })
 })
 

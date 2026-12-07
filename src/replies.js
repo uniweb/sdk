@@ -162,18 +162,46 @@ export class ReplyReader {
 
   /**
    * The reply once its stream is over: its content in order, an empty text left out. A stream that
-   * ended before its reply did is refused as `unavailable`. A tool call whose input doesn't read as
-   * JSON, such as one cut off at the reply's bound, is unfinished.
+   * ended before its reply did is refused as `unavailable`, and `asFarAsItCame` reads what it
+   * brought. A tool call whose input doesn't read as JSON, such as one cut off at the reply's bound,
+   * is unfinished.
    *
    * @returns {object}
    * @throws {UniwebError}
    */
   finish() {
-    for (const index of [...this.open]) this.close(index)
     if (!this.ended) {
       throw new UniwebError({ title: 'Reply Cut Short', detail: "the agent's reply stopped before it ended", kind: 'unavailable' })
     }
+    for (const index of [...this.open]) this.close(index)
     this.reply.content = this.reply.content.filter((block) => block && !(block[BLOCK.type] === BLOCK.text && !block[BLOCK.text]))
+    return this.reply
+  }
+
+  /**
+   * The reply as far as it came, where its stream ended before it did, such as one the member
+   * stopped or one broken off: its blocks in order, and the text it had so far. A thinking block
+   * that came without its signature can't be sent back, so it is left out; a tool call still being
+   * written is unfinished, whatever its input reads as so far. Answers `null` where nothing came
+   * worth keeping: no text, and no tool call the agent finished asking for.
+   *
+   * @returns {object|null}
+   */
+  asFarAsItCame() {
+    const growing = new Set(this.open)
+    for (const index of growing) this.close(index)
+    const kept = []
+    this.reply.content.forEach((block, index) => {
+      if (!block) return
+      const type = block[BLOCK.type]
+      if (type === BLOCK.thinking && !block[BLOCK.signature]) return
+      if (type === BLOCK.text && !block[BLOCK.text]) return
+      if (type === BLOCK.toolUse && growing.has(index)) this.unfinished.add(block[BLOCK.id])
+      kept.push(block)
+    })
+    const asked = (block) => block[BLOCK.type] === BLOCK.toolUse && !this.unfinished.has(block[BLOCK.id])
+    if (!kept.some((block) => block[BLOCK.type] === BLOCK.text || asked(block))) return null
+    this.reply.content = kept
     return this.reply
   }
 }

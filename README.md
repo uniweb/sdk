@@ -688,7 +688,7 @@ owner offers are sent.
 | `agent` | `text`, in Markdown, and `streaming` while it comes |
 | `thinking` | `text`, the agent's thinking summarized, and `streaming`, with `showThinking: true` |
 | `tool` | `id`, `name`, `input`, `status` and `answer`, what the agent was told: `writing` while the agent writes the input (`written` counts it), `asked`, `working`, `held` while it waits for the member to confirm what it holds (`held`), `done`, `error`, `stopped` when the member stopped it running, or `skipped`; once the member answered a hold, `confirmed` |
-| `note` | `note`, why the agent stopped other than by answering: `cut-off` at the reply's length, `rounds` at the message's limit of steps, `stopped` by the member, or `declined` by the model's provider, the reply left out with what it answered: the member's message, so they can say it otherwise, or after a tool, its results |
+| `note` | `note`, why the agent stopped other than by answering: `cut-off` at the reply's length, `interrupted` when the reply broke off, such as when the connection dropped, `rounds` at the message's limit of steps, `stopped` by the member, or `declined` by the model's provider, the reply left out with what it answered: the member's message, so they can say it otherwise, or after a tool, its results |
 
 `send(text, { files })` sends the member's words, with pictures, PDFs and texts, read by their
 bytes: a picture larger than 1024 pixels goes as a smaller copy, and one that size or smaller as it
@@ -701,6 +701,17 @@ unanswered, `reset()` starts over, and `confirm(id)` and `cancel(id)` answer a t
 `held`. The conversation is kept for the visit under its `name`, so a member who leaves the page and
 comes back finds it, until they sign out. `maxTokens`, `effort`, `showThinking` and `maxRounds` (20)
 shape each reply.
+
+A reply that ends early stays in the conversation as far as it came, whether the member stopped it,
+the connection dropped or it reached `maxTokens`, so what the page shows is what the agent will be
+sent, and the member goes on from it, such as by asking the agent to carry on: `retry()` then asks
+nothing. Thinking that came without its signature can't be sent back, so it is left out of both. A
+tool call the reply was still writing is answered as not run, the agent told why, and the calls it
+finished run, unless the member stopped it. A call that brought nothing, because the model's
+provider was busy, the engine couldn't be reached or the reply broke off before any of it came, is
+made again after a second, and again after three more, before `actionError` says why; stopping ends
+the wait. A tool's answer is sent whole up to 100,000 characters, and cut there, the agent told how
+long it was.
 
 `@uniweb/sdk/tools` holds the tools an agent needs for a type's entries, and what a tool of your
 own is written with, with no React. `entryTools(schema)` makes the first, each from its declaration
@@ -810,7 +821,10 @@ carries neither. The agent's own words are Markdown too: `richTextOf(turn.text)`
 text, which kit's `<Prose>` draws as it draws every rich text, HTML in them staying the text it is.
 
 Every message sends the whole conversation, files included, so a file costs again with each one:
-send it once, and keep what the agent made of it. `credits` is the member's month, `{ period, used,
+send it once, and keep what the agent made of it. Each call asks the model's provider to keep what
+it sends cached for an hour, so a call within the hour is charged a small part of what came before
+it, and one after it the whole: a long conversation costs most when its member comes back to it
+later, so offer a new conversation for a new task. `credits` is the member's month, `{ period, used,
 allowance }`. A message past it, or past the site's, is refused `spent`, `extensions.limit` saying
 whose month ran out. A conversation larger than the engine takes is refused `too-large`, and the
 message is left out, so the member can send it with less.

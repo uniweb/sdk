@@ -29,7 +29,7 @@
           "model": "claude-sonnet-5-5",
           "credits": {
             "period": "2026-12",
-            "used": 110,
+            "used": 1032,
             "allowance": 2000
           }
         }
@@ -87,6 +87,10 @@
           "request": {
             "max_tokens": 1024,
             "stream": false,
+            "cache_control": {
+              "type": "ephemeral",
+              "ttl": "1h"
+            },
             "messages": [
               {
                 "role": "user",
@@ -103,16 +107,16 @@
           "cache-control": "no-store"
         },
         "body": {
-          "instructions_version": 7,
+          "instructions_version": 13,
           "credits": {
             "period": "2026-12",
             "charged": 1,
-            "used": 111,
+            "used": 1033,
             "allowance": 2000
           },
           "message": {
             "model": "claude-sonnet-5-5",
-            "id": "msg_011ChmZaXf6nVNWjYJEjtf5Q",
+            "id": "msg_011ChmeXxnCYMHqnv16MzHWh",
             "type": "message",
             "role": "assistant",
             "content": [
@@ -155,6 +159,10 @@
           "request": {
             "max_tokens": 1024,
             "stream": true,
+            "cache_control": {
+              "type": "ephemeral",
+              "ttl": "1h"
+            },
             "messages": [
               {
                 "role": "user",
@@ -170,7 +178,7 @@
           "content-type": "text/event-stream",
           "cache-control": "no-cache"
         },
-        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-sonnet-5-5\",\"id\":\"msg_011ChmZacPMsWMaEU1VqEkGZ\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":37,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":8,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null}    }\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"}           }\n\nevent: ping\ndata: {\"type\": \"ping\"}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"Clownfish.\"}             }\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0    }\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":37,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":8,\"output_tokens_details\":{\"thinking_tokens\":0}}     }\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"            }\n\nevent: uniweb_credits\ndata: {\"instructions_version\":7,\"period\":\"2026-12\",\"charged\":1,\"used\":112,\"allowance\":2000}\n\n"
+        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-sonnet-5-5\",\"id\":\"msg_011ChmeY3fPSBTr3fHX7myGL\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":37,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":6,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null}    }\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"} }\n\nevent: ping\ndata: {\"type\": \"ping\"}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"Clownfish.\"} }\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0      }\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":37,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":8,\"output_tokens_details\":{\"thinking_tokens\":0}}      }\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"       }\n\nevent: uniweb_credits\ndata: {\"instructions_version\":13,\"period\":\"2026-12\",\"charged\":1,\"used\":1034,\"allowance\":2000}\n\n"
       }
     },
     {
@@ -182,6 +190,10 @@
           "request": {
             "max_tokens": 2048,
             "stream": true,
+            "cache_control": {
+              "type": "ephemeral",
+              "ttl": "1h"
+            },
             "system": "You help the instructors of a diving school with their course notes.",
             "tools": [
               {
@@ -222,7 +234,7 @@
           "content-type": "text/event-stream",
           "cache-control": "no-cache"
         },
-        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-sonnet-5-5\",\"id\":\"msg_011ChmZagtERp37dW8nDW2M9\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":469,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":24,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null}      }\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"tool_use\",\"id\":\"toolu_01WqhY9EwuHDPzzZeYph6PP6\",\"name\":\"lookup_word\",\"input\":{},\"caller\":{\"type\":\"direct\"}}         }\n\nevent: ping\ndata: {\"type\": \"ping\"}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"input_json_delta\",\"partial_json\":\"\"}      }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"input_json_delta\",\"partial_json\":\"{\\\"word\\\"\"}          }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"input_json_delta\",\"partial_json\":\": \\\"reef\"}  }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"input_json_delta\",\"partial_json\":\"\\\"}\"}     }\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0            }\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"tool_use\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":469,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":50,\"output_tokens_details\":{\"thinking_tokens\":0}}   }\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"}\n\nevent: uniweb_credits\ndata: {\"instructions_version\":7,\"period\":\"2026-12\",\"charged\":2,\"used\":114,\"allowance\":2000}\n\n"
+        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-sonnet-5-5\",\"id\":\"msg_011ChmeY8KBciHVqxPp9cCmg\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":469,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":24,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null}        }\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"tool_use\",\"id\":\"toolu_01EzPw2MuaJojjtygxQKcn94\",\"name\":\"lookup_word\",\"input\":{},\"caller\":{\"type\":\"direct\"}}}\n\nevent: ping\ndata: {\"type\": \"ping\"}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"input_json_delta\",\"partial_json\":\"\"}   }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"input_json_delta\",\"partial_json\":\"{\\\"word\\\"\"} }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"input_json_delta\",\"partial_json\":\": \\\"reef\"}    }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"input_json_delta\",\"partial_json\":\"\\\"}\"}     }\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0   }\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"tool_use\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":469,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":50,\"output_tokens_details\":{\"thinking_tokens\":0}}              }\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"     }\n\nevent: uniweb_credits\ndata: {\"instructions_version\":13,\"period\":\"2026-12\",\"charged\":2,\"used\":1036,\"allowance\":2000}\n\n"
       }
     },
     {
@@ -234,6 +246,10 @@
           "request": {
             "max_tokens": 2048,
             "stream": true,
+            "cache_control": {
+              "type": "ephemeral",
+              "ttl": "1h"
+            },
             "system": "You help the instructors of a diving school with their course notes.",
             "tools": [
               {
@@ -269,7 +285,7 @@
                 "content": [
                   {
                     "type": "tool_use",
-                    "id": "toolu_01WqhY9EwuHDPzzZeYph6PP6",
+                    "id": "toolu_01EzPw2MuaJojjtygxQKcn94",
                     "name": "lookup_word",
                     "input": {
                       "word": "reef"
@@ -285,7 +301,7 @@
                 "content": [
                   {
                     "type": "tool_result",
-                    "tool_use_id": "toolu_01WqhY9EwuHDPzzZeYph6PP6",
+                    "tool_use_id": "toolu_01EzPw2MuaJojjtygxQKcn94",
                     "content": "reef: a ridge of rock, sand or coral near the surface of the sea."
                   }
                 ]
@@ -300,7 +316,7 @@
           "content-type": "text/event-stream",
           "cache-control": "no-cache"
         },
-        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-sonnet-5-5\",\"id\":\"msg_011ChmZanhUqnGsLm7ajpmR1\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":2,\"cache_creation_input_tokens\":547,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":547,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":36,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null}         }\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"}            }\n\nevent: ping\ndata: {\"type\": \"ping\"}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"Your glossary def\"}           }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"ines a re\"}               }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"ef as \\\"\"}            }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"a ridge of rock,\"}    }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" sand or coral near the sur\"}        }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"face of the sea.\\\"\"}   }\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0       }\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":2,\"cache_creation_input_tokens\":547,\"cache_read_input_tokens\":0,\"output_tokens\":36,\"output_tokens_details\":{\"thinking_tokens\":0}}  }\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"    }\n\nevent: uniweb_credits\ndata: {\"instructions_version\":7,\"period\":\"2026-12\",\"charged\":2,\"used\":116,\"allowance\":2000}\n\n"
+        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-sonnet-5-5\",\"id\":\"msg_011ChmeYFAh1CTqZKgkmumvR\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":2,\"cache_creation_input_tokens\":547,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":547},\"output_tokens\":36,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null}  }\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"}          }\n\nevent: ping\ndata: {\"type\": \"ping\"}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"Your glossary def\"}          }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"ines a re\"}  }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"ef as \\\"a ridge of\"}  }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" rock, sand or coral\"}               }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" near the surface of the sea\"}           }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\".\\\"\"}      }\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0    }\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":2,\"cache_creation_input_tokens\":547,\"cache_read_input_tokens\":0,\"output_tokens\":36,\"output_tokens_details\":{\"thinking_tokens\":0}}       }\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"             }\n\nevent: uniweb_credits\ndata: {\"instructions_version\":13,\"period\":\"2026-12\",\"charged\":3,\"used\":1039,\"allowance\":2000}\n\n"
       }
     },
     {
@@ -312,6 +328,10 @@
           "request": {
             "max_tokens": 2048,
             "stream": true,
+            "cache_control": {
+              "type": "ephemeral",
+              "ttl": "1h"
+            },
             "system": "You help the instructors of a diving school with their course notes.",
             "tools": [
               {
@@ -347,7 +367,7 @@
                 "content": [
                   {
                     "type": "tool_use",
-                    "id": "toolu_01WqhY9EwuHDPzzZeYph6PP6",
+                    "id": "toolu_01EzPw2MuaJojjtygxQKcn94",
                     "name": "lookup_word",
                     "input": {
                       "word": "reef"
@@ -363,7 +383,7 @@
                 "content": [
                   {
                     "type": "tool_result",
-                    "tool_use_id": "toolu_01WqhY9EwuHDPzzZeYph6PP6",
+                    "tool_use_id": "toolu_01EzPw2MuaJojjtygxQKcn94",
                     "content": "Refused (forbidden): the glossary is closed to this member.",
                     "is_error": true
                   }
@@ -379,7 +399,7 @@
           "content-type": "text/event-stream",
           "cache-control": "no-cache"
         },
-        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-sonnet-5-5\",\"id\":\"msg_011ChmZas9sVXaCRXwsx7NMW\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":2,\"cache_creation_input_tokens\":548,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":548,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":57,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null}           }\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"}     }\n\nevent: ping\ndata: {\"type\": \"ping\"}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"The\"}   }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" glossary ref\"}            }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"used the\"}        }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" l\"}              }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"ookup.\"}         }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" It said it\"}               }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" is closed to this member, so\"}   }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" I can't give you its\"}               }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" definition of\"}          }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" \\\"reef.\\\" You\"}  }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" may need to ask wh\"}           }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"oever man\"}            }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"ages the gl\"}        }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"ossary to give\"}        }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" you access.\"}           }\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0              }\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":2,\"cache_creation_input_tokens\":548,\"cache_read_input_tokens\":0,\"output_tokens\":57,\"output_tokens_details\":{\"thinking_tokens\":0}}         }\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"}\n\nevent: uniweb_credits\ndata: {\"instructions_version\":7,\"period\":\"2026-12\",\"charged\":2,\"used\":118,\"allowance\":2000}\n\n"
+        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-sonnet-5-5\",\"id\":\"msg_011ChmeYLDJPbnhh9gSQuC8N\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":2,\"cache_creation_input_tokens\":548,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":548},\"output_tokens\":57,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null}     }\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"}         }\n\nevent: ping\ndata: {\"type\": \"ping\"}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"I\"}          }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" couldn't look it\"}          }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" up. The glossary ref\"}      }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"used the request with\"}               }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" a \\\"forbidden\\\" error\"}  }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" and\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" said\"}   }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" it\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" is closed to this member. You\"}        }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" may need to \"}    }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"ask wh\"}  }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"oever man\"} }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"ages the glossary for\"}      }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" access.\"}          }\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0         }\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":2,\"cache_creation_input_tokens\":548,\"cache_read_input_tokens\":0,\"output_tokens\":57,\"output_tokens_details\":{\"thinking_tokens\":0}}     }\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"         }\n\nevent: uniweb_credits\ndata: {\"instructions_version\":13,\"period\":\"2026-12\",\"charged\":3,\"used\":1042,\"allowance\":2000}\n\n"
       }
     },
     {
@@ -391,6 +411,10 @@
           "request": {
             "max_tokens": 2048,
             "stream": true,
+            "cache_control": {
+              "type": "ephemeral",
+              "ttl": "1h"
+            },
             "system": "You help the instructors of a diving school with their course notes.",
             "tools": [
               {
@@ -426,7 +450,7 @@
                 "content": [
                   {
                     "type": "tool_use",
-                    "id": "toolu_01WqhY9EwuHDPzzZeYph6PP6",
+                    "id": "toolu_01EzPw2MuaJojjtygxQKcn94",
                     "name": "lookup_word",
                     "input": {
                       "word": "reef"
@@ -442,7 +466,7 @@
                 "content": [
                   {
                     "type": "tool_result",
-                    "tool_use_id": "toolu_01WqhY9EwuHDPzzZeYph6PP6",
+                    "tool_use_id": "toolu_01EzPw2MuaJojjtygxQKcn94",
                     "content": "Not run: the member stopped the work before it ran.",
                     "is_error": true
                   },
@@ -462,7 +486,7 @@
           "content-type": "text/event-stream",
           "cache-control": "no-cache"
         },
-        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-sonnet-5-5\",\"id\":\"msg_011ChmZazpVPgPi5mAoSmYzk\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":4,\"cache_creation_input_tokens\":562,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":562,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":4,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null}      }\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"\"}         }\n\nevent: ping\ndata: {\"type\": \"ping\"}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"\"}         }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"signature_delta\",\"signature\":\"CAQS7QUKEAgUGAI4AUIIdGhpbmtpbmcSDJd/TlmEYuzTJfMQUxoM9P/O8iX5dwjofZTjIjDKRPk/sk3S8HsdGwdNVvx/B8CKbF4lhL+qPHovfroHEmLOw7CGiau2+Jjr0HVqDXEqigWqMpod01cct5y0RlheTcaUV/zS6e+NO1Mje6yysnmEZhoK9x5A3n48HqAiPcLHFfKAr/e7s1jS/0NIUPwIyHYwYpTEvL33V34Jw4oGAcQINjQ7nqz30fwO13SwD3tXricI9WHPvBnE/9LY6aza2tMh8iGq2k33ec5K750+bwGD7Ol2BeY7bqM8jWFWNYUJCCHXvIIUCjdRlDrebJuZs2PIilWwjkG1jcLVNwAxf/BuFPkwSYviNsSr3UHFoL3xllBZceTUMvigqd/B/dsl5jCdgjzQ9xAumz94mClkAu39SMng6Qoi/X6tqvo4qaLCfZ84cavJSLCxNfF0AbLwuARvcRJ9KkfZZgTxYItp6KOVjTPjmqN6UVgpMpga21GvLrR5tFLOrozJZXQ+2rgv/koxTVpwT9Kp1H8dIa7ytLGcbNekAS1lgqrQgBMPZOE1S3hPP2x3env/uCDld+SuLS0Fftuo8oNkyGICzZ3tdtvLsTyl8lOPZ840NaWiowh7WBmDR7ZV0V+v/Ui283c7AQH2z/gcT7rsJ9EoS8fBo32r2lwj5emcBeJXHNPXJrIo9JOjLxtS3xiU9q8X/Ioh5ggj/Ro0mp/1HSuMl1v2i7ga6xMg2aovskLy4E49rfEis5TDn+aeNt9cI6zG8UBuWICoorwOXNP0T36UAI9VLJNIHRu/QtSFry/b4on2j7Qycm4p03ZOkix+otjc61C9/nbY6zdPJXDxMAezMOpNezCn2TcVKgYoALjAqf+hTqISx9dUiBYVW/Qv92xiUJLZrUbAAS/oRUp0jiyVn98TTHZWEjitLS5W26sMI1V4WNVdpvHtwVtp/pOeCqfFpSeXYBM5e9PtCxbvzgg5IhgB\"}            }\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0       }\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":1,\"content_block\":{\"type\":\"text\",\"text\":\"\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"I\"}           }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\" didn't look it up,\"}        }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\" so this is\"} }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"n't from your glossary.\"}        }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\" A reef is a ridge\"}   }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\" of\"}               }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\" rock\"}       }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\", coral, or sand at\"}         }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\" or just\"}    }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\" below the water\"}            }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"'s surface.\"}      }\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":1            }\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":4,\"cache_creation_input_tokens\":562,\"cache_read_input_tokens\":0,\"output_tokens\":92,\"output_tokens_details\":{\"thinking_tokens\":43}}            }\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"           }\n\nevent: uniweb_credits\ndata: {\"instructions_version\":7,\"period\":\"2026-12\",\"charged\":3,\"used\":121,\"allowance\":2000}\n\n"
+        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-sonnet-5-5\",\"id\":\"msg_011ChmeYTkykAK8LD3pqsBiH\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":4,\"cache_creation_input_tokens\":562,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":562},\"output_tokens\":4,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null}            }\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"\"}     }\n\nevent: ping\ndata: {\"type\": \"ping\"}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"\"} }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"signature_delta\",\"signature\":\"CAQS5QUKEAgUGAI4AUIIdGhpbmtpbmcSDAXE+dAF3N52IiI1vRoMeE5OAdUY3TB8XMSwIjBbBDSrKAbZonVKZOYe7uzhYflE2IxW1PEzhCpjREXENrBFdnHfH+dpG/QHFCvxbVQqggV5J3rRUH6QZaLGz7Bk4AM5Fn1FBGzHvEO1LiPibD4Rd7ObMF6aE5ZAuYBW6FnSV4VApy2zQ8aO0PMe9VXd37+4Sf09aIIFNUGku1cPdkKidX0Wsyd/LmZjA/65j0SIqO3fnY2uq5XozFvG67qtYEUME841YSErTgt1NTzG49PCqHykNJXY1FX7fMy1mbVtvBY3eDwZFJVtawYbMwg5e8+nVs67CWXJWWpwba9YCD4Q3k6wvZyOdmtiYm/lL0OcF5bf5686cIFrJGSjIy1OcMDyt9qIkX6NM2FgPURg/ya7/UXctGm/be9V8cZRerhAksQDfm6uH6DXGUmNoLPKnoA4Yrkb6onC1iU/6ZAftnjHePxqZC7qGW+miDHtAGq6iZW92Q32zlnvU3HCNAEwDbpeHqsSYUxONt7N5IC8s+0rCEmDhWnQgY+S7QjY6PLFkWNzlT5B9Yztg8WQJ60j83sMs2TcqCuBoXZb90uD+fHONo1LTJlmo6jZwUd51ObF7zzK7U/zeSgb4Tqid/n3nU1f+HgTmq9QV10kwbr4SYNv+lVR3dZI8vc/EFmkH8olOtTejHUch+YcpxBH8aJdZ4U2+geoR2wqImTSUEi15NF5M4QclxEnNm5XNQaKl8kpl9IivCuRMSAHDjZaLaGPgyMdEofdPEWcEug7Jz89mNJsQN2erY/TinseseTP8sJyt3v9Rdc7Q8YhFYe7xYvPZe3Mv/8WRFvGOc/foHsvgkKvp4qk+fYgwWj8L4JPkN75RYoj3CCaajxXHg93DSrO5PScxxLjlK6waemU3897QSqf12FYO0zFpY9g5zloVeFNytK2Vf6sN9X9wTjv5hpTqqtxVy8YAQ==\"}         }\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0             }\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":1,\"content_block\":{\"type\":\"text\",\"text\":\"\"}   }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"I\"}       }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\" didn't check\"}              }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\" the glossary.\"}     }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\" In\"}  }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\" general, a re\"}               }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"ef is a ridge of\"}     }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\" r\"}      }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"ock, coral, or sand\"}  }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\" at\"}       }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\" or just\"}       }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\" below\"}        }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\" the water\"}          }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"'s surface.\"}           }\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":1     }\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":4,\"cache_creation_input_tokens\":562,\"cache_read_input_tokens\":0,\"output_tokens\":84,\"output_tokens_details\":{\"thinking_tokens\":41}}           }\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"          }\n\nevent: uniweb_credits\ndata: {\"instructions_version\":13,\"period\":\"2026-12\",\"charged\":4,\"used\":1046,\"allowance\":2000}\n\n"
       }
     },
     {
@@ -474,6 +498,10 @@
           "request": {
             "max_tokens": 2048,
             "stream": true,
+            "cache_control": {
+              "type": "ephemeral",
+              "ttl": "1h"
+            },
             "system": "You help the instructors of a diving school with their course notes.",
             "tools": [
               {
@@ -515,7 +543,7 @@
           "content-type": "text/event-stream",
           "cache-control": "no-cache"
         },
-        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-sonnet-5-5\",\"id\":\"msg_011ChmZbC9sDZTV8Aa9khzx8\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":469,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":24,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null}           }\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"tool_use\",\"id\":\"toolu_01BYB3JohinFtorvpccEmMGx\",\"name\":\"lookup_word\",\"input\":{},\"caller\":{\"type\":\"direct\"}}           }\n\nevent: ping\ndata: {\"type\": \"ping\"}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"input_json_delta\",\"partial_json\":\"\"}            }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"input_json_delta\",\"partial_json\":\"{\\\"word\\\": \\\"reef\"}  }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"input_json_delta\",\"partial_json\":\"\\\"}\"}             }\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0    }\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"tool_use\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":469,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":50,\"output_tokens_details\":{\"thinking_tokens\":0}}}\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"          }\n\nevent: uniweb_credits\ndata: {\"instructions_version\":7,\"period\":\"2026-12\",\"charged\":2,\"used\":123,\"allowance\":2000}\n\n"
+        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-sonnet-5-5\",\"id\":\"msg_011ChmeYaqNTfcKtCLCmSdBT\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":469,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":24,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null}  }\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"tool_use\",\"id\":\"toolu_01XQsQz2WL7qVfwp2Q4xCodn\",\"name\":\"lookup_word\",\"input\":{},\"caller\":{\"type\":\"direct\"}} }\n\nevent: ping\ndata: {\"type\": \"ping\"}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"input_json_delta\",\"partial_json\":\"\"}   }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"input_json_delta\",\"partial_json\":\"{\\\"word\\\": \\\"reef\"}  }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"input_json_delta\",\"partial_json\":\"\\\"}\"}         }\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0               }\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"tool_use\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":469,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":50,\"output_tokens_details\":{\"thinking_tokens\":0}}}\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"           }\n\nevent: uniweb_credits\ndata: {\"instructions_version\":13,\"period\":\"2026-12\",\"charged\":2,\"used\":1048,\"allowance\":2000}\n\n"
       }
     },
     {
@@ -527,6 +555,10 @@
           "request": {
             "max_tokens": 1024,
             "stream": true,
+            "cache_control": {
+              "type": "ephemeral",
+              "ttl": "1h"
+            },
             "thinking": {
               "type": "adaptive",
               "display": "summarized"
@@ -551,7 +583,7 @@
           "content-type": "text/event-stream",
           "cache-control": "no-cache"
         },
-        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-sonnet-5-5\",\"id\":\"msg_011ChmZbZbDVuwCW3fS31X6C\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":40,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":3,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null}   }\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"\"}      }\n\nevent: ping\ndata: {\"type\": \"ping\"}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"I'm ass\"}              }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"uming this is about\"}   }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" scuba diving, and\"}        }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" the answer is no:\"}        }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" Open Water div\"}     }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"ers are limited to 18 \"}       }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"m, and going\"}  }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" to 30 m means\"}         }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" get\"}               }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"ting Advanced cert\"}   }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"ification with deep training.\"}      }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"\\n\\n\"}               }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"signature_delta\",\"signature\":\"CAQS3QUKEAgUGAI4AUIIdGhpbmtpbmcSDOSVmWAZ1IO78IECThoMj0tx0T9A9Wb1cbXJIjD/cKxgBYUWQbbbTuPpKwbI3Hrct0oXUhOGUxx96hZS15xkpb+Gu3E1uKKBO3NcRvEq+gSZFSKxW8oBpkJcoSZPgvFOUtED2eT7hRtJOGLX8XGm1KsE9RyaLtBZnmbw+VBlEY6xfCq09wDuPpTwJlG8tqCo1lTTexaVjbk0zEtKvvqXimNFnhNkq5/6fV0g+F+SiaP3Dcsdz+nGZkdGgbHwLeAWh7tKVA2NZGRoKTHLWBgIBkap9sEEHX/dGwgPStXp1UGgD2qB/cZ9cXLOVMaV2Wbe2fzeXEGswXeB2a9WG2QsKaUIGSZZMEoOcyK4+uRDpSbc3VmHh8zWdGHQziUNDDPaAuaINpOxD846KQbdY7l10s54qkpB4t257WsQcipwQ2UfoMoQpWQev7bilb9wvlrhhTtIDuTTnrzTICPWGTSo9FrB03JOD+xSbpiqfZrtfYyfoBdT2XrnQal+2gGQvCfiqUX3vPzDM1ioaVNBkN3IJ4s8pMQDRSGo0lLt1yFHuDmbDD02yBJn4g3UL/4dbjYecMEc97OUTLPYFsB77H6FyzaAMrZPR5vXcIsiCI+8aaET7Bjo0kezdnu8rASv88nyiE3iaj04K0js97/0GUMWjPZokzw8xsdRK4Mux+vO39AZhEC3RVl7AYm/VvGxx0UcZ2rpHR1LjJ70nSX2hyBDDIy+6hGG5WdfKSn7LtgNsm6nLK5idSG0imBQNWFC1Xj/66StNR+bRQgg5z4elCFTwoF07xqtIVg4KQoU7KwP8jVhrkjhmdLpK/x/5+TAOnC+6IaPTLa6LTV2fAodWcAUWwLtj+IGWi6xFzyFbJn1xcfsvz6rcdf79dbeqvrGLq+4/EhAAygLf9Xng5vKRt+j2kRu02iQaOlKVuIIAR8wQJxZ/nagCpji3fxTGAE=\"}           }\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0       }\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":1,\"content_block\":{\"type\":\"text\",\"text\":\"\"}           }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"No.\"} }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\" Beginner (\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"Open Water) divers should\"}           }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\" stay within\"}    }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\" 18 m\"}        }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\". D\"}  }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"ive to 30 m only\"}               }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\" after adv\"}      }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"anced or\"}        }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\" deep-\"}      }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"dive training.\"}            }\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":1         }\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":40,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":107,\"output_tokens_details\":{\"thinking_tokens\":61}}             }\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"         }\n\nevent: uniweb_credits\ndata: {\"instructions_version\":7,\"period\":\"2026-12\",\"charged\":2,\"used\":125,\"allowance\":2000}\n\n"
+        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-sonnet-5-5\",\"id\":\"msg_011ChmeYofYqwLTJdQrhcvx5\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":40,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":9,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null}          }\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"\"}     }\n\nevent: ping\ndata: {\"type\": \"ping\"}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"I'm gu\"}               }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"essing this is about scuba\"}          }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" diving,\"}           }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" and\"}              }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" the answer is no:\"}  }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" beginners with\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" Open Water cert\"}     }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"ification are cap\"}          }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"ped at 18 m\"}     }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\".\"} }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" Going\"}        }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" to 30 m needs\"}              }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" Advanced de\"}         }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"ep training, and Advanced\"}          }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" Open Water go\"}          }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"es to that\"} }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" dep\"}   }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"th.\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"\\n\\n\"}         }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"signature_delta\",\"signature\":\"CAQS7gUKEAgUGAI4AUIIdGhpbmtpbmcSDDxsJvE8BzZEum2I3hoM6oujmpIpI9PP9jnGIjCrk72HX/EIhgOdFM2PWE9aAMTEUB5VbV7zO4cNxYDAFxcNOpJXfxqeMSlqt7tFeW8qiwUn6xxYEjboWH/VQ4BdEN0kGa4q6gastkD0GkjzcalFPiERp03klUg/xd54CCaZQGqDrFBUVROO8VEulpGxoou68RavKQIaAN7O1QVEDL8W5x38o58ub9z+If6sRrb6CZGQeYZ7gWYRuXWG9Lnp/+x4r8vvBEUMmndF92TxpMmFKywuxr/fPLBA/AARGE2K/moYLt5anvBQHDG/X+VTa65jJLNBIGh+ajPfUkTevsCLj8Xv4md4b84r28gNGF94ojJw8g49CodmuP2QwoUtxUyacWoTNI1aDjvbSiS/0Zjr3b/CcKwibt57KxZeSzOP/DLplART3ascioOAUQTaSTuV781x+KmK0G0IFq7W/7RBWBnQNzC/1/Jr0LUNjwJaVu3w8kkIISRqkw2/gfH2PMdevI/6RF7UxtqT4/Neor9ptYAoPCIZZl5aYywXvSZuue+o/1q2RdUF7P2T5wHkUxbr/cOSEmYo9+5OdkHimT3dgSHdFGwQXFgAJNFFH2weh+kvYj/OHxlzmPJtmRVu6vmp/T6zLSR83J3QqtLZpx/ksJM3u9P2a7SetQ4cDc3pzrwl0NRNT+LusQ6K9NBucsyjnbqcETkTfqjqAXOtuyM/Oz2oQbgGuN/MjB3zhnifujIAzTNSzCDY9A6xcmKw6wOkOWJ9dxxl6xOKBh6lkYVV20yhE6wRiyXmd0cqug+Nv2M8OalqCdF0Fxl3ngWfpbpgjvbt1Zz2vm1iK7jDLQWA8n1Xv6hy5dXcrpKYii9+kHO4+IaKb5wx4mvth+X5ReMkMh3wXwmZmqSt5UvyBjoamd3X8GuKFx6yb97lVd557kHq4+g//ZGL2e3DUbcIyH/WoYDXjSdEMZGSJgcYAQ==\"}               }\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0 }\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":1,\"content_block\":{\"type\":\"text\",\"text\":\"\"}  }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"No. Beginner\"}     }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\" (\"}            }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"Open Water) divers should\"}         }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\" stay within\"}       }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\" 18 m.\"}          }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\" Going to 30 m cal\"}          }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"ls for advanced or\"}         }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\" deep-\"}          }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"diver\"}     }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\" training.\"}       }\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":1      }\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":40,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":115,\"output_tokens_details\":{\"thinking_tokens\":69}}               }\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"        }\n\nevent: uniweb_credits\ndata: {\"instructions_version\":13,\"period\":\"2026-12\",\"charged\":2,\"used\":1050,\"allowance\":2000}\n\n"
       }
     },
     {
@@ -563,6 +595,10 @@
           "request": {
             "max_tokens": 1024,
             "stream": true,
+            "cache_control": {
+              "type": "ephemeral",
+              "ttl": "1h"
+            },
             "thinking": {
               "type": "adaptive",
               "display": "summarized"
@@ -582,12 +618,12 @@
                 "content": [
                   {
                     "type": "thinking",
-                    "thinking": "I'm assuming this is about scuba diving, and the answer is no: Open Water divers are limited to 18 m, and going to 30 m means getting Advanced certification with deep training.\n\n",
-                    "signature": "CAQS3QUKEAgUGAI4AUIIdGhpbmtpbmcSDOSVmWAZ1IO78IECThoMj0tx0T9A9Wb1cbXJIjD/cKxgBYUWQbbbTuPpKwbI3Hrct0oXUhOGUxx96hZS15xkpb+Gu3E1uKKBO3NcRvEq+gSZFSKxW8oBpkJcoSZPgvFOUtED2eT7hRtJOGLX8XGm1KsE9RyaLtBZnmbw+VBlEY6xfCq09wDuPpTwJlG8tqCo1lTTexaVjbk0zEtKvvqXimNFnhNkq5/6fV0g+F+SiaP3Dcsdz+nGZkdGgbHwLeAWh7tKVA2NZGRoKTHLWBgIBkap9sEEHX/dGwgPStXp1UGgD2qB/cZ9cXLOVMaV2Wbe2fzeXEGswXeB2a9WG2QsKaUIGSZZMEoOcyK4+uRDpSbc3VmHh8zWdGHQziUNDDPaAuaINpOxD846KQbdY7l10s54qkpB4t257WsQcipwQ2UfoMoQpWQev7bilb9wvlrhhTtIDuTTnrzTICPWGTSo9FrB03JOD+xSbpiqfZrtfYyfoBdT2XrnQal+2gGQvCfiqUX3vPzDM1ioaVNBkN3IJ4s8pMQDRSGo0lLt1yFHuDmbDD02yBJn4g3UL/4dbjYecMEc97OUTLPYFsB77H6FyzaAMrZPR5vXcIsiCI+8aaET7Bjo0kezdnu8rASv88nyiE3iaj04K0js97/0GUMWjPZokzw8xsdRK4Mux+vO39AZhEC3RVl7AYm/VvGxx0UcZ2rpHR1LjJ70nSX2hyBDDIy+6hGG5WdfKSn7LtgNsm6nLK5idSG0imBQNWFC1Xj/66StNR+bRQgg5z4elCFTwoF07xqtIVg4KQoU7KwP8jVhrkjhmdLpK/x/5+TAOnC+6IaPTLa6LTV2fAodWcAUWwLtj+IGWi6xFzyFbJn1xcfsvz6rcdf79dbeqvrGLq+4/EhAAygLf9Xng5vKRt+j2kRu02iQaOlKVuIIAR8wQJxZ/nagCpji3fxTGAE="
+                    "thinking": "I'm guessing this is about scuba diving, and the answer is no: beginners with Open Water certification are capped at 18 m. Going to 30 m needs Advanced deep training, and Advanced Open Water goes to that depth.\n\n",
+                    "signature": "CAQS7gUKEAgUGAI4AUIIdGhpbmtpbmcSDDxsJvE8BzZEum2I3hoM6oujmpIpI9PP9jnGIjCrk72HX/EIhgOdFM2PWE9aAMTEUB5VbV7zO4cNxYDAFxcNOpJXfxqeMSlqt7tFeW8qiwUn6xxYEjboWH/VQ4BdEN0kGa4q6gastkD0GkjzcalFPiERp03klUg/xd54CCaZQGqDrFBUVROO8VEulpGxoou68RavKQIaAN7O1QVEDL8W5x38o58ub9z+If6sRrb6CZGQeYZ7gWYRuXWG9Lnp/+x4r8vvBEUMmndF92TxpMmFKywuxr/fPLBA/AARGE2K/moYLt5anvBQHDG/X+VTa65jJLNBIGh+ajPfUkTevsCLj8Xv4md4b84r28gNGF94ojJw8g49CodmuP2QwoUtxUyacWoTNI1aDjvbSiS/0Zjr3b/CcKwibt57KxZeSzOP/DLplART3ascioOAUQTaSTuV781x+KmK0G0IFq7W/7RBWBnQNzC/1/Jr0LUNjwJaVu3w8kkIISRqkw2/gfH2PMdevI/6RF7UxtqT4/Neor9ptYAoPCIZZl5aYywXvSZuue+o/1q2RdUF7P2T5wHkUxbr/cOSEmYo9+5OdkHimT3dgSHdFGwQXFgAJNFFH2weh+kvYj/OHxlzmPJtmRVu6vmp/T6zLSR83J3QqtLZpx/ksJM3u9P2a7SetQ4cDc3pzrwl0NRNT+LusQ6K9NBucsyjnbqcETkTfqjqAXOtuyM/Oz2oQbgGuN/MjB3zhnifujIAzTNSzCDY9A6xcmKw6wOkOWJ9dxxl6xOKBh6lkYVV20yhE6wRiyXmd0cqug+Nv2M8OalqCdF0Fxl3ngWfpbpgjvbt1Zz2vm1iK7jDLQWA8n1Xv6hy5dXcrpKYii9+kHO4+IaKb5wx4mvth+X5ReMkMh3wXwmZmqSt5UvyBjoamd3X8GuKFx6yb97lVd557kHq4+g//ZGL2e3DUbcIyH/WoYDXjSdEMZGSJgcYAQ=="
                   },
                   {
                     "type": "text",
-                    "text": "No. Beginner (Open Water) divers should stay within 18 m. Dive to 30 m only after advanced or deep-dive training."
+                    "text": "No. Beginner (Open Water) divers should stay within 18 m. Going to 30 m calls for advanced or deep-diver training."
                   }
                 ]
               },
@@ -610,7 +646,7 @@
           "content-type": "text/event-stream",
           "cache-control": "no-cache"
         },
-        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-sonnet-5-5\",\"id\":\"msg_011ChmZbjz3c7uH7SKouudqB\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":160,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":8,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null}             }\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"}       }\n\nevent: ping\ndata: {\"type\": \"ping\"}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"Yes, 30 m\"}  }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" is the recommended limit for\"}            }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" Advanced Open Water\"}           }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" divers, but\"}     }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" it requires care\"}            }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"ful planning, air mon\"}  }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"itoring, and aw\"} }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"areness of nar\"}    }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"cosis and no\"}         }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"-dec\"}   }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"ompression limits.\"}  }\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0             }\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":160,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":62,\"output_tokens_details\":{\"thinking_tokens\":0}}      }\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"}\n\nevent: uniweb_credits\ndata: {\"instructions_version\":7,\"period\":\"2026-12\",\"charged\":1,\"used\":126,\"allowance\":2000}\n\n"
+        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-sonnet-5-5\",\"id\":\"msg_011ChmeYztyRSp1hjBqkajL4\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":168,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":5,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null}            }\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"}       }\n\nevent: ping\ndata: {\"type\": \"ping\"}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"Yes, \"}        }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"30 m is within\"}     }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" the\"}               }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" Advanced Open Water lim\"}         }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"it (about\"}     }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" 30 m). It still\"}          }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" car\"}        }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"ries added\"}             }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" risks: nitrogen\"}              }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" narcosis, shorter\"}       }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" no-dec\"}  }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"ompression lim\"}             }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"its, and fa\"}        }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"ster air\"}       }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" consumption.\"}    }\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0          }\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":168,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":67,\"output_tokens_details\":{\"thinking_tokens\":0}}     }\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"}\n\nevent: uniweb_credits\ndata: {\"instructions_version\":13,\"period\":\"2026-12\",\"charged\":2,\"used\":1052,\"allowance\":2000}\n\n"
       }
     },
     {
@@ -622,6 +658,10 @@
           "request": {
             "max_tokens": 1024,
             "stream": true,
+            "cache_control": {
+              "type": "ephemeral",
+              "ttl": "1h"
+            },
             "messages": [
               {
                 "role": "user",
@@ -640,7 +680,7 @@
           "content-type": "text/event-stream",
           "cache-control": "no-cache"
         },
-        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-sonnet-5-5\",\"id\":\"msg_011ChmZbs6g6nY97MM1FJA9h\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":37,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":7,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null}          }\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"}    }\n\nevent: ping\ndata: {\"type\": \"ping\"}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"Clownfish\"}           }\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0            }\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":37,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":7,\"output_tokens_details\":{\"thinking_tokens\":0}}              }\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"}\n\nevent: uniweb_credits\ndata: {\"instructions_version\":7,\"period\":\"2026-12\",\"charged\":1,\"used\":127,\"allowance\":2000}\n\n"
+        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-sonnet-5-5\",\"id\":\"msg_011ChmeZ7UrjQ8r7piBJA1Ys\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":37,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":8,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null}             }\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"}}\n\nevent: ping\ndata: {\"type\": \"ping\"}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"Clownfish.\"}            }\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0           }\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":37,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":8,\"output_tokens_details\":{\"thinking_tokens\":0}}               }\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"       }\n\nevent: uniweb_credits\ndata: {\"instructions_version\":13,\"period\":\"2026-12\",\"charged\":1,\"used\":1053,\"allowance\":2000}\n\n"
       }
     },
     {
@@ -652,6 +692,10 @@
           "request": {
             "max_tokens": 1024,
             "stream": true,
+            "cache_control": {
+              "type": "ephemeral",
+              "ttl": "1h"
+            },
             "messages": [
               {
                 "role": "user",
@@ -684,7 +728,7 @@
           "content-type": "text/event-stream",
           "cache-control": "no-cache"
         },
-        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-sonnet-5-5\",\"id\":\"msg_011ChmZbwV6SFaF4nfgvEaxU\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":45,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":5,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null} }\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"}              }\n\nevent: ping\ndata: {\"type\": \"ping\"}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"Red.\"}              }\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0      }\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":45,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":5,\"output_tokens_details\":{\"thinking_tokens\":0}}       }\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"         }\n\nevent: uniweb_credits\ndata: {\"instructions_version\":7,\"period\":\"2026-12\",\"charged\":1,\"used\":128,\"allowance\":2000}\n\n"
+        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-sonnet-5-5\",\"id\":\"msg_011ChmeZCDcRERbwagZUWY2u\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":45,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":5,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null}     }\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"}        }\n\nevent: ping\ndata: {\"type\": \"ping\"}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"Red.\"}               }\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0}\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":45,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":5,\"output_tokens_details\":{\"thinking_tokens\":0}}     }\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"       }\n\nevent: uniweb_credits\ndata: {\"instructions_version\":13,\"period\":\"2026-12\",\"charged\":1,\"used\":1054,\"allowance\":2000}\n\n"
       }
     },
     {
@@ -696,6 +740,10 @@
           "request": {
             "max_tokens": 1024,
             "stream": true,
+            "cache_control": {
+              "type": "ephemeral",
+              "ttl": "1h"
+            },
             "messages": [
               {
                 "role": "user",
@@ -728,7 +776,7 @@
           "content-type": "text/event-stream",
           "cache-control": "no-cache"
         },
-        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-sonnet-5-5\",\"id\":\"msg_011ChmZc27A5XXtYgUphw8d6\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":47,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":6,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null}               }\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"}}\n\nevent: ping\ndata: {\"type\": \"ping\"}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"Blue.\"} }\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0              }\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":47,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":6,\"output_tokens_details\":{\"thinking_tokens\":0}}            }\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"        }\n\nevent: uniweb_credits\ndata: {\"instructions_version\":7,\"period\":\"2026-12\",\"charged\":1,\"used\":129,\"allowance\":2000}\n\n"
+        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-sonnet-5-5\",\"id\":\"msg_011ChmeZHVNHhDBCZzQuyNvz\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":47,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":6,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null}           }\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"} }\n\nevent: ping\ndata: {\"type\": \"ping\"}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"Blue.\"}    }\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0  }\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":47,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":6,\"output_tokens_details\":{\"thinking_tokens\":0}}              }\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"        }\n\nevent: uniweb_credits\ndata: {\"instructions_version\":13,\"period\":\"2026-12\",\"charged\":1,\"used\":1055,\"allowance\":2000}\n\n"
       }
     },
     {
@@ -740,6 +788,10 @@
           "request": {
             "max_tokens": 1024,
             "stream": true,
+            "cache_control": {
+              "type": "ephemeral",
+              "ttl": "1h"
+            },
             "messages": [
               {
                 "role": "user",
@@ -769,7 +821,7 @@
           "content-type": "text/event-stream",
           "cache-control": "no-cache"
         },
-        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-sonnet-5-5\",\"id\":\"msg_011ChmZc7UNCa4mvVDpWiEBf\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":4,\"cache_creation_input_tokens\":894,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":894,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":8,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null}       }\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"}    }\n\nevent: ping\ndata: {\"type\": \"ping\"}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"About one centimetre a year\"}              }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\".\"}              }\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0            }\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":4,\"cache_creation_input_tokens\":894,\"cache_read_input_tokens\":0,\"output_tokens\":11,\"output_tokens_details\":{\"thinking_tokens\":0}}               }\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"            }\n\nevent: uniweb_credits\ndata: {\"instructions_version\":7,\"period\":\"2026-12\",\"charged\":3,\"used\":132,\"allowance\":2000}\n\n"
+        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-sonnet-5-5\",\"id\":\"msg_011ChmeZNHM3faVQSp8KYRqi\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":4,\"cache_creation_input_tokens\":894,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":894},\"output_tokens\":8,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null}  }\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"}      }\n\nevent: ping\ndata: {\"type\": \"ping\"}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"About one centimetre a year\"}           }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\".\"}         }\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0            }\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":4,\"cache_creation_input_tokens\":894,\"cache_read_input_tokens\":0,\"output_tokens\":11,\"output_tokens_details\":{\"thinking_tokens\":0}}}\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"               }\n\nevent: uniweb_credits\ndata: {\"instructions_version\":13,\"period\":\"2026-12\",\"charged\":4,\"used\":1059,\"allowance\":2000}\n\n"
       }
     },
     {
@@ -781,6 +833,10 @@
           "request": {
             "max_tokens": 1024,
             "stream": true,
+            "cache_control": {
+              "type": "ephemeral",
+              "ttl": "1h"
+            },
             "messages": [
               {
                 "role": "user",
@@ -810,7 +866,7 @@
           "content-type": "text/event-stream",
           "cache-control": "no-cache"
         },
-        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-sonnet-5-5\",\"id\":\"msg_011ChmZcD8w9LuULU4RKatux\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":121,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":5,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null}            }\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"}}\n\nevent: ping\ndata: {\"type\": \"ping\"}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"12 m\"}        }\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0               }\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":121,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":5,\"output_tokens_details\":{\"thinking_tokens\":0}}          }\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"           }\n\nevent: uniweb_credits\ndata: {\"instructions_version\":7,\"period\":\"2026-12\",\"charged\":1,\"used\":133,\"allowance\":2000}\n\n"
+        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-sonnet-5-5\",\"id\":\"msg_011ChmeZTCmWoKvbUKKB4Vpb\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":121,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":5,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null}     }\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"}     }\n\nevent: ping\ndata: {\"type\": \"ping\"}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"12 m\"}         }\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0               }\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":121,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":5,\"output_tokens_details\":{\"thinking_tokens\":0}}            }\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"             }\n\nevent: uniweb_credits\ndata: {\"instructions_version\":13,\"period\":\"2026-12\",\"charged\":1,\"used\":1060,\"allowance\":2000}\n\n"
       }
     },
     {
@@ -822,6 +878,10 @@
           "request": {
             "max_tokens": 16,
             "stream": true,
+            "cache_control": {
+              "type": "ephemeral",
+              "ttl": "1h"
+            },
             "messages": [
               {
                 "role": "user",
@@ -837,7 +897,7 @@
           "content-type": "text/event-stream",
           "cache-control": "no-cache"
         },
-        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-sonnet-5-5\",\"id\":\"msg_011ChmZcJDmoVVhoAWBf2XwD\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":36,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":8,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null}         }\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"}   }\n\nevent: ping\ndata: {\"type\": \"ping\"}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"A coral reef is an under\"}         }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"water \"}               }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"ecosystem built\"}}\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0           }\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"max_tokens\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":36,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":16,\"output_tokens_details\":{\"thinking_tokens\":0}}    }\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"  }\n\nevent: uniweb_credits\ndata: {\"instructions_version\":7,\"period\":\"2026-12\",\"charged\":1,\"used\":134,\"allowance\":2000}\n\n"
+        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-sonnet-5-5\",\"id\":\"msg_011ChmeZXaCCQrEUkSTYxqcZ\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":36,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":7,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null}               }\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"}          }\n\nevent: ping\ndata: {\"type\": \"ping\"}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"A coral reef is an\"}        }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" underwater ecosystem\"}   }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" built\"}   }\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0  }\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"max_tokens\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":36,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":16,\"output_tokens_details\":{\"thinking_tokens\":0}}  }\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"   }\n\nevent: uniweb_credits\ndata: {\"instructions_version\":13,\"period\":\"2026-12\",\"charged\":1,\"used\":1061,\"allowance\":2000}\n\n"
       }
     },
     {
@@ -849,6 +909,10 @@
           "request": {
             "max_tokens": 1024,
             "stream": true,
+            "cache_control": {
+              "type": "ephemeral",
+              "ttl": "1h"
+            },
             "messages": [
               {
                 "role": "user",
@@ -916,6 +980,10 @@
           "request": {
             "max_tokens": 1024,
             "stream": true,
+            "cache_control": {
+              "type": "ephemeral",
+              "ttl": "1h"
+            },
             "messages": [
               {
                 "role": "user",
@@ -948,6 +1016,10 @@
           "request": {
             "max_tokens": 1024,
             "stream": true,
+            "cache_control": {
+              "type": "ephemeral",
+              "ttl": "1h"
+            },
             "messages": [
               {
                 "role": "user",
@@ -996,7 +1068,7 @@
               "type": "invalid_request_error",
               "message": "tool_choice: type \"tool\" and \"any\" are not supported for this model."
             },
-            "request_id": "req_011ChmZcNwY66W74pFgD2bt3"
+            "request_id": "req_011ChmeZcrhNDo3ajiVxfso7"
           }
         }
       }
@@ -1010,6 +1082,10 @@
           "request": {
             "max_tokens": 1024,
             "stream": true,
+            "cache_control": {
+              "type": "ephemeral",
+              "ttl": "1h"
+            },
             "messages": [
               {
                 "role": "user",
@@ -1068,6 +1144,10 @@
           "request": {
             "max_tokens": 1024,
             "stream": true,
+            "cache_control": {
+              "type": "ephemeral",
+              "ttl": "1h"
+            },
             "messages": [
               {
                 "role": "user",
@@ -1101,6 +1181,10 @@
           "request": {
             "max_tokens": 1024,
             "stream": true,
+            "cache_control": {
+              "type": "ephemeral",
+              "ttl": "1h"
+            },
             "messages": [
               {
                 "role": "user",
@@ -1144,7 +1228,7 @@
           "model": "claude-sonnet-5-5",
           "credits": {
             "period": "2026-12",
-            "used": 134,
+            "used": 1061,
             "allowance": 2000
           }
         }
