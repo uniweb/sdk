@@ -813,7 +813,7 @@ const draft_course = {
   run: async (draft, { handles, files, confirm }) => {
     const definition = await readDefinition({ schema: '@/course' })
     const { items, problems } = await itemsOfDraft(definition, draft, { handles, files })
-    if (problems.length) throw new Error(`Not saved. Correct these and send it again:\n${problems.join('\n')}`)
+    if (problems.length) throw Object.assign(new Error('Not saved.'), { problems })
     if (!(await confirm({ items }))) return 'The instructor kept it unsaved.'
     const uuid = uuidv7()
     await createEntity({ schema: '@/course', uuid, items: await uploadAttached(items) })
