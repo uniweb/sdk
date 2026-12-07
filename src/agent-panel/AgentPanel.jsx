@@ -69,6 +69,7 @@ export function AgentPanel({ agent, conversations, words, welcome, suggestions, 
               <summary className='inline-flex cursor-pointer select-none items-center gap-1.5 text-xs font-semibold text-subtle hover:text-heading'>
                 <Conversations className='size-3.5' />
                 {wordOf(words, 'savedConversations')}
+                {wordOf(words, 'savedConversations') && ' '}
                 <span>
                   ({saved.length}
                   {conversations.next ? '+' : ''})
@@ -115,10 +116,13 @@ export function AgentPanel({ agent, conversations, words, welcome, suggestions, 
             {wordOf(words, failure.key, failure.values)}
           </span>
           {agent.canRetry && (
-            <button type='button' onClick={() => agent.retry().catch(() => {})} className='inline-flex items-center gap-1 font-semibold underline'>
-              <Again className='size-3.5' />
-              {wordOf(words, 'again')}
-            </button>
+            <>
+              {' '}
+              <button type='button' onClick={() => agent.retry().catch(() => {})} className='inline-flex items-center gap-1 font-semibold underline'>
+                <Again className='size-3.5' />
+                {wordOf(words, 'again')}
+              </button>
+            </>
           )}
         </div>
       )}

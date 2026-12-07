@@ -5,6 +5,7 @@ import { createUniweb } from '@uniweb/core'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AgentConversations, AgentInput, AgentPanel, AgentTurns } from '../src/agent-panel/index.js'
 import { getClient } from '../src/client.js'
+import { UniwebError } from '../src/errors.js'
 import { useAgent, useConversations } from '../src/index.js'
 import { markdownReader } from '../src/markdown.js'
 import { LOOKUP, replyOf } from '../recorder/agent.js'
@@ -36,6 +37,7 @@ const WORDS = {
   attach: 'Attach',
   removeFile: 'Remove {file}',
   conversation: 'Conversation',
+  attached: 'Attached:',
   suggestions: 'Suggestions',
   working: 'Working…',
   confirm: 'Confirm',
@@ -185,6 +187,32 @@ describe('the agent panel', () => {
     for (const element of container.querySelectorAll('[aria-label], [placeholder], [title], [alt]')) {
       for (const name of ['aria-label', 'placeholder', 'title', 'alt']) expect(element.getAttribute(name) ?? '').toBe('')
     }
+  })
+})
+
+describe('a line of the panel', () => {
+  it('reads its words apart, as a screen reader or a copy takes them, where it lays them side by side', () => {
+    site()
+    const agent = {
+      status: 'ready',
+      turns: [
+        { kind: 'member', text: 'My notes.', files: [{ name: 'reef.md' }, { name: 'fish.pdf' }] },
+        { kind: 'tool', id: 'call', name: 'lookup_word', status: 'done' },
+      ],
+      working: false,
+      actionError: new UniwebError({ kind: 'unavailable' }),
+      canRetry: true,
+      saveError: null,
+      saveStopped: false,
+      saved: null,
+    }
+    const conversations = { conversations: [{ id: 'reef', title: 'Reef fish', updated: null }], next: null, working: false }
+    render(<AgentPanel agent={agent} conversations={conversations} words={WORDS} />)
+    const [member, tool] = within(screen.getByRole('list', { name: WORDS.conversation })).getAllByRole('listitem')
+    expect(member.querySelectorAll('p')[1].textContent).toBe('Attached: reef.md fish.pdf')
+    expect(tool.textContent).toBe(`${WORDS.tools.lookup_word} ${WORDS.toolDone}`)
+    expect(screen.getByRole('alert').textContent).toBe(`${WORDS.unavailable} ${WORDS.again}`)
+    expect(screen.getByText(WORDS.savedConversations, { exact: false }).closest('summary').textContent).toBe(`${WORDS.savedConversations} (1)`)
   })
 })
 

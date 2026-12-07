@@ -1,5 +1,5 @@
 /** The conversation with the site's agent, as `useAgent` answers it, drawn turn by turn. */
-import { useLayoutEffect, useRef } from 'react'
+import { Fragment, useLayoutEffect, useRef } from 'react'
 import { Prose, cn } from '@uniweb/kit'
 import { Alert, Check, Cross, Hand, Info, Minus, Paperclip, Spinner, Square, Thinking } from './symbols.jsx'
 import { NOTE, TOOL_STATE, wordOf } from './words.js'
@@ -100,9 +100,10 @@ function Turn({ turn, agent, words, renderTool, renderHeld }) {
               <Paperclip className='size-3.5' />
               {wordOf(words, 'attached')}
               {turn.files.map((file, i) => (
-                <span key={i} className='break-all'>
-                  {file.name}
-                </span>
+                <Fragment key={i}>
+                  {(i > 0 || wordOf(words, 'attached')) && ' '}
+                  <span className='break-all'>{file.name}</span>
+                </Fragment>
               ))}
             </p>
           )}
@@ -191,10 +192,12 @@ function ToolLine({ turn, words }) {
     )
   }
   const state = wordOf(words, TOOL_STATE[turn.status], values)
+  const named = typeof own === 'string' && own ? own : null
   return (
     <>
       <Drawn className={cn('size-3.5', turn.status === 'error' && 'text-error')} />
-      {typeof own === 'string' && own && <span className='font-medium text-body'>{own}</span>}
+      {named && <span className='font-medium text-body'>{named}</span>}
+      {named && state && ' '}
       {state && <span>{state}</span>}
     </>
   )

@@ -103,9 +103,12 @@ export function AgentConversations({ agent, conversations, words, onReopen, clas
                 </button>
               )}
               {updated && (
-                <time dateTime={updated} className='shrink-0 text-xs text-subtle'>
-                  {whenOf(updated)}
-                </time>
+                <>
+                  {' '}
+                  <time dateTime={updated} className='shrink-0 text-xs text-subtle'>
+                    {whenOf(updated)}
+                  </time>
+                </>
               )}
               {asking === id ? (
                 <span className='inline-flex shrink-0 items-center gap-1'>
