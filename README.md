@@ -894,6 +894,155 @@ A conversation, saved or not, goes on as it began when the owner changes the age
 version of the owner's instructions it began with. A tool the owner stops offering is taken away
 from it before its next call, and it goes on without that tool.
 
+### A ready-made panel
+
+`@uniweb/sdk/agent-panel` draws a member's conversation with the agent from what `useAgent` and
+`useConversations` answer, in your site's theme and in your words:
+
+```jsx
+import { useAgent, useConversations } from '@uniweb/sdk'
+import { AgentPanel } from '@uniweb/sdk/agent-panel'
+
+function Assistant({ words, welcome, suggestions }) {
+  const agent = useAgent({ name: 'assistant', save: true, richText: true, instructions, tools })
+  const conversations = useConversations()
+  return <AgentPanel agent={agent} conversations={conversations} words={words} welcome={welcome} suggestions={suggestions} />
+}
+```
+
+From the top, it shows the member's saved conversations, folded, and once a conversation has begun,
+New conversation; before the first message, `welcome` and the `suggestions`; the conversation; why the last message failed, with
+Try again where `canRetry` says asking again may bring the answer; why the conversation isn't saved;
+and the box. It draws nothing until `status` is `ready`.
+
+- The conversation scrolls, following its end as it grows unless the member has scrolled up to read.
+- The agent's words are rich text, drawn by kit's `Prose`, where the page asks `useAgent` for
+  `richText`, and its thinking is folded where the page asks for `showThinking`.
+- A tool's turn is a line: its state as a symbol, the tool's word and its state's. Work a tool holds
+  shows what `renderHeld` draws of it, with Confirm and Cancel, and the box stays open meanwhile: a
+  message the member sends then is their answer.
+- ⌘-Enter or Ctrl-Enter sends. A message refused for its size, or for a file the agent can't read,
+  comes back to the box, with its files but that one.
+- A saved conversation reopens at a click, in place of the one open, which the list marks. Renaming
+  happens in place, and deleting asks for a second click. Deleting the open conversation starts a new
+  one.
+- Numbers and dates are written in the site's language.
+
+| prop | |
+|---|---|
+| `agent` | what `useAgent` answers |
+| `conversations` | what `useConversations` answers, where the page saves the conversation; without it, no saved conversations are listed |
+| `words` | the panel's words, below |
+| `welcome` | what the panel shows before the first message |
+| `suggestions` | messages the member can send with a click before the first, as strings |
+| `renderTool(turn, line)` | a tool's line: given the line the panel draws, add to it or draw another, by `turn.name`. Return `line` to keep it |
+| `renderHeld(turn)` | what the work a tool holds would do, from `turn.held`, as the tool gave it to `confirm` |
+| `className` | merged with the panel's own classes, yours winning where they conflict |
+
+Its parts are exported too, for a page that places them apart or draws one of its own:
+`AgentTurns`, the conversation (`agent`, `words`, `renderTool`, `renderHeld`); `AgentInput`, the box
+(`agent`, `words`); and `AgentConversations`, the saved conversations (`agent`, `conversations`,
+`words`, and `onReopen(id)`, which is `agent.resume(id)` unless given). Each takes a `className`.
+`AgentTurns` scrolls itself, at most 28rem high unless its `className` says otherwise.
+
+The panel is drawn with Tailwind and kit's theme tokens, so it takes the site's colors, light and
+dark. Your foundation's stylesheet imports the panel's, which has Tailwind read the panel's files
+wherever your package manager put them, and kit's `prose-tokens.css`, for the agent's words:
+
+```css
+@import "@uniweb/kit/theme-tokens.css";
+@import "@uniweb/kit/prose-tokens.css";
+@import "@uniweb/sdk/agent-panel.css";
+```
+
+#### The panel's words
+
+The panel brings no words of its own: every word it shows is yours, in `words`, and where you give
+none it shows a symbol or nothing. A word is a string, with `{name}` where it shows a value, or a
+function of the values. A number is written in the site's language. `placeholder` and the words a
+screen reader says (`conversation`, `suggestions`, `removeFile`, `rename`, `remove`) give a string. The words a section
+draws are content, which a site translates with the page: [An Agent for Your
+Members](https://github.com/uniweb/docs/blob/main/web-apps/an-agent-for-members.md) shows a section
+type keeping them in a data block.
+
+| words | their values |
+|---|---|
+| `removeFile` | `file` |
+| `toolWriting` … `toolSkipped`, and a tool's word given as a function | `status`, and `written`, the characters of its input written so far |
+| `spentMember`, `spentSite` | `used`, `allowance`, and `period`, the month as the engine names it (`2026-12`) |
+| `unreadable` | `file` |
+| `rename`, `remove` | `title`, the conversation's, else the word `untitled` |
+
+`tools` holds each tool's word by its name: a string, shown before its state's word, or a function
+of `{ status, written }` that says the whole line. Every word, in English:
+
+```js
+export default {
+  // The box
+  placeholder: 'Ask the assistant…',
+  send: 'Send',
+  stop: 'Stop',
+  attach: 'Attach files',
+  filesNote: 'PDFs, pictures and text files',
+  removeFile: 'Remove {file}',
+
+  // The conversation
+  conversation: 'Your conversation with the assistant',
+  attached: 'Attached:',
+  working: 'Working…',
+  thinking: 'Thinking',
+  tools: { draft_course: 'Drafting the course' },
+  toolWriting: 'writing…',
+  toolAsked: 'starting…',
+  toolWorking: 'working…',
+  toolHeld: 'waits for you',
+  toolDone: 'done',
+  toolError: 'failed',
+  toolStopped: 'stopped',
+  toolSkipped: 'skipped',
+  confirm: 'Confirm',
+  cancel: 'Cancel',
+  cutOff: 'The answer reached its length limit. Ask the assistant to go on.',
+  interrupted: 'The answer broke off. Ask the assistant to go on.',
+  rounds: 'The assistant took as many steps as one message may. Ask it to go on.',
+  stopped: 'Stopped.',
+  declined: 'The assistant couldn’t answer that. Try saying it another way.',
+
+  // Before the first message
+  suggestions: 'Suggestions',
+
+  // Why the last message failed
+  again: 'Try again',
+  spentMember: 'You’ve used this month’s allowance: {used} of {allowance}.',
+  spentSite: 'The assistant has used this month’s allowance for the site.',
+  notAdmitted: 'You can’t use the assistant.',
+  tooLarge: 'That message is too large to send. Send it with less.',
+  busy: 'The assistant is busy. Try again in a moment.',
+  unavailable: 'The assistant can’t be reached just now.',
+  signedOut: 'Sign in again to go on.',
+  unreadable: 'The assistant can’t read {file}.',
+  failed: 'Something went wrong.',
+  notReopened: 'That conversation couldn’t be opened.',
+
+  // Why the conversation isn't saved
+  notSavedYet: 'Not saved yet: it will be with the next answer.',
+  savedElsewhere: 'This conversation went on elsewhere, so it isn’t saved here any more.',
+  notSaved: 'This conversation isn’t saved any more.',
+
+  // The saved conversations
+  savedConversations: 'Your conversations',
+  newConversation: 'New conversation',
+  untitled: 'Untitled',
+  rename: 'Rename “{title}”',
+  remove: 'Delete “{title}”',
+  removeOne: 'Delete',
+  keep: 'Keep',
+  more: 'Show more',
+  notRenamed: 'The conversation couldn’t be renamed.',
+  notRemoved: 'The conversation couldn’t be deleted.',
+}
+```
+
 ---
 
 ## Outside React

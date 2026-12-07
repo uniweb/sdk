@@ -8,7 +8,9 @@
     "./client": "./src/functions.js",
     "./media": "./src/media/index.js",
     "./rich-text": "./src/rich-text/index.js",
-    "./tools": "./src/agent-tools.js"
+    "./tools": "./src/agent-tools.js",
+    "./agent-panel": "./src/agent-panel/index.js",
+    "./agent-panel.css": "./src/agent-panel/agent-panel.css"
   },
   "files": [
     "src"

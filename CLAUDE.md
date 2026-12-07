@@ -13,7 +13,12 @@ agent, in the developer's words, so a foundation writes no routes, tokens or fet
 as it imports `@uniweb/kit`, bundles it, and keeps only what it uses. On a site without an engine,
 it does nothing.
 
-It holds no mock engine, no wire in its exports, no screens, and no site editing.
+It holds no mock engine, no wire in its exports, and no site editing. A ready-made screen, such as
+the agent panel (`@uniweb/sdk/agent-panel`), is an entry point of its own, which a foundation
+bundles only where it imports it. It is drawn with Tailwind and kit's theme tokens, so it takes the
+site's theme, brings no words (each is the foundation's, as a prop, and with none it shows a symbol or
+nothing; `tests/agent-panel.test.jsx` holds it), and is made of parts a foundation can place apart or
+replace. Its stylesheet only has Tailwind read the screen's own files.
 
 ## Rules that shape every file here
 
@@ -54,7 +59,8 @@ It holds no mock engine, no wire in its exports, no screens, and no site editing
    never on `detail`, which is prose.
 10. **No React in the client.** `@uniweb/sdk/client` imports none, and each hook is thin over it.
     Nothing depends on `@uniweb/kit` but `@uniweb/kit/proof`, the proof of work a protected form
-    sends, which imports no React and which kit's own forms send too. `@uniweb/core` is imported
+    sends, which imports no React and which kit's own forms send too, and the agent panel, which
+    draws the agent's words with kit's `Prose` and merges classes with its `cn`. `@uniweb/core` is imported
     by its bare name only, which a foundation leaves for the runtime to supply, so a subpath never
     bundles a second copy.
 11. **Current, never historical.** Code, comments and the README describe the engine as it is, with

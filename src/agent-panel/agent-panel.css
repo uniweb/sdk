@@ -1,0 +1,10 @@
+/*
+ * The agent panel's classes (`@uniweb/sdk/agent-panel`), for a foundation that draws it. Import it in
+ * the foundation's stylesheet, beside kit's theme tokens, whose colours it is drawn with:
+ *
+ *   @import "@uniweb/sdk/agent-panel.css";
+ *
+ * Tailwind then reads the panel's own files, and no other part of the SDK, so a foundation that
+ * doesn't import it has none of the panel's classes in its CSS.
+ */
+@source "./*.{js,jsx}";
