@@ -256,6 +256,19 @@ describe('the agent panel’s box', () => {
   })
 })
 
+describe('the agent panel’s box, in a page', () => {
+  // A hidden input is placed absolutely (`sr-only`). With no positioned box of its own it takes the
+  // page's, and where the page scrolls an inner box, a long conversation pushes it below the window
+  // and stretches the page. jsdom lays nothing out, so the box it needs is what this holds.
+  it('keeps its hidden file input in a positioned box of its own', () => {
+    site()
+    render(<AgentInput agent={{ turns: [], working: false }} words={WORDS} />)
+    const input = document.querySelector('input[type="file"]')
+    expect(input.className.split(/\s+/)).toContain('sr-only')
+    expect(input.closest('label').className.split(/\s+/)).toContain('relative')
+  })
+})
+
 describe('the member’s saved conversations', () => {
   it('lists them, reopens one marked as open, and deletes it on a second click, starting anew', async () => {
     const { toStore } = site({ agent: [DOOR], store: ['the member’s conversations', ...REOPENED, 'the conversation removed', 'the member’s conversations'] })

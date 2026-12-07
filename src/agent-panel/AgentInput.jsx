@@ -86,7 +86,10 @@ export function AgentInput({ agent, words, className }) {
         className='w-full resize-y rounded-xl border border-border bg-transparent px-3.5 py-2.5 text-sm text-body placeholder:text-subtle focus:outline-none focus:ring-2 focus:ring-ring'
       />
       <div className='flex flex-wrap items-center gap-2'>
-        <label className={cn(SECONDARY, 'cursor-pointer focus-within:ring-2 focus-within:ring-ring')}>
+        {/* The label is the hidden input's positioned box: `sr-only` places it absolutely, and with no
+            positioned box around it, it takes the page's, so in a page that scrolls an inner box a long
+            conversation would push it below the window and stretch the page. */}
+        <label className={cn(SECONDARY, 'relative cursor-pointer focus-within:ring-2 focus-within:ring-ring')}>
           <Paperclip className='size-3.5' />
           {wordOf(words, 'attach')}
           <input type='file' multiple className='sr-only' onChange={attach} />
