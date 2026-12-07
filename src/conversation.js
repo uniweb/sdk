@@ -242,6 +242,11 @@ export class Conversation {
     this.calls = new Map()
     /** The member's answer to each held call, by its id, awaited by its tool. */
     this.holds = new Map()
+    /**
+     * A message the member sent while a tool held its work, which goes after the tools' answers:
+     * `{ ready, refuse }`, the message as it is made ready, and how its sending is refused.
+     */
+    this.waiting = null
     /** The short names its tools give entries. */
     this.handles = new Handles()
     /** The files the member attached, by the name the agent knows each by. */
@@ -304,45 +309,106 @@ export class Conversation {
    * tools it asks for until it answers without one. A message sent after one left unanswered, such as
    * one the member stopped, goes with it.
    *
+   * A message sent while a tool holds its work for the member to confirm (a turn `held`) is their
+   * answer to it: the work is cancelled, as is any the turn's tools would hold before the message is
+   * in, each tool told so as when the member cancels, and the message goes after the tools' answers,
+   * as the turn goes on. It settles once that turn does.
+   *
    * @param {string} [text]
    * @param {{ files?: Iterable<Blob> }} [options] - pictures, PDFs and texts (`attachments.js`)
    * @returns {Promise<void>} once the agent has answered, or the member stopped it
    * @throws {UniwebError} the engine's refusal, such as `spent` once the month's credits are, or
    *   `too-large` for a conversation larger than the engine takes, which takes back what the call
    *   added since the agent's last reply: the member's message, on the page too, so they can send it
-   *   with less, or after a tool, its results; `invalid` for an empty message or a file the agent
-   *   doesn't read; `disabled` on a site with no engine
+   *   with less, or after a tool, its results; `invalid` for an empty message, a file the agent
+   *   doesn't read, or a message while the agent answers and no work is held; `disabled` on a site
+   *   with no engine
    */
   async send(text = '', { files } = {}) {
     const words = typeof text === 'string' ? text.replace(NUL, '').trim() : ''
     const picked = files ? Array.from(files) : []
     if (!words && !picked.length) throw UniwebError.invalid('Empty Message', 'send needs the member’s words, or files')
+    if (this.state.status === 'working' && this.holds.size && !this.waiting) return this.answerHeld(words, picked)
     const signal = this.begin()
     try {
-      // Each file is named once in the conversation, so the agent can name it to a tool.
-      const taken = new Set(this.files.keys())
-      const names = picked.map((file) => {
-        const name = uniqueName(fileName(file), taken)
-        taken.add(name)
-        return name
-      })
-      const attachments = await Promise.all(picked.map((file, i) => attachmentOf(file, names[i])))
-      for (const { block, name } of attachments) this.names.set(block, name)
-      if (this.options.save && !this.saver && !this.fixed) this.opening ??= titleOf(words, attachments)
-      if (this.keeping()) await this.byAddress(attachments, signal)
+      const message = await this.prepare(words, picked, signal)
       // A call the conversation holds no result for is answered first, as the provider requires.
       const lost = this.unanswered().map((call) => resultOf(call, TOLD.lost, true))
-      const content = attachments.flatMap(({ block, kind, name }) => (kind === 'picture' ? [{ [BLOCK.type]: BLOCK.text, [BLOCK.text]: attachedLine(name) }, block] : [block]))
-      if (words) content.push({ [BLOCK.type]: BLOCK.text, [BLOCK.text]: words })
       this.takeBack = { member: true, restore: this.mark() }
-      this.addMember([...lost, ...content])
-      const shown = Object.freeze(attachments.map(({ name, kind, file }) => Object.freeze({ name, kind, file })))
-      for (const attached of shown) this.files.set(attached.name, attached)
-      this.show([...this.state.turns, Object.freeze({ kind: 'member', text: words, files: shown })])
+      this.addMessage(message, lost)
       await this.answer(signal)
     } catch (error) {
       this.fail(error, signal)
     }
+  }
+
+  /**
+   * The member's message as the agent is sent it: each file named once in the conversation, so the
+   * agent can name it to a tool, and where the conversation is kept, uploaded for it.
+   */
+  async prepare(words, picked, signal) {
+    const taken = new Set(this.files.keys())
+    const names = picked.map((file) => {
+      const name = uniqueName(fileName(file), taken)
+      taken.add(name)
+      return name
+    })
+    const attachments = await Promise.all(picked.map((file, i) => attachmentOf(file, names[i])))
+    for (const { block, name } of attachments) this.names.set(block, name)
+    if (this.options.save && !this.saver && !this.fixed) this.opening ??= titleOf(words, attachments)
+    if (this.keeping()) await this.byAddress(attachments, signal)
+    const content = attachments.flatMap(({ block, kind, name }) => (kind === 'picture' ? [{ [BLOCK.type]: BLOCK.text, [BLOCK.text]: attachedLine(name) }, block] : [block]))
+    if (words) content.push({ [BLOCK.type]: BLOCK.text, [BLOCK.text]: words })
+    const shown = Object.freeze(attachments.map(({ name, kind, file }) => Object.freeze({ name, kind, file })))
+    return { words, content, shown }
+  }
+
+  /** The member's message in the conversation, after `before`, and on the page. */
+  addMessage({ words, content, shown }, before = []) {
+    this.addMember([...before, ...content])
+    for (const attached of shown) this.files.set(attached.name, attached)
+    this.show([...this.state.turns, Object.freeze({ kind: 'member', text: words, files: shown })])
+  }
+
+  /**
+   * The member's message while a tool holds its work for them: the work held cancelled, and the
+   * message made ready to go after the tools' answers (`join`).
+   */
+  answerHeld(words, picked) {
+    const ready = this.prepare(words, picked, this.controller.signal)
+    ready.catch(() => {})
+    return new Promise((resolve, refuse) => {
+      this.waiting = { ready, refuse }
+      this.ended().then(resolve, refuse)
+      for (const decide of [...this.holds.values()]) decide(false)
+    })
+  }
+
+  /**
+   * The message the member sent while work was held, after the tools' answers. One that can't be
+   * sent, such as with a file the agent doesn't read, is refused, and the turn goes on without it.
+   */
+  async join(signal) {
+    const waiting = this.waiting
+    if (!waiting) return
+    this.waiting = null
+    try {
+      this.addMessage(await waiting.ready)
+    } catch (error) {
+      if (!(signal.aborted && !(error instanceof UniwebError))) waiting.refuse(error)
+    }
+  }
+
+  /** Once the turn running ends, refused with its error where it failed. */
+  ended() {
+    return new Promise((resolve, refuse) => {
+      const unsubscribe = this.subscribe(() => {
+        if (this.state.status === 'working') return
+        unsubscribe()
+        if (this.state.status === 'error') refuse(this.state.error)
+        else resolve()
+      })
+    })
   }
 
   /**
@@ -463,6 +529,7 @@ export class Conversation {
       const results = []
       for (const call of calls) results.push(await this.runTool(call, { unfinished, early }, signal))
       this.addResults(results)
+      await this.join(signal)
       if (signal.aborted) {
         this.note('stopped')
         break
@@ -615,10 +682,16 @@ export class Conversation {
 
   /**
    * A tool's work held for the member to confirm: its turn shows what is held until they confirm or
-   * cancel it, and the answer is whether they confirmed. A member who stops has confirmed nothing.
+   * cancel it, and the answer is whether they confirmed. A member who stops, or who writes instead,
+   * has confirmed nothing.
    */
   hold(id, held, signal) {
     if (signal.aborted) return Promise.resolve(false)
+    // A message the member sent while work was held answers what is held after it too.
+    if (this.waiting) {
+      this.setCall(id, { held, confirmed: false })
+      return Promise.resolve(false)
+    }
     return new Promise((resolve) => {
       const decide = (confirmed) => {
         if (this.holds.get(id) !== decide) return

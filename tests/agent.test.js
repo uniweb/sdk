@@ -391,6 +391,53 @@ describe('a tool that holds its work for the member to confirm', () => {
     expect(fetchFn.calls[2].body.request.messages.at(-1).content[0].content).toBe('Not looked up: the member cancelled it.')
   })
 
+  it("takes the member's message as their answer: the work cancelled, and the message after the tool's answer", async () => {
+    const words = 'Make it a ridge of coral instead.'
+    let sending
+    const { fetchFn, chat } = held((chat) => setTimeout(() => (sending = chat.send(words)), 1))
+    await chat.send(QUESTION)
+    await sending
+    expect(chat.state.status).toBe('done')
+    expect(chat.state.turns.slice(1, 3)).toMatchObject([
+      { kind: 'tool', status: 'done', confirmed: false, answer: 'Not looked up: the member cancelled it.' },
+      { kind: 'member', text: words, files: [] },
+    ])
+    expect(fetchFn.calls[2].body.request.messages.at(-1).content).toMatchObject([
+      { type: 'tool_result', content: 'Not looked up: the member cancelled it.' },
+      { type: 'text', text: words },
+    ])
+  })
+
+  it("declines what the turn's tools would hold after the member's message, too", async () => {
+    let sending
+    const answers = []
+    site('the door, to a member the owner admitted', 'a message the model answers with a tool call, streamed', "the tool's answer, streamed")
+    const chat = openConversation('glossary', {
+      tools: lookup(async ({ word }, { confirm }) => {
+        answers.push(await confirm({ define: word }), await confirm({ spell: word }))
+        return 'Not looked up: the member cancelled it.'
+      }),
+    })
+    chat.subscribe(() => {
+      if (!sending && chat.state.turns.some((turn) => turn.kind === 'tool' && turn.status === 'held')) sending = chat.send('Never mind.')
+    })
+    await chat.send(QUESTION)
+    await sending
+    expect(answers).toEqual([false, false])
+  })
+
+  it('still refuses a message while the agent answers and nothing is held', async () => {
+    const run = vi.fn(async () => {
+      await expect(chat.send('And another?')).rejects.toMatchObject({ kind: 'invalid' })
+      return 'reef: a ridge.'
+    })
+    site('the door, to a member the owner admitted', 'a message the model answers with a tool call, streamed', "the tool's answer, streamed")
+    const chat = openConversation('glossary', { tools: lookup(run) })
+    await chat.send(QUESTION)
+    expect(run).toHaveBeenCalled()
+    expect(chat.state.status).toBe('done')
+  })
+
   it('confirms nothing for a member who stops instead', async () => {
     let confirmed
     site('the door, to a member the owner admitted', 'a message the model answers with a tool call, streamed')

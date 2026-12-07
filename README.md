@@ -674,7 +674,7 @@ refuse, the agent then told why. Its second argument holds:
 - `confirm(held)`, which holds the tool's work until the member answers: its turn's `status` is
   `held`, and its `held` what the tool gave, until the page calls `agent.confirm(turn.id)` or
   `agent.cancel(turn.id)`. `confirm` answers whether the member confirmed, and `false` once they
-  stop.
+  stop, or write instead.
 
 An `input_schema` may be a function, asked once, when the conversation's first message fixes its
 tools, for a schema made from what the page reads, such as a type's definition. Only the tools the
@@ -698,7 +698,10 @@ conversation, by its own name, or where an earlier file has that name, by it wit
 true while the agent answers or a tool runs, and `actionError` says why the last message failed.
 `stop()` stops the reply or the tool running, `retry()` asks again where the last message went
 unanswered, `reset()` starts over, and `confirm(id)` and `cancel(id)` answer a tool turn that is
-`held`. The conversation is kept for the visit under its `name`, so a member who leaves the page and
+`held`. A message sent while a turn is `held` is the member's answer to it, as a person says "no,
+make it…": the work is cancelled, and any the turn's tools would hold before the message is in, each
+tool told so as when the member cancels, and the message goes after the tools' answers as the turn
+goes on. A message while the agent answers and nothing is held is refused `invalid`. The conversation is kept for the visit under its `name`, so a member who leaves the page and
 comes back finds it, until they sign out. `maxTokens`, `effort`, `showThinking` and `maxRounds` (20)
 shape each reply.
 
