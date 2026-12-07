@@ -8,7 +8,7 @@ import { ENTRIES, OP, PAGE_SIZE, PARAM, READ } from './engine.js'
 import { requireClient, send } from './client.js'
 import { readDefinition } from './definitions.js'
 import { draftSchema, itemsOfDraft } from './drafts.js'
-import { createEntity, deleteEntity, listEntities, localeOf, readEntity } from './entries.js'
+import { createEntity, deleteEntity, listEntities, listEntitiesHolding, localeOf, readEntity } from './entries.js'
 import { briefWords, entryText, fieldsLines, textContext } from './entry-text.js'
 import { planChanges } from './changes.js'
 import { writeItems } from './items.js'
@@ -27,7 +27,7 @@ const ENTRY = { type: 'string', description: "The entry's handle, or its uuid" }
 const FIND_INPUT = {
   type: 'object',
   properties: {
-    words: { type: 'string', description: "Words each entry found holds in its brief, case and accents ignored. Leave out for the newest entries" },
+    words: { type: 'string', description: "Words one field of an entry's brief holds, as find shows the brief: together and in this order, case ignored, accents as written. Leave out for the newest entries" },
     mine: { type: 'boolean', description: "Only the member's own entries, not those shared with them" },
     offset: { type: 'integer', minimum: 0, description: 'How many to pass over, for the entries after an answer that says more follow' },
   },
@@ -64,7 +64,7 @@ const ENTRY_INPUT = { type: 'object', properties: { entry: ENTRY }, required: ['
  *
  * | tool | input | does |
  * |---|---|---|
- * | `find` | `words`, `mine`, `offset` | lists the entries the member may read, newest first, each by its handle and its brief, 50 at a time; with `words`, those whose brief holds each of them |
+ * | `find` | `words`, `mine`, `offset` | lists the entries the member may read, newest first, each by its handle and its brief, 50 at a time; with `words`, those with a field of their brief that holds them as given, case ignored |
  * | `read` | `entry` | answers the entry as `entryText` sets it out, each list item with its id |
  * | `add` | a draft of the entry, as `draftSchema` describes it | makes the entry, its rich text read from Markdown |
  * | `change` | `entry`, and `changes` | sets fields, and adds, removes and moves items, all in one write or none |
@@ -126,30 +126,23 @@ async function definitionFor(schema, signal) {
 }
 
 async function find({ schema }, { words, mine, offset = 0 } = {}, { signal, handles } = {}) {
-  const terms = termsOf(words)
-  const scope = mine ? 'mine' : undefined
+  const phrase = typeof words === 'string' ? words.trim() : ''
+  const asked = { schema, scope: mine ? 'mine' : undefined, limit: SHOWN, offset, signal }
   const [listed, definition] = await Promise.all([
-    terms.length ? listEntities({ schema, scope, all: true, signal }) : listEntities({ schema, scope, offset, signal }),
+    phrase ? listEntitiesHolding(phrase, asked) : listEntities(asked),
     definitionFor(schema, signal),
   ])
-  let rows = listed.entities
-  let more = listed.hasMore
-  const span = () => `${offset + 1} to ${offset + rows.length}, newest first`
+  const rows = listed.entities
+  const more = listed.hasMore
+  const span = `${offset + 1} to ${offset + rows.length}`
+  const holding = JSON.stringify(phrase)
   let head
-  if (terms.length) {
-    const found = rows.filter((row) => {
-      const text = fold(textOf(row?.brief))
-      return terms.every((term) => text.includes(term))
-    })
-    rows = found.slice(offset, offset + SHOWN)
-    more = found.length > offset + rows.length
-    const holding = `${counted(found.length)} ${found.length === 1 ? 'holds' : 'hold'} ${JSON.stringify(words.trim())}`
-    if (!found.length) head = `No entry holds ${JSON.stringify(words.trim())}.`
-    else if (!rows.length) head = `${holding}, none after the first ${offset}.`
-    else if (rows.length === found.length) head = `${holding}, newest first.`
-    else head = `${holding}; these are ${span()}.`
+  if (phrase) {
+    if (!rows.length) head = offset ? `No entries holding ${holding} after the first ${offset}.` : `No entry holds ${holding}.`
+    else if (offset || more) head = `Entries ${span} of those holding ${holding}, newest first.`
+    else head = `${counted(rows.length)} ${rows.length === 1 ? 'holds' : 'hold'} ${holding}, newest first.`
   } else if (!rows.length) head = offset ? `No entries after the first ${offset}.` : 'No entries.'
-  else head = offset || more ? `Entries ${span()}.` : `${counted(rows.length)}, newest first.`
+  else head = offset || more ? `Entries ${span}, newest first.` : `${counted(rows.length)}, newest first.`
   const ctx = await textContext(definition, { handles, listed: true })
   const brief = definition.sections.find((section) => section.brief) ?? null
   const lines = [`# ${head}`]
@@ -160,7 +153,7 @@ async function find({ schema }, { words, mine, offset = 0 } = {}, { signal, hand
     const fields = brief ?? { fields: Object.keys(isObject(row?.brief) ? row.brief : {}).map((key) => ({ key, kind: 'string' })) }
     lines.push(...fieldsLines(fields, isObject(row?.brief) ? row.brief : {}, 2, ctx))
   }
-  if (more) lines.push(`# More follow: find again with offset ${offset + rows.length}.`)
+  if (more) lines.push(`# More follow: find again with ${phrase ? 'the same words and ' : ''}offset ${offset + rows.length}.`)
   return lines.join('\n')
 }
 
@@ -309,16 +302,3 @@ function doneOf(ops, answer) {
     .join(', ')
 }
 
-/** The words of a value, for a find: a rich text's text, and each language's. */
-function textOf(value) {
-  if (typeof value === 'string' || typeof value === 'number') return String(value)
-  if (Array.isArray(value)) return value.map(textOf).join(' ')
-  if (!isObject(value)) return ''
-  if (typeof value.type === 'string') return value.type === 'text' ? String(value.text ?? '') : textOf(value.content ?? [])
-  return Object.values(value).map(textOf).join(' ')
-}
-
-/** Text as a find compares it: case and accents ignored. */
-const fold = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
-
-const termsOf = (words) => (typeof words === 'string' ? fold(words).split(/\s+/).filter(Boolean) : [])

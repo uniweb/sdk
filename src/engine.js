@@ -274,6 +274,18 @@ export const PARAM = {
   /** Whose entries: `accessible`, the default; `mine` (lists › the viewer's own); `all` (lists › every entry of the type). */
   scope: 'scope',
   /**
+   * Words: the list keeps the entries one field of whose brief holds them, as the list shows the
+   * brief, together and in their order, case aside and accents as written (entry-search › titles
+   * holding "quince" · the same word in capitals · two words, as a title has them · the same two
+   * words the other way round · a word without its accent · the word with its accent). A field of
+   * dates is not searched (… a field of dates), and `%` is a character like any other (… a percent sign,
+   * as written · a percent sign between two words). A field in several languages is searched in the
+   * one the list shows it in (… a word in French, on a French page · an English word, on a French
+   * page). Its order, pages and scope are the list's (… after the first · a page of one · the page
+   * after it · the viewer's own holding "quince").
+   */
+  words: 'q',
+  /**
    * An entry the viewer holds, through which they read one it points at: a pack's note is absent
    * to its buyer without it, read with it, and an entry it doesn't point at stays absent (store › a
    * note in the pack, read without naming the pack · read through it · a note read through a pack

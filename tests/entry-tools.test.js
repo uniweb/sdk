@@ -8,11 +8,14 @@ import { answering, tape, WITH_ENGINE } from './replay.js'
 const types = tape('types')
 const entries = tape('entries')
 const lists = tape('lists')
+const search = tape('entry-search')
 const itemOps = tape('item-ops')
 const positions = tape('create-positions')
 const uploads = tape('uploads')
 /** The list tape's entries are articles, whose definition the entries tape holds. */
 const articles = { scenario: 'lists, with the article definition', steps: [...lists.steps, ...entries.steps] }
+/** The search tape's entries are articles too. */
+const searched = { scenario: 'entry-search, with the article definition', steps: [...search.steps, ...entries.steps] }
 /** The article, and the uploads tape's plans for the files a write names. */
 const withFiles = { scenario: 'entries, with uploads', steps: [...entries.steps, ...uploads.steps] }
 
@@ -97,14 +100,48 @@ describe('find', () => {
     expect(handles.uuid('00000004')).toBe('00000000-0000-7000-8000-000000000004')
   })
 
-  it('finds those whose brief holds every word, case and accents ignored', async () => {
-    site(WITH_ENGINE, articles, 'the whole list in one answer', 'the definition in English')
+  it('asks the engine for the entries with a field of their brief holding the words, case ignored', async () => {
     const find = entryTools('@std/article').find(DECLARED)
-    expect(await find.run({ words: 'FIRST lîght' }, { handles: new Handles() })).toBe(
-      ['# 1 entry holds "FIRST lîght", newest first.', '- # 00000002', '  title: First light', '  date: "2026-11-01"'].join('\n'),
+    const fetchFn = site(WITH_ENGINE, searched, 'the same word in capitals', 'the definition in English')
+    const text = await find.run({ words: ' QUINCE ' }, { handles: new Handles() })
+    expect(fetchFn.calls[0].query).toMatchObject({ q: 'QUINCE', limit: '50' })
+    expect(text).toBe(
+      [
+        '# 3 entries hold "QUINCE", newest first.',
+        '- # 00000006',
+        '  title: Quince jam, 50% sugar',
+        '  date: "2026-11-04"',
+        '- # 00000004',
+        '  title: Crème brûlée with quince',
+        '  date: "2026-11-02"',
+        '- # 00000002',
+        '  title: Quince at first light',
+        '  date: "2026-11-01"',
+      ].join('\n'),
     )
-    site(WITH_ENGINE, articles, 'the whole list in one answer', 'the definition in English')
-    expect(await find.run({ words: 'rye' }, { handles: new Handles() })).toBe('# No entry holds "rye".')
+  })
+
+  it('finds words together, as written', async () => {
+    const find = entryTools('@std/article').find(DECLARED)
+    site(WITH_ENGINE, searched, 'two words, as a title has them', 'the definition in English')
+    expect((await find.run({ words: 'first light' }, { handles: new Handles() })).split('\n')[0]).toBe('# 1 entry holds "first light", newest first.')
+    site(WITH_ENGINE, searched, 'the same two words the other way round', 'the definition in English')
+    expect(await find.run({ words: 'light first' }, { handles: new Handles() })).toBe('# No entry holds "light first".')
+    site(WITH_ENGINE, searched, 'a word without its accent', 'the definition in English')
+    expect(await find.run({ words: 'creme' }, { handles: new Handles() })).toBe('# No entry holds "creme".')
+  })
+
+  it('says which of those an answer after the first holds', async () => {
+    site(WITH_ENGINE, searched, 'titles holding "quince", after the first', 'the definition in English')
+    const text = await entryTools('@std/article').find(DECLARED).run({ words: 'quince', offset: 1 }, { handles: new Handles() })
+    expect(text.split('\n')[0]).toBe('# Entries 2 to 3 of those holding "quince", newest first.')
+  })
+
+  it("keeps a search to the member's own", async () => {
+    const fetchFn = site(WITH_ENGINE, searched, 'the viewer\'s own holding "quince"', 'the definition in English')
+    const text = await entryTools('@std/article').find(DECLARED).run({ words: 'quince', mine: true }, { handles: new Handles() })
+    expect(fetchFn.calls[0].query).toMatchObject({ scope: 'mine', q: 'quince' })
+    expect(text.split('\n')[0]).toBe('# 3 entries hold "quince", newest first.')
   })
 
   it("keeps to the member's own", async () => {

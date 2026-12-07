@@ -727,7 +727,7 @@ const agent = useAgent({
 
 | tool | the agent sends | it does |
 |---|---|---|
-| `find` | `words`, `mine`, `offset` | lists the entries the member may read, newest first, 50 at a time, each by its handle and its brief; with `words`, those whose brief holds each of them, case and accents ignored |
+| `find` | `words`, `mine`, `offset` | lists the entries the member may read, newest first, 50 at a time, each by its handle and its brief; with `words`, those with a field of their brief that holds them as given: together and in that order, case ignored, accents as written |
 | `read` | `entry`, a handle or a uuid | answers the entry as `entryText` sets it out |
 | `add` | a draft of the entry, as `draftSchema` describes it | makes the entry |
 | `change` | `entry`, and `changes` | sets fields, and adds, removes and moves items, all in one write or none of it |

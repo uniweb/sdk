@@ -64,6 +64,23 @@ function needs(value, caller, what, title) {
  * @throws {UniwebError} for any other failure
  */
 export async function listEntities(options) {
+  return list(options)
+}
+
+/**
+ * `listEntities` for the entries one field of whose brief holds `words`, as the list shows the
+ * brief: together and in their order, case aside and accents as written. Pages, order and scope are
+ * the list's. The find tool's; the package exports it nowhere.
+ *
+ * @param {string} words - the words, sent as given; empty asks for no search
+ * @param {Parameters<typeof listEntities>[0]} options
+ * @returns {ReturnType<typeof listEntities>}
+ */
+export async function listEntitiesHolding(words, options) {
+  return list(options, words)
+}
+
+async function list(options, words) {
   const { schema, scope, limit, offset, all = false, signal } = withTypeName(options, 'listEntities')
   needs(schema, 'listEntities', 'a schema, the type whose entries to list', 'No Type')
   if (scope != null && !SCOPES.has(scope)) {
@@ -72,7 +89,7 @@ export async function listEntities(options) {
   const none = { status: 'absent', entities: [], matched: 0, hasMore: false }
   const client = readingClient()
   if (!client) return none
-  const query = { [PARAM.type]: schema, [PARAM.scope]: scope, [PARAM.locale]: localeOf(client, undefined, 'listEntities') }
+  const query = { [PARAM.type]: schema, [PARAM.scope]: scope, [PARAM.words]: words || undefined, [PARAM.locale]: localeOf(client, undefined, 'listEntities') }
   const size = all ? null : (limit ?? PAGE_SIZE)
   if (all) query[PARAM.paginate] = false
   else {

@@ -1,0 +1,1296 @@
+{
+  "scenario": "entry-search",
+  "about": "Entries of @std/article found by the words on their card, a page of the list at a time",
+  "engine": "a local backend",
+  "recorded": "2026-12-07",
+  "steps": [
+    {
+      "label": "the viewer",
+      "request": {
+        "method": "GET",
+        "path": "/auth/me"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "username": "alice",
+            "handle": "alice",
+            "email": "alice@example.com"
+          },
+          "roles": [
+            {
+              "role": "unit_admin",
+              "scope_unit_id": 1
+            },
+            {
+              "role": "unit_admin",
+              "scope_unit_id": 2
+            },
+            {
+              "role": "unit_admin",
+              "scope_unit_id": 3
+            },
+            {
+              "role": "unit_admin",
+              "scope_unit_id": 4
+            }
+          ],
+          "workspace": {
+            "unit_uuid": null,
+            "handle": null
+          },
+          "capabilities": {
+            "admin_app": false
+          }
+        }
+      }
+    },
+    {
+      "label": "entry 1 of 4 made",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000002",
+          "items": [
+            {
+              "section": "brief",
+              "data": {
+                "title": {
+                  "en": "Quince at first light",
+                  "fr": "Coing au point du jour"
+                },
+                "date": "2026-11-01"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000003",
+          "model_name": "@std/article",
+          "id": 5,
+          "uuid": "00000000-0000-7000-8000-000000000002",
+          "model_id": 6,
+          "owner_id": 7,
+          "unit_id": null,
+          "sort_date": null,
+          "brief": {
+            "date": "2026-11-01",
+            "title": {
+              "en": "Quince at first light",
+              "fr": "Coing au point du jour"
+            }
+          },
+          "disabled": false,
+          "created_by": 7,
+          "created_at": "2026-01-01T00:00:00.000000Z",
+          "updated_at": "2026-01-01T00:00:00.000000Z"
+        }
+      }
+    },
+    {
+      "label": "entry 2 of 4 made",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000004",
+          "items": [
+            {
+              "section": "brief",
+              "data": {
+                "title": {
+                  "en": "Crème brûlée with quince",
+                  "fr": "Crème brûlée au coing"
+                },
+                "date": "2026-11-02"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000003",
+          "model_name": "@std/article",
+          "id": 8,
+          "uuid": "00000000-0000-7000-8000-000000000004",
+          "model_id": 6,
+          "owner_id": 7,
+          "unit_id": null,
+          "sort_date": null,
+          "brief": {
+            "date": "2026-11-02",
+            "title": {
+              "en": "Crème brûlée with quince",
+              "fr": "Crème brûlée au coing"
+            }
+          },
+          "disabled": false,
+          "created_by": 7,
+          "created_at": "2026-01-01T00:00:01.000000Z",
+          "updated_at": "2026-01-01T00:00:01.000000Z"
+        }
+      }
+    },
+    {
+      "label": "entry 3 of 4 made",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000005",
+          "items": [
+            {
+              "section": "brief",
+              "data": {
+                "title": {
+                  "en": "Rye loaf",
+                  "fr": "Miche de seigle"
+                },
+                "date": "2026-11-03"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000003",
+          "model_name": "@std/article",
+          "id": 9,
+          "uuid": "00000000-0000-7000-8000-000000000005",
+          "model_id": 6,
+          "owner_id": 7,
+          "unit_id": null,
+          "sort_date": null,
+          "brief": {
+            "date": "2026-11-03",
+            "title": {
+              "en": "Rye loaf",
+              "fr": "Miche de seigle"
+            }
+          },
+          "disabled": false,
+          "created_by": 7,
+          "created_at": "2026-01-01T00:00:02.000000Z",
+          "updated_at": "2026-01-01T00:00:02.000000Z"
+        }
+      }
+    },
+    {
+      "label": "entry 4 of 4 made",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000006",
+          "items": [
+            {
+              "section": "brief",
+              "data": {
+                "title": {
+                  "en": "Quince jam, 50% sugar",
+                  "fr": "Confiture de coing, 50 % de sucre"
+                },
+                "date": "2026-11-04"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000003",
+          "model_name": "@std/article",
+          "id": 10,
+          "uuid": "00000000-0000-7000-8000-000000000006",
+          "model_id": 6,
+          "owner_id": 7,
+          "unit_id": null,
+          "sort_date": null,
+          "brief": {
+            "date": "2026-11-04",
+            "title": {
+              "en": "Quince jam, 50% sugar",
+              "fr": "Confiture de coing, 50 % de sucre"
+            }
+          },
+          "disabled": false,
+          "created_by": 7,
+          "created_at": "2026-01-01T00:00:03.000000Z",
+          "updated_at": "2026-01-01T00:00:03.000000Z"
+        }
+      }
+    },
+    {
+      "label": "titles holding \"quince\"",
+      "request": {
+        "method": "GET",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article",
+          "q": "quince",
+          "limit": 50,
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entities": [
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000003",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 10,
+              "uuid": "00000000-0000-7000-8000-000000000006",
+              "model_id": 6,
+              "owner_id": 7,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-04",
+                "title": "Quince jam, 50% sugar"
+              },
+              "disabled": false,
+              "created_by": 7,
+              "created_at": "2026-01-01T00:00:03.000000Z",
+              "updated_at": "2026-01-01T00:00:03.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000003",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 8,
+              "uuid": "00000000-0000-7000-8000-000000000004",
+              "model_id": 6,
+              "owner_id": 7,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-02",
+                "title": "Crème brûlée with quince"
+              },
+              "disabled": false,
+              "created_by": 7,
+              "created_at": "2026-01-01T00:00:01.000000Z",
+              "updated_at": "2026-01-01T00:00:01.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000003",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 5,
+              "uuid": "00000000-0000-7000-8000-000000000002",
+              "model_id": 6,
+              "owner_id": 7,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-01",
+                "title": "Quince at first light"
+              },
+              "disabled": false,
+              "created_by": 7,
+              "created_at": "2026-01-01T00:00:00.000000Z",
+              "updated_at": "2026-01-01T00:00:00.000000Z"
+            }
+          ],
+          "matched": 3
+        }
+      }
+    },
+    {
+      "label": "the same word in capitals",
+      "request": {
+        "method": "GET",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article",
+          "q": "QUINCE",
+          "limit": 50,
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entities": [
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000003",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 10,
+              "uuid": "00000000-0000-7000-8000-000000000006",
+              "model_id": 6,
+              "owner_id": 7,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-04",
+                "title": "Quince jam, 50% sugar"
+              },
+              "disabled": false,
+              "created_by": 7,
+              "created_at": "2026-01-01T00:00:03.000000Z",
+              "updated_at": "2026-01-01T00:00:03.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000003",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 8,
+              "uuid": "00000000-0000-7000-8000-000000000004",
+              "model_id": 6,
+              "owner_id": 7,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-02",
+                "title": "Crème brûlée with quince"
+              },
+              "disabled": false,
+              "created_by": 7,
+              "created_at": "2026-01-01T00:00:01.000000Z",
+              "updated_at": "2026-01-01T00:00:01.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000003",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 5,
+              "uuid": "00000000-0000-7000-8000-000000000002",
+              "model_id": 6,
+              "owner_id": 7,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-01",
+                "title": "Quince at first light"
+              },
+              "disabled": false,
+              "created_by": 7,
+              "created_at": "2026-01-01T00:00:00.000000Z",
+              "updated_at": "2026-01-01T00:00:00.000000Z"
+            }
+          ],
+          "matched": 3
+        }
+      }
+    },
+    {
+      "label": "two words, as a title has them",
+      "request": {
+        "method": "GET",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article",
+          "q": "first light",
+          "limit": 50,
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entities": [
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000003",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 5,
+              "uuid": "00000000-0000-7000-8000-000000000002",
+              "model_id": 6,
+              "owner_id": 7,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-01",
+                "title": "Quince at first light"
+              },
+              "disabled": false,
+              "created_by": 7,
+              "created_at": "2026-01-01T00:00:00.000000Z",
+              "updated_at": "2026-01-01T00:00:00.000000Z"
+            }
+          ],
+          "matched": 1
+        }
+      }
+    },
+    {
+      "label": "the same two words the other way round",
+      "request": {
+        "method": "GET",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article",
+          "q": "light first",
+          "limit": 50,
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entities": [],
+          "matched": 0
+        }
+      }
+    },
+    {
+      "label": "a word without its accent",
+      "request": {
+        "method": "GET",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article",
+          "q": "creme",
+          "limit": 50,
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entities": [],
+          "matched": 0
+        }
+      }
+    },
+    {
+      "label": "the word with its accent",
+      "request": {
+        "method": "GET",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article",
+          "q": "crème",
+          "limit": 50,
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entities": [
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000003",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 8,
+              "uuid": "00000000-0000-7000-8000-000000000004",
+              "model_id": 6,
+              "owner_id": 7,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-02",
+                "title": "Crème brûlée with quince"
+              },
+              "disabled": false,
+              "created_by": 7,
+              "created_at": "2026-01-01T00:00:01.000000Z",
+              "updated_at": "2026-01-01T00:00:01.000000Z"
+            }
+          ],
+          "matched": 1
+        }
+      }
+    },
+    {
+      "label": "a word no entry holds",
+      "request": {
+        "method": "GET",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article",
+          "q": "zucchini",
+          "limit": 50,
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entities": [],
+          "matched": 0
+        }
+      }
+    },
+    {
+      "label": "a field of dates",
+      "request": {
+        "method": "GET",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article",
+          "q": "2026-11",
+          "limit": 50,
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entities": [],
+          "matched": 0
+        }
+      }
+    },
+    {
+      "label": "a percent sign, as written",
+      "request": {
+        "method": "GET",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article",
+          "q": "50%",
+          "limit": 50,
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entities": [
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000003",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 10,
+              "uuid": "00000000-0000-7000-8000-000000000006",
+              "model_id": 6,
+              "owner_id": 7,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-04",
+                "title": "Quince jam, 50% sugar"
+              },
+              "disabled": false,
+              "created_by": 7,
+              "created_at": "2026-01-01T00:00:03.000000Z",
+              "updated_at": "2026-01-01T00:00:03.000000Z"
+            }
+          ],
+          "matched": 1
+        }
+      }
+    },
+    {
+      "label": "a percent sign between two words",
+      "request": {
+        "method": "GET",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article",
+          "q": "quince%jam",
+          "limit": 50,
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entities": [],
+          "matched": 0
+        }
+      }
+    },
+    {
+      "label": "titles holding \"quince\", after the first",
+      "request": {
+        "method": "GET",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article",
+          "q": "quince",
+          "limit": 50,
+          "locale": "en",
+          "offset": 1
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entities": [
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000003",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 8,
+              "uuid": "00000000-0000-7000-8000-000000000004",
+              "model_id": 6,
+              "owner_id": 7,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-02",
+                "title": "Crème brûlée with quince"
+              },
+              "disabled": false,
+              "created_by": 7,
+              "created_at": "2026-01-01T00:00:01.000000Z",
+              "updated_at": "2026-01-01T00:00:01.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000003",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 5,
+              "uuid": "00000000-0000-7000-8000-000000000002",
+              "model_id": 6,
+              "owner_id": 7,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-01",
+                "title": "Quince at first light"
+              },
+              "disabled": false,
+              "created_by": 7,
+              "created_at": "2026-01-01T00:00:00.000000Z",
+              "updated_at": "2026-01-01T00:00:00.000000Z"
+            }
+          ],
+          "matched": 2
+        }
+      }
+    },
+    {
+      "label": "titles holding \"quince\", a page of one",
+      "request": {
+        "method": "GET",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article",
+          "q": "quince",
+          "limit": 1,
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entities": [
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000003",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 10,
+              "uuid": "00000000-0000-7000-8000-000000000006",
+              "model_id": 6,
+              "owner_id": 7,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-04",
+                "title": "Quince jam, 50% sugar"
+              },
+              "disabled": false,
+              "created_by": 7,
+              "created_at": "2026-01-01T00:00:03.000000Z",
+              "updated_at": "2026-01-01T00:00:03.000000Z"
+            }
+          ],
+          "matched": 1
+        }
+      }
+    },
+    {
+      "label": "titles holding \"quince\", the page after it",
+      "request": {
+        "method": "GET",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article",
+          "q": "quince",
+          "limit": 1,
+          "locale": "en",
+          "offset": 1
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entities": [
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000003",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 8,
+              "uuid": "00000000-0000-7000-8000-000000000004",
+              "model_id": 6,
+              "owner_id": 7,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-02",
+                "title": "Crème brûlée with quince"
+              },
+              "disabled": false,
+              "created_by": 7,
+              "created_at": "2026-01-01T00:00:01.000000Z",
+              "updated_at": "2026-01-01T00:00:01.000000Z"
+            }
+          ],
+          "matched": 1
+        }
+      }
+    },
+    {
+      "label": "the viewer's own holding \"quince\"",
+      "request": {
+        "method": "GET",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article",
+          "q": "quince",
+          "limit": 50,
+          "locale": "en",
+          "scope": "mine"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entities": [
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000003",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 10,
+              "uuid": "00000000-0000-7000-8000-000000000006",
+              "model_id": 6,
+              "owner_id": 7,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-04",
+                "title": "Quince jam, 50% sugar"
+              },
+              "disabled": false,
+              "created_by": 7,
+              "created_at": "2026-01-01T00:00:03.000000Z",
+              "updated_at": "2026-01-01T00:00:03.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000003",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 8,
+              "uuid": "00000000-0000-7000-8000-000000000004",
+              "model_id": 6,
+              "owner_id": 7,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-02",
+                "title": "Crème brûlée with quince"
+              },
+              "disabled": false,
+              "created_by": 7,
+              "created_at": "2026-01-01T00:00:01.000000Z",
+              "updated_at": "2026-01-01T00:00:01.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000003",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 5,
+              "uuid": "00000000-0000-7000-8000-000000000002",
+              "model_id": 6,
+              "owner_id": 7,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-01",
+                "title": "Quince at first light"
+              },
+              "disabled": false,
+              "created_by": 7,
+              "created_at": "2026-01-01T00:00:00.000000Z",
+              "updated_at": "2026-01-01T00:00:00.000000Z"
+            }
+          ],
+          "matched": 3
+        }
+      }
+    },
+    {
+      "label": "a word in French, on a French page",
+      "request": {
+        "method": "GET",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article",
+          "q": "coing",
+          "limit": 50,
+          "locale": "fr,en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entities": [
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000003",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 10,
+              "uuid": "00000000-0000-7000-8000-000000000006",
+              "model_id": 6,
+              "owner_id": 7,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-04",
+                "title": "Confiture de coing, 50 % de sucre"
+              },
+              "disabled": false,
+              "created_by": 7,
+              "created_at": "2026-01-01T00:00:03.000000Z",
+              "updated_at": "2026-01-01T00:00:03.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000003",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 8,
+              "uuid": "00000000-0000-7000-8000-000000000004",
+              "model_id": 6,
+              "owner_id": 7,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-02",
+                "title": "Crème brûlée au coing"
+              },
+              "disabled": false,
+              "created_by": 7,
+              "created_at": "2026-01-01T00:00:01.000000Z",
+              "updated_at": "2026-01-01T00:00:01.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000003",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 5,
+              "uuid": "00000000-0000-7000-8000-000000000002",
+              "model_id": 6,
+              "owner_id": 7,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-11-01",
+                "title": "Coing au point du jour"
+              },
+              "disabled": false,
+              "created_by": 7,
+              "created_at": "2026-01-01T00:00:00.000000Z",
+              "updated_at": "2026-01-01T00:00:00.000000Z"
+            }
+          ],
+          "matched": 3
+        }
+      }
+    },
+    {
+      "label": "an English word, on a French page",
+      "request": {
+        "method": "GET",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article",
+          "q": "quince",
+          "limit": 50,
+          "locale": "fr,en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entities": [],
+          "matched": 0
+        }
+      }
+    },
+    {
+      "label": "a search asked signed out",
+      "request": {
+        "method": "GET",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article",
+          "q": "quince",
+          "limit": 50,
+          "locale": "en"
+        },
+        "as": "anonymous"
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 401,
+          "title": "Unauthorized"
+        }
+      }
+    },
+    {
+      "label": "entry 1 of 4 deleted",
+      "request": {
+        "method": "DELETE",
+        "path": "/entities/00000000-0000-7000-8000-000000000002"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        }
+      }
+    },
+    {
+      "label": "entry 2 of 4 deleted",
+      "request": {
+        "method": "DELETE",
+        "path": "/entities/00000000-0000-7000-8000-000000000004"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        }
+      }
+    },
+    {
+      "label": "entry 3 of 4 deleted",
+      "request": {
+        "method": "DELETE",
+        "path": "/entities/00000000-0000-7000-8000-000000000005"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        }
+      }
+    },
+    {
+      "label": "entry 4 of 4 deleted",
+      "request": {
+        "method": "DELETE",
+        "path": "/entities/00000000-0000-7000-8000-000000000006"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        }
+      }
+    }
+  ]
+}
