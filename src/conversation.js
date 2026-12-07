@@ -6,13 +6,13 @@
  * instructions and tools as they were at its first message, and each turn as it was sent and
  * answered, the agent's thinking included, go again unchanged with every message after.
  */
-import { AGENT, REASON } from './engine.js'
+import { AGENT, CONVERSATION, REASON } from './engine.js'
 import { readAgentFor } from './agent.js'
 import { receiveStream, requireClient, viewerKey } from './client.js'
 import { UniwebError } from './errors.js'
 import { attachedName, attachedLine, attachmentOf, fileName, uniqueName } from './attachments.js'
 import { Handles } from './handles.js'
-import { instant, readConversation, Saver, stopsSaving, titleOf } from './saved-conversations.js'
+import { instant, readConversation, renameConversation, Saver, stopsSaving, titleOf } from './saved-conversations.js'
 import { uploadAsSent } from './uploads.js'
 import { inputProblems } from './input-check.js'
 import { loadedMarkdownReader, markdownReader } from './markdown.js'
@@ -36,7 +36,7 @@ const TOLD = {
     'Your input to this tool was cut off before it was complete, at the length a reply may have, so the tool did not run. Send less in one call, and split the work across several calls.',
   broken: 'Not run: your reply broke off while you wrote this call, before its input was complete.',
   rounds: (n) => `Not run: this message reached its limit of ${n} steps. Say what is done and what is left, and ask whether to go on.`,
-  misfit: (problems) => `Not run: the input doesn't fit this tool's input_schema.\n${problems.map((p) => `- ${p}`).join('\n')}\nCall it again with the input corrected.`,
+  misfit: (problems) => problemsTold("Not run: the input doesn't fit this tool's input_schema. Correct these, then call it again:", problems),
   skipped: 'Not run: the member stopped the work before it ran.',
   stopped: 'The member stopped this while it ran, so it may have done part of its work.',
   unconfirmed: 'The member stopped the work while this waited for them to confirm it, so they did not confirm it.',
@@ -105,12 +105,14 @@ const DEFAULTS = Object.freeze({ instructions: null, maxTokens: null, effort: nu
  *   with `richText`, also `richText`, the same words as stored rich text, which kit's `Prose` draws
  *   (HTML in them stays the text it is), `null` until the Markdown reader has loaded;
  * - `{ kind: 'thinking', text, streaming }`: the agent's thinking, summarized, with `showThinking`;
- * - `{ kind: 'tool', id, name, input, status, answer, written?, held?, confirmed? }`: a tool the agent
+ * - `{ kind: 'tool', id, name, input, status, answer, problems, written?, held?, confirmed? }`: a tool the agent
  *   asked for. `status` is `writing` while the agent writes its input (`written`, how much so far, in
  *   characters), `asked`, `working` while it runs, `held` while it waits for the member to confirm
  *   what it holds (`held`, as the tool gave it), `done`, `error`, `stopped` when the member stopped it
- *   running, or `skipped` when it didn't run; `answer`, what the agent was told; `confirmed`, once the
- *   member answered, whether they confirmed;
+ *   running, or `skipped` when it didn't run; `answer`, what the agent was told; `problems`, with
+ *   `error`, the problems its input or its `run` was refused for, each a line naming where it is
+ *   (`modules[2].title: is required`), else `null`; `confirmed`, once the member answered, whether
+ *   they confirmed;
  * - `{ kind: 'note', note }`: why the agent stopped other than by answering: `cut-off` at the length a
  *   reply may have (`maxTokens`), `interrupted` when its reply broke off, such as when the connection
  *   dropped, `rounds` at the message's limit, `stopped` by the member, or `declined` by the model's
@@ -162,11 +164,15 @@ const DEFAULTS = Object.freeze({ instructions: null, maxTokens: null, effort: nu
  *   given an input that fits the tool's `input_schema`: one that doesn't is answered with its
  *   problems, and the tool doesn't run (`input-check.js`). It checks what a schema can't say as it
  *   would a form's. It answers the agent with text, or with any other value, sent as JSON, and throws
- *   to refuse, its message the words the agent is told. `signal` aborts when the member stops;
+ *   to refuse, its message the words the agent is told. An error that holds `problems`, a list of
+ *   lines, is refused for them: its turn shows them, and the agent is told them after the message.
+ *   `signal` aborts when the member stops;
  *   `handles` names entries briefly for this conversation (`handles.js`); `files` holds the files
  *   the member attached in it, by the name the agent knows each by, as their turn shows them;
  *   `confirm(held)` holds the work for the member to confirm, its turn showing `held`, and answers
- *   whether they did, `false` once they stop
+ *   whether they did, `false` once they stop; `title(text)` names the saved conversation by what
+ *   the tool made, in place of the member's first words, and answers whether it did: never where the
+ *   conversation isn't kept, and not where the write failed, which `saveError` says
  * @param {number} [options.maxTokens] - the longest reply, in tokens; the engine's default when left out
  * @param {'low'|'medium'|'high'} [options.effort] - how hard the agent works at each reply; the model's
  *   default when left out
@@ -693,7 +699,13 @@ export class Conversation {
     try {
       // A tool still running when the member stops is waited for no longer, whether or not it heeds
       // the signal; what it finishes after is not sent.
-      const context = { signal, handles: this.handles, files: new Map(this.files), confirm: (held) => this.hold(id, held, signal) }
+      const context = {
+        signal,
+        handles: this.handles,
+        files: new Map(this.files),
+        confirm: (held) => this.hold(id, held, signal),
+        title: (text) => this.title(text, signal),
+      }
       const answer = await Promise.race([(async () => tool.run(call[BLOCK.input], context))(), untilStopped(signal)])
       return this.result(call, textOf(answer), false, 'done')
     } catch (error) {
@@ -732,10 +744,37 @@ export class Conversation {
     })
   }
 
+  /**
+   * The saved conversation named by what a tool made, in place of the member's first words. Before
+   * its first save, the save takes the title; after it, the title is written as `renameConversation`
+   * writes it. Answers whether it was named: not where the conversation isn't kept, and not where the
+   * write failed, which `saveError` then says.
+   */
+  async title(text, signal) {
+    const named = typeof text === 'string' ? text.replace(/\s+/g, ' ').trim() : ''
+    if (!named || named.length > CONVERSATION.titleLength) {
+      throw UniwebError.invalid('Title', `a conversation's title is 1 to ${CONVERSATION.titleLength} characters`)
+    }
+    const saver = this.saver
+    if (!this.keeping() || !saver) return false
+    saver.title = named
+    // An entry being made may have taken its card before the title changed.
+    while (saver.running) await saver.running
+    if (saver.stopped) return false
+    if (!saver.made) return true
+    try {
+      await renameConversation(saver.id, named, { signal })
+      return true
+    } catch (error) {
+      if (!signal?.aborted) this.unsaved(error)
+      return false
+    }
+  }
+
   /** A tool's result as the agent is sent it, its state shown on the page. */
   result(call, text, isError, status) {
     const told = bounded(text)
-    this.setCall(call[BLOCK.id], { status, answer: told })
+    this.setCall(call[BLOCK.id], { status, answer: told, problems: status === 'error' ? problemsIn(told) : null })
     return resultOf(call, told, isError)
   }
 
@@ -925,8 +964,9 @@ export class Conversation {
           const id = block[BLOCK.toolUseId]
           const answer = typeof block[BLOCK.content] === 'string' ? block[BLOCK.content] : JSON.stringify(block[BLOCK.content])
           const status = SHOWN.get(answer) ?? (ROUNDS.test(answer) ? 'skipped' : block[BLOCK.isError] ? 'error' : 'done')
-          this.calls.set(id, { status, answer })
-          if (at.has(id)) turns[at.get(id)] = Object.freeze({ ...turns[at.get(id)], status, answer })
+          const problems = status === 'error' ? problemsIn(answer) : null
+          this.calls.set(id, { status, answer, problems })
+          if (at.has(id)) turns[at.get(id)] = Object.freeze({ ...turns[at.get(id)], status, answer, problems })
         } else if (type === BLOCK.image || type === BLOCK.document) {
           shown.push(this.attachedOf(block, type === BLOCK.image ? attachedName(content[i - 1]?.[BLOCK.text]) : block[BLOCK.title]))
         } else if (type === BLOCK.text) {
@@ -1022,6 +1062,7 @@ export class Conversation {
       input: status === 'writing' ? null : (block[BLOCK.input] ?? null),
       status: call?.status ?? status,
       answer: call?.answer ?? null,
+      problems: call?.problems ?? null,
     }
     if (written !== null) turn.written = written
     if (call && 'held' in call) Object.assign(turn, { held: call.held, confirmed: call.confirmed })
@@ -1145,9 +1186,43 @@ function textOf(answer) {
 
 /** A tool that threw, in words for the agent: what refused it, and why. */
 function wordsFor(error) {
+  const problems = problemLines(error?.problems)
+  if (problems.length) {
+    // A message that names the problems already is told as it is; any other leads them, as it is
+    // where it ends in a colon, else with what to do.
+    const lead = String(error?.message ?? '').trim()
+    if (problemsIn(lead)?.join('\n') === problems.join('\n')) return lead
+    return problemsTold(lead.endsWith(':') ? lead : `${lead.replace(/[\s.]+$/, '') || 'Not done'}. Correct these, then call it again:`, problems)
+  }
   if (error instanceof UniwebError) {
     const why = [error.kind, error.reason].filter(Boolean).join(', ')
     return `Refused (${why}): ${error.detail || error.title || error.message}`
   }
   return String(error?.message ?? error) || 'The tool failed.'
+}
+
+/** A problem as one line: any text of it, its line breaks made spaces. */
+function problemLines(problems) {
+  if (!Array.isArray(problems)) return []
+  return problems.map((problem) => (typeof problem === 'string' ? problem.replace(/\s+/g, ' ').trim() : '')).filter(Boolean)
+}
+
+/**
+ * A refusal for problems, as the agent is told it: a line ending in a colon, then each problem on a
+ * line of its own after `- `. `problemsIn` reads them back, from a saved conversation too.
+ */
+function problemsTold(lead, problems) {
+  return `${lead}\n${problems.map((problem) => `- ${problem}`).join('\n')}`
+}
+
+/**
+ * The problems a tool's answer names, as `problemsTold` words them: the lines after `- ` that end it,
+ * after a line ending in a colon. `null` for an answer that names none.
+ */
+function problemsIn(answer) {
+  const lines = String(answer ?? '').split('\n')
+  let first = lines.length
+  while (first > 1 && lines[first - 1].startsWith('- ')) first -= 1
+  if (first === lines.length || !lines[first - 1].trimEnd().endsWith(':')) return null
+  return Object.freeze(lines.slice(first).map((line) => line.slice(2)))
 }

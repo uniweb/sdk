@@ -169,7 +169,7 @@ async function add({ schema, confirm, unit }, draft, context = {}) {
   const { signal, handles, files } = context
   const definition = await definitionFor(schema, signal)
   const { items, problems } = await itemsOfDraft(definition, draft, { handles, files })
-  if (problems.length) throw new Error(notDone('Not added', problems, 'add it again'))
+  if (problems.length) throw refused('Not added. Correct these, then add it again:', problems)
   if (!(await allowed(confirm, { action: 'add', schema, items }, context))) return 'Not added: the member cancelled it.'
   const uuid = uuidv7()
   // The files of an entry not made yet are the member's own, as a form's are.
@@ -195,7 +195,7 @@ async function change({ schema, confirm }, { entry, changes }, context = {}) {
   if (held[READ.canEdit] === false) throw new Error(`The member may read ${entry}, not change it.`)
   const language = readLanguages(client.website)[0] ?? null
   const { ops, problems } = await planChanges(definition, held, changes, { language, handles, files })
-  if (problems.length) throw new Error(notDone('Not changed', problems, 'send the changes again'))
+  if (problems.length) throw refused('Not changed. Correct these, then send the changes again:', problems)
   const brief = wordsOf(held[READ.hydrated]?.[READ.entity]?.brief, definition)
   if (!(await allowed(confirm, { action: 'change', schema, entry: uuid, brief, ops }, context))) return 'Not changed: the member cancelled it.'
   const written = await uploadAttached(ops, { entity: uuid, signal })
@@ -284,8 +284,9 @@ async function allowed(confirm, held, context) {
   return (await context.confirm(held)) === true
 }
 
-function notDone(what, problems, again) {
-  return `${what}. Correct these, then ${again}:\n${problems.map((problem) => `- ${problem}`).join('\n')}`
+/** A refusal for problems: its message names them, and `problems` holds them, for the tool's turn. */
+function refused(lead, problems) {
+  return Object.assign(new Error(`${lead}\n${problems.map((problem) => `- ${problem}`).join('\n')}`), { problems })
 }
 
 /** What a change did, op by op: each item by its id, a new one's as the engine answered it. */

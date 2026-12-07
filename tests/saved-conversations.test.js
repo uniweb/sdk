@@ -473,7 +473,7 @@ describe('a saved conversation reopened', () => {
     expect(chat.state.turns).toEqual([
       { kind: 'member', text: 'Plan a course on bread.', files: [] },
       { kind: 'agent', text: 'Let me see what you have.', streaming: false },
-      { kind: 'tool', id: 'toolu_01', name: 'find_courses', input: { words: 'bread' }, status: 'done', answer: 'No course is about bread yet.' },
+      { kind: 'tool', id: 'toolu_01', name: 'find_courses', input: { words: 'bread' }, status: 'done', answer: 'No course is about bread yet.', problems: null },
       { kind: 'thinking', text: 'There is none, so I plan one.', streaming: false },
       { kind: 'agent', text: 'You have none yet. Here is a plan in four weeks.', streaming: false },
       { kind: 'member', text: 'Use the picture for the cover, and the notes for the first lesson.', files: [loaf, pdf, text] },
@@ -487,6 +487,17 @@ describe('a saved conversation reopened', () => {
     const agent = chat.state.turns.filter((turn) => turn.kind === 'agent')
     expect(agent.map((turn) => turn.text)).toEqual(['Let me see what you have.', 'You have none yet. Here is a plan in four weeks.', 'Done: it is the cover, and the notes open the first lesson.'])
     for (const turn of agent) expect(turn.richText).toEqual(rich(turn.text))
+  })
+
+  it('shows the problems a tool was refused for, read back from what the agent was told', async () => {
+    const told = 'Not run: the input doesn’t fit. Correct these, then call it again:\n- words: is required\n- limit: is 0, where 1 or more is expected'
+    const refused = structuredClone(kept)
+    const items = refused.steps.find((s) => s.label === 'the conversation read whole').response.body.hydrated.items
+    items.find((item) => item.data?.kind === 'tool_result').data.is_error = true
+    items.find((item) => item.data?.text === 'No course is about bread yet.').data.text = told
+    site({ store: [refused, ...REOPENED] })
+    const chat = await resumeConversation('kept', KEPT)
+    expect(chat.state.turns[2]).toMatchObject({ kind: 'tool', status: 'error', answer: told, problems: ['words: is required', 'limit: is 0, where 1 or more is expected'] })
   })
 
   it('begins with what the page gives now where the agent never answered it, and keeps its setup with its first exchange', async () => {
@@ -566,6 +577,47 @@ describe('the member’s saved conversations', () => {
     await chat.send(FISH)
     await saves(chat)
     expect(toStore.left()).toBe(0)
+  })
+})
+
+describe('a conversation a tool names', () => {
+  const asked = ['the door, to a member the owner admitted', 'a message the model answers with a tool call, streamed', "the tool's answer, streamed"]
+
+  it('takes the title the tool gives, written once the conversation is kept', async () => {
+    const { toStore } = site({
+      agent: [agentTape, ...asked],
+      store: [kept, 'a conversation begun, with its first exchange', 'the conversation read whole', 'the definition in English', 'the conversation renamed', 'a tool’s result added with the reply to it'],
+    })
+    const named = []
+    const tools = { lookup_word: { ...LOOKUP, run: async (input, { title }) => (named.push(await title('  Reef   words ')), 'a ridge of rock') } }
+    const chat = openConversation('kept', { save: true, tools })
+    await chat.send(FISH)
+    await saves(chat)
+    expect(named).toEqual([true])
+    expect(toStore.left()).toBe(0)
+    const card = READ.find((item) => item.data?.agent)
+    expect(toStore.calls[3].body).toMatchObject({ kind: 'update', item_id: card.id, data: { title: 'Reef words', agent: 'solution' } })
+    expect(chat.state).toMatchObject({ saved: { title: 'Reef words' }, saveError: null })
+  })
+
+  it('names nothing where the conversation isn’t kept, and refuses a title that is empty or too long', async () => {
+    const fetchFn = site({ agent: [agentTape, ...asked], store: [kept] })
+    const answers = []
+    const tools = {
+      lookup_word: {
+        ...LOOKUP,
+        run: async (input, { title }) => {
+          answers.push(await title('Reef words'))
+          for (const wrong of [' ', 'x'.repeat(201), 7]) answers.push(await title(wrong).catch((error) => error.kind))
+          return 'a ridge of rock'
+        },
+      },
+    }
+    const chat = openConversation('glossary', { tools })
+    await chat.send(FISH)
+    expect(answers).toEqual([false, 'invalid', 'invalid', 'invalid'])
+    expect(chat.state.saved).toBe(null)
+    expect(fetchFn.toStore.calls).toEqual([])
   })
 })
 

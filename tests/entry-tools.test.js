@@ -191,6 +191,7 @@ describe('add', () => {
     const fetchFn = site(WITH_ENGINE, types, 'the definition in English')
     const refused = entryTools('@acme/task').add(DECLARED).run({ brief: {}, steps: [{ current: true }] }, { handles: new Handles() })
     await expect(refused).rejects.toThrow('Not added. Correct these, then add it again:\n- brief.title: is required\n- steps[0].title: is required')
+    await expect(refused).rejects.toMatchObject({ problems: ['brief.title: is required', 'steps[0].title: is required'] })
     expect(fetchFn.calls).toHaveLength(1)
   })
 
@@ -329,6 +330,7 @@ describe('change', () => {
     await expect(refused).rejects.toThrow(
       'Not changed. Correct these, then send the changes again:\n- changes[0].fields.current: is true, as it is for item 10, where only one item may be',
     )
+    await expect(refused).rejects.toMatchObject({ problems: ['changes[0].fields.current: is true, as it is for item 10, where only one item may be'] })
     expect(fetchFn.calls).toHaveLength(2)
   })
 

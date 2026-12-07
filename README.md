@@ -664,7 +664,15 @@ which does what the agent asks, in the page, as the member: the agent can do not
 couldn't do on a screen. A `run` is given an input that fits the tool's `input_schema`: one that
 doesn't is answered with its problems, and the agent sends it again. It checks what a schema can't
 say as it would a form's. It answers with text, or any other value, sent as JSON, and throws to
-refuse, the agent then told why. Its second argument holds:
+refuse, the agent then told why. To refuse for problems the agent can correct, throw an error that
+holds them as `problems`, one line each naming where it is: its turn shows them, and the agent is
+told them after the message.
+
+```js
+throw Object.assign(new Error('Not drafted.'), { problems: ['modules[2].title: is required'] })
+```
+
+Its second argument holds:
 
 - `signal`, which aborts when the member stops;
 - `handles`, which names entries briefly for the conversation: `handles.of(uuid)` gives an entry's
@@ -675,7 +683,10 @@ refuse, the agent then told why. Its second argument holds:
 - `confirm(held)`, which holds the tool's work until the member answers: its turn's `status` is
   `held`, and its `held` what the tool gave, until the page calls `agent.confirm(turn.id)` or
   `agent.cancel(turn.id)`. `confirm` answers whether the member confirmed, and `false` once they
-  stop, or write instead.
+  stop, or write instead;
+- `title(text)`, which names the saved conversation by what the tool made, in place of the member's
+  first words, as `renameConversation` does, and answers whether it did: never where the
+  conversation isn't kept, and not where the write failed, which `saveError` says.
 
 An `input_schema` may be a function, asked once, when the conversation's first message fixes its
 tools, for a schema made from what the page reads, such as a type's definition. Only the tools the
@@ -688,7 +699,7 @@ owner offers are sent.
 | `member` | `text`, and `files`, each `{ name, kind, file }`, its kind `picture`, `pdf` or `text`, and its name the one the agent knows it by |
 | `agent` | `text`, in Markdown, and `streaming` while it comes; with `richText: true`, `richText`, the same words as stored rich text |
 | `thinking` | `text`, the agent's thinking summarized, and `streaming`, with `showThinking: true` |
-| `tool` | `id`, `name`, `input`, `status` and `answer`, what the agent was told: `writing` while the agent writes the input (`written` counts it), `asked`, `working`, `held` while it waits for the member to confirm what it holds (`held`), `done`, `error`, `stopped` when the member stopped it running, or `skipped`; once the member answered a hold, `confirmed` |
+| `tool` | `id`, `name`, `input`, `status` and `answer`, what the agent was told: `writing` while the agent writes the input (`written` counts it), `asked`, `working`, `held` while it waits for the member to confirm what it holds (`held`), `done`, `error`, `stopped` when the member stopped it running, or `skipped`; `problems`, with `error`, the problems its input or its `run` was refused for, each a line naming where it is, else `null`; once the member answered a hold, `confirmed` |
 | `note` | `note`, why the agent stopped other than by answering: `cut-off` at the reply's length, `interrupted` when the reply broke off, such as when the connection dropped, `rounds` at the message's limit of steps, `stopped` by the member, or `declined` by the model's provider, the reply left out with what it answered: the member's message, so they can say it otherwise, or after a tool, its results |
 
 `send(text, { files })` sends the member's words, with pictures, PDFs and texts, read by their

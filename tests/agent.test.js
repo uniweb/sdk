@@ -204,7 +204,7 @@ describe('a conversation', () => {
     const run = vi.fn(async ({ word }) => `${word}: ${definition}`)
     const chat = openConversation('glossary', { instructions: SYSTEM, tools: lookup(run), maxTokens: 2048 })
     await chat.send(QUESTION)
-    expect(run).toHaveBeenCalledWith({ word: 'reef' }, { signal: expect.any(AbortSignal), handles: expect.any(Handles), files: new Map(), confirm: expect.any(Function) })
+    expect(run).toHaveBeenCalledWith({ word: 'reef' }, { signal: expect.any(AbortSignal), handles: expect.any(Handles), files: new Map(), confirm: expect.any(Function), title: expect.any(Function) })
     const [, first, second] = fetchFn.calls
     // What the tape shows the engine taking, to the key.
     expect(first.body.request).toEqual(sent('a message the model answers with a tool call, its input streamed as written'))
@@ -217,7 +217,7 @@ describe('a conversation', () => {
     ])
     expect(second.body.request.tools).toEqual(first.body.request.tools)
     expect(kinds(chat)).toEqual(['member', 'tool', 'agent'])
-    expect(chat.state.turns[1]).toEqual({ kind: 'tool', id: call.id, name: 'lookup_word', input: { word: 'reef' }, status: 'done', answer: `reef: ${definition}` })
+    expect(chat.state.turns[1]).toEqual({ kind: 'tool', id: call.id, name: 'lookup_word', input: { word: 'reef' }, status: 'done', answer: `reef: ${definition}`, problems: null })
     expect(chat.state.turns[2].text).toBe(said("the tool's answer, streamed"))
   })
 
@@ -271,8 +271,52 @@ describe('a conversation', () => {
     expect(run).not.toHaveBeenCalled()
     const [result] = fetchFn.calls[2].body.request.messages.at(-1).content
     expect(result).toMatchObject({ type: 'tool_result', is_error: true })
-    expect(result.content).toBe("Not run: the input doesn't fit this tool's input_schema.\n- word: is 4 characters long, more than 3\nCall it again with the input corrected.")
-    expect(chat.state.turns[1]).toMatchObject({ kind: 'tool', status: 'error', answer: result.content })
+    expect(result.content).toBe("Not run: the input doesn't fit this tool's input_schema. Correct these, then call it again:\n- word: is 4 characters long, more than 3")
+    expect(chat.state.turns[1]).toMatchObject({ kind: 'tool', status: 'error', answer: result.content, problems: ['word: is 4 characters long, more than 3'] })
+  })
+
+  it('shows the problems a tool throws on its turn, and tells the agent them after its message', async () => {
+    const fetchFn = site('the door, to a member the owner admitted', 'a message the model answers with a tool call, streamed', "the tool's answer, an error, streamed")
+    const refuse = async () => {
+      throw Object.assign(new Error('Not drafted.'), { problems: ['modules[1].title: is required', 'weeks: is 0,\nwhere 1 or more is expected', ''] })
+    }
+    const chat = openConversation('glossary', { instructions: SYSTEM, tools: lookup(refuse) })
+    await chat.send(QUESTION)
+    const problems = ['modules[1].title: is required', 'weeks: is 0, where 1 or more is expected']
+    const told = `Not drafted. Correct these, then call it again:\n- ${problems.join('\n- ')}`
+    expect(fetchFn.calls[2].body.request.messages.at(-1).content[0]).toMatchObject({ type: 'tool_result', is_error: true, content: told })
+    expect(chat.state.turns[1]).toMatchObject({ status: 'error', answer: told, problems })
+  })
+
+  it('tells a thrown message that names its problems as it is, and leads them with one ending in a colon', async () => {
+    const asked = (error) => {
+      const fetchFn = site('the door, to a member the owner admitted', 'a message the model answers with a tool call, streamed', "the tool's answer, an error, streamed")
+      const chat = openConversation('glossary', {
+        instructions: SYSTEM,
+        tools: lookup(async () => {
+          throw error
+        }),
+      })
+      return chat.send(QUESTION).then(() => ({ told: fetchFn.calls[2].body.request.messages.at(-1).content[0].content, turn: chat.state.turns[1] }))
+    }
+    const whole = Object.assign(new Error('Not added. Fix these first:\n- title: is required'), { problems: ['title: is required'] })
+    expect(await asked(whole)).toMatchObject({ told: whole.message, turn: { problems: ['title: is required'] } })
+    const led = Object.assign(new Error('Not added. Fix these first:'), { problems: ['title: is required'] })
+    expect((await asked(led)).told).toBe('Not added. Fix these first:\n- title: is required')
+    const bare = Object.assign(new Error(''), { problems: ['title: is required'] })
+    expect((await asked(bare)).told).toBe('Not done. Correct these, then call it again:\n- title: is required')
+  })
+
+  it('shows no problems for a refusal that names none', async () => {
+    site('the door, to a member the owner admitted', 'a message the model answers with a tool call, streamed', "the tool's answer, an error, streamed")
+    const chat = openConversation('glossary', {
+      instructions: SYSTEM,
+      tools: lookup(async () => {
+        throw Object.assign(new Error('The glossary is closed.'), { problems: [] })
+      }),
+    })
+    await chat.send(QUESTION)
+    expect(chat.state.turns[1]).toMatchObject({ status: 'error', answer: 'The glossary is closed.', problems: null })
   })
 
   it("tells the agent a tool's refusal in words, as an error", async () => {
