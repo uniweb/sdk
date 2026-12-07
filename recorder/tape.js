@@ -16,6 +16,8 @@
 const UUID = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi
 /** A file's hash, which is its id among an engine's files. */
 const SHA256 = /\b[0-9a-f]{64}\b/g
+/** A file's hash in base64, as an object store's checksum names it. */
+const SHA256_BASE64 = /(?<![A-Za-z0-9+/])[A-Za-z0-9+/]{43}=(?![A-Za-z0-9+/=])/g
 /** An origin, in an address the engine gave, such as where it serves a file. */
 const ORIGIN = /\bhttps?:\/\/[a-z0-9.-]+(?::\d+)?/gi
 /** An address a scenario made for one recording (`address`), and the names an engine makes from it. */
@@ -238,7 +240,7 @@ export function tapeOf(steps, { origin }) {
       // and so are a sign-in flow's state and a provider's code.
       const url = new URL(request.url)
       for (const key of [...url.searchParams.keys()]) {
-        if (/signature|credential|token|security|key|^state$|^code$/i.test(key)) url.searchParams.set(key, REDACTED)
+        if (SIGNING.test(key) || /^state$|^code$/i.test(key)) url.searchParams.set(key, REDACTED)
       }
       req.url = url.href
       if (request.bytes !== undefined) req.bytes = request.bytes
@@ -312,6 +314,11 @@ export function tapeOf(steps, { origin }) {
       withOrigin(s)
         .replace(MADE_ADDRESS, (all, tag, domain) => `${tag}${domain ?? ''}`)
         .replace(SHA256, (h) => hashes.get(h) ?? h)
+        .replace(SHA256_BASE64, (b) => {
+          // A hash the tape holds in hex as well takes the same stand-in, in base64.
+          const standIn = hashes.get(Buffer.from(b, 'base64').toString('hex'))
+          return standIn ? Buffer.from(standIn, 'hex').toString('base64') : b
+        })
         .replace(UUID, (u) => uuids.get(u.toLowerCase()))
         .replace(INSTANT, (i) => instants.get(i))
         .replace(SETTING_IN_PROSE, '{setting}')

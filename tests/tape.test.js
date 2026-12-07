@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 import { tapeOf } from '../recorder/tape.js'
 
@@ -33,6 +34,31 @@ describe('a tape', () => {
     const [step] = tapeOf([{ label: 'a plan', request: { method: 'POST', path: '/assets' }, response: { status: 200, headers: {}, body: { url: signed } } }], { origin: ORIGIN })
     expect(step.response.body.url).toMatch(/^\{origin-2\}\/\{bucket\}\/assets\/abc\/base\.png\?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Signature=/)
     expect(JSON.stringify(step)).not.toContain('a-deployments-bucket')
+  })
+
+  it('keeps none of the signing of an address a file was sent to, its instant and its life included', () => {
+    const signed = 'https://store.example.net/a-deployments-bucket/assets/abc/base.txt?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=key%2F20261207&X-Amz-Date=20261207T064957Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=deadbeef'
+    const [sent] = tapeOf([step({ method: 'PUT', url: signed, bytes: 3 }, { status: 200 }, 'the bytes')], { origin: ORIGIN })
+    const query = Object.fromEntries(new URL(sent.request.url.replace(/^\{origin-\d+\}/, 'https://store.test')).searchParams)
+    expect(query).toEqual({
+      'X-Amz-Algorithm': 'AWS4-HMAC-SHA256',
+      'X-Amz-Credential': '<redacted>',
+      'X-Amz-Date': '<redacted>',
+      'X-Amz-Expires': '<redacted>',
+      'X-Amz-SignedHeaders': 'host',
+      'X-Amz-Signature': '<redacted>',
+    })
+  })
+
+  it("gives a file's hash in base64 the stand-in it has in hex, and leaves another such string", () => {
+    const hex = createHash('sha256').update('a file').digest('hex')
+    const other = createHash('sha256').update('another').digest('base64')
+    const slot = { id: hex, headers: { 'x-amz-checksum-sha256': Buffer.from(hex, 'hex').toString('base64') }, note: other }
+    const [plan] = tapeOf([step({ method: 'POST', path: '/assets' }, { status: 200, body: { uploads: [slot] } }, 'a plan')], { origin: ORIGIN })
+    const [kept] = plan.response.body.uploads
+    expect(kept.id).toBe('0'.repeat(63) + '1')
+    expect(kept.headers['x-amz-checksum-sha256']).toBe(Buffer.from(kept.id, 'hex').toString('base64'))
+    expect(kept.note).toBe(other)
   })
 
   it('keeps a code outside the sign-in routes, where it is no secret', () => {
