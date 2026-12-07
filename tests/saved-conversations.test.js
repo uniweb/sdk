@@ -5,7 +5,7 @@ import { attachmentOf } from '../src/attachments.js'
 import { getClient } from '../src/client.js'
 import { listConversations, openConversation, removeConversation, renameConversation, resumeConversation } from '../src/index.js'
 import { Saver, titleOf } from '../src/saved-conversations.js'
-import { BLUE_JPEG, LOOKUP, replyOf } from '../recorder/agent.js'
+import { BLUE_JPEG, LOOKUP, replyOf, SPELL } from '../recorder/agent.js'
 import { answering, BASE, tape, WITH_ENGINE } from './replay.js'
 
 const agentTape = tape('solution-agent')
@@ -161,6 +161,37 @@ describe('a conversation sent again as the provider first saw it', () => {
     expect(chat.messages.map((message) => message.role)).toEqual(['user', 'assistant', 'user', 'system', 'assistant'])
     // The page shows none of it.
     expect(chat.state.turns.map((turn) => turn.kind)).toEqual(['member', 'agent', 'member', 'agent'])
+    expect(chat.state).toMatchObject({ status: 'done', error: null })
+  })
+})
+
+describe('a conversation the owner took two tools from', () => {
+  it('takes away each tool a refusal names, asking again until none is refused, all in one message', async () => {
+    const refused = ['a message whose tools hold two the owner withdrew', 'the same message, the tool its refusal named taken away last']
+    const { toAgent } = site({
+      agent: [chats, 'the door, offering two tools', "a conversation's first message, with two tools, streamed", ...refused, 'the same message, both tools taken away last, streamed'],
+    })
+    const chat = openConversation('plain', {
+      tools: { lookup_word: { ...LOOKUP, run: () => 'a fish' }, spell_word: { ...SPELL, run: () => 'f-i-s-h' } },
+    })
+    await chat.send(FISH)
+    await chat.send('And one more.')
+
+    // Each refusal names one tool, the other one the second time.
+    const [first, second] = refused.map((label) => step(chats, label).response.body.tool)
+    expect([first, second].sort()).toEqual(['lookup_word', 'spell_word'])
+    const removal = (...names) => ({ role: 'system', content: names.map((name) => ({ type: 'tool_removal', tool: { type: 'tool_reference', name } })) })
+    const asked = toAgent.calls.filter((call) => call.method === 'POST').map((call) => call.body)
+    expect(asked.map((body) => body.request.messages.at(-1))).toEqual([
+      { role: 'user', content: [{ type: 'text', text: FISH }] },
+      { role: 'user', content: [{ type: 'text', text: 'And one more.' }] },
+      removal(first),
+      removal(first, second),
+    ])
+    // Its tools as first sent, every call naming the version it began with.
+    for (const body of asked.slice(1)) expect(body.request.tools.map((tool) => tool.name)).toEqual(['lookup_word', 'spell_word'])
+    expect(new Set(asked.slice(1).map((body) => body.instructions_version))).toEqual(new Set([versionOf(chats, "a conversation's first message, with two tools, streamed")]))
+    expect(chat.messages.map((message) => message.role)).toEqual(['user', 'assistant', 'user', 'system', 'assistant'])
     expect(chat.state).toMatchObject({ status: 'done', error: null })
   })
 })

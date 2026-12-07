@@ -30,6 +30,18 @@ export const LOOKUP = {
   },
 }
 
+/** A second tool the owner may offer beside `lookup_word`, as a foundation declares one. */
+export const SPELL = {
+  name: 'spell_word',
+  description: "Spell a word from the diving school's glossary, letter by letter.",
+  input_schema: {
+    type: 'object',
+    properties: { word: { type: 'string', description: 'The word, as the learner wrote it.' } },
+    required: ['word'],
+    additionalProperties: false,
+  },
+}
+
 /** A tool the owner does not offer. */
 export const OFF_THE_LIST = {
   name: 'delete_course',

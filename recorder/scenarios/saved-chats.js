@@ -4,11 +4,11 @@
  * instructions it carried; the next, naming that version; one naming a version never issued; the
  * owner's tool withdrawn, refused while the conversation still offers it, and taken away by a
  * `tool_removal` placed last; the version a first message is answered when the owner gives no
- * instructions; a card naming no agent, refused; files by their upload's address, planned for a
- * conversation begun as an entry with its card alone, read whole as it is then: a picture and a PDF,
- * and a text's address, which the door refuses, since a text goes as its words; and that entry's
- * setup and first exchange added after its reply. Needs
- * `--owner`, and the engine as `recorder/agent.js` says.
+ * instructions; two tools the owner withdrew, refused one at a time, and taken away together; a
+ * card naming no agent, refused; files by their upload's address, planned for a conversation begun
+ * as an entry with its card alone, read whole as it is then: a picture and a PDF, and a text's
+ * address, which the door refuses, since a text goes as its words; and that entry's setup and first
+ * exchange added after its reply. Needs `--owner`, and the engine as `recorder/agent.js` says.
  *
  * Each version is the engine's count of the owner's changes to their instructions, so a recording
  * again shows higher ones.
@@ -18,7 +18,7 @@
  */
 import { createHash } from 'node:crypto'
 import { attachedLine } from '../../src/attachments.js'
-import { BLUE_JPEG, LOOKUP, STREAMED, pdfOf, replyOf, restore, setAgent } from '../agent.js'
+import { BLUE_JPEG, LOOKUP, SPELL, STREAMED, pdfOf, replyOf, restore, setAgent } from '../agent.js'
 
 const ASK = '/solution-agent/messages'
 const CONVERSATION = '@uniweb/conversation'
@@ -83,6 +83,33 @@ export default {
       await setAgent(t, { instructions: null })
       t.note('Then the owner gave no instructions, and offered lookup_word again.')
       await t.call("a conversation's first message, the owner giving no instructions, streamed", 'POST', ASK, { headers: STREAMED, body: { request: request([first]) } })
+
+      // The owner offers two tools, then withdraws both: each refusal names one of them, and the
+      // conversation takes away each it is told of, in one system message, last.
+      await setAgent(t, { tools: [LOOKUP.name, SPELL.name] })
+      t.note('Then the owner gave their instructions again, and offered lookup_word and spell_word.')
+      await t.call('the door, offering two tools', 'GET', '/solution-agent')
+      const both = (messages) => ({ max_tokens: 512, stream: true, system, tools: [LOOKUP, SPELL], messages })
+      const twice = await t.call("a conversation's first message, with two tools, streamed", 'POST', ASK, { headers: STREAMED, body: { request: both([first]) } })
+      const began = versionOf(twice.body)
+      const said = replyOf(twice.body)
+      const answered = said.content.filter((b) => b.type === 'tool_use').map((b) => ({ type: 'tool_result', tool_use_id: b.id, content: 'No such word.' }))
+      const onward = [first, { role: 'assistant', content: said.content }, { role: 'user', content: [...answered, { type: 'text', text: 'And one more.' }] }]
+      await setAgent(t, { tools: [] })
+      t.note('Then the owner offered no tool.')
+      const takenAway = (...names) => ({ role: 'system', content: names.map((name) => ({ type: 'tool_removal', tool: { type: 'tool_reference', name } })) })
+      const one = await t.call('a message whose tools hold two the owner withdrew', 'POST', ASK, {
+        headers: STREAMED,
+        body: { request: both(onward), instructions_version: began },
+      })
+      const other = await t.call('the same message, the tool its refusal named taken away last', 'POST', ASK, {
+        headers: STREAMED,
+        body: { request: both([...onward, takenAway(one.body?.tool)]), instructions_version: began },
+      })
+      await t.call('the same message, both tools taken away last, streamed', 'POST', ASK, {
+        headers: STREAMED,
+        body: { request: both([...onward, takenAway(one.body?.tool, other.body?.tool)]), instructions_version: began },
+      })
       await setAgent(t)
 
       // Files by their upload's address, planned for a conversation begun as an entry with its card

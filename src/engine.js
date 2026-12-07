@@ -563,20 +563,24 @@ export const FEEDBACK = { route: '/feedback', message: 'message', kind: 'kind', 
  *   streamed). Every later call names that version as `instructions_version` (the next message,
  *   naming the version it began with, streamed), and a version never issued is `400` (a message
  *   naming a version never issued).
- * - The request takes `model`, `max_tokens`, `system`, `messages`, `tools`, `tool_choice`, `thinking`,
- *   `output_config`, `stop_sequences`, `stream` and `cache_control`, and another key is `400` (a
- *   message with a key the door does not take). `model` is the owner's or left out, and another is
- *   `400` (… naming a model the owner did not choose). A tool the owner does not offer is `400
- *   tool_not_allowed`, naming it as `tool` (… offering a tool the owner does not), one the owner
- *   withdrew from a conversation's `tools` too (saved-chats › a message whose tools hold one the
- *   owner withdrew); a `system` message last in `messages` holding `{ type: 'tool_removal', tool: {
- *   type: 'tool_reference', name } }` takes it away, and the call is answered (the same message, the
- *   tool taken away last, streamed). A forced tool is
- *   the provider's refusal, `400` with its `provider_error` (… forcing a tool), and no messages is
- *   `400` (… with no messages). `thinking: { type: 'adaptive', display: 'summarized' }` streams the
- *   model's thinking as words, and `output_config: { effort }` sets how hard it works (a message with
- *   its thinking summarized · at a lower effort). A tool marked `eager_input_streaming` streams its
- *   input as the model writes it (… a tool call, its input streamed as written).
+ * - The request takes `model`, `max_tokens`, `system`, `messages`, `tools`, `tool_choice`,
+ *   `thinking`, `output_config`, `stop_sequences`, `stream` and `cache_control`, and another key is
+ *   `400` (a message with a key the door does not take). `model` is the owner's or left out, and
+ *   another is `400` (… naming a model the owner did not choose). A tool the owner does not offer
+ *   is `400 tool_not_allowed`, naming it as `tool` (… offering a tool the owner does not), one the
+ *   owner withdrew from a conversation's `tools` too (saved-chats › a message whose tools hold one
+ *   the owner withdrew); a `system` message last in `messages` holding `{ type: 'tool_removal',
+ *   tool: { type: 'tool_reference', name } }` takes it away, and the call is answered (the same
+ *   message, the tool taken away last, streamed). With several withdrawn, a refusal names one, and
+ *   the call that takes it away is refused for the next (a message whose tools hold two the owner
+ *   withdrew · the same message, the tool its refusal named taken away last); one `system` message
+ *   holding a `tool_removal` for each takes them all away (… both tools taken away last, streamed).
+ *   A forced tool is the provider's refusal, `400` with its `provider_error` (… forcing a tool),
+ *   and no messages is `400` (… with no messages). `thinking: { type: 'adaptive', display:
+ *   'summarized' }` streams the model's thinking as words, and `output_config: { effort }` sets how
+ *   hard it works (a message with its thinking summarized · at a lower effort). A tool marked
+ *   `eager_input_streaming` streams its input as the model writes it (… a tool call, its input
+ *   streamed as written).
  * - Refused: `403 solution_agent_not_allowed` to a member the owner did not admit (a message from a
  *   member the owner did not admit); `503` while it is off (solution-agent-off › a message, while the
  *   owner has it off); `402 agent_credits_exhausted` past a month, with `period`, `used`,
