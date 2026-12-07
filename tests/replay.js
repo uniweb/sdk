@@ -61,12 +61,14 @@ export function answering(recording, ...labels) {
           `and the client asked ${method} ${path} ${JSON.stringify(query)}`,
       )
     }
-    const { status, headers, body } = step.response
+    const { status, headers, body, base64 } = step.response
     const text = status === 204 || body === undefined ? null : JSON.stringify(body)
     const kept = { 'content-type': headers['content-type'] ?? 'application/json' }
     if (headers['content-disposition']) kept['content-disposition'] = headers['content-disposition']
     if (headers['x-uniweb-error']) kept['x-uniweb-error'] = headers['x-uniweb-error']
-    // A file answered as it is, such as an export's, is its text; anything else, its JSON.
+    // A file answered as it is, such as an export's, is its text, or one read back from its address,
+    // its bytes; anything else, its JSON.
+    if (base64 !== undefined) return new Response(Buffer.from(base64, 'base64'), { status, headers: kept })
     const answer = typeof body === 'string' && !/json/i.test(kept['content-type']) ? body : text
     return new Response(answer, { status, headers: kept })
   }

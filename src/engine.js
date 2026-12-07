@@ -540,7 +540,7 @@ export const FEEDBACK = { route: '/feedback', message: 'message', kind: 'kind', 
 
 /**
  * The site's agent, which a member works with on the owner's model key (solution-agent,
- * solution-agent-off, solution-agent-limits).
+ * solution-agent-off, solution-agent-limits, saved-chats).
  *
  * - `GET /solution-agent` answers `{ available, can_use, tools, model, credits }`. `available` is
  *   whether the owner turned it on with a key, `false` while it is off (solution-agent-off › the
@@ -551,17 +551,27 @@ export const FEEDBACK = { route: '/feedback', message: 'message', kind: 'kind', 
  *   member not admitted. The site's month is not on it: with the site's spent it still says the
  *   member's (solution-agent-limits › the door, the site's month spent · the member's month spent). A
  *   visitor not signed in is `401` (the door, to a visitor not signed in).
- * - `POST /solution-agent/messages { request }` sends `request`, a Messages API request body, to the
- *   model provider. Streamed (`stream: true`), it answers `200 text/event-stream`: the provider's
- *   events as they come, each an `event:` line and a `data:` line of JSON, then the engine's own,
- *   `uniweb_credits`, `{ instructions_version, period, charged, used, allowance }` (a message,
- *   streamed). Whole, it answers `{ instructions_version, credits, message }` (a message, answered
- *   whole).
+ * - `POST /solution-agent/messages { request, instructions_version }` sends `request`, a Messages
+ *   API request body, to the model provider. Streamed (`stream: true`), it answers `200
+ *   text/event-stream`: the provider's events as they come, each an `event:` line and a `data:` line
+ *   of JSON, then the engine's own, `uniweb_credits`, `{ instructions_version, period, charged, used,
+ *   allowance }` (a message, streamed). Whole, it answers `{ instructions_version, credits, message }`
+ *   (a message, answered whole).
+ * - The owner's instructions go first in `system`, at a version: a conversation's first call names
+ *   none, and its answer names the newest, 1 or more, the owner giving instructions or none
+ *   (saved-chats › a conversation's first message, streamed · … the owner giving no instructions,
+ *   streamed). Every later call names that version as `instructions_version` (the next message,
+ *   naming the version it began with, streamed), and a version never issued is `400` (a message
+ *   naming a version never issued).
  * - The request takes `model`, `max_tokens`, `system`, `messages`, `tools`, `tool_choice`, `thinking`,
  *   `output_config`, `stop_sequences`, `stream` and `cache_control`, and another key is `400` (a
  *   message with a key the door does not take). `model` is the owner's or left out, and another is
  *   `400` (… naming a model the owner did not choose). A tool the owner does not offer is `400
- *   tool_not_allowed`, naming it as `tool` (… offering a tool the owner does not). A forced tool is
+ *   tool_not_allowed`, naming it as `tool` (… offering a tool the owner does not), one the owner
+ *   withdrew from a conversation's `tools` too (saved-chats › a message whose tools hold one the
+ *   owner withdrew); a `system` message last in `messages` holding `{ type: 'tool_removal', tool: {
+ *   type: 'tool_reference', name } }` takes it away, and the call is answered (the same message, the
+ *   tool taken away last, streamed). A forced tool is
  *   the provider's refusal, `400` with its `provider_error` (… forcing a tool), and no messages is
  *   `400` (… with no messages). `thinking: { type: 'adaptive', display: 'summarized' }` streams the
  *   model's thinking as words, and `output_config: { effort }` sets how hard it works (a message with
@@ -587,7 +597,9 @@ export const FEEDBACK = { route: '/feedback', message: 'message', kind: 'kind', 
  *   safeguards decline, which no tape shows.
  * - Pictures, PDFs and texts go in a member's turn as `image` and `document` blocks: a picture's and
  *   a PDF's bytes in base64, a text as it is, a document with its `title` (a message with a picture ·
- *   with a JPEG picture · with a PDF · with a text).
+ *   with a JPEG picture · with a PDF · with a text). A picture and a PDF go by an upload's address
+ *   too, as its plan gave it, in a `url` source (saved-chats › a message with a picture by its
+ *   address · with a PDF by its address); a text's address is `400` (… with a text by its address).
  */
 export const AGENT = {
   door: '/solution-agent',
@@ -601,8 +613,15 @@ export const AGENT = {
   streamed: 'text/event-stream',
   /** The engine's own event, after the provider's. */
   creditsEvent: 'uniweb_credits',
+  /**
+   * The version of the owner's instructions a call carried, which the engine's event names, and
+   * which every call after a conversation's first names beside `request`.
+   */
+  instructionsVersion: 'instructions_version',
   /** A refused month's: whose it is, `member` or `site`. */
   limit: 'limit',
+  /** The tool a call is refused `tool_not_allowed` for. */
+  refusedTool: 'tool',
   /** The Messages API body the SDK sends. */
   body: {
     system: 'system',
@@ -619,7 +638,7 @@ export const AGENT = {
   tool: { name: 'name', description: 'description', inputSchema: 'input_schema', inputStreamed: 'eager_input_streaming' },
   /** A turn of the conversation. */
   turn: { role: 'role', content: 'content' },
-  role: { member: 'user', agent: 'assistant' },
+  role: { member: 'user', agent: 'assistant', system: 'system' },
   /** A content block, and what each kind holds. */
   block: {
     type: 'type',
@@ -639,9 +658,18 @@ export const AGENT = {
     source: 'source',
     title: 'title',
     citations: 'citations',
+    redactedThinking: 'redacted_thinking',
+    /** A redacted thinking's sealed content. */
+    data: 'data',
+    /** How a tool call was made, which it goes back with. */
+    caller: 'caller',
+    /** A tool taken away from the conversation, in a `system` message, by its reference in `tool`. */
+    toolRemoval: 'tool_removal',
+    tool: 'tool',
+    toolReference: 'tool_reference',
   },
-  /** Where a picture's or a document's bytes are. */
-  source: { type: 'type', base64: 'base64', text: 'text', mediaType: 'media_type', data: 'data' },
+  /** Where a picture's or a document's bytes are: in the block, or at an upload's address, `url`. */
+  source: { type: 'type', base64: 'base64', text: 'text', url: 'url', address: 'url', mediaType: 'media_type', data: 'data' },
   /**
    * The media types a picture, a PDF and a text go as. The engine passes a member's blocks to the
    * provider as they are: a PNG, a JPEG, a PDF and a text are on a tape, and GIF and WebP are the
@@ -658,6 +686,8 @@ export const AGENT = {
     replyStop: 'message_stop',
   },
   reply: 'message',
+  /** The model that answered, on a reply's start. */
+  model: 'model',
   index: 'index',
   startBlock: 'content_block',
   delta: 'delta',
@@ -667,6 +697,58 @@ export const AGENT = {
   deltaType: { text: 'text_delta', thinking: 'thinking_delta', signature: 'signature_delta', input: 'input_json_delta', citation: 'citations_delta' },
   deltaField: { text: 'text', thinking: 'thinking', signature: 'signature', input: 'partial_json', citation: 'citation' },
   stop: { done: 'end_turn', tools: 'tool_use', cut: 'max_tokens', declined: 'refusal' },
+}
+
+/**
+ * A member's conversation with the site's agent, kept as an entry of the type every engine holds
+ * (conversations, saved-chats): its card names the agent it is with, `solution`, and its title,
+ * and one naming no agent is refused `400 invalid_field` (saved-chats › a conversation begun with
+ * a card that names no agent); its setup, written once, the model and the version of the owner's
+ * instructions it began with, 1 or more, and the foundation's instructions and tools as first
+ * sent; its messages, each with its parts in order, and a tool result's content under its part. A
+ * reply names the model that wrote it, a tool call keeps its `caller`, a document its `title`, and
+ * a `system` message's `tool_removal` part names the tool it took away in `tool` (conversations ›
+ * a conversation begun, with its first exchange · the next exchange added, the member's message
+ * holding the files, a tool taken away before the reply). The setup may come after the card, as it
+ * does where a first message holds a file (saved-chats › the conversation's setup and first
+ * exchange added, after its card). Every section but the card only ever takes new items, and the
+ * setup one (the definition). A message at a place one already holds is refused `409` with
+ * `reason: duplicate_value` (conversations › a message at a place one already holds); a second
+ * member reads the entry as `404` and lists none of it. A file kept with it is planned for the
+ * entry, and read back from the address its plan gave, as it was sent, by anyone who holds that
+ * address (the picture · the PDF · the text read back from its address).
+ */
+export const CONVERSATION = {
+  type: '@uniweb/conversation',
+  /** The card's `agent` for a conversation with a site's agent. */
+  agent: 'solution',
+  section: { card: 'brief', setup: 'setup', tools: 'setup/tools', messages: 'messages', parts: 'messages/parts', content: 'messages/parts/content' },
+  card: { title: 'title', agent: 'agent' },
+  /** A conversation as a list gives it, latest first: its uuid, its card, and when it last changed. */
+  row: { uuid: 'uuid', card: 'brief', updated: 'updated_at' },
+  setup: { model: 'model', version: 'instructions_version', instructions: 'system' },
+  tool: { name: 'name', description: 'description', inputSchema: 'input_schema', inputStreamed: 'eager_input_streaming' },
+  message: { index: 'index', role: 'role', at: 'at', stop: 'stop_reason', model: 'model' },
+  part: {
+    index: 'index',
+    kind: 'kind',
+    text: 'text',
+    image: 'image',
+    document: 'document',
+    thinking: 'thinking',
+    signature: 'signature',
+    redacted: 'redacted',
+    toolUseId: 'tool_use_id',
+    tool: 'tool',
+    input: 'input',
+    caller: 'caller',
+    isError: 'is_error',
+    title: 'title',
+  },
+  /** The longest title the card takes. */
+  titleLength: 200,
+  /** Another writer holds the place a message was added at. */
+  taken: 'duplicate_value',
 }
 
 /**

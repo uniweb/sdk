@@ -54,17 +54,10 @@ export async function uploadFiles(files, { entity, keepFormat = false, signal } 
     p.name = name
     p.sha256 = await sha256Hex(await bytesOf(p.file))
   }
-  const body = {
-    ...(entity != null ? { [ASSETS.entity]: entity } : {}),
-    [ASSETS.files]: prepared.map((p) => ({ [ASSETS.path]: p.name, [ASSETS.sha256]: p.sha256, [ASSETS.size]: p.file.size, [ASSETS.contentType]: p.type })),
-  }
-  const plan = await send(client, 'POST', ASSETS.route, { body, signal })
-  const slots = plan?.[ASSETS.uploads] ?? []
+  const slots = await planAndSend(client, prepared, entity, signal)
   const uploaded = []
   for (const [i, p] of prepared.entries()) {
-    const slot = slots.find((s) => s?.[ASSETS.path] === p.name) ?? slots[i]
-    if (!slot) throw new UniwebError({ title: 'No Upload Slot', detail: `the engine gave no place to upload ${p.name}`, kind: 'unavailable' })
-    if (!slot[ASSETS.present]) await sendFile(client, slot, p.file, signal)
+    const slot = slots[i]
     uploaded.push({
       url: slot[ASSETS.serveUrl],
       assetId: slot[ASSETS.id] ?? p.sha256,
@@ -78,6 +71,44 @@ export async function uploadFiles(files, { entity, keepFormat = false, signal } 
     })
   }
   return uploaded
+}
+
+/**
+ * Files kept as they are, with no preparation: what the site's agent was sent, kept with its
+ * conversation byte for byte. Each file has a name no other of them has.
+ *
+ * @param {Array<{ name: string, type: string, bytes: Uint8Array }>} files
+ * @param {{ entity?: string, signal?: AbortSignal }} [options] - `entity`, as `uploadFiles` takes it
+ * @returns {Promise<string[]>} the address each is served from, in order
+ */
+export async function uploadAsSent(files, { entity, signal } = {}) {
+  if (!files.length) return []
+  const client = requireClient()
+  const list = []
+  for (const { name, type, bytes } of files) list.push({ name, type, file: new Blob([bytes], { type }), sha256: await sha256Hex(bytes) })
+  const slots = await planAndSend(client, list, entity, signal)
+  return slots.map((slot) => slot[ASSETS.serveUrl])
+}
+
+/**
+ * One plan for the files, each `{ name, type, file, sha256 }`, and each the engine doesn't hold yet
+ * sent where its slot says. Answers each one's slot, in order.
+ */
+async function planAndSend(client, files, entity, signal) {
+  const body = {
+    ...(entity != null ? { [ASSETS.entity]: entity } : {}),
+    [ASSETS.files]: files.map((f) => ({ [ASSETS.path]: f.name, [ASSETS.sha256]: f.sha256, [ASSETS.size]: f.file.size, [ASSETS.contentType]: f.type })),
+  }
+  const plan = await send(client, 'POST', ASSETS.route, { body, signal })
+  const slots = plan?.[ASSETS.uploads] ?? []
+  const found = []
+  for (const [i, f] of files.entries()) {
+    const slot = slots.find((s) => s?.[ASSETS.path] === f.name) ?? slots[i]
+    if (!slot) throw new UniwebError({ title: 'No Upload Slot', detail: `the engine gave no place to upload ${f.name}`, kind: 'unavailable' })
+    if (!slot[ASSETS.present]) await sendFile(client, slot, f.file, signal)
+    found.push(slot)
+  }
+  return found
 }
 
 /**

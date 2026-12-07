@@ -2,7 +2,7 @@
   "scenario": "solution-agent-off",
   "about": "The solution agent while its owner has it off: the door, and a message refused",
   "engine": "a local backend",
-  "recorded": "2026-12-06",
+  "recorded": "2026-12-07",
   "notes": [
     "The owner holds a model key and admits the team Agent users, the member in it, with the agent off."
   ],

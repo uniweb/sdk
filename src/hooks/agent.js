@@ -2,11 +2,12 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { AGENT_SPEC, agentKey, readAgent } from '../agent.js'
 import { getClient, viewerKey } from '../client.js'
-import { openConversation } from '../conversation.js'
+import { openConversation, resumeConversation } from '../conversation.js'
 import { UniwebError } from '../errors.js'
 import { stateOf, useRead } from './read.js'
 
-const IDLE = Object.freeze({ status: 'idle', turns: Object.freeze([]), error: null, credits: null })
+const IDLE = Object.freeze({ status: 'idle', turns: Object.freeze([]), error: null, credits: null, saved: null, saveError: null })
+const NOT_RESUMING = Object.freeze({ working: false, error: null })
 
 /**
  * The site's agent as its owner offers it to the viewer (`readAgent`), and the viewer's conversation
@@ -36,15 +37,22 @@ const IDLE = Object.freeze({ status: 'idle', turns: Object.freeze([]), error: nu
  * a tool turn whose `status` is `held`, the member confirming what it holds or not. A reply still
  * coming when the component goes away is stopped, since its tools may drive the page.
  *
+ * With `save`, the conversation is kept on the engine as it goes (`openConversation`): `saved` is
+ * the conversation as it is kept, `{ id, title }`, once its first exchange is, and `saveError` why
+ * the last save failed. `resume(id)` reopens one of the member's saved conversations
+ * (`useConversations`) in place of the one open, to go on with it; `working` is true while it is
+ * read, and `actionError` holds why it couldn't be.
+ *
  * The page's options are taken at the conversation's first message, but for each tool's `run`, which
  * is always the latest render's.
  *
  * @param {object} [options] - `name`, `'agent'` unless given, and as `openConversation` takes them
  * @returns {{ status: string, agent: object|null, error: Error|null, refresh: () => void, credits: object|null,
  *   turns: object[], working: boolean, actionError: Error|null, send: (text?: string, options?: { files?: Iterable<Blob> }) => Promise<void>,
- *   stop: () => void, retry: () => Promise<void>, reset: () => void, confirm: (id: string) => void, cancel: (id: string) => void }}
+ *   stop: () => void, retry: () => Promise<void>, reset: () => void, confirm: (id: string) => void, cancel: (id: string) => void,
+ *   saved: { id: string, title: string }|null, saveError: Error|null, resume: (id: string) => Promise<void> }}
  */
-export function useAgent({ name = 'agent', instructions, tools, maxTokens, effort, showThinking, maxRounds } = {}) {
+export function useAgent({ name = 'agent', instructions, tools, maxTokens, effort, showThinking, maxRounds, save } = {}) {
   const read = useRead({ keyOf: (client) => agentKey(client), run: () => readAgent(), spec: AGENT_SPEC })
   const client = getClient()
   const viewer = client ? viewerKey(client) : null
@@ -53,34 +61,53 @@ export function useAgent({ name = 'agent', instructions, tools, maxTokens, effor
   latest.current = tools
   const [generation, setGeneration] = useState(0)
   const [opened, setOpened] = useState({ conversation: null, refused: null })
+  const [resuming, setResuming] = useState(NOT_RESUMING)
 
   useEffect(() => {
-    if (!client) return undefined
-    let conversation
+    if (!client) return
     try {
-      conversation = openConversation(name, { instructions, tools: bound(latest), maxTokens, effort, showThinking, maxRounds })
+      setOpened({ conversation: openConversation(name, { instructions, tools: bound(latest), maxTokens, effort, showThinking, maxRounds, save }), refused: null })
     } catch (refused) {
       setOpened({ conversation: null, refused })
-      return undefined
     }
-    setOpened({ conversation, refused: null })
-    return () => conversation.stop()
     // The other options are taken at the first message; another name, viewer or reset opens another.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [client, viewer, name, generation])
 
   const { conversation, refused } = opened
+  // A conversation put away, by another or by the component going, is stopped.
+  useEffect(() => () => conversation?.stop(), [conversation])
   const listen = useCallback((listener) => (conversation ? conversation.subscribe(listener) : () => {}), [conversation])
   const snapshotOf = () => conversation?.state ?? IDLE
   const state = useSyncExternalStore(listen, snapshotOf, () => IDLE)
 
-  const send = useCallback((text, sending) => (conversation ? conversation.send(text, sending) : Promise.reject(refused ?? UniwebError.disabled())), [conversation, refused])
+  const send = useCallback(
+    (text, sending) => {
+      setResuming(NOT_RESUMING)
+      return conversation ? conversation.send(text, sending) : Promise.reject(refused ?? UniwebError.disabled())
+    },
+    [conversation, refused],
+  )
   const stop = useCallback(() => conversation?.stop(), [conversation])
   const retry = useCallback(() => (conversation ? conversation.retry() : Promise.resolve()), [conversation])
   const reset = useCallback(() => {
     conversation?.close()
+    setResuming(NOT_RESUMING)
     setGeneration((n) => n + 1)
   }, [conversation])
+  const resume = useCallback(
+    async (id) => {
+      setResuming({ working: true, error: null })
+      try {
+        setOpened({ conversation: await resumeConversation(name, id, { tools: bound(latest), maxTokens, effort, showThinking, maxRounds }), refused: null })
+        setResuming(NOT_RESUMING)
+      } catch (error) {
+        setResuming({ working: false, error })
+        throw error
+      }
+    },
+    [name, maxTokens, effort, showThinking, maxRounds],
+  )
   const confirm = useCallback((id) => conversation?.confirm(id), [conversation])
   const cancel = useCallback((id) => conversation?.cancel(id), [conversation])
 
@@ -89,12 +116,15 @@ export function useAgent({ name = 'agent', instructions, tools, maxTokens, effor
     ...door,
     credits: state.credits ?? door.agent?.credits ?? null,
     turns: state.turns,
-    working: state.status === 'working',
-    actionError: state.error,
+    working: state.status === 'working' || resuming.working,
+    actionError: resuming.error ?? state.error,
+    saved: state.saved ?? null,
+    saveError: state.saveError ?? null,
     send,
     stop,
     retry,
     reset,
+    resume,
     confirm,
     cancel,
   }

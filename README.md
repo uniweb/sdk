@@ -815,6 +815,52 @@ What the agent did stays in the conversation: a reply, once taken, is never take
 declined after a tool, or a call refused `too-large` there, leaves out only the tool's results,
 and the member's next message tells the agent its call's result is not in the conversation.
 
+### Saved conversations
+
+With `save: true`, a member's conversation is kept on the engine as it goes, theirs alone, as an
+entry of the conversation type every engine holds. After each reply, the messages up to it are
+added, and the files the member attached are kept with it, each as the agent was sent it: a picture
+or a PDF is uploaded for the conversation before the agent is asked, and goes to it by its address;
+a text goes as its words. `useConversations()` lists the member's conversations, latest first, and
+`resume(id)` reopens one to go on with it:
+
+```jsx
+import { useAgent, useConversations } from '@uniweb/sdk'
+
+function Assistant() {
+  const agent = useAgent({ name: 'assistant', save: true, tools })
+  const { conversations, rename, remove } = useConversations()
+  return (
+    <>
+      <ul>
+        {conversations.map(({ id, title }) => (
+          <li key={id} aria-current={agent.saved?.id === id} onClick={() => agent.resume(id)}>{title}</li>
+        ))}
+      </ul>
+      <Chat turns={agent.turns} working={agent.working} onSend={agent.send} onNew={agent.reset} />
+    </>
+  )
+}
+```
+
+`saved` is the open conversation as it is kept, `{ id, title }`, once its first exchange is. It is
+titled with the member's first words, and `rename(id, title)` gives it another title, up to 200
+characters. `remove(id)` deletes it and frees its files, which the engine may then delete in its own
+time: as with any file, don't count on a link to one going dead at once. But for a file's upload, the
+agent is asked without waiting for a save, and a save that fails is tried again with the next reply:
+`saveError` says why the last one failed. Saving stops at a conversation that went on elsewhere, such as in another tab
+(`conflict`), and at a reply holding a value the saved conversation has no place for (`invalid`).
+
+A reopened conversation is sent to the agent again exactly as it was first sent: its messages, its
+instructions and its tools' declarations, since the model's provider binds the agent's earlier
+reasoning to everything sent before it. Its tools take the `run`s the page gives now.
+`listConversations`, `resumeConversation`, `renameConversation` and `removeConversation` do the same
+outside React.
+
+A conversation, saved or not, goes on as it began when the owner changes the agent. It keeps the
+version of the owner's instructions it began with. A tool the owner stops offering is taken away
+from it before its next call, and it goes on without that tool.
+
 ---
 
 ## Outside React

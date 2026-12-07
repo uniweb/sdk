@@ -62,4 +62,5 @@ export { confirmVisitorRequest, sendVisitorRequest } from './visitor-requests.js
 export { acceptInvitation, claimOffer, declineInvitation, listInvitations } from './invitations.js'
 export { archiveUnit, grantUnitEntryGrant, grantUnitRole, listUnitEntryGrants, listUnitRoles, restoreUnit, revokeUnitEntryGrant, revokeUnitRole } from './unit-admin.js'
 export { readAgent } from './agent.js'
-export { openConversation } from './conversation.js'
+export { openConversation, resumeConversation } from './conversation.js'
+export { listConversations, removeConversation, renameConversation } from './saved-conversations.js'

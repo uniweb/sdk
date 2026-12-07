@@ -2,7 +2,7 @@
   "scenario": "solution-agent-limits",
   "about": "The solution agent's bounds: a request past the size the engine takes, then the door and a message with the member's month spent, then with the site's",
   "engine": "a local backend",
-  "recorded": "2026-12-06",
+  "recorded": "2026-12-07",
   "notes": [
     "The owner turned the agent on with the default limits, then with the member's month at 1 credit, which the member has used, then with the site's month at 1 credit and the member's at 2000."
   ],
@@ -48,7 +48,7 @@
           "model": "claude-sonnet-5-5",
           "credits": {
             "period": "2026-12",
-            "used": 15,
+            "used": 134,
             "allowance": 1
           }
         }
@@ -84,7 +84,7 @@
           "detail": "your agent credits for this month are spent",
           "reason": "agent_credits_exhausted",
           "period": "2026-12",
-          "used": 15,
+          "used": 134,
           "allowance": 1,
           "limit": "member"
         }
@@ -111,7 +111,7 @@
           "model": "claude-sonnet-5-5",
           "credits": {
             "period": "2026-12",
-            "used": 15,
+            "used": 134,
             "allowance": 2000
           }
         }
@@ -147,7 +147,7 @@
           "detail": "the site's agent credits for this month are spent",
           "reason": "agent_credits_exhausted",
           "period": "2026-12",
-          "used": 15,
+          "used": 134,
           "allowance": 1,
           "limit": "site"
         }

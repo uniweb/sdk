@@ -6,16 +6,18 @@
  * instructions and tools as they were at its first message, and each turn as it was sent and
  * answered, the agent's thinking included, go again unchanged with every message after.
  */
-import { AGENT } from './engine.js'
+import { AGENT, REASON } from './engine.js'
 import { readAgentFor } from './agent.js'
 import { receiveStream, requireClient, viewerKey } from './client.js'
 import { UniwebError } from './errors.js'
-import { attachedLine, attachmentOf, fileName, uniqueName } from './attachments.js'
+import { attachedName, attachedLine, attachmentOf, fileName, uniqueName } from './attachments.js'
 import { Handles } from './handles.js'
+import { instant, readConversation, Saver, stopsSaving, titleOf } from './saved-conversations.js'
+import { uploadAsSent } from './uploads.js'
 import { inputProblems } from './input-check.js'
 import { eventsOf, ReplyReader } from './replies.js'
 
-const { block: BLOCK, body: BODY, turn: TURN, role: ROLE, tool: TOOL, stop: STOP } = AGENT
+const { block: BLOCK, body: BODY, turn: TURN, role: ROLE, tool: TOOL, stop: STOP, source: SOURCE, mediaType: MEDIA } = AGENT
 
 /** A tool's name, as the build checks it and the provider takes it. */
 const TOOL_NAME = /^[A-Za-z0-9_-]{1,128}$/
@@ -38,10 +40,22 @@ const TOLD = {
   lost: 'This call’s result is not in the conversation, so whether it did its work is unknown: check before doing it again.',
 }
 
+/** What the agent is told of a tool a message's limit kept from running, whatever the limit. */
+const ROUNDS = /^Not run: this message reached its limit of \d+ steps\./
+
+/** What the page showed a tool call as, by what the agent was told of it. */
+const SHOWN = new Map([
+  [TOLD.skipped, 'skipped'],
+  [TOLD.stopped, 'stopped'],
+])
+
+/** A text holds no NUL, which the engine keeps no text with, so a conversation saved is the one sent. */
+const NUL = /\u0000/g
+
 const EMPTY = Object.freeze([])
 
 /** The options a conversation has until its page gives others. */
-const DEFAULTS = Object.freeze({ instructions: null, maxTokens: null, effort: null, showThinking: false, maxRounds: MAX_ROUNDS })
+const DEFAULTS = Object.freeze({ instructions: null, maxTokens: null, effort: null, showThinking: false, maxRounds: MAX_ROUNDS, save: false })
 
 /**
  * The member's conversation with the site's agent that the page keeps under `name`: made the first
@@ -60,10 +74,12 @@ const DEFAULTS = Object.freeze({ instructions: null, maxTokens: null, effort: nu
  * await chat.send('Draft a course on reef ecology', { files: [notes] })
  * ```
  *
- * `state` is `{ status, turns, error, credits }`: `status` is `idle`, `working` while the agent
- * answers or a tool runs, `done` once it has answered, or `error`; `turns` the conversation as a page
- * shows it; `credits` the viewer's month as the engine counted it after the last call, `{ period,
- * charged, used, allowance }`. A turn is one of:
+ * `state` is `{ status, turns, error, credits, saved, saveError }`: `status` is `idle`, `working`
+ * while the agent answers or a tool runs, `done` once it has answered, or `error`; `turns` the
+ * conversation as a page shows it; `credits` the viewer's month as the engine counted it after the
+ * last call, `{ period, charged, used, allowance }`; with `save`, `saved` the conversation as it is
+ * kept, `{ id, title }`, once its first exchange is, and `saveError` why the last save failed. A turn
+ * is one of:
  * - `{ kind: 'member', text, files }`: what the member sent, each file `{ name, kind, file }`, its kind
  *   `picture`, `pdf` or `text`, and its name the one the agent knows it by: its own, or where an
  *   earlier file of the conversation has that name, it with a number, `photo (2).jpg`;
@@ -83,6 +99,20 @@ const DEFAULTS = Object.freeze({ instructions: null, maxTokens: null, effort: nu
  * What the agent did stays in the conversation: a reply once taken is never taken back. A tool call
  * whose result the conversation doesn't hold, such as one whose results a declined reply read, is
  * answered with the member's next message, the agent told that its result is not in the conversation.
+ *
+ * **Saved as it goes.** With `save`, the conversation is kept on the engine, the member's own
+ * (`saved-conversations.js`): after each reply taken into it, every message up to it, each as it was
+ * sent, the files the member attached kept with it. The first save titles it with the member's first
+ * words. A picture or a PDF the member attaches is uploaded for the conversation before the agent is
+ * asked, and goes to it by its address, so the conversation sends it again as it was; a text goes as
+ * its words. The agent is otherwise asked without waiting for a save; a save that fails is tried
+ * again with the next reply; one that can never be kept stops saving: a reply holding a value the
+ * saved conversation has no place for, `invalid`, or a conversation that went on elsewhere, such as
+ * in another tab, `conflict`. `resumeConversation` reopens a saved one.
+ *
+ * **What the owner changes.** A conversation goes on with the version of the owner's instructions it
+ * began with, which the engine named in its first answer. A tool the owner stops offering is taken
+ * away from the conversation before its next call, which goes on without it.
  *
  * @param {string} name - the page's name for the conversation
  * @param {object} [options]
@@ -105,6 +135,7 @@ const DEFAULTS = Object.freeze({ instructions: null, maxTokens: null, effort: nu
  *   default when left out
  * @param {boolean} [options.showThinking] - stream the agent's thinking, summarized, as turns of its own
  * @param {number} [options.maxRounds] - the calls to the agent one message makes at most, 20 unless given
+ * @param {boolean} [options.save] - keep the conversation on the engine as it goes
  * @returns {Conversation}
  * @throws {UniwebError} `invalid` for an option that isn't one; `disabled` on a page with no runtime
  */
@@ -120,6 +151,41 @@ export function openConversation(name, options) {
   // Another viewer's, from before they signed in or out, is never theirs.
   found?.close()
   const conversation = new Conversation(client, name, options)
+  client.conversations.set(name, conversation)
+  return conversation
+}
+
+/**
+ * A member's saved conversation reopened under the page's `name`, to go on where it ended, in place
+ * of any open under that name. It shows its turns as they were, and its messages, instructions and
+ * tools go to the agent again as they were first sent, which keeps the agent's earlier reasoning: the
+ * model's provider binds it to everything sent before it. Its tools take the `run`s the page gives;
+ * the other options apply as `openConversation` takes them. It is saved as it goes.
+ *
+ * ```js
+ * const { conversations } = await listConversations()
+ * const chat = await resumeConversation('drafting', conversations[0].id, { tools })
+ * ```
+ *
+ * It goes on with the owner's instructions as they were when it began, and without a tool the owner
+ * has since stopped offering, which is taken away before its next call.
+ *
+ * @param {string} name - the page's name for the conversation
+ * @param {string} id - the saved conversation's, as `listConversations` gives it
+ * @param {object} [options] - as `openConversation` takes them, but for `instructions` and the tools'
+ *   declarations, which are the saved conversation's
+ * @returns {Promise<Conversation>}
+ * @throws {UniwebError} `absent` for a conversation the member doesn't have; `unavailable` for a file
+ *   it keeps that can't be read; `disabled` on a page with no runtime
+ */
+export async function resumeConversation(name, id, options) {
+  if (typeof name !== 'string' || !name) throw UniwebError.invalid('No Name', 'resumeConversation needs the name the page keeps it under')
+  const client = requireClient()
+  const saved = await readConversation(id)
+  client.conversations ??= new Map()
+  client.conversations.get(name)?.close()
+  const conversation = new Conversation(client, name, options)
+  conversation.restore(saved)
   client.conversations.set(name, conversation)
   return conversation
 }
@@ -147,9 +213,25 @@ export class Conversation {
     this.handles = new Handles()
     /** The files the member attached, by the name the agent knows each by. */
     this.files = new Map()
+    /** When each message was sent, and why each reply stopped: `{ at, stop }`, kept with it. */
+    this.about = new WeakMap()
+    /** The name the conversation gives each file block. */
+    this.names = new WeakMap()
+    /** Each file block's bytes and media type, where the block sends the file by its address. */
+    this.held = new WeakMap()
+    /**
+     * The model that answered first, and the version of the owner's instructions the conversation's
+     * first answer named, which every later call names.
+     */
+    this.model = null
+    this.version = null
+    /** The title the first save gives it: the member's first words. */
+    this.opening = null
+    /** What keeps the conversation on the engine, with `save`. */
+    this.saver = null
     this.listeners = new Set()
     this.controller = null
-    this.state = Object.freeze({ status: 'idle', turns: EMPTY, error: null, credits: null })
+    this.state = Object.freeze({ status: 'idle', turns: EMPTY, error: null, credits: null, saved: null, saveError: null })
     /** The foundation's tools by name, each with the `run` its page gave. */
     this.tools = new Map()
     this.options = { ...DEFAULTS }
@@ -160,7 +242,7 @@ export class Conversation {
    * Take the options the page gives, leaving the others as they are: the tools every time, since a
    * page's `run`s are its own, and the rest until the first message.
    */
-  configure({ instructions, tools, maxTokens, effort, showThinking, maxRounds } = {}) {
+  configure({ instructions, tools, maxTokens, effort, showThinking, maxRounds, save } = {}) {
     if (instructions != null && typeof instructions !== 'string') throw UniwebError.invalid('Instructions', 'instructions are text')
     if (maxTokens != null && !(Number.isInteger(maxTokens) && maxTokens > 0)) {
       throw UniwebError.invalid('Max Tokens', `maxTokens is a whole number above 0; got ${JSON.stringify(maxTokens)}`)
@@ -171,9 +253,10 @@ export class Conversation {
     }
     if (tools !== undefined) this.tools = toolsOf(tools)
     if (this.fixed) return
-    const given = { instructions, maxTokens, effort, showThinking, maxRounds }
+    const given = { instructions, maxTokens, effort, showThinking, maxRounds, save }
     for (const [key, value] of Object.entries(given)) if (value !== undefined) this.options[key] = value ?? DEFAULTS[key]
     this.options.showThinking = Boolean(this.options.showThinking)
+    this.options.save = Boolean(this.options.save)
     this.options.instructions ||= null
   }
 
@@ -198,7 +281,7 @@ export class Conversation {
    *   doesn't read; `disabled` on a site with no engine
    */
   async send(text = '', { files } = {}) {
-    const words = typeof text === 'string' ? text.trim() : ''
+    const words = typeof text === 'string' ? text.replace(NUL, '').trim() : ''
     const picked = files ? Array.from(files) : []
     if (!words && !picked.length) throw UniwebError.invalid('Empty Message', 'send needs the member’s words, or files')
     const signal = this.begin()
@@ -211,6 +294,9 @@ export class Conversation {
         return name
       })
       const attachments = await Promise.all(picked.map((file, i) => attachmentOf(file, names[i])))
+      for (const { block, name } of attachments) this.names.set(block, name)
+      if (this.options.save && !this.saver && !this.fixed) this.opening ??= titleOf(words, attachments)
+      if (this.keeping()) await this.byAddress(attachments, signal)
       // A call the conversation holds no result for is answered first, as the provider requires.
       const lost = this.unanswered().map((call) => resultOf(call, TOLD.lost, true))
       const content = attachments.flatMap(({ block, kind, name }) => (kind === 'picture' ? [{ [BLOCK.type]: BLOCK.text, [BLOCK.text]: attachedLine(name) }, block] : [block]))
@@ -301,6 +387,7 @@ export class Conversation {
    */
   async answer(signal) {
     this.fixed ??= await this.fix()
+    if (this.options.save) this.saver ??= new Saver(this, { title: this.opening ?? '' })
     for (let round = 1; ; round += 1) {
       let reply, unfinished
       try {
@@ -370,8 +457,49 @@ export class Conversation {
     }
   }
 
-  /** One call to the agent, its reply shown as it streams. */
+  /**
+   * One call to the agent, its reply shown as it streams. A tool the owner stopped offering is taken
+   * away from the conversation and the call made again, as often as the engine names another.
+   */
   async ask(signal) {
+    for (;;) {
+      try {
+        return await this.call(signal)
+      } catch (error) {
+        if (!this.takeAway(error)) throw error
+      }
+    }
+  }
+
+  /**
+   * A tool the engine refused the call for, which the owner no longer offers and the conversation's
+   * calls still declare, taken away by a system message last in the conversation. Answers whether it
+   * was.
+   */
+  takeAway(error) {
+    const name = error?.reason === REASON.agent.toolNotAllowed ? error.extensions?.[AGENT.refusedTool] : undefined
+    const declared = this.fixed.tools.some((tool) => tool[TOOL.name] === name)
+    if (!declared || this.takenAway().has(name)) return false
+    const removal = { [BLOCK.type]: BLOCK.toolRemoval, [BLOCK.tool]: { [BLOCK.type]: BLOCK.toolReference, [BLOCK.name]: name } }
+    // Every tool taken away before the next reply goes in one message.
+    const last = this.messages.at(-1)
+    if (last?.[TURN.role] === ROLE.system) last[TURN.content] = [...last[TURN.content], removal]
+    else this.push({ [TURN.role]: ROLE.system, [TURN.content]: [removal] })
+    return true
+  }
+
+  /** The tools the conversation took away. */
+  takenAway() {
+    const names = new Set()
+    for (const message of this.messages) {
+      if (message[TURN.role] !== ROLE.system) continue
+      for (const block of message[TURN.content]) if (block[BLOCK.type] === BLOCK.toolRemoval) names.add(block[BLOCK.tool]?.[BLOCK.name])
+    }
+    return names
+  }
+
+  /** One call to the agent, as `ask` makes it. */
+  async call(signal) {
     const fixed = this.fixed
     const request = { [BODY.messages]: this.messages, [BODY.stream]: true }
     if (fixed.instructions) request[BODY.system] = fixed.instructions
@@ -379,14 +507,21 @@ export class Conversation {
     if (fixed.maxTokens) request[BODY.maxTokens] = fixed.maxTokens
     if (fixed.showThinking) request[BODY.thinking] = AGENT.thinkingShown
     if (fixed.effort) request[BODY.output] = { [BODY.effort]: fixed.effort }
-    const res = await receiveStream(this.client, 'POST', AGENT.messages, { body: { [AGENT.request]: request }, signal, accept: AGENT.streamed })
+    const body = { [AGENT.request]: request }
+    if (this.version !== null) body[AGENT.instructionsVersion] = this.version
+    const res = await receiveStream(this.client, 'POST', AGENT.messages, { body, signal, accept: AGENT.streamed })
     const reader = new ReplyReader()
     const from = this.state.turns.length
     try {
       for await (const frame of eventsOf(res.body)) {
         signal.throwIfAborted()
         if (reader.take(frame)) this.showReply(from, reader)
-        if (reader.credits && reader.credits !== this.state.credits) this.set({ credits: reader.credits })
+        if (reader.credits && reader.credits !== this.state.credits) {
+          // A version is 1 or more: the first the engine names is the conversation's.
+          const named = reader.credits[AGENT.instructionsVersion]
+          if (this.version === null && Number.isInteger(named) && named >= 1) this.version = named
+          this.set({ credits: reader.credits })
+        }
       }
       const reply = reader.finish()
       this.showReply(from, reader)
@@ -454,14 +589,11 @@ export class Conversation {
    * with `shown`, the page's turns.
    */
   mark() {
-    const length = this.messages.length
-    const last = this.messages.at(-1)
-    const content = last?.[TURN.content]
+    const messages = this.messages.map((message) => [message, message[TURN.content]])
     const files = new Map(this.files)
     const turns = this.state.turns
     return ({ shown = false } = {}) => {
-      this.messages.length = length
-      if (last) last[TURN.content] = content
+      this.messages.splice(0, this.messages.length, ...messages.map(([message, content]) => Object.assign(message, { [TURN.content]: content })))
       this.files = files
       if (shown) this.show(turns)
     }
@@ -472,8 +604,71 @@ export class Conversation {
    * more than what comes after it.
    */
   take(reply) {
-    this.messages.push({ [TURN.role]: ROLE.agent, [TURN.content]: reply[BLOCK.content] })
+    const message = { [TURN.role]: ROLE.agent, [TURN.content]: reply[BLOCK.content] }
+    this.messages.push(message)
+    this.about.set(message, { at: instant(), stop: reply[AGENT.stopReason] ?? null, model: reply[AGENT.model] ?? null })
+    this.model ??= reply[AGENT.model] ?? null
     this.takeBack = { member: false, restore: this.mark() }
+    this.saver?.keep(this.messages.length)
+  }
+
+  /** Whether the conversation is kept as it goes. */
+  keeping() {
+    return this.options.save && !this.saver?.stopped
+  }
+
+  /**
+   * The pictures and PDFs the member attaches, uploaded for the conversation, which is made on the
+   * engine first, and sent by their address: the conversation then sends each again as it was. A
+   * text goes as its words. Where the engine refuses to keep them, the conversation goes on unsaved
+   * and sends them as they are; any other failure is the message's.
+   */
+  async byAddress(attachments, signal) {
+    const sent = attachments.filter(({ kind }) => kind !== 'text')
+    if (!sent.length) return
+    this.saver ??= new Saver(this, { title: this.opening ?? '' })
+    const files = sent.map(({ block, name }) => {
+      const source = block[BLOCK.source]
+      return { name, type: source[SOURCE.mediaType], bytes: Uint8Array.from(atob(source[SOURCE.data]), (c) => c.charCodeAt(0)) }
+    })
+    let addresses
+    try {
+      await this.saver.begin()
+      addresses = await uploadAsSent(files, { entity: this.saver.id, signal })
+    } catch (error) {
+      if (!stopsSaving(error)) throw error
+      this.saver.stopped = error
+      this.unsaved(error)
+      return
+    }
+    sent.forEach(({ block }, i) => {
+      this.held.set(block, { bytes: files[i].bytes, type: files[i].type })
+      block[BLOCK.source] = { [SOURCE.type]: SOURCE.url, [SOURCE.address]: addresses[i] }
+    })
+  }
+
+  /** A save made: the conversation as it is kept. */
+  saved(saver) {
+    this.set({ saved: Object.freeze({ id: saver.id, title: saver.title }), saveError: null })
+  }
+
+  /** A save that failed, tried again with the next reply unless it stopped saving. */
+  unsaved(error) {
+    this.set({ saveError: error })
+  }
+
+  /** The kept conversation's new title. */
+  renamed(title) {
+    if (!this.saver) return
+    this.saver.title = title
+    if (this.state.saved) this.set({ saved: Object.freeze({ ...this.state.saved, title }) })
+  }
+
+  /** The kept conversation removed: nothing is kept from here on. */
+  removed() {
+    this.saver = null
+    this.options.save = false
+    this.set({ saved: null, saveError: null })
   }
 
   /** What the call took back, and with the member's message, the page's turns too where `shown`. */
@@ -492,14 +687,110 @@ export class Conversation {
 
   /** The member's blocks, joined to the member's turn the conversation ends on, else a turn of their own. */
   addMember(content) {
+    // Tools taken away for a call never answered stay last, so the next call takes them away.
+    const removal = this.messages.at(-1)?.[TURN.role] === ROLE.system ? this.messages.pop() : null
     const last = this.messages.at(-1)
     if (last?.[TURN.role] === ROLE.member) last[TURN.content] = [...last[TURN.content], ...content]
-    else this.messages.push({ [TURN.role]: ROLE.member, [TURN.content]: content })
+    else this.push({ [TURN.role]: ROLE.member, [TURN.content]: content })
+    if (removal) this.messages.push(removal)
   }
 
   /** The tools' results: the member's turn after the agent's. */
   addResults(results) {
-    this.messages.push({ [TURN.role]: ROLE.member, [TURN.content]: results })
+    this.push({ [TURN.role]: ROLE.member, [TURN.content]: results })
+  }
+
+  /** A member's message added, at the time it is. */
+  push(message) {
+    this.messages.push(message)
+    this.about.set(message, { at: instant(), stop: null, model: null })
+  }
+
+  /**
+   * A saved conversation as it was sent (`readConversation`), to go on from: its messages, what its
+   * calls were given, and its turns as the page showed them, but for its notes, of which only a reply
+   * cut off is told again. It is kept as it goes from there.
+   */
+  restore(saved) {
+    this.messages = saved.messages
+    this.about = saved.about
+    this.held = saved.held
+    this.model = saved.model
+    this.version = saved.version
+    this.options.save = true
+    this.fixed = {
+      ...this.options,
+      instructions: saved.instructions,
+      tools: saved.tools,
+      schemas: new Map(saved.tools.map((tool) => [tool[TOOL.name], tool[TOOL.inputSchema] ?? NO_INPUT])),
+    }
+    this.saver = new Saver(this, { id: saved.id, title: saved.title, count: saved.messages.length })
+    this.set({
+      status: saved.messages.length ? 'done' : 'idle',
+      turns: Object.freeze(this.turnsOf(saved.messages)),
+      saved: Object.freeze({ id: saved.id, title: saved.title }),
+    })
+  }
+
+  /** The turns the page showed for the messages, with the files and the calls they hold. */
+  turnsOf(messages) {
+    const turns = []
+    const at = new Map()
+    for (const message of messages) {
+      const content = message[TURN.content]
+      // What a system message takes away isn't the member's or the agent's, so the page shows none of it.
+      if (message[TURN.role] === ROLE.system) continue
+      if (message[TURN.role] === ROLE.agent) {
+        for (const block of content) {
+          const type = block[BLOCK.type]
+          if (type === BLOCK.text && block[BLOCK.text]) turns.push(Object.freeze({ kind: 'agent', text: block[BLOCK.text], streaming: false }))
+          else if (type === BLOCK.thinking && block[BLOCK.thinking]) turns.push(Object.freeze({ kind: 'thinking', text: block[BLOCK.thinking], streaming: false }))
+          else if (type === BLOCK.toolUse) {
+            // A call whose result the conversation doesn't hold was stopped, as far as the page knows.
+            this.calls.set(block[BLOCK.id], { status: 'stopped', answer: null })
+            at.set(block[BLOCK.id], turns.length)
+            turns.push(this.toolTurn(block, 'stopped', null))
+          }
+        }
+        const asked = content.some((block) => block[BLOCK.type] === BLOCK.toolUse)
+        if (!asked && this.about.get(message)?.stop === STOP.cut) turns.push(Object.freeze({ kind: 'note', note: 'cut-off' }))
+        continue
+      }
+      let shown = []
+      const member = (text) => {
+        turns.push(Object.freeze({ kind: 'member', text, files: Object.freeze(shown) }))
+        shown = []
+      }
+      content.forEach((block, i) => {
+        const type = block[BLOCK.type]
+        if (type === BLOCK.toolResult) {
+          const id = block[BLOCK.toolUseId]
+          const answer = typeof block[BLOCK.content] === 'string' ? block[BLOCK.content] : JSON.stringify(block[BLOCK.content])
+          const status = SHOWN.get(answer) ?? (ROUNDS.test(answer) ? 'skipped' : block[BLOCK.isError] ? 'error' : 'done')
+          this.calls.set(id, { status, answer })
+          if (at.has(id)) turns[at.get(id)] = Object.freeze({ ...turns[at.get(id)], status, answer })
+        } else if (type === BLOCK.image || type === BLOCK.document) {
+          shown.push(this.attachedOf(block, type === BLOCK.image ? attachedName(content[i - 1]?.[BLOCK.text]) : block[BLOCK.title]))
+        } else if (type === BLOCK.text) {
+          // The line naming a picture comes before it, and is no words of the member's.
+          if (content[i + 1]?.[BLOCK.type] === BLOCK.image && attachedName(block[BLOCK.text]) !== null) return
+          member(block[BLOCK.text])
+        }
+      })
+      if (shown.length) member('')
+    }
+    return turns
+  }
+
+  /** A file the member attached, read back: as their turn shows it, by the name the agent knows. */
+  attachedOf(block, named) {
+    const { bytes, type } = this.held.get(block)
+    const name = uniqueName(named ?? 'file', new Set(this.files.keys()))
+    const kind = block[BLOCK.type] === BLOCK.image ? 'picture' : type === MEDIA.pdf ? 'pdf' : 'text'
+    const attached = Object.freeze({ name, kind, file: new File([bytes], name, { type }) })
+    this.names.set(block, name)
+    this.files.set(name, attached)
+    return attached
   }
 
   /** The reply's turns on the page, from `from` on, as its blocks stand. */
@@ -560,7 +851,7 @@ export class Conversation {
 
 /** A tool's result as the agent is sent it. */
 function resultOf(call, text, isError) {
-  const out = { [BLOCK.type]: BLOCK.toolResult, [BLOCK.toolUseId]: call[BLOCK.id], [BLOCK.content]: text }
+  const out = { [BLOCK.type]: BLOCK.toolResult, [BLOCK.toolUseId]: call[BLOCK.id], [BLOCK.content]: text.replace(NUL, '') }
   if (isError) out[BLOCK.isError] = true
   return out
 }

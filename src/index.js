@@ -20,3 +20,4 @@ export { useImport, useIntegrations, useMapping, useRecipients, useSendEntry } f
 export { useInvitations } from './hooks/invitations.js'
 export { useUnitEntryGrants, useUnitStaff } from './hooks/unit-admin.js'
 export { useAgent } from './hooks/agent.js'
+export { useConversations } from './hooks/conversations.js'

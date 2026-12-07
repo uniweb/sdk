@@ -1,0 +1,1980 @@
+{
+  "scenario": "saved-chats",
+  "about": "A conversation sent again as the provider first saw it: the instructions' version, a withdrawn tool taken away, and files by their upload's address",
+  "engine": "a local backend",
+  "recorded": "2026-12-07",
+  "notes": [
+    "The owner turned the agent on with a model key, admitting the team Agent users, offering lookup_word, with instructions of their own, the default model and the default limits.",
+    "The model's words, the ids of its messages, and the tokens counted differ each recording.",
+    "Then the owner offered no tool.",
+    "Then the owner gave no instructions, and offered lookup_word again."
+  ],
+  "steps": [
+    {
+      "label": "a conversation's first message, streamed",
+      "request": {
+        "method": "POST",
+        "path": "/solution-agent/messages",
+        "body": {
+          "request": {
+            "max_tokens": 512,
+            "stream": true,
+            "system": "You help the instructors of a diving school with their course notes.",
+            "tools": [
+              {
+                "name": "lookup_word",
+                "description": "Look up a word in the diving school's glossary. Answers the glossary's definition, or that it has no such word.",
+                "input_schema": {
+                  "type": "object",
+                  "properties": {
+                    "word": {
+                      "type": "string",
+                      "description": "The word, as the learner wrote it."
+                    }
+                  },
+                  "required": [
+                    "word"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            ],
+            "messages": [
+              {
+                "role": "user",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Name one fish that lives on a coral reef."
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "text/event-stream",
+          "cache-control": "no-cache"
+        },
+        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-sonnet-5-5\",\"id\":\"msg_011Chma3E6v9DSehvspvmu6z\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":464,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":6,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null}               }\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"}   }\n\nevent: ping\ndata: {\"type\": \"ping\"}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"Clownfish\"}            }\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0          }\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":464,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":7,\"output_tokens_details\":{\"thinking_tokens\":0}} }\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"        }\n\nevent: uniweb_credits\ndata: {\"instructions_version\":7,\"period\":\"2026-12\",\"charged\":1,\"used\":135,\"allowance\":2000}\n\n"
+      }
+    },
+    {
+      "label": "the next message, naming the version it began with, streamed",
+      "request": {
+        "method": "POST",
+        "path": "/solution-agent/messages",
+        "body": {
+          "request": {
+            "max_tokens": 512,
+            "stream": true,
+            "system": "You help the instructors of a diving school with their course notes.",
+            "tools": [
+              {
+                "name": "lookup_word",
+                "description": "Look up a word in the diving school's glossary. Answers the glossary's definition, or that it has no such word.",
+                "input_schema": {
+                  "type": "object",
+                  "properties": {
+                    "word": {
+                      "type": "string",
+                      "description": "The word, as the learner wrote it."
+                    }
+                  },
+                  "required": [
+                    "word"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            ],
+            "messages": [
+              {
+                "role": "user",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Name one fish that lives on a coral reef."
+                  }
+                ]
+              },
+              {
+                "role": "assistant",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Clownfish"
+                  }
+                ]
+              },
+              {
+                "role": "user",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "And one more."
+                  }
+                ]
+              }
+            ]
+          },
+          "instructions_version": 7
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "text/event-stream",
+          "cache-control": "no-cache"
+        },
+        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-sonnet-5-5\",\"id\":\"msg_011Chma3KYM6wCwh3ZxHNasg\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":477,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":8,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null}       }\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"}              }\n\nevent: ping\ndata: {\"type\": \"ping\"}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"Parrotfish\"}            }\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0   }\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":477,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":8,\"output_tokens_details\":{\"thinking_tokens\":0}}      }\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"        }\n\nevent: uniweb_credits\ndata: {\"instructions_version\":7,\"period\":\"2026-12\",\"charged\":2,\"used\":137,\"allowance\":2000}\n\n"
+      }
+    },
+    {
+      "label": "a message naming a version never issued",
+      "request": {
+        "method": "POST",
+        "path": "/solution-agent/messages",
+        "body": {
+          "request": {
+            "max_tokens": 512,
+            "stream": true,
+            "system": "You help the instructors of a diving school with their course notes.",
+            "tools": [
+              {
+                "name": "lookup_word",
+                "description": "Look up a word in the diving school's glossary. Answers the glossary's definition, or that it has no such word.",
+                "input_schema": {
+                  "type": "object",
+                  "properties": {
+                    "word": {
+                      "type": "string",
+                      "description": "The word, as the learner wrote it."
+                    }
+                  },
+                  "required": [
+                    "word"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            ],
+            "messages": [
+              {
+                "role": "user",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Name one fish that lives on a coral reef."
+                  }
+                ]
+              },
+              {
+                "role": "assistant",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Clownfish"
+                  }
+                ]
+              },
+              {
+                "role": "user",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "And one more."
+                  }
+                ]
+              }
+            ]
+          },
+          "instructions_version": 1007
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 400,
+          "title": "Validation",
+          "detail": "no version 1007 of the owner's instructions was issued; the current one is 7"
+        }
+      }
+    },
+    {
+      "label": "a message whose tools hold one the owner withdrew",
+      "request": {
+        "method": "POST",
+        "path": "/solution-agent/messages",
+        "body": {
+          "request": {
+            "max_tokens": 512,
+            "stream": true,
+            "system": "You help the instructors of a diving school with their course notes.",
+            "tools": [
+              {
+                "name": "lookup_word",
+                "description": "Look up a word in the diving school's glossary. Answers the glossary's definition, or that it has no such word.",
+                "input_schema": {
+                  "type": "object",
+                  "properties": {
+                    "word": {
+                      "type": "string",
+                      "description": "The word, as the learner wrote it."
+                    }
+                  },
+                  "required": [
+                    "word"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            ],
+            "messages": [
+              {
+                "role": "user",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Name one fish that lives on a coral reef."
+                  }
+                ]
+              },
+              {
+                "role": "assistant",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Clownfish"
+                  }
+                ]
+              },
+              {
+                "role": "user",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "And one more."
+                  }
+                ]
+              }
+            ]
+          },
+          "instructions_version": 7
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 400,
+          "title": "Bad Request",
+          "detail": "the tool \"lookup_word\" is not one this backend's owner offers; offer the model only the tools `GET /api/solution-agent` lists, and take one the owner withdrew away with a `tool_removal`",
+          "reason": "tool_not_allowed",
+          "tool": "lookup_word"
+        }
+      }
+    },
+    {
+      "label": "the same message, the tool taken away last, streamed",
+      "request": {
+        "method": "POST",
+        "path": "/solution-agent/messages",
+        "body": {
+          "request": {
+            "max_tokens": 512,
+            "stream": true,
+            "system": "You help the instructors of a diving school with their course notes.",
+            "tools": [
+              {
+                "name": "lookup_word",
+                "description": "Look up a word in the diving school's glossary. Answers the glossary's definition, or that it has no such word.",
+                "input_schema": {
+                  "type": "object",
+                  "properties": {
+                    "word": {
+                      "type": "string",
+                      "description": "The word, as the learner wrote it."
+                    }
+                  },
+                  "required": [
+                    "word"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            ],
+            "messages": [
+              {
+                "role": "user",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Name one fish that lives on a coral reef."
+                  }
+                ]
+              },
+              {
+                "role": "assistant",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Clownfish"
+                  }
+                ]
+              },
+              {
+                "role": "user",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "And one more."
+                  }
+                ]
+              },
+              {
+                "role": "system",
+                "content": [
+                  {
+                    "type": "tool_removal",
+                    "tool": {
+                      "type": "tool_reference",
+                      "name": "lookup_word"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "instructions_version": 7
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "text/event-stream",
+          "cache-control": "no-cache"
+        },
+        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-sonnet-5-5\",\"id\":\"msg_011Chma3Qvo7fhHVwXRtXNNs\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":504,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":8,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null}         }\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"}           }\n\nevent: ping\ndata: {\"type\": \"ping\"}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"Parrotfish\"}          }\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0        }\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":504,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":8,\"output_tokens_details\":{\"thinking_tokens\":0}}     }\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"        }\n\nevent: uniweb_credits\ndata: {\"instructions_version\":7,\"period\":\"2026-12\",\"charged\":2,\"used\":139,\"allowance\":2000}\n\n"
+      }
+    },
+    {
+      "label": "a conversation's first message, the owner giving no instructions, streamed",
+      "request": {
+        "method": "POST",
+        "path": "/solution-agent/messages",
+        "body": {
+          "request": {
+            "max_tokens": 512,
+            "stream": true,
+            "system": "You help the instructors of a diving school with their course notes.",
+            "tools": [
+              {
+                "name": "lookup_word",
+                "description": "Look up a word in the diving school's glossary. Answers the glossary's definition, or that it has no such word.",
+                "input_schema": {
+                  "type": "object",
+                  "properties": {
+                    "word": {
+                      "type": "string",
+                      "description": "The word, as the learner wrote it."
+                    }
+                  },
+                  "required": [
+                    "word"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            ],
+            "messages": [
+              {
+                "role": "user",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Name one fish that lives on a coral reef."
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "text/event-stream",
+          "cache-control": "no-cache"
+        },
+        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-sonnet-5-5\",\"id\":\"msg_011Chma3VTtdoNbXgtU7bGo5\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":451,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":1,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null}              }\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"}     }\n\nevent: ping\ndata: {\"type\": \"ping\"}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"The\"}         }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" clown\"}       }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"fish is a f\"}      }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"ish that lives on co\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"ral reefs. It sh\"}              }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"elters among the\"}       }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" st\"}              }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"inging tentacles of s\"}              }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"ea anemones.\"}   }\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0 }\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":451,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":41,\"output_tokens_details\":{\"thinking_tokens\":0}}   }\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"            }\n\nevent: uniweb_credits\ndata: {\"instructions_version\":8,\"period\":\"2026-12\",\"charged\":2,\"used\":141,\"allowance\":2000}\n\n"
+      }
+    },
+    {
+      "label": "the definition in English",
+      "request": {
+        "method": "GET",
+        "path": "/models/@uniweb/conversation",
+        "query": {
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model": {
+            "id": 1,
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "name": "@uniweb/conversation",
+            "data": {
+              "icon": "lu-messages-square",
+              "label": "Conversation",
+              "plural": "Conversations",
+              "linkable": false,
+              "grantable": true,
+              "description": "A person's conversation with one of the platform's agents: what they asked, what it answered and what its tools returned.",
+              "open_to_members": false
+            },
+            "version": 5,
+            "owner_id": null,
+            "unit_id": null,
+            "owned": true,
+            "owner_cardinality": "unbounded",
+            "unit_cardinality": "unbounded",
+            "role": "content",
+            "created_at": "2026-01-01T00:00:00.000000Z",
+            "updated_at": "2026-01-01T00:00:02.000000Z"
+          },
+          "sections": [
+            {
+              "id": 2,
+              "uuid": "00000000-0000-7000-8000-000000000002",
+              "model_id": 1,
+              "name": "brief",
+              "kind": "single",
+              "is_brief": true,
+              "parent_section_id": null,
+              "fields": [
+                {
+                  "key": "title",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "title",
+                      "kind": "string",
+                      "max_length": 200,
+                      "description": "What it is about, in a few words, which the agent names it by after its first exchange."
+                    }
+                  }
+                },
+                {
+                  "key": "agent",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "agent",
+                      "kind": "string",
+                      "required": true,
+                      "description": "Which of the platform's agents it is held with, whose instructions its calls carry: `cms`, the CMS app's, for a person's content; `admin`, a backend's Admin App's; or `solution`, the agent a solution's owner gives its members, with the owner's instructions."
+                    }
+                  }
+                }
+              ],
+              "other_data": {},
+              "constraints": {
+                "rules": [
+                  {
+                    "kind": "requires_role",
+                    "role": "system_admin",
+                    "when": {
+                      "field": "agent",
+                      "equals": "admin"
+                    },
+                    "entry": true,
+                    "field": "agent"
+                  },
+                  {
+                    "kind": "write_once",
+                    "field": "agent"
+                  },
+                  {
+                    "kind": "one_of",
+                    "field": "agent",
+                    "values": [
+                      "cms",
+                      "admin",
+                      "solution"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": 3,
+              "uuid": "00000000-0000-7000-8000-000000000003",
+              "model_id": 1,
+              "name": "about",
+              "kind": "multi",
+              "is_brief": false,
+              "parent_section_id": null,
+              "fields": [
+                {
+                  "key": "site",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "entity_ref",
+                    "kind": "entity_ref",
+                    "data": {
+                      "key": "site",
+                      "kind": "entity_ref",
+                      "required": true,
+                      "model_uuid": "00000000-0000-7000-8000-000000000004",
+                      "description": "A site it worked on, which it opened or made."
+                    }
+                  }
+                }
+              ],
+              "other_data": {
+                "description": "The sites it worked on.",
+                "append_only": true
+              },
+              "constraints": {
+                "rules": [
+                  {
+                    "kind": "unique_field",
+                    "field": "site"
+                  }
+                ]
+              }
+            },
+            {
+              "id": 4,
+              "uuid": "00000000-0000-7000-8000-000000000005",
+              "model_id": 1,
+              "name": "setup",
+              "kind": "multi",
+              "is_brief": false,
+              "parent_section_id": null,
+              "fields": [
+                {
+                  "key": "model",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "model",
+                      "kind": "string",
+                      "required": true,
+                      "description": "The model it began with. Where its agent's owner may change the model partway, as a solution agent's may, each message from the model names the one that wrote it."
+                    }
+                  }
+                },
+                {
+                  "key": "instructions_version",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "int",
+                    "kind": "int",
+                    "data": {
+                      "key": "instructions_version",
+                      "min": 1,
+                      "kind": "int",
+                      "required": true,
+                      "description": "The version of its agent's instructions it began with (`brief.agent`), which each of its calls names; for the solution agent, its owner's."
+                    }
+                  }
+                },
+                {
+                  "key": "system",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "text",
+                    "kind": "text",
+                    "data": {
+                      "key": "system",
+                      "kind": "text",
+                      "description": "The agent's system prompt, as first sent."
+                    }
+                  }
+                }
+              ],
+              "other_data": {
+                "description": "What the conversation keeps for its life, written once.",
+                "append_only": true
+              },
+              "constraints": {
+                "rules": [
+                  {
+                    "kind": "max_items",
+                    "value": 1
+                  }
+                ]
+              }
+            },
+            {
+              "id": 5,
+              "uuid": "00000000-0000-7000-8000-000000000006",
+              "model_id": 1,
+              "name": "tools",
+              "kind": "multi",
+              "is_brief": false,
+              "parent_section_id": 4,
+              "fields": [
+                {
+                  "key": "name",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "name",
+                      "kind": "string",
+                      "required": true,
+                      "description": "The tool's name, which its calls name."
+                    }
+                  }
+                },
+                {
+                  "key": "description",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "text",
+                    "kind": "text",
+                    "data": {
+                      "key": "description",
+                      "kind": "text",
+                      "description": "What the model is told the tool does."
+                    }
+                  }
+                },
+                {
+                  "key": "input_schema",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "json",
+                    "kind": "json",
+                    "data": {
+                      "key": "input_schema",
+                      "kind": "json",
+                      "required": true,
+                      "description": "The JSON Schema of what a call to it takes."
+                    }
+                  }
+                },
+                {
+                  "key": "strict",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "bool",
+                    "kind": "bool",
+                    "data": {
+                      "key": "strict",
+                      "kind": "bool",
+                      "description": "Its calls are held to its input schema."
+                    }
+                  }
+                },
+                {
+                  "key": "eager_input_streaming",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "bool",
+                    "kind": "bool",
+                    "data": {
+                      "key": "eager_input_streaming",
+                      "kind": "bool",
+                      "description": "A call's input streams as the model writes it."
+                    }
+                  }
+                }
+              ],
+              "other_data": {
+                "description": "The agent's tools, as first sent.",
+                "append_only": true
+              },
+              "constraints": {
+                "rules": [
+                  {
+                    "kind": "unique_field",
+                    "field": "name"
+                  }
+                ]
+              }
+            },
+            {
+              "id": 6,
+              "uuid": "00000000-0000-7000-8000-000000000007",
+              "model_id": 1,
+              "name": "messages",
+              "kind": "multi",
+              "is_brief": false,
+              "parent_section_id": null,
+              "fields": [
+                {
+                  "key": "index",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "int",
+                    "kind": "int",
+                    "data": {
+                      "key": "index",
+                      "min": 0,
+                      "kind": "int",
+                      "required": true,
+                      "description": "Its place in the conversation, from 0."
+                    }
+                  }
+                },
+                {
+                  "key": "role",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "role",
+                      "kind": "string",
+                      "required": true,
+                      "description": "Who it is from: user for what the person sent and what the tools returned, assistant for the model, system for what is added partway, an instruction or a tool added or taken away."
+                    }
+                  }
+                },
+                {
+                  "key": "at",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "datetime",
+                    "kind": "datetime",
+                    "data": {
+                      "key": "at",
+                      "kind": "datetime",
+                      "required": true,
+                      "description": "When it was added."
+                    }
+                  }
+                },
+                {
+                  "key": "stop_reason",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "stop_reason",
+                      "kind": "string",
+                      "description": "For one from the model, why it stopped, as the provider says it, such as end_turn, tool_use, max_tokens or refusal."
+                    }
+                  }
+                },
+                {
+                  "key": "model",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "model",
+                      "kind": "string",
+                      "description": "For one from the model, the model that wrote it, as the provider names it."
+                    }
+                  }
+                }
+              ],
+              "other_data": {
+                "description": "The conversation's messages, in order.",
+                "append_only": true
+              },
+              "constraints": {
+                "rules": [
+                  {
+                    "kind": "unique_field",
+                    "field": "index"
+                  },
+                  {
+                    "kind": "one_of",
+                    "field": "role",
+                    "values": [
+                      "user",
+                      "assistant",
+                      "system"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": 7,
+              "uuid": "00000000-0000-7000-8000-000000000008",
+              "model_id": 1,
+              "name": "parts",
+              "kind": "multi",
+              "is_brief": false,
+              "parent_section_id": 6,
+              "fields": [
+                {
+                  "key": "index",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "int",
+                    "kind": "int",
+                    "data": {
+                      "key": "index",
+                      "min": 0,
+                      "kind": "int",
+                      "required": true,
+                      "description": "Its place in its message, from 0."
+                    }
+                  }
+                },
+                {
+                  "key": "kind",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "kind",
+                      "kind": "string",
+                      "required": true,
+                      "description": "The content block it is, as the provider names its type."
+                    }
+                  }
+                },
+                {
+                  "key": "text",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "text",
+                    "kind": "text",
+                    "data": {
+                      "key": "text",
+                      "kind": "text",
+                      "description": "A text part's text, as it was sent, empty if it was."
+                    }
+                  }
+                },
+                {
+                  "key": "image",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "file",
+                    "kind": "file",
+                    "data": {
+                      "key": "image",
+                      "kind": "file",
+                      "mime_types": [
+                        "image/*"
+                      ],
+                      "description": "An image part's picture."
+                    }
+                  }
+                },
+                {
+                  "key": "document",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "file",
+                    "kind": "file",
+                    "data": {
+                      "key": "document",
+                      "kind": "file",
+                      "mime_types": [
+                        "application/pdf",
+                        "text/*"
+                      ],
+                      "description": "A document part's file, a PDF or a text."
+                    }
+                  }
+                },
+                {
+                  "key": "thinking",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "text",
+                    "kind": "text",
+                    "data": {
+                      "key": "thinking",
+                      "kind": "text",
+                      "description": "A thinking part's reasoning, as the provider shows it, empty where it shows none."
+                    }
+                  }
+                },
+                {
+                  "key": "signature",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "text",
+                    "kind": "text",
+                    "data": {
+                      "key": "signature",
+                      "kind": "text",
+                      "description": "A thinking part's signature, which binds it to the conversation that produced it."
+                    }
+                  }
+                },
+                {
+                  "key": "redacted",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "text",
+                    "kind": "text",
+                    "data": {
+                      "key": "redacted",
+                      "kind": "text",
+                      "description": "A redacted_thinking part's reasoning, which the provider encrypted."
+                    }
+                  }
+                },
+                {
+                  "key": "tool_use_id",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "tool_use_id",
+                      "kind": "string",
+                      "description": "The call a tool_use part makes, and the call a tool_result part answers."
+                    }
+                  }
+                },
+                {
+                  "key": "tool",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "tool",
+                      "kind": "string",
+                      "description": "The tool a tool_use part calls; or, by the name its reference gives, the tool a tool_addition part adds or a tool_removal part takes away."
+                    }
+                  }
+                },
+                {
+                  "key": "input",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "json",
+                    "kind": "json",
+                    "data": {
+                      "key": "input",
+                      "kind": "json",
+                      "description": "What a tool_use part passes its tool, shaped by the tool's input schema."
+                    }
+                  }
+                },
+                {
+                  "key": "caller",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "json",
+                    "kind": "json",
+                    "data": {
+                      "key": "caller",
+                      "kind": "json",
+                      "description": "How a tool_use part's call was made, as the provider says it: `{\"type\": \"direct\"}` for the model's own call, or the server tool that made it."
+                    }
+                  }
+                },
+                {
+                  "key": "toolset_name",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "toolset_name",
+                      "kind": "string",
+                      "description": "The toolset a tool_use part's tool belongs to, or that of the call a tool_result part answers."
+                    }
+                  }
+                },
+                {
+                  "key": "is_error",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "bool",
+                    "kind": "bool",
+                    "data": {
+                      "key": "is_error",
+                      "kind": "bool",
+                      "description": "A tool_result part answers with an error."
+                    }
+                  }
+                },
+                {
+                  "key": "transformations",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "json",
+                    "kind": "json",
+                    "data": {
+                      "key": "transformations",
+                      "kind": "json",
+                      "description": "What an image part asks the provider to do to its picture before the model sees it, such as `{\"oversized_image\": \"error\"}`."
+                    }
+                  }
+                },
+                {
+                  "key": "title",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "title",
+                      "kind": "string",
+                      "description": "A document part's title."
+                    }
+                  }
+                },
+                {
+                  "key": "context",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "text",
+                    "kind": "text",
+                    "data": {
+                      "key": "context",
+                      "kind": "text",
+                      "description": "A document part's context, sent with it to the model."
+                    }
+                  }
+                },
+                {
+                  "key": "citations",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "json",
+                    "kind": "json",
+                    "data": {
+                      "key": "citations",
+                      "kind": "json",
+                      "description": "A text part's citations, the passages it cites; or a document part's setting that lets its passages be cited, such as `{\"enabled\": true}`."
+                    }
+                  }
+                }
+              ],
+              "other_data": {
+                "description": "Its content blocks, in order.",
+                "append_only": true
+              },
+              "constraints": {
+                "rules": [
+                  {
+                    "kind": "unique_field",
+                    "field": "index",
+                    "scope": "siblings"
+                  },
+                  {
+                    "kind": "required_when",
+                    "when": {
+                      "field": "kind",
+                      "equals": "image"
+                    },
+                    "field": "image"
+                  },
+                  {
+                    "kind": "required_when",
+                    "when": {
+                      "field": "kind",
+                      "equals": "document"
+                    },
+                    "field": "document"
+                  },
+                  {
+                    "kind": "required_when",
+                    "when": {
+                      "field": "kind",
+                      "equals": "thinking"
+                    },
+                    "field": "signature"
+                  },
+                  {
+                    "kind": "required_when",
+                    "when": {
+                      "field": "kind",
+                      "equals": "redacted_thinking"
+                    },
+                    "field": "redacted"
+                  },
+                  {
+                    "kind": "required_when",
+                    "when": {
+                      "field": "kind",
+                      "equals": "tool_use"
+                    },
+                    "field": "tool_use_id"
+                  },
+                  {
+                    "kind": "required_when",
+                    "when": {
+                      "field": "kind",
+                      "equals": "tool_use"
+                    },
+                    "field": "tool"
+                  },
+                  {
+                    "kind": "required_when",
+                    "when": {
+                      "field": "kind",
+                      "equals": "tool_use"
+                    },
+                    "field": "input"
+                  },
+                  {
+                    "kind": "required_when",
+                    "when": {
+                      "field": "kind",
+                      "equals": "tool_result"
+                    },
+                    "field": "tool_use_id"
+                  },
+                  {
+                    "kind": "unique_field",
+                    "when": {
+                      "field": "kind",
+                      "equals": "tool_use"
+                    },
+                    "field": "tool_use_id"
+                  },
+                  {
+                    "kind": "unique_field",
+                    "when": {
+                      "field": "kind",
+                      "equals": "tool_result"
+                    },
+                    "field": "tool_use_id"
+                  },
+                  {
+                    "kind": "one_of",
+                    "field": "kind",
+                    "values": [
+                      "text",
+                      "image",
+                      "document",
+                      "thinking",
+                      "redacted_thinking",
+                      "tool_use",
+                      "tool_result",
+                      "tool_addition",
+                      "tool_removal"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": 8,
+              "uuid": "00000000-0000-7000-8000-000000000009",
+              "model_id": 1,
+              "name": "content",
+              "kind": "multi",
+              "is_brief": false,
+              "parent_section_id": 7,
+              "fields": [
+                {
+                  "key": "index",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "int",
+                    "kind": "int",
+                    "data": {
+                      "key": "index",
+                      "min": 0,
+                      "kind": "int",
+                      "required": true,
+                      "description": "Its place in its tool result, from 0."
+                    }
+                  }
+                },
+                {
+                  "key": "kind",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "kind",
+                      "kind": "string",
+                      "required": true,
+                      "description": "The content block it is, as the provider names its type."
+                    }
+                  }
+                },
+                {
+                  "key": "text",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "text",
+                    "kind": "text",
+                    "data": {
+                      "key": "text",
+                      "kind": "text",
+                      "description": "A text part's text, as it was sent, empty if it was."
+                    }
+                  }
+                },
+                {
+                  "key": "image",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "file",
+                    "kind": "file",
+                    "data": {
+                      "key": "image",
+                      "kind": "file",
+                      "mime_types": [
+                        "image/*"
+                      ],
+                      "description": "An image part's picture."
+                    }
+                  }
+                },
+                {
+                  "key": "document",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "file",
+                    "kind": "file",
+                    "data": {
+                      "key": "document",
+                      "kind": "file",
+                      "mime_types": [
+                        "application/pdf",
+                        "text/*"
+                      ],
+                      "description": "A document part's file, a PDF or a text."
+                    }
+                  }
+                },
+                {
+                  "key": "transformations",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "json",
+                    "kind": "json",
+                    "data": {
+                      "key": "transformations",
+                      "kind": "json",
+                      "description": "What an image part asks the provider to do to its picture before the model sees it."
+                    }
+                  }
+                },
+                {
+                  "key": "title",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "title",
+                      "kind": "string",
+                      "description": "A document part's title."
+                    }
+                  }
+                },
+                {
+                  "key": "context",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "text",
+                    "kind": "text",
+                    "data": {
+                      "key": "context",
+                      "kind": "text",
+                      "description": "A document part's context, sent with it to the model."
+                    }
+                  }
+                },
+                {
+                  "key": "citations",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "json",
+                    "kind": "json",
+                    "data": {
+                      "key": "citations",
+                      "kind": "json",
+                      "description": "A text part's citations, the passages it cites; or a document part's setting that lets its passages be cited."
+                    }
+                  }
+                }
+              ],
+              "other_data": {
+                "description": "A tool result's content blocks, in order.",
+                "append_only": true
+              },
+              "constraints": {
+                "rules": [
+                  {
+                    "kind": "unique_field",
+                    "field": "index",
+                    "scope": "siblings"
+                  },
+                  {
+                    "kind": "required_when",
+                    "when": {
+                      "field": "kind",
+                      "equals": "image"
+                    },
+                    "field": "image"
+                  },
+                  {
+                    "kind": "required_when",
+                    "when": {
+                      "field": "kind",
+                      "equals": "document"
+                    },
+                    "field": "document"
+                  },
+                  {
+                    "kind": "one_of",
+                    "field": "kind",
+                    "values": [
+                      "text",
+                      "image",
+                      "document"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "a conversation begun with a card that names no agent",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@uniweb/conversation"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-00000000000a",
+          "items": [
+            {
+              "section": "brief",
+              "data": {
+                "title": "Reef notes"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 400,
+          "title": "Validation",
+          "detail": "item.data.agent is required",
+          "reason": "invalid_field",
+          "field": "data.agent",
+          "rule": "required"
+        }
+      }
+    },
+    {
+      "label": "a conversation begun with its card alone",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@uniweb/conversation"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-00000000000b",
+          "items": [
+            {
+              "section": "brief",
+              "data": {
+                "title": "Reef notes",
+                "agent": "solution"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000001",
+          "model_name": "@uniweb/conversation",
+          "id": 9,
+          "uuid": "00000000-0000-7000-8000-00000000000b",
+          "model_id": 1,
+          "owner_id": 10,
+          "unit_id": null,
+          "sort_date": null,
+          "brief": {
+            "agent": "solution",
+            "title": "Reef notes"
+          },
+          "disabled": false,
+          "created_by": 10,
+          "created_at": "2026-01-01T00:00:03.000000Z",
+          "updated_at": "2026-01-01T00:00:03.000000Z"
+        }
+      }
+    },
+    {
+      "label": "a picture, a PDF and a text planned for it",
+      "request": {
+        "method": "POST",
+        "path": "/assets",
+        "body": {
+          "entity": "00000000-0000-7000-8000-00000000000b",
+          "files": [
+            {
+              "path": "square.jpg",
+              "sha256": "0000000000000000000000000000000000000000000000000000000000000001",
+              "size": 860,
+              "content_type": "image/jpeg"
+            },
+            {
+              "path": "reef.pdf",
+              "sha256": "0000000000000000000000000000000000000000000000000000000000000002",
+              "size": 681,
+              "content_type": "application/pdf"
+            },
+            {
+              "path": "reef.txt",
+              "sha256": "0000000000000000000000000000000000000000000000000000000000000003",
+              "size": 107,
+              "content_type": "text/plain"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "mode": "direct",
+          "expires_in": null,
+          "serve_base": "/static/asset/dist/",
+          "uploads": [
+            {
+              "path": "square.jpg",
+              "id": "0000000000000000000000000000000000000000000000000000000000000001",
+              "ext": "jpg",
+              "present": false,
+              "serve_url": "/static/asset/dist/0000000000000000000000000000000000000000000000000000000000000001/base.jpg",
+              "method": "PUT",
+              "url": "/api/assets/0000000000000000000000000000000000000000000000000000000000000001/base.jpg",
+              "headers": {
+                "content-type": "image/jpeg",
+                "cache-control": "public, max-age=31536000, immutable"
+              }
+            },
+            {
+              "path": "reef.pdf",
+              "id": "0000000000000000000000000000000000000000000000000000000000000002",
+              "ext": "pdf",
+              "present": false,
+              "serve_url": "/static/asset/dist/0000000000000000000000000000000000000000000000000000000000000002/base.pdf",
+              "method": "PUT",
+              "url": "/api/assets/0000000000000000000000000000000000000000000000000000000000000002/base.pdf",
+              "headers": {
+                "content-type": "application/pdf",
+                "cache-control": "public, max-age=31536000, immutable"
+              }
+            },
+            {
+              "path": "reef.txt",
+              "id": "0000000000000000000000000000000000000000000000000000000000000003",
+              "ext": "txt",
+              "present": false,
+              "serve_url": "/static/asset/dist/0000000000000000000000000000000000000000000000000000000000000003/base.txt",
+              "method": "PUT",
+              "url": "/api/assets/0000000000000000000000000000000000000000000000000000000000000003/base.txt",
+              "headers": {
+                "content-type": "text/plain",
+                "cache-control": "public, max-age=31536000, immutable"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "the bytes of square.jpg",
+      "request": {
+        "method": "PUT",
+        "url": "{origin}/api/assets/0000000000000000000000000000000000000000000000000000000000000001/base.jpg",
+        "bytes": 860,
+        "headers": [
+          "content-type",
+          "cache-control"
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "id": "0000000000000000000000000000000000000000000000000000000000000001",
+          "size": 860,
+          "deduped": false
+        }
+      }
+    },
+    {
+      "label": "the bytes of reef.pdf",
+      "request": {
+        "method": "PUT",
+        "url": "{origin}/api/assets/0000000000000000000000000000000000000000000000000000000000000002/base.pdf",
+        "bytes": 681,
+        "headers": [
+          "content-type",
+          "cache-control"
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "id": "0000000000000000000000000000000000000000000000000000000000000002",
+          "size": 681,
+          "deduped": false
+        }
+      }
+    },
+    {
+      "label": "the bytes of reef.txt",
+      "request": {
+        "method": "PUT",
+        "url": "{origin}/api/assets/0000000000000000000000000000000000000000000000000000000000000003/base.txt",
+        "bytes": 107,
+        "headers": [
+          "content-type",
+          "cache-control"
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "id": "0000000000000000000000000000000000000000000000000000000000000003",
+          "size": 107,
+          "deduped": false
+        }
+      }
+    },
+    {
+      "label": "a message with a picture by its address, streamed",
+      "request": {
+        "method": "POST",
+        "path": "/solution-agent/messages",
+        "body": {
+          "request": {
+            "max_tokens": 256,
+            "stream": true,
+            "messages": [
+              {
+                "role": "user",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Attached \"square.jpg\":"
+                  },
+                  {
+                    "type": "image",
+                    "source": {
+                      "type": "url",
+                      "url": "/static/asset/dist/0000000000000000000000000000000000000000000000000000000000000001/base.jpg"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "text": "What colour is it?"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "text/event-stream",
+          "cache-control": "no-cache"
+        },
+        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-sonnet-5-5\",\"id\":\"msg_011Chma3d6n8aEbHxUZNx63R\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":46,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":6,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null}  }\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"}               }\n\nevent: ping\ndata: {\"type\": \"ping\"}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"Blue.\"}               }\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0   }\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":46,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":6,\"output_tokens_details\":{\"thinking_tokens\":0}}         }\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"     }\n\nevent: uniweb_credits\ndata: {\"instructions_version\":9,\"period\":\"2026-12\",\"charged\":1,\"used\":142,\"allowance\":2000}\n\n"
+      }
+    },
+    {
+      "label": "the conversation's setup and first exchange added, after its card",
+      "request": {
+        "method": "POST",
+        "path": "/entities/00000000-0000-7000-8000-00000000000b/items",
+        "query": {
+          "model": "@uniweb/conversation"
+        },
+        "body": [
+          {
+            "kind": "create",
+            "section_id": 4,
+            "data": {
+              "model": "claude-sonnet-5-5",
+              "instructions_version": 9
+            },
+            "uuid": "00000000-0000-7000-8000-00000000000c"
+          },
+          {
+            "kind": "create",
+            "section_id": 6,
+            "data": {
+              "index": 0,
+              "role": "user",
+              "at": "2026-01-01T00:00:01Z"
+            },
+            "uuid": "00000000-0000-7000-8000-00000000000d"
+          },
+          {
+            "kind": "create",
+            "section_id": 7,
+            "data": {
+              "index": 0,
+              "kind": "text",
+              "text": "Attached \"square.jpg\":"
+            },
+            "parent_item_uuid": "00000000-0000-7000-8000-00000000000d"
+          },
+          {
+            "kind": "create",
+            "section_id": 7,
+            "data": {
+              "index": 1,
+              "kind": "image",
+              "image": "/static/asset/dist/0000000000000000000000000000000000000000000000000000000000000001/base.jpg"
+            },
+            "parent_item_uuid": "00000000-0000-7000-8000-00000000000d"
+          },
+          {
+            "kind": "create",
+            "section_id": 7,
+            "data": {
+              "index": 2,
+              "kind": "text",
+              "text": "What colour is it?"
+            },
+            "parent_item_uuid": "00000000-0000-7000-8000-00000000000d"
+          },
+          {
+            "kind": "create",
+            "section_id": 6,
+            "data": {
+              "index": 1,
+              "role": "assistant",
+              "at": "2026-01-01T00:00:01Z",
+              "stop_reason": "end_turn",
+              "model": "claude-sonnet-5-5"
+            },
+            "uuid": "00000000-0000-7000-8000-00000000000e"
+          },
+          {
+            "kind": "create",
+            "section_id": 7,
+            "data": {
+              "index": 0,
+              "kind": "text",
+              "text": "Blue."
+            },
+            "parent_item_uuid": "00000000-0000-7000-8000-00000000000e"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entity": {
+            "id": 9,
+            "uuid": "00000000-0000-7000-8000-00000000000b",
+            "model_id": 1,
+            "owner_id": 10,
+            "unit_id": null,
+            "sort_date": null,
+            "brief": {
+              "agent": "solution",
+              "title": "Reef notes"
+            },
+            "disabled": false,
+            "created_by": 10,
+            "created_at": "2026-01-01T00:00:03.000000Z",
+            "updated_at": "2026-01-01T00:00:04.000000Z"
+          },
+          "results": [
+            {
+              "item_id": 11,
+              "item_uuid": "00000000-0000-7000-8000-00000000000c",
+              "item_updated_at": "2026-01-01T00:00:04.000000Z"
+            },
+            {
+              "item_id": 12,
+              "item_uuid": "00000000-0000-7000-8000-00000000000d",
+              "item_updated_at": "2026-01-01T00:00:04.000000Z"
+            },
+            {
+              "item_id": 13,
+              "item_uuid": "00000000-0000-7000-8000-00000000000f",
+              "item_updated_at": "2026-01-01T00:00:04.000000Z"
+            },
+            {
+              "item_id": 14,
+              "item_uuid": "00000000-0000-7000-8000-000000000010",
+              "item_updated_at": "2026-01-01T00:00:04.000000Z"
+            },
+            {
+              "item_id": 15,
+              "item_uuid": "00000000-0000-7000-8000-000000000011",
+              "item_updated_at": "2026-01-01T00:00:04.000000Z"
+            },
+            {
+              "item_id": 16,
+              "item_uuid": "00000000-0000-7000-8000-00000000000e",
+              "item_updated_at": "2026-01-01T00:00:04.000000Z"
+            },
+            {
+              "item_id": 17,
+              "item_uuid": "00000000-0000-7000-8000-000000000012",
+              "item_updated_at": "2026-01-01T00:00:04.000000Z"
+            }
+          ],
+          "version_before": "2026-01-01T00:00:03.000000Z",
+          "version": "2026-01-01T00:00:04.000000Z"
+        }
+      }
+    },
+    {
+      "label": "a message with a PDF by its address, streamed",
+      "request": {
+        "method": "POST",
+        "path": "/solution-agent/messages",
+        "body": {
+          "request": {
+            "max_tokens": 256,
+            "stream": true,
+            "messages": [
+              {
+                "role": "user",
+                "content": [
+                  {
+                    "type": "document",
+                    "source": {
+                      "type": "url",
+                      "url": "/static/asset/dist/0000000000000000000000000000000000000000000000000000000000000002/base.pdf"
+                    },
+                    "title": "reef.pdf"
+                  },
+                  {
+                    "type": "text",
+                    "text": "What is a reef, in its words?"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "text/event-stream",
+          "cache-control": "no-cache"
+        },
+        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-sonnet-5-5\",\"id\":\"msg_011Chma3iR1hSUp6xwFSteej\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":4,\"cache_creation_input_tokens\":902,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":902,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":3,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null}}\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"}           }\n\nevent: ping\ndata: {\"type\": \"ping\"}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"\\\"A \"}  }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"ridge of rock, sand\"} }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" or coral near the surface of\"}           }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" the sea.\\\"\"}             }\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0          }\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":4,\"cache_creation_input_tokens\":902,\"cache_read_input_tokens\":0,\"output_tokens\":25,\"output_tokens_details\":{\"thinking_tokens\":0}}               }\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"             }\n\nevent: uniweb_credits\ndata: {\"instructions_version\":9,\"period\":\"2026-12\",\"charged\":3,\"used\":145,\"allowance\":2000}\n\n"
+      }
+    },
+    {
+      "label": "a message with a text by its address",
+      "request": {
+        "method": "POST",
+        "path": "/solution-agent/messages",
+        "body": {
+          "request": {
+            "max_tokens": 256,
+            "stream": true,
+            "messages": [
+              {
+                "role": "user",
+                "content": [
+                  {
+                    "type": "document",
+                    "source": {
+                      "type": "url",
+                      "url": "/static/asset/dist/0000000000000000000000000000000000000000000000000000000000000003/base.txt"
+                    },
+                    "title": "reef.txt"
+                  },
+                  {
+                    "type": "text",
+                    "text": "What is a reef, in its words?"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 400,
+          "title": "Validation",
+          "detail": "a document shown to the model by its address, /static/asset/dist/0000000000000000000000000000000000000000000000000000000000000003/base.txt, is text/plain; the provider reads a PDF by its address, and a text as its words, a `text` source"
+        }
+      }
+    },
+    {
+      "label": "the conversation removed",
+      "request": {
+        "method": "DELETE",
+        "path": "/entities/00000000-0000-7000-8000-00000000000b"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        }
+      }
+    }
+  ]
+}

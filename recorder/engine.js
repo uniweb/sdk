@@ -122,7 +122,8 @@ export function scenarioContext({ base, jars, mailbox = null, scope = null, addr
    * One request, recorded. `path` is a route of the engine's, under the base. A file's bytes go as
    * `bytes`, to `url`, an address the engine gave, with the `headers` it named: the tape keeps the
    * address, how many bytes, and the headers' names. `bytes` sent to a route, such as a request too
-   * large to keep, is kept as its length and its type.
+   * large to keep, is kept as its length and its type. An answer that is no text, such as a file
+   * read back from its address, is kept as its bytes in base64.
    */
   async function call(label, method, path, { query, body, bytes, text, url: given, headers: named, as = 'member', csrf = true } = {}) {
     const url = given ? new URL(given, base) : new URL(base + path)
@@ -136,7 +137,9 @@ export function scenarioContext({ base, jars, mailbox = null, scope = null, addr
     // A file sent as it is, such as an import's: `text` is kept on the tape, being test data; `bytes`, its length only.
     const init = { method, headers, body: text ?? bytes ?? (body === undefined ? undefined : JSON.stringify(body)), redirect: 'manual' }
     const res = await (jar ? jar.send(url, init) : fetch(url, init))
-    const raw = await res.text()
+    const binary = !/json|text|event-stream/i.test(res.headers.get('content-type') ?? 'application/json')
+    const raw = binary ? '' : await res.text()
+    const base64 = binary ? Buffer.from(await res.arrayBuffer()).toString('base64') : undefined
     let parsed
     if (raw) {
       try {
@@ -157,9 +160,9 @@ export function scenarioContext({ base, jars, mailbox = null, scope = null, addr
         as: as === 'member' ? undefined : as,
         csrf: csrf ? undefined : false,
       },
-      response: { status: res.status, headers: answerHeaders, body: parsed },
+      response: { status: res.status, headers: answerHeaders, body: parsed, base64 },
     })
-    return { status: res.status, body: parsed, headers: res.headers }
+    return { status: res.status, body: parsed, base64, headers: res.headers }
   }
   /** An address no account holds yet, new each recording; a tape names it `<tag>@example.com`. */
   const address = (tag) => `sdk-${tag}-${uuidv7().slice(-8)}@example.com`

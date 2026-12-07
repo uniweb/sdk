@@ -262,6 +262,8 @@ export function tapeOf(steps, { origin }) {
     if (request.csrf === false) req.csrf = false
     const res = { status: response.status, headers: keptHeaders(response.headers, origin) }
     if (response.body !== undefined) res.body = signedAddresses(tokenAddresses(redact(response.body, ANSWER_SECRETS)))
+    // A file read back from its address: its bytes, which are test data.
+    if (response.base64) res.base64 = response.base64
     return { label, request: req, response: res }
   })
 
@@ -305,7 +307,7 @@ export function tapeOf(steps, { origin }) {
     .sort((a, b) => Date.parse(a) - Date.parse(b) || (a < b ? -1 : a > b ? 1 : 0))
     .forEach((original, rank) => instants.set(original, instantStandIn(original, rank)))
 
-  return rewrite(cleaned, {
+  const standIns = rewrite(cleaned, {
     string: (s) =>
       withOrigin(s)
         .replace(MADE_ADDRESS, (all, tag, domain) => `${tag}${domain ?? ''}`)
@@ -320,4 +322,18 @@ export function tapeOf(steps, { origin }) {
     rowId: (n, family) => rowIds.get(idKey(n, family)),
     cursor: (c) => cursors.get(c),
   })
+  // A file read back from its address: its bytes, with each uuid a scenario wrote into them stood in
+  // as it is everywhere else, which keeps their length.
+  for (const { response } of standIns) {
+    if (response.base64 === undefined) continue
+    const bytes = Buffer.from(response.base64, 'base64')
+      .toString('latin1')
+      .replace(UUID, (u) => {
+        const lower = u.toLowerCase()
+        if (!uuids.has(lower)) uuids.set(lower, uuidStandIn(uuids.size + 1))
+        return uuids.get(lower)
+      })
+    response.base64 = Buffer.from(bytes, 'latin1').toString('base64')
+  }
+  return standIns
 }

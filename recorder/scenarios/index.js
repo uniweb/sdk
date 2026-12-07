@@ -3,6 +3,7 @@ import accountName from './account-name.js'
 import adminLink from './admin-link.js'
 import account from './account.js'
 import choices from './choices.js'
+import conversations from './conversations.js'
 import createPositions from './create-positions.js'
 import dependentChoices from './dependent-choices.js'
 import definitions from './definitions.js'
@@ -26,6 +27,7 @@ import integrations from './integrations.js'
 import factorReset from './factor-reset.js'
 import invitations from './invitations.js'
 import references from './references.js'
+import savedChats from './saved-chats.js'
 import secondFactor from './second-factor.js'
 import session from './session.js'
 import signUpNames from './sign-up-names.js'
@@ -45,11 +47,11 @@ import uploadNames from './upload-names.js'
 import uploads from './uploads.js'
 
 /**
- * Every scenario, in the order a full recording runs them. The solution agent's three need `--owner`,
+ * Every scenario, in the order a full recording runs them. The solution agent's four need `--owner`,
  * and an engine whose owner saved a model key and made a team (`recorder/agent.js`). From `store`
  * on, each needs a site's own engine made from the fixture (`recorder/fixture/`); `pay-in-page`,
  * `subscription` and `holders` need
  * the second site's, whose owner connected a payment account in test mode. `provider-sign-in` needs
  * an engine that offers sign-in through Google and Microsoft.
  */
-export const scenarios = [session, account, definitions, entries, lists, entrySearch, itemUuids, itemOps, createPositions, access, translations, fieldRefusals, uploadNames, members, signUpNames, teamAccess, passwordElevation, stepUp, accountName, inbox, units, types, uploads, choices, dependentChoices, feedback, adminLink, solutionAgentOff, solutionAgent, solutionAgentLimits, store, references, integrations, secondFactor, factorReset, integrationRoles, installedMapping, visitorRequest, unitStaff, invitations, integrationSend, payInPage, subscription, holders, providerSignIn]
+export const scenarios = [session, account, definitions, entries, lists, entrySearch, itemUuids, itemOps, conversations, createPositions, access, translations, fieldRefusals, uploadNames, members, signUpNames, teamAccess, passwordElevation, stepUp, accountName, inbox, units, types, uploads, choices, dependentChoices, feedback, adminLink, solutionAgentOff, solutionAgent, savedChats, solutionAgentLimits, store, references, integrations, secondFactor, factorReset, integrationRoles, installedMapping, visitorRequest, unitStaff, invitations, integrationSend, payInPage, subscription, holders, providerSignIn]

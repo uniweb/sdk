@@ -60,6 +60,22 @@ export function attachedLine(name) {
   return `Attached ${JSON.stringify(name)}:`
 }
 
+/** The name an `attachedLine` gives, or `null` for any other text. */
+export function attachedName(text) {
+  const named = /^Attached (".*"):$/s.exec(typeof text === 'string' ? text : '')
+  if (!named) return null
+  try {
+    return JSON.parse(named[1])
+  } catch {
+    return null
+  }
+}
+
+/** The media type a picture's bytes are sent as: its format's, a JPEG's where it is none the agent takes. */
+export function pictureType(bytes) {
+  return TAKEN[formatOfBytes(bytes.subarray(0, FORMAT_BYTES))] ?? MEDIA.jpeg
+}
+
 /**
  * A member's file, as the agent is sent it, and how the conversation shows it.
  *
@@ -130,7 +146,7 @@ async function pictureFor(file, bytes, format) {
 }
 
 /** Whether the bytes are a PDF: its header within the first kilobyte. */
-function isPdf(bytes) {
+export function isPdf(bytes) {
   const head = bytes.subarray(0, PDF_HEADER_WITHIN)
   for (let i = 0; i + 5 <= head.length; i++) {
     if (head[i] === 0x25 && head[i + 1] === 0x50 && head[i + 2] === 0x44 && head[i + 3] === 0x46 && head[i + 4] === 0x2d) return true
