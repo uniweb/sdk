@@ -710,9 +710,10 @@ export const AGENT = {
  * a `system` message's `tool_removal` part names the tool it took away in `tool` (conversations ›
  * a conversation begun, with its first exchange · the next exchange added, the member's message
  * holding the files, a tool taken away before the reply). The setup may come after the card, as it
- * does where a first message holds a file (saved-chats › the conversation's setup and first
- * exchange added, after its card). Every section but the card only ever takes new items, and the
- * setup one (the definition). A message at a place one already holds is refused `409` with
+ * does where a first message holds a file, and until it does the entry read whole holds the card
+ * alone (saved-chats › the conversation read whole, with its card alone · the conversation's setup
+ * and first exchange added, after its card). Every section but the card only ever takes new items,
+ * and the setup one (the definition). A message at a place one already holds is refused `409` with
  * `reason: duplicate_value` (conversations › a message at a place one already holds); a second
  * member reads the entry as `404` and lists none of it. A file kept with it is planned for the
  * entry, and read back from the address its plan gave, as it was sent, by anyone who holds that

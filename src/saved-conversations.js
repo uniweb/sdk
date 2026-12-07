@@ -73,13 +73,13 @@ const KEPT = {
  * and `saved(saver)` and `unsaved(error)`, which it calls as each save ends.
  */
 export class Saver {
-  constructor(conversation, { id = null, title = '', count = 0 } = {}) {
+  constructor(conversation, { id = null, title = '', count = 0, setUp = id != null } = {}) {
     this.conversation = conversation
     /** The entry's uuid: made before the first save, so a save sent twice makes one entry. */
     this.id = id ?? uuidv7()
-    /** Whether the entry is made, and whether it holds its setup: one reopened holds both. */
+    /** Whether the entry is made, and whether it holds its setup, which one never answered doesn't. */
     this.made = id != null
-    this.setUp = id != null
+    this.setUp = setUp
     this.title = title
     /** How many of the conversation's messages the entry holds. */
     this.count = count
@@ -379,6 +379,8 @@ export async function readConversation(id, { signal } = {}) {
   return {
     id,
     title: card[CARD.title] ?? '',
+    // An entry holds its setup from its first exchange on: one with its card alone was never answered.
+    setUp: setup != null,
     model: kept[SETUP.model] ?? null,
     version: kept[SETUP.version] ?? null,
     instructions: kept[SETUP.instructions] ?? null,

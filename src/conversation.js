@@ -168,12 +168,14 @@ export function openConversation(name, options) {
  * ```
  *
  * It goes on with the owner's instructions as they were when it began, and without a tool the owner
- * has since stopped offering, which is taken away before its next call.
+ * has since stopped offering, which is taken away before its next call. One the agent never answered,
+ * such as one whose page closed while the agent was asked, holds no messages, and begins with what
+ * the page gives now, as a new conversation does.
  *
  * @param {string} name - the page's name for the conversation
  * @param {string} id - the saved conversation's, as `listConversations` gives it
  * @param {object} [options] - as `openConversation` takes them, but for `instructions` and the tools'
- *   declarations, which are the saved conversation's
+ *   declarations, which are the saved conversation's once the agent has answered it
  * @returns {Promise<Conversation>}
  * @throws {UniwebError} `absent` for a conversation the member doesn't have; `unavailable` for a file
  *   it keeps that can't be read; `disabled` on a page with no runtime
@@ -709,7 +711,8 @@ export class Conversation {
   /**
    * A saved conversation as it was sent (`readConversation`), to go on from: its messages, what its
    * calls were given, and its turns as the page showed them, but for its notes, of which only a reply
-   * cut off is told again. It is kept as it goes from there.
+   * cut off is told again. It is kept as it goes from there. One never answered, its entry made for a
+   * file the member attached, begins with what the page gives now, as a new conversation does.
    */
   restore(saved) {
     this.messages = saved.messages
@@ -718,13 +721,15 @@ export class Conversation {
     this.model = saved.model
     this.version = saved.version
     this.options.save = true
-    this.fixed = {
-      ...this.options,
-      instructions: saved.instructions,
-      tools: saved.tools,
-      schemas: new Map(saved.tools.map((tool) => [tool[TOOL.name], tool[TOOL.inputSchema] ?? NO_INPUT])),
-    }
-    this.saver = new Saver(this, { id: saved.id, title: saved.title, count: saved.messages.length })
+    this.fixed = saved.setUp
+      ? {
+          ...this.options,
+          instructions: saved.instructions,
+          tools: saved.tools,
+          schemas: new Map(saved.tools.map((tool) => [tool[TOOL.name], tool[TOOL.inputSchema] ?? NO_INPUT])),
+        }
+      : null
+    this.saver = new Saver(this, { id: saved.id, title: saved.title, count: saved.messages.length, setUp: saved.setUp })
     this.set({
       status: saved.messages.length ? 'done' : 'idle',
       turns: Object.freeze(this.turnsOf(saved.messages)),

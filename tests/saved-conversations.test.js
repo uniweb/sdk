@@ -78,6 +78,8 @@ async function saves(chat) {
 }
 
 const kinds = (items) => items.map((item) => item.section)
+/** A section's name, by the id the type's definition gives it. */
+const sectionNamed = (id) => step(chats, 'the definition in English').response.body.sections.find((section) => section.id === id)?.name
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex')
 
 /** The conversation as the scenario sent it, and the engine keeps it. */
@@ -397,6 +399,36 @@ describe('a saved conversation reopened', () => {
       { kind: 'member', text: 'Use the picture for the cover, and the notes for the first lesson.', files: [loaf, pdf, text] },
       { kind: 'agent', text: 'Done: it is the cover, and the notes open the first lesson.', streaming: false },
     ])
+  })
+
+  it('begins with what the page gives now where the agent never answered it, and keeps its setup with its first exchange', async () => {
+    const { toAgent, toStore } = site({
+      agent: [agentTape, 'the door, to a member the owner admitted', 'a message, streamed'],
+      store: [chats, 'the conversation read whole, with its card alone', 'the definition in English', "the conversation's setup and first exchange added, after its card"],
+    })
+    const tools = { lookup_word: { ...LOOKUP, run: () => 'a fish' } }
+    const chat = await resumeConversation('kept', BEGUN, { instructions: 'You help divers.', tools })
+    expect(chat.state).toMatchObject({ status: 'idle', turns: [], saved: { id: BEGUN, title: 'Reef notes' } })
+
+    await chat.send(FISH)
+    await saves(chat)
+    expect(toStore.left()).toBe(0)
+    const asked = toAgent.calls.at(-1).body
+    expect(asked).not.toHaveProperty('instructions_version')
+    expect(asked.request).toMatchObject({ system: 'You help divers.', tools: [expect.objectContaining({ name: 'lookup_word' })] })
+    const added = toStore.calls.at(-1)
+    expect(added.path).toBe(`/entities/${BEGUN}/items`)
+    expect(kinds(added.body.map((op) => ({ section: sectionNamed(op.section_id) })))).toEqual(['setup', 'tools', 'messages', 'parts', 'messages', 'parts'])
+    expect(added.body[0].data).toEqual({
+      model: modelOf(agentTape, 'a message, streamed'),
+      instructions_version: versionOf(agentTape, 'a message, streamed'),
+      system: 'You help divers.',
+    })
+    expect(added.body.filter((op) => 'role' in op.data).map((op) => [op.data.index, op.data.role])).toEqual([
+      [0, 'user'],
+      [1, 'assistant'],
+    ])
+    expect(chat.state).toMatchObject({ status: 'done', saveError: null })
   })
 
   it('is refused for a conversation the member doesn’t have', async () => {

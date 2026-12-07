@@ -5,8 +5,9 @@
  * owner's tool withdrawn, refused while the conversation still offers it, and taken away by a
  * `tool_removal` placed last; the version a first message is answered when the owner gives no
  * instructions; a card naming no agent, refused; files by their upload's address, planned for a
- * conversation begun as an entry with its card alone: a picture and a PDF, and a text's address, which the door refuses, since a text
- * goes as its words; and that entry's setup and first exchange added after its reply. Needs
+ * conversation begun as an entry with its card alone, read whole as it is then: a picture and a PDF,
+ * and a text's address, which the door refuses, since a text goes as its words; and that entry's
+ * setup and first exchange added after its reply. Needs
  * `--owner`, and the engine as `recorder/agent.js` says.
  *
  * Each version is the engine's count of the owner's changes to their instructions, so a recording
@@ -101,6 +102,7 @@ export default {
       })
       if (begun.status !== 201) return
       made.push(uuid)
+      await t.call('the conversation read whole, with its card alone', 'GET', `/entities/${uuid}`, { query: { model: CONVERSATION, locale: 'en' } })
       // Each file holds the conversation's uuid, so its bytes are new each recording, which the tape
       // keeps with the uuid stood in: after the picture's end, where a reader ignores it, and in the
       // words of the PDF and the text.

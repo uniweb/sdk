@@ -853,9 +853,10 @@ agent is asked without waiting for a save, and a save that fails is tried again 
 
 A reopened conversation is sent to the agent again exactly as it was first sent: its messages, its
 instructions and its tools' declarations, since the model's provider binds the agent's earlier
-reasoning to everything sent before it. Its tools take the `run`s the page gives now.
-`listConversations`, `resumeConversation`, `renameConversation` and `removeConversation` do the same
-outside React.
+reasoning to everything sent before it. Its tools take the `run`s the page gives now. One whose
+page closed before the agent's first reply holds no messages, and begins with what the page gives
+now, as a new conversation does. `listConversations`, `resumeConversation`, `renameConversation` and
+`removeConversation` do the same outside React.
 
 A conversation, saved or not, goes on as it began when the owner changes the agent. It keeps the
 version of the owner's instructions it began with. A tool the owner stops offering is taken away
