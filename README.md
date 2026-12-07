@@ -838,8 +838,11 @@ and the member's next message tells the agent its call's result is not in the co
 
 ### Saved conversations
 
-With `save: true`, a member's conversation is kept on the engine as it goes, theirs alone, as an
-entry of the conversation type every engine holds. After each reply, the messages up to it are
+With `save: true`, a member's conversation is kept on the engine as it goes, as an entry of the
+conversation type every engine holds. The member reads it, and so do the people who administer the
+member's organization. To any other member it is `absent`, and their list holds none of it. Anyone
+else reads it only once it is shared with them, and a file kept with it is read by whoever holds the
+file's address. After each reply, the messages up to it are
 added, and the files the member attached are kept with it, each as the agent was sent it: a picture
 or a PDF is uploaded for the conversation before the agent is asked, and goes to it by its address;
 a text goes as its words. `useConversations()` lists the member's conversations, latest first, and
