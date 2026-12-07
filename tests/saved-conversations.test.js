@@ -1,8 +1,9 @@
 import { createHash } from 'node:crypto'
 import { createUniweb } from '@uniweb/core'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { attachmentOf } from '../src/attachments.js'
 import { getClient } from '../src/client.js'
+import { markdownReader } from '../src/markdown.js'
 import { listConversations, openConversation, removeConversation, renameConversation, resumeConversation } from '../src/index.js'
 import { Saver, titleOf } from '../src/saved-conversations.js'
 import { BLUE_JPEG, LOOKUP, replyOf, SPELL } from '../recorder/agent.js'
@@ -76,6 +77,12 @@ function site({ agent = [agentTape], store = [kept] } = {}) {
 async function saves(chat) {
   while (chat.saver?.running) await chat.saver.running
 }
+
+/** Markdown as stored rich text, by the reader the conversation reads the agent's words with, loaded first. */
+let rich
+beforeAll(async () => {
+  rich = await markdownReader()
+})
 
 const kinds = (items) => items.map((item) => item.section)
 /** A section's name, by the id the type's definition gives it. */
@@ -207,7 +214,7 @@ describe('a conversation saved as it goes', () => {
     const [made] = toStore.calls
     expect(made).toMatchObject({ method: 'POST', path: '/entities', query: { model: '@uniweb/conversation' } })
     const { uuid, items } = made.body
-    expect(chat.state).toMatchObject({ saved: { id: uuid, title: FISH }, saveError: null })
+    expect(chat.state).toMatchObject({ saved: { id: uuid, title: FISH }, saveError: null, saveStopped: false })
     expect(kinds(items)).toEqual(['brief', 'setup', 'messages', 'messages/parts', 'messages', 'messages/parts'])
     expect(items[0].data).toEqual({ title: FISH, agent: 'solution' })
     // The model that answered, and the version of the instructions its call carried, as the engine named them.
@@ -339,7 +346,7 @@ describe('a conversation saved as it goes', () => {
     expect(toStore.left()).toBe(0)
     expect(toStore.calls).toHaveLength(1)
     expect(toAgent.calls[0].body.request.messages[0].content[1]).toMatchObject({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg' } })
-    expect(chat.state).toMatchObject({ status: 'done', error: null, saved: null, saveError: { kind: 'invalid', status: 400 } })
+    expect(chat.state).toMatchObject({ status: 'done', error: null, saved: null, saveError: { kind: 'invalid', status: 400 }, saveStopped: true })
   })
 
   it('keeps no NUL in what it sends, which no text it keeps may hold', async () => {
@@ -375,10 +382,26 @@ describe('a conversation saved as it goes', () => {
 
     // The entry holds other messages where these go, sent at other times: another writer's.
     expect(chat.state.saveError).toMatchObject({ kind: 'conflict', status: 409 })
+    expect(chat.state.saveStopped).toBe(true)
     await chat.send('One more?')
     await saves(chat)
     expect(toStore.left()).toBe(0)
     expect(toStore.calls).toHaveLength(4)
+  })
+
+  it('says why a save failed for want of the engine, and goes on saving, with the next reply', async () => {
+    site({ agent: [agentTape, 'a message, streamed'], store: [kept] })
+    const client = getClient()
+    const toAgent = client.fetchFn
+    // The agent answers, and the engine's store can't be reached.
+    client.fetchFn = (url, init = {}) =>
+      new URL(url, 'https://site.test').pathname.startsWith(`${BASE}/solution-agent`) ? toAgent(url, init) : Promise.reject(new TypeError('fetch failed'))
+    const chat = openConversation('kept', { save: true })
+    await chat.send(FISH)
+    await saves(chat)
+
+    expect(chat.state).toMatchObject({ status: 'done', saved: null, saveError: { kind: 'unavailable' }, saveStopped: false })
+    expect(chat.keeping()).toBe(true)
   })
 
   it('is told what to save by the same messages a save sent before, whose answer never came', async () => {
@@ -456,6 +479,14 @@ describe('a saved conversation reopened', () => {
       { kind: 'member', text: 'Use the picture for the cover, and the notes for the first lesson.', files: [loaf, pdf, text] },
       { kind: 'agent', text: 'Done: it is the cover, and the notes open the first lesson.', streaming: false },
     ])
+  })
+
+  it("holds the agent's words as rich text too, where the page asks", async () => {
+    site({ store: [kept, ...REOPENED] })
+    const chat = await resumeConversation('kept', KEPT, { richText: true })
+    const agent = chat.state.turns.filter((turn) => turn.kind === 'agent')
+    expect(agent.map((turn) => turn.text)).toEqual(['Let me see what you have.', 'You have none yet. Here is a plan in four weeks.', 'Done: it is the cover, and the notes open the first lesson.'])
+    for (const turn of agent) expect(turn.richText).toEqual(rich(turn.text))
   })
 
   it('begins with what the page gives now where the agent never answered it, and keeps its setup with its first exchange', async () => {

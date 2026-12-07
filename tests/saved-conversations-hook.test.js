@@ -47,6 +47,7 @@ describe('useAgent, saving', () => {
     await act(() => result.current.send(FISH))
     await waitFor(() => expect(result.current.saved).toEqual({ id: expect.any(String), title: FISH }))
     expect(result.current.saveError).toBe(null)
+    expect(result.current.saveStopped).toBe(false)
   })
 
   it('reopens a saved conversation in place of the one open', async () => {
@@ -65,7 +66,31 @@ describe('useAgent, saving', () => {
     await waitFor(() => expect(result.current.status).toBe('ready'))
     await act(() => result.current.resume(KEPT).catch(() => {}))
     expect(result.current.actionError).toMatchObject({ kind: 'absent' })
-    expect(result.current).toMatchObject({ working: false, saved: null, turns: [] })
+    expect(result.current).toMatchObject({ working: false, saved: null, turns: [], canRetry: false })
+  })
+
+  it('offers no asking again while it says why a conversation couldn’t be reopened', async () => {
+    const { toAgent } = site({ agent: ['the door, to a member the owner admitted'], store: ['read by a second member', 'the definition in English'] })
+    const { result } = renderHook(() => useAgent({ name: 'reopening' }))
+    await waitFor(() => expect(result.current.status).toBe('ready'))
+    // The open conversation's message went unanswered, the engine out of reach after asking again twice.
+    const client = getClient()
+    const reach = client.fetchFn
+    client.fetchFn = (url, init = {}) => (new URL(url, 'https://site.test').pathname.startsWith(`${BASE}/solution-agent`) ? Promise.reject(new TypeError('fetch failed')) : reach(url, init))
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    try {
+      await act(async () => {
+        const sending = result.current.send(FISH).catch(() => {})
+        for (let i = 0; i < 20; i += 1) await vi.advanceTimersByTimeAsync(500)
+        await sending
+      })
+    } finally {
+      vi.useRealTimers()
+    }
+    expect(result.current.canRetry).toBe(true)
+    await act(() => result.current.resume(KEPT).catch(() => {}))
+    expect(result.current).toMatchObject({ actionError: { kind: 'absent' }, canRetry: false })
+    expect(toAgent.calls).toHaveLength(1)
   })
 })
 

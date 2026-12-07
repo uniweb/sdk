@@ -642,6 +642,7 @@ function Drafting() {
   const agent = useAgent({
     name: 'drafting',
     instructions: 'You help an instructor draft a course from their notes.',
+    richText: true,
     tools: { draft_course: { ...draftCourse, run: (course) => showPreview(course) } },
   })
   if (agent.status !== 'ready') return null
@@ -685,7 +686,7 @@ owner offers are sent.
 | kind | holds |
 |---|---|
 | `member` | `text`, and `files`, each `{ name, kind, file }`, its kind `picture`, `pdf` or `text`, and its name the one the agent knows it by |
-| `agent` | `text`, in Markdown, and `streaming` while it comes |
+| `agent` | `text`, in Markdown, and `streaming` while it comes; with `richText: true`, `richText`, the same words as stored rich text |
 | `thinking` | `text`, the agent's thinking summarized, and `streaming`, with `showThinking: true` |
 | `tool` | `id`, `name`, `input`, `status` and `answer`, what the agent was told: `writing` while the agent writes the input (`written` counts it), `asked`, `working`, `held` while it waits for the member to confirm what it holds (`held`), `done`, `error`, `stopped` when the member stopped it running, or `skipped`; once the member answered a hold, `confirmed` |
 | `note` | `note`, why the agent stopped other than by answering: `cut-off` at the reply's length, `interrupted` when the reply broke off, such as when the connection dropped, `rounds` at the message's limit of steps, `stopped` by the member, or `declined` by the model's provider, the reply left out with what it answered: the member's message, so they can say it otherwise, or after a tool, its results |
@@ -697,7 +698,9 @@ conversation, by its own name, or where an earlier file has that name, by it wit
 (`photo (2).jpg`), and the agent is told each name, so it can give a tool the file. `working` is
 true while the agent answers or a tool runs, and `actionError` says why the last message failed.
 `stop()` stops the reply or the tool running, `retry()` asks again where the last message went
-unanswered, `reset()` starts over, and `confirm(id)` and `cancel(id)` answer a tool turn that is
+unanswered, and `canRetry` says when that may bring the answer: after a failure a moment may change,
+such as the model's provider busy, never one it doesn't, such as the month's credits spent or the
+agent turned off. `reset()` starts over, and `confirm(id)` and `cancel(id)` answer a tool turn that is
 `held`. A message sent while a turn is `held` is the member's answer to it, as a person says "no,
 make it…": the work is cancelled, and any the turn's tools would hold before the message is in, each
 tool told so as when the member cancels, and the message goes after the tools' answers as the turn
@@ -712,8 +715,8 @@ nothing. Thinking that came without its signature can't be sent back, so it is l
 tool call the reply was still writing is answered as not run, the agent told why, and the calls it
 finished run, unless the member stopped it. A call that brought nothing, because the model's
 provider was busy, the engine couldn't be reached or the reply broke off before any of it came, is
-made again after a second, and again after three more, before `actionError` says why; stopping ends
-the wait. A tool's answer is sent whole up to 100,000 characters, and cut there, the agent told how
+made again after a second, and again after three more, before `actionError` says why and
+`canRetry` is true; stopping ends the wait. A tool's answer is sent whole up to 100,000 characters, and cut there, the agent told how
 long it was.
 
 `@uniweb/sdk/tools` holds the tools an agent needs for a type's entries, and what a tool of your
@@ -820,8 +823,12 @@ field and the rules of its sections that a draft can break on its own, such as a
 not share; the engine checks every write.
 
 The Markdown reader and writer load the first time one is used, so a page that runs no tool
-carries neither. The agent's own words are Markdown too: `richTextOf(turn.text)` makes them rich
-text, which kit's `<Prose>` draws as it draws every rich text, HTML in them staying the text it is.
+carries neither. The agent's own words are Markdown too. With `richText: true`, `useAgent` reads
+them with the same reader, and each agent turn holds them as stored rich text, `turn.richText`, which
+kit's `<Prose>` draws as it draws every rich text, HTML in them staying the text it is. The reader
+loads as the first message is sent, or a saved conversation reopened: until it has, the first time,
+`richText` is `null`, and the page shows `turn.text` as it is. A page that doesn't ask loads no
+reader.
 
 Every message sends the whole conversation, files included, so a file costs again with each one:
 send it once, and keep what the agent made of it. Each call asks the model's provider to keep what
@@ -872,8 +879,9 @@ titled with the member's first words, and `rename(id, title)` gives it another t
 characters. `remove(id)` deletes it and frees its files, which the engine may then delete in its own
 time: as with any file, don't count on a link to one going dead at once. But for a file's upload, the
 agent is asked without waiting for a save, and a save that fails is tried again with the next reply:
-`saveError` says why the last one failed. Saving stops at a conversation that went on elsewhere, such as in another tab
-(`conflict`), and at a reply holding a value the saved conversation has no place for (`invalid`).
+`saveError` says why the last one failed. Saving stops at a conversation that went on elsewhere,
+such as in another tab (`conflict`), and at a reply holding a value the saved conversation has no
+place for (`invalid`): `saveStopped` is then true, and the conversation goes on unsaved.
 
 A reopened conversation is sent to the agent again exactly as it was first sent: its messages, its
 instructions and its tools' declarations, since the model's provider binds the agent's earlier

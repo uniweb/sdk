@@ -5,6 +5,7 @@
 import { UniwebError } from './errors.js'
 
 let reading = null
+let read = null
 let writing = null
 
 /**
@@ -15,12 +16,25 @@ let writing = null
  */
 export function markdownReader() {
   reading ??= Promise.all([import('@uniweb/content-reader'), import('@uniweb/content-reader/vocabulary')])
-    .then(([{ markdownToProseMirror }, { cleanToVocabulary }]) => (markdown) => cleanToVocabulary(markdownToProseMirror(markdown)).document)
+    .then(([{ markdownToProseMirror }, { cleanToVocabulary }]) => {
+      read = (markdown) => cleanToVocabulary(markdownToProseMirror(markdown)).document
+      return read
+    })
     .catch((error) => {
       reading = null
       throw error
     })
   return reading
+}
+
+/**
+ * The Markdown reader if it has loaded (`markdownReader`), else `null`: for what is shown as it
+ * comes, such as the agent's words.
+ *
+ * @returns {((markdown: string) => object)|null}
+ */
+export function loadedMarkdownReader() {
+  return read
 }
 
 /**

@@ -15,6 +15,7 @@ import { Handles } from './handles.js'
 import { instant, readConversation, Saver, stopsSaving, titleOf } from './saved-conversations.js'
 import { uploadAsSent } from './uploads.js'
 import { inputProblems } from './input-check.js'
+import { loadedMarkdownReader, markdownReader } from './markdown.js'
 import { eventsOf, ReplyReader } from './replies.js'
 
 const { block: BLOCK, body: BODY, turn: TURN, role: ROLE, tool: TOOL, stop: STOP, source: SOURCE, mediaType: MEDIA } = AGENT
@@ -67,7 +68,7 @@ const NUL = /\u0000/g
 const EMPTY = Object.freeze([])
 
 /** The options a conversation has until its page gives others. */
-const DEFAULTS = Object.freeze({ instructions: null, maxTokens: null, effort: null, showThinking: false, maxRounds: MAX_ROUNDS, save: false })
+const DEFAULTS = Object.freeze({ instructions: null, maxTokens: null, effort: null, showThinking: false, richText: false, maxRounds: MAX_ROUNDS, save: false })
 
 /**
  * The member's conversation with the site's agent that the page keeps under `name`: made the first
@@ -86,16 +87,23 @@ const DEFAULTS = Object.freeze({ instructions: null, maxTokens: null, effort: nu
  * await chat.send('Draft a course on reef ecology', { files: [notes] })
  * ```
  *
- * `state` is `{ status, turns, error, credits, saved, saveError }`: `status` is `idle`, `working`
- * while the agent answers or a tool runs, `done` once it has answered, or `error`; `turns` the
- * conversation as a page shows it; `credits` the viewer's month as the engine counted it after the
- * last call, `{ period, charged, used, allowance }`; with `save`, `saved` the conversation as it is
- * kept, `{ id, title }`, once its first exchange is, and `saveError` why the last save failed. A turn
- * is one of:
+ * `state` is `{ status, turns, error, canRetry, credits, saved, saveError, saveStopped }`: `status`
+ * is `idle`, `working` while the agent answers or a tool runs, `done` once it has answered, or
+ * `error`; `turns` the conversation as a page shows it; `canRetry` whether `retry()` may bring the
+ * answer `error` kept from coming: the last message went unanswered for a failure a moment may
+ * change, such as the model's provider busy, after the conversation asked again twice by itself;
+ * `credits` the viewer's month as the engine counted it after the last call,
+ * `{ period, charged, used, allowance }`. With `save`, `saved` is the conversation as it is kept,
+ * `{ id, title }`, once its first exchange is, `saveError` why the last save failed, and
+ * `saveStopped` whether the conversation is saved no more: once it went on elsewhere, or a save was
+ * refused for what it holds, it goes on unsaved, where a save that failed otherwise is tried again
+ * with the next reply. A turn is one of:
  * - `{ kind: 'member', text, files }`: what the member sent, each file `{ name, kind, file }`, its kind
  *   `picture`, `pdf` or `text`, and its name the one the agent knows it by: its own, or where an
  *   earlier file of the conversation has that name, it with a number, `photo (2).jpg`;
  * - `{ kind: 'agent', text, streaming }`: the agent's words, in Markdown, `streaming` while they come;
+ *   with `richText`, also `richText`, the same words as stored rich text, which kit's `Prose` draws
+ *   (HTML in them stays the text it is), `null` until the Markdown reader has loaded;
  * - `{ kind: 'thinking', text, streaming }`: the agent's thinking, summarized, with `showThinking`;
  * - `{ kind: 'tool', id, name, input, status, answer, written?, held?, confirmed? }`: a tool the agent
  *   asked for. `status` is `writing` while the agent writes its input (`written`, how much so far, in
@@ -163,6 +171,9 @@ const DEFAULTS = Object.freeze({ instructions: null, maxTokens: null, effort: nu
  * @param {'low'|'medium'|'high'} [options.effort] - how hard the agent works at each reply; the model's
  *   default when left out
  * @param {boolean} [options.showThinking] - stream the agent's thinking, summarized, as turns of its own
+ * @param {boolean} [options.richText] - the agent's words as stored rich text too, in each of its
+ *   turns: the Markdown reader loads as the first message is sent, or a saved conversation reopened,
+ *   so a page that doesn't ask loads none
  * @param {number} [options.maxRounds] - the calls to the agent one message makes at most, 20 unless given
  * @param {boolean} [options.save] - keep the conversation on the engine as it goes
  * @returns {Conversation}
@@ -269,7 +280,11 @@ export class Conversation {
     this.saver = null
     this.listeners = new Set()
     this.controller = null
-    this.state = Object.freeze({ status: 'idle', turns: EMPTY, error: null, credits: null, saved: null, saveError: null })
+    this.state = Object.freeze({ status: 'idle', turns: EMPTY, error: null, canRetry: false, credits: null, saved: null, saveError: null, saveStopped: false })
+    /** The agent's words read as rich text, by the block they are in, so a reply read as it streams reads only what grew. */
+    this.richTexts = new WeakMap()
+    /** The Markdown reader's load, with `richText`. */
+    this.reading = null
     /** The foundation's tools by name, each with the `run` its page gave. */
     this.tools = new Map()
     this.options = { ...DEFAULTS }
@@ -280,7 +295,7 @@ export class Conversation {
    * Take the options the page gives, leaving the others as they are: the tools every time, since a
    * page's `run`s are its own, and the rest until the first message.
    */
-  configure({ instructions, tools, maxTokens, effort, showThinking, maxRounds, save } = {}) {
+  configure({ instructions, tools, maxTokens, effort, showThinking, richText, maxRounds, save } = {}) {
     if (instructions != null && typeof instructions !== 'string') throw UniwebError.invalid('Instructions', 'instructions are text')
     if (maxTokens != null && !(Number.isInteger(maxTokens) && maxTokens > 0)) {
       throw UniwebError.invalid('Max Tokens', `maxTokens is a whole number above 0; got ${JSON.stringify(maxTokens)}`)
@@ -291,9 +306,10 @@ export class Conversation {
     }
     if (tools !== undefined) this.tools = toolsOf(tools)
     if (this.fixed) return
-    const given = { instructions, maxTokens, effort, showThinking, maxRounds, save }
+    const given = { instructions, maxTokens, effort, showThinking, richText, maxRounds, save }
     for (const [key, value] of Object.entries(given)) if (value !== undefined) this.options[key] = value ?? DEFAULTS[key]
     this.options.showThinking = Boolean(this.options.showThinking)
+    this.options.richText = Boolean(this.options.richText)
     this.options.save = Boolean(this.options.save)
     this.options.instructions ||= null
   }
@@ -330,6 +346,7 @@ export class Conversation {
     if (!words && !picked.length) throw UniwebError.invalid('Empty Message', 'send needs the member’s words, or files')
     if (this.state.status === 'working' && this.holds.size && !this.waiting) return this.answerHeld(words, picked)
     const signal = this.begin()
+    if (this.options.richText) this.loadReader()
     try {
       const message = await this.prepare(words, picked, signal)
       // A call the conversation holds no result for is answered first, as the provider requires.
@@ -419,7 +436,7 @@ export class Conversation {
    * @throws {UniwebError}
    */
   async retry() {
-    if (this.messages.at(-1)?.[TURN.role] !== ROLE.member) return
+    if (!this.awaitsAnswer()) return
     const signal = this.begin()
     try {
       await this.answer(signal)
@@ -465,7 +482,7 @@ export class Conversation {
     if (this.state.status === 'working') throw UniwebError.invalid('Busy', 'the agent is still answering: stop it, or wait for it')
     if (this.client.base === null) throw UniwebError.disabled()
     this.controller = new AbortController()
-    this.set({ status: 'working', error: null })
+    this.set({ status: 'working', error: null, canRetry: false })
     return this.controller.signal
   }
 
@@ -478,8 +495,13 @@ export class Conversation {
       return
     }
     this.show(this.state.turns.map(settle))
-    this.set({ status: 'error', error })
+    this.set({ status: 'error', error, canRetry: passes(error) && this.awaitsAnswer() })
     throw error
+  }
+
+  /** Whether the last message is the member's, or a tool's results, which the agent hasn't answered. */
+  awaitsAnswer() {
+    return this.messages.at(-1)?.[TURN.role] === ROLE.member
   }
 
   /**
@@ -787,7 +809,7 @@ export class Conversation {
 
   /** A save that failed, tried again with the next reply unless it stopped saving. */
   unsaved(error) {
-    this.set({ saveError: error })
+    this.set({ saveError: error, saveStopped: Boolean(this.saver?.stopped) })
   }
 
   /** The kept conversation's new title. */
@@ -801,7 +823,7 @@ export class Conversation {
   removed() {
     this.saver = null
     this.options.save = false
-    this.set({ saved: null, saveError: null })
+    this.set({ saved: null, saveError: null, saveStopped: false })
   }
 
   /** What the call took back, and with the member's message, the page's turns too where `shown`. */
@@ -879,7 +901,7 @@ export class Conversation {
       if (message[TURN.role] === ROLE.agent) {
         for (const block of content) {
           const type = block[BLOCK.type]
-          if (type === BLOCK.text && block[BLOCK.text]) turns.push(Object.freeze({ kind: 'agent', text: block[BLOCK.text], streaming: false }))
+          if (type === BLOCK.text && block[BLOCK.text]) turns.push(this.agentTurn(block, block[BLOCK.text], false))
           else if (type === BLOCK.thinking && block[BLOCK.thinking]) turns.push(Object.freeze({ kind: 'thinking', text: block[BLOCK.thinking], streaming: false }))
           else if (type === BLOCK.toolUse) {
             // A call whose result the conversation doesn't hold was stopped, as far as the page knows.
@@ -937,7 +959,7 @@ export class Conversation {
       const growing = !settled && reader.open.has(index)
       const type = block[BLOCK.type]
       if (type === BLOCK.text && (block[BLOCK.text] || growing)) {
-        turns.push(Object.freeze({ kind: 'agent', text: block[BLOCK.text] ?? '', streaming: growing }))
+        turns.push(this.agentTurn(block, block[BLOCK.text] ?? '', growing))
       } else if (type === BLOCK.thinking && block[BLOCK.thinking]) {
         turns.push(Object.freeze({ kind: 'thinking', text: block[BLOCK.thinking], streaming: growing }))
       } else if (type === BLOCK.toolUse) {
@@ -945,6 +967,49 @@ export class Conversation {
       }
     })
     this.show(turns)
+  }
+
+  /** The agent's words as the page shows them, from the text block they are in. */
+  agentTurn(block, text, streaming) {
+    if (!this.options.richText) return Object.freeze({ kind: 'agent', text, streaming })
+    return Object.freeze({ kind: 'agent', text, richText: this.richTextOf(text, block), streaming })
+  }
+
+  /**
+   * The Markdown reader loaded, for a page that asked for the agent's words as rich text: the turns
+   * are shown again with it once it has. A load that failed is tried again with the next words.
+   */
+  loadReader() {
+    if (loadedMarkdownReader()) return
+    this.reading ??= markdownReader().then(
+      () => this.show(this.state.turns.map((turn) => (turn.kind === 'agent' && turn.richText === null ? Object.freeze({ ...turn, richText: this.richTextOf(turn.text) }) : turn))),
+      () => {
+        this.reading = null
+      },
+    )
+  }
+
+  /**
+   * The agent's words as stored rich text, or `null` until the Markdown reader has loaded. Words read
+   * before are read again only where they grew. Words the reader fails on are `null`, and the page
+   * shows them as they are.
+   */
+  richTextOf(text, block) {
+    const read = loadedMarkdownReader()
+    if (!read) {
+      this.loadReader()
+      return null
+    }
+    const before = block && this.richTexts.get(block)
+    if (before?.text === text) return before.richText
+    let richText
+    try {
+      richText = read(text)
+    } catch {
+      richText = null
+    }
+    if (block) this.richTexts.set(block, { text, richText })
+    return richText
   }
 
   /** A tool call as the page shows it. */

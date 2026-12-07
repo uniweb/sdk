@@ -42,6 +42,30 @@ function slowly(fetchFn) {
   return fetchFn
 }
 
+/** The engine out of reach for the next `times` calls: each fails as a network does. */
+function unreachable(times) {
+  const client = getClient()
+  const reach = client.fetchFn
+  client.fetchFn = Object.assign(
+    async (url, init) => {
+      if (times-- > 0) throw new TypeError('fetch failed')
+      return reach(url, init)
+    },
+    { calls: reach.calls },
+  )
+}
+
+/** What `sending` comes to, the pauses before each call made again run at once. */
+async function pausing(sending) {
+  let settled = false
+  sending.then(
+    () => (settled = true),
+    () => (settled = true),
+  )
+  for (let i = 0; !settled && i < 100; i += 1) await vi.advanceTimersByTimeAsync(500)
+  return sending
+}
+
 beforeEach(() => {
   vi.stubGlobal('__FOUNDATION_SCOPE__', null)
 })
@@ -81,6 +105,24 @@ describe('useAgent', () => {
     await act(() => result.current.send('Hello.').catch(() => {}))
     expect(result.current.actionError).toMatchObject({ kind: 'spent', extensions: { limit: 'member' } })
     expect(result.current.status).toBe('ready')
+    expect(result.current.canRetry).toBe(false)
+  })
+
+  it('says when asking again may bring the answer, and asks again', async () => {
+    site('the door, to a member the owner admitted', 'a message, streamed')
+    const { result } = renderHook(() => useAgent({ name: 'again' }))
+    await waitFor(() => expect(result.current.status).toBe('ready'))
+    unreachable(3)
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    try {
+      await act(() => pausing(result.current.send(FISH).catch(() => {})))
+    } finally {
+      vi.useRealTimers()
+    }
+    expect(result.current).toMatchObject({ actionError: { kind: 'unavailable' }, canRetry: true })
+    await act(() => result.current.retry())
+    expect(result.current).toMatchObject({ actionError: null, canRetry: false })
+    expect(result.current.turns.map((turn) => turn.kind)).toEqual(['member', 'agent'])
   })
 
   it('keeps the conversation for the visit: a page that comes back finds it', async () => {

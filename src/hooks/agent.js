@@ -6,7 +6,7 @@ import { openConversation, resumeConversation } from '../conversation.js'
 import { UniwebError } from '../errors.js'
 import { stateOf, useRead } from './read.js'
 
-const IDLE = Object.freeze({ status: 'idle', turns: Object.freeze([]), error: null, credits: null, saved: null, saveError: null })
+const IDLE = Object.freeze({ status: 'idle', turns: Object.freeze([]), error: null, canRetry: false, credits: null, saved: null, saveError: null, saveStopped: false })
 const NOT_RESUMING = Object.freeze({ working: false, error: null })
 
 /**
@@ -30,29 +30,33 @@ const NOT_RESUMING = Object.freeze({ working: false, error: null })
  * `none` where the site offers no agent now, `absent` with no one signed in or no engine, `loading`
  * and `error`. `agent` is the engine's answer: `tools`, `model` and `credits`. `credits` is the
  * viewer's month as last counted, after the last call or else as the agent was read. `turns` is the
- * conversation as `openConversation` shows it, `working` whether the agent is answering or a tool
- * runs, and `actionError` why the last message failed. `send(text, { files })` sends the member's
- * words and files; `stop()` stops the reply or the tool running; `retry()` asks again where the last
- * message went unanswered; `reset()` starts a new conversation. `confirm(id)` and `cancel(id)` answer
- * a tool turn whose `status` is `held`, the member confirming what it holds or not. A reply still
- * coming when the component goes away is stopped, since its tools may drive the page.
+ * conversation as `openConversation` shows it, with the agent's words as rich text too where the
+ * page asks with `richText: true`; `working` whether the agent is answering or a tool runs;
+ * `actionError` why the last message failed; and `canRetry` whether asking again may bring the
+ * answer, for a failure a moment may change, after the conversation asked again twice by itself.
+ * `send(text, { files })` sends the member's words and files; `stop()` stops the reply or the tool
+ * running; `retry()` asks again where the last message went unanswered; `reset()` starts a new
+ * conversation. `confirm(id)` and `cancel(id)` answer a tool turn whose `status` is `held`, the
+ * member confirming what it holds or not. A reply still coming when the component goes away is
+ * stopped, since its tools may drive the page.
  *
  * With `save`, the conversation is kept on the engine as it goes (`openConversation`): `saved` is
- * the conversation as it is kept, `{ id, title }`, once its first exchange is, and `saveError` why
- * the last save failed. `resume(id)` reopens one of the member's saved conversations
- * (`useConversations`) in place of the one open, to go on with it; `working` is true while it is
- * read, and `actionError` holds why it couldn't be.
+ * the conversation as it is kept, `{ id, title }`, once its first exchange is, `saveError` why the
+ * last save failed, and `saveStopped` whether it is saved no more, as once it went on elsewhere.
+ * `resume(id)` reopens one of the member's saved conversations (`useConversations`) in place of the
+ * one open, to go on with it; `working` is true while it is read, `actionError` holds why it
+ * couldn't be, and `canRetry` is false while it does.
  *
  * The page's options are taken at the conversation's first message, but for each tool's `run`, which
  * is always the latest render's.
  *
  * @param {object} [options] - `name`, `'agent'` unless given, and as `openConversation` takes them
  * @returns {{ status: string, agent: object|null, error: Error|null, refresh: () => void, credits: object|null,
- *   turns: object[], working: boolean, actionError: Error|null, send: (text?: string, options?: { files?: Iterable<Blob> }) => Promise<void>,
+ *   turns: object[], working: boolean, actionError: Error|null, canRetry: boolean, send: (text?: string, options?: { files?: Iterable<Blob> }) => Promise<void>,
  *   stop: () => void, retry: () => Promise<void>, reset: () => void, confirm: (id: string) => void, cancel: (id: string) => void,
- *   saved: { id: string, title: string }|null, saveError: Error|null, resume: (id: string) => Promise<void> }}
+ *   saved: { id: string, title: string }|null, saveError: Error|null, saveStopped: boolean, resume: (id: string) => Promise<void> }}
  */
-export function useAgent({ name = 'agent', instructions, tools, maxTokens, effort, showThinking, maxRounds, save } = {}) {
+export function useAgent({ name = 'agent', instructions, tools, maxTokens, effort, showThinking, richText, maxRounds, save } = {}) {
   const read = useRead({ keyOf: (client) => agentKey(client), run: () => readAgent(), spec: AGENT_SPEC })
   const client = getClient()
   const viewer = client ? viewerKey(client) : null
@@ -66,7 +70,7 @@ export function useAgent({ name = 'agent', instructions, tools, maxTokens, effor
   useEffect(() => {
     if (!client) return
     try {
-      setOpened({ conversation: openConversation(name, { instructions, tools: bound(latest), maxTokens, effort, showThinking, maxRounds, save }), refused: null })
+      setOpened({ conversation: openConversation(name, { instructions, tools: bound(latest), maxTokens, effort, showThinking, richText, maxRounds, save }), refused: null })
     } catch (refused) {
       setOpened({ conversation: null, refused })
     }
@@ -99,14 +103,14 @@ export function useAgent({ name = 'agent', instructions, tools, maxTokens, effor
     async (id) => {
       setResuming({ working: true, error: null })
       try {
-        setOpened({ conversation: await resumeConversation(name, id, { tools: bound(latest), maxTokens, effort, showThinking, maxRounds }), refused: null })
+        setOpened({ conversation: await resumeConversation(name, id, { tools: bound(latest), maxTokens, effort, showThinking, richText, maxRounds }), refused: null })
         setResuming(NOT_RESUMING)
       } catch (error) {
         setResuming({ working: false, error })
         throw error
       }
     },
-    [name, maxTokens, effort, showThinking, maxRounds],
+    [name, maxTokens, effort, showThinking, richText, maxRounds],
   )
   const confirm = useCallback((id) => conversation?.confirm(id), [conversation])
   const cancel = useCallback((id) => conversation?.cancel(id), [conversation])
@@ -118,8 +122,12 @@ export function useAgent({ name = 'agent', instructions, tools, maxTokens, effor
     turns: state.turns,
     working: state.status === 'working' || resuming.working,
     actionError: resuming.error ?? state.error,
+    // A conversation that couldn't be reopened leaves the open one as it was, and asking it again
+    // answers nothing the member asked.
+    canRetry: !resuming.working && !resuming.error && state.canRetry === true,
     saved: state.saved ?? null,
     saveError: state.saveError ?? null,
+    saveStopped: state.saveStopped === true,
     send,
     stop,
     retry,

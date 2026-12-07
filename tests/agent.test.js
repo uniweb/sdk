@@ -2,11 +2,12 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createUniweb } from '@uniweb/core'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { forgetViewer, getClient } from '../src/client.js'
 import { Handles } from '../src/handles.js'
 import { AGENT_REASON, openConversation, readAgent, UniwebError } from '../src/index.js'
 import { BLUE_JPEG, LOOKUP, pdfOf, replyOf, squareOf } from '../recorder/agent.js'
+import { markdownReader } from '../src/markdown.js'
 import { withoutPrivateData } from '../src/media/private-data.js'
 import { answering, tape, WITH_ENGINE, WITHOUT_ENGINE } from './replay.js'
 
@@ -101,6 +102,12 @@ async function pausing(sending) {
 }
 
 const kinds = (chat) => chat.state.turns.map((turn) => turn.kind)
+
+/** Markdown as stored rich text, by the reader the conversation reads the agent's words with, loaded first. */
+let rich
+beforeAll(async () => {
+  rich = await markdownReader()
+})
 const file = (bytes, name, type) => new File([bytes], name, { type })
 
 beforeEach(() => {
@@ -152,6 +159,20 @@ describe('the agent, as its owner offers it', () => {
 })
 
 describe('a conversation', () => {
+  it("holds the agent's words as rich text too, where the page asks, as far as they came each time", async () => {
+    slowly(site('a message, streamed'))
+    const chat = openConversation('rich', { richText: true })
+    const grew = []
+    chat.subscribe(() => {
+      const last = chat.state.turns.at(-1)
+      if (last?.kind === 'agent') grew.push(last)
+    })
+    await chat.send(FISH)
+    expect(chat.state.turns.at(-1)).toEqual({ kind: 'agent', text: said('a message, streamed'), richText: rich(said('a message, streamed')), streaming: false })
+    expect(grew.filter((turn) => turn.streaming).length).toBeGreaterThan(1)
+    for (const turn of grew) expect(turn.richText).toEqual(rich(turn.text))
+  })
+
   it("sends the member's words, and streams the agent's reply with what it cost", async () => {
     const fetchFn = slowly(site('a message, streamed'))
     const chat = openConversation('fish')
@@ -561,6 +582,8 @@ describe("the engine's refusals", () => {
     await expect(chat.send('Hello.')).rejects.toMatchObject(error)
     expect(chat.state).toMatchObject({ status: 'error', error })
     expect(kinds(chat)).toEqual(['member'])
+    // None of these is changed by a moment: asking again won't bring an answer.
+    expect(chat.state.canRetry).toBe(false)
   })
 
   it('a conversation past the size the engine takes, which leaves the message out', async () => {
@@ -568,7 +591,7 @@ describe("the engine's refusals", () => {
     const chat = openConversation('large')
     const picture = () => file(Buffer.from(squareOf(32, [220, 30, 30]), 'base64'), 'square.png', 'image/png')
     await expect(chat.send('A very long message.', { files: [picture()] })).rejects.toMatchObject({ kind: 'too-large', status: 413 })
-    expect(chat.state).toMatchObject({ status: 'error', turns: [] })
+    expect(chat.state).toMatchObject({ status: 'error', turns: [], canRetry: false })
     await chat.retry()
     expect(fetchFn.calls).toHaveLength(1)
     // The file left out with its message: its name is free again.
@@ -610,6 +633,7 @@ describe('stopping', () => {
       { kind: 'agent', text, streaming: false },
       { kind: 'note', note: 'stopped' },
     ])
+    expect(chat.state.canRetry).toBe(false)
     // The agent answered, as far as it came: nothing is asked again.
     await chat.retry()
     expect(fetchFn.calls).toHaveLength(1)
@@ -790,10 +814,10 @@ describe('asking again', () => {
     const fetchFn = unreachable(site('a message, streamed'), 3)
     const chat = openConversation('again')
     await expect(pausing(chat.send(FISH))).rejects.toMatchObject({ kind: 'unavailable' })
-    expect(chat.state.status).toBe('error')
+    expect(chat.state).toMatchObject({ status: 'error', canRetry: true })
     expect(fetchFn.calls).toHaveLength(0)
     await chat.retry()
-    expect(chat.state.status).toBe('done')
+    expect(chat.state).toMatchObject({ status: 'done', canRetry: false })
   })
 
   it('never asks again while the owner has the agent off', async () => {
@@ -801,6 +825,7 @@ describe('asking again', () => {
     const chat = openConversation('off')
     await expect(chat.send(FISH)).rejects.toMatchObject({ kind: 'unavailable', status: 503 })
     expect(fetchFn.calls).toHaveLength(1)
+    expect(chat.state.canRetry).toBe(false)
   })
 
   it('waits no longer once the member stops', async () => {

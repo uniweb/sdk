@@ -18,8 +18,9 @@
  *   the address each is served from in its place.
  * - `Handles`: what a tool's `run` is given as `handles`, short names for entries in a conversation.
  *
- * The agent's own words are Markdown too: `richTextOf(text)` makes them rich text, which kit's
- * `<Prose>` draws as it draws every rich text, HTML in them staying the text it is.
+ * The agent's own words are Markdown too: with `richText: true`, a conversation's agent turns hold
+ * them as rich text by the same reader, which kit's `<Prose>` draws as it draws every rich text,
+ * HTML in them staying the text it is.
  */
 export { richTextOf, markdownOf } from './markdown.js'
 export { entryText } from './entry-text.js'
