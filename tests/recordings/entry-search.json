@@ -2,7 +2,7 @@
   "scenario": "entry-search",
   "about": "Entries of @std/article found by words in their brief, through the brief section its definition names",
   "engine": "a local backend",
-  "recorded": "2026-12-06",
+  "recorded": "2026-12-07",
   "steps": [
     {
       "label": "the viewer",
@@ -1198,6 +1198,155 @@
       }
     },
     {
+      "label": "an entry titled in English alone, made",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-00000000000a",
+          "items": [
+            {
+              "section": "brief",
+              "data": {
+                "title": {
+                  "en": "Rhubarb tart"
+                },
+                "date": "2026-11-04"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000002",
+          "model_name": "@std/article",
+          "id": 13,
+          "uuid": "00000000-0000-7000-8000-00000000000a",
+          "model_id": 4,
+          "owner_id": 10,
+          "unit_id": null,
+          "sort_date": null,
+          "brief": {
+            "date": "2026-11-04",
+            "title": {
+              "en": "Rhubarb tart"
+            }
+          },
+          "disabled": false,
+          "created_by": 10,
+          "created_at": "2026-01-01T00:00:04.000000Z",
+          "updated_at": "2026-01-01T00:00:04.000000Z"
+        }
+      }
+    },
+    {
+      "label": "a word in French, asked in Canadian French",
+      "request": {
+        "method": "GET",
+        "path": "/sections/00000000-0000-7000-8000-000000000003/items",
+        "query": {
+          "field": "title",
+          "q": "coing",
+          "limit": 1000,
+          "locale": "fr-CA"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "items": [
+            {
+              "uuid": "00000000-0000-7000-8000-000000000008",
+              "entity": "00000000-0000-7000-8000-000000000005",
+              "data": {
+                "date": "2026-11-01",
+                "title": "Coing au point du jour"
+              }
+            },
+            {
+              "uuid": "00000000-0000-7000-8000-000000000009",
+              "entity": "00000000-0000-7000-8000-000000000006",
+              "data": {
+                "date": "2026-11-02",
+                "title": "Crème brûlée au coing"
+              }
+            }
+          ],
+          "next_cursor": null
+        }
+      }
+    },
+    {
+      "label": "a title in English alone, asked in French then English",
+      "request": {
+        "method": "GET",
+        "path": "/sections/00000000-0000-7000-8000-000000000003/items",
+        "query": {
+          "field": "title",
+          "q": "rhubarb",
+          "limit": 1000,
+          "locale": "fr,en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "items": [
+            {
+              "uuid": "00000000-0000-7000-8000-00000000000b",
+              "entity": "00000000-0000-7000-8000-00000000000a",
+              "data": {
+                "date": "2026-11-04",
+                "title": "Rhubarb tart"
+              }
+            }
+          ],
+          "next_cursor": null
+        }
+      }
+    },
+    {
+      "label": "a title in English alone, asked in French",
+      "request": {
+        "method": "GET",
+        "path": "/sections/00000000-0000-7000-8000-000000000003/items",
+        "query": {
+          "field": "title",
+          "q": "rhubarb",
+          "limit": 1000,
+          "locale": "fr"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "items": [],
+          "next_cursor": null
+        }
+      }
+    },
+    {
       "label": "entry 1 of 3 deleted",
       "request": {
         "method": "DELETE",
@@ -1230,6 +1379,20 @@
       "request": {
         "method": "DELETE",
         "path": "/entities/00000000-0000-7000-8000-000000000007"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        }
+      }
+    },
+    {
+      "label": "the entry titled in English alone, deleted",
+      "request": {
+        "method": "DELETE",
+        "path": "/entities/00000000-0000-7000-8000-00000000000a"
       },
       "response": {
         "status": 204,

@@ -4,7 +4,8 @@
  * whose field holds the words. Three entries of `@std/article` are made first, with words no other
  * entry the viewer may read holds. Each search asks as the SDK asks: in the page's languages, `en`
  * on an English site, and a page as large as the engine gives. The find tool looks in each of the
- * brief's fields of text in turn, so its words are looked for in each.
+ * brief's fields of text in turn, so its words are looked for in each. Last, an entry titled in
+ * English alone shows which language a translated field is searched in.
  */
 const MODEL = '@std/article'
 
@@ -13,6 +14,9 @@ const ENTRIES = [
   { en: 'Crème brûlée with quince', fr: 'Crème brûlée au coing', date: '2026-11-02' },
   { en: 'Rye loaf', fr: 'Miche de seigle', date: '2026-11-03' },
 ]
+
+/** An entry whose title has no French. */
+const IN_ENGLISH = { title: { en: 'Rhubarb tart' }, date: '2026-11-04' }
 
 /** A page as large as the engine gives. */
 const LARGEST = 1000
@@ -32,6 +36,7 @@ export default {
     const fields = (brief.fields ?? []).filter((field) => ['string', 'text'].includes(field.type?.kind) && !field.multi).map((field) => field.key)
 
     const made = []
+    let english = null
     try {
       for (const [i, { en, fr, date }] of ENTRIES.entries()) {
         const uuid = t.uuid()
@@ -42,10 +47,19 @@ export default {
         if (answer.status === 201) made.push(uuid)
       }
       await searches(t, brief.uuid, fields)
+
+      const uuid = t.uuid()
+      const answer = await t.call('an entry titled in English alone, made', 'POST', '/entities', {
+        query: { model: MODEL },
+        body: { uuid, items: [{ section: 'brief', data: IN_ENGLISH }] },
+      })
+      if (answer.status === 201) english = uuid
+      await languages(t, brief.uuid)
     } finally {
       for (const [i, uuid] of made.entries()) {
         await t.call(`entry ${i + 1} of 3 deleted`, 'DELETE', `/entities/${uuid}`)
       }
+      if (english) await t.call('the entry titled in English alone, deleted', 'DELETE', `/entities/${english}`)
     }
   },
 }
@@ -81,4 +95,12 @@ async function searches(t, brief, fields) {
 
   // What the find tool looks through for the member's own, which the search can't narrow to.
   await t.call("the viewer's own, whole", 'GET', '/entities', { query: { model: MODEL, scope: 'mine', paginate: false, locale: 'en' } })
+}
+
+/** A translated field, searched in the languages `locale` lists: a regional tag, and a title with no French. */
+async function languages(t, brief) {
+  const search = (label, q, locale) => t.call(label, 'GET', `/sections/${brief}/items`, { query: { field: 'title', q, limit: LARGEST, locale } })
+  await search('a word in French, asked in Canadian French', 'coing', 'fr-CA')
+  await search('a title in English alone, asked in French then English', 'rhubarb', 'fr,en')
+  await search('a title in English alone, asked in French', 'rhubarb', 'fr')
 }

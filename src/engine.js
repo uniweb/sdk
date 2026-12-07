@@ -501,10 +501,12 @@ export const ASSETS = {
  * list's colours · a page of one colour).
  *
  * A type's brief section, by the `uuid` its definition gives it, finds the type's entries: each
- * item's `entity` is an entry whose field holds `q`, and its `data` the entry's brief in the
- * language `locale` lists first, which is the language a translated field is searched in
- * (entry-search › title holding "quince" · a word in French · an English word, in French then
- * English). The words are looked for as written, case ignored and accents kept (entry-search › the
+ * item's `entity` is an entry whose field holds `q`, and its `data` the entry's brief. A translated
+ * field is searched in the language it comes back in, the first `locale` lists that the value
+ * holds, a regional tag reaching its base language, so an entry holding none of them is neither
+ * shown nor found (entry-search › title holding "quince" · a word in French · an English word, in
+ * French then English · a word in French, asked in Canadian French · a title in English alone,
+ * asked in French then English · asked in French). The words are looked for as written, case ignored and accents kept (entry-search › the
  * same word in capitals · title holding "creme" · title holding "crème" · two words, as a title has
  * them · the same two words the other way round). A search reads a field of one `string` or `text`
  * value, any other is `400 Validation` (entry-search › a field of dates · a field that holds several
