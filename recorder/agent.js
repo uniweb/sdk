@@ -15,6 +15,12 @@ import { crc32, deflateSync } from 'node:zlib'
 /** The team the owner admits to the agent: the member is in it, the second is not. */
 export const TEAM = 'Agent users'
 
+/**
+ * What a call asks of the provider's cache, as a conversation's every call asks: to keep what it
+ * sends for an hour.
+ */
+export const AN_HOUR = { type: 'ephemeral', ttl: '1h' }
+
 /** The owner's instructions: short answers keep each recording cheap. */
 export const INSTRUCTIONS = 'Answer in as few words as the question allows.'
 

@@ -4,7 +4,7 @@
   "engine": "a local backend",
   "recorded": "2026-12-07",
   "notes": [
-    "The owner turned the agent on with the default limits, then with the member's month at 1 credit, which the member has used, then with the site's month at 1 credit and the member's at 2000."
+    "The owner turned the agent on with the default limits, then with the member's month at 300 credits more than they had used, then at 2000 again, then at 1 credit, which the member has used, then with the site's month at 1 credit and the member's at 2000."
   ],
   "steps": [
     {
@@ -28,6 +28,84 @@
       }
     },
     {
+      "label": "the door, before a long message",
+      "request": {
+        "method": "GET",
+        "path": "/solution-agent"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "available": true,
+          "can_use": true,
+          "tools": [
+            "lookup_word"
+          ],
+          "model": "claude-sonnet-5-5",
+          "credits": {
+            "period": "2026-12",
+            "used": 741,
+            "allowance": 2000
+          }
+        }
+      }
+    },
+    {
+      "label": "a long message, within the rest of the member's month",
+      "request": {
+        "method": "POST",
+        "path": "/solution-agent/messages",
+        "bytes": 200122,
+        "type": "application/json"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "text/event-stream",
+          "cache-control": "no-cache"
+        },
+        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-sonnet-5-5\",\"id\":\"msg_011ChmdjTuMHwchThGp298cB\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":4,\"cache_creation_input_tokens\":80045,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":80045,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":2,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null}              }\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"}           }\n\nevent: ping\ndata: {\"type\": \"ping\"}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"The input\"}               }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" is just\"}          }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" the word \\\"The reef.\\\"\"}              }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" repeated many\"}        }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" times\"}     }\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0  }\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"max_tokens\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":4,\"cache_creation_input_tokens\":80045,\"cache_read_input_tokens\":0,\"output_tokens\":16,\"output_tokens_details\":{\"thinking_tokens\":0}}   }\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"     }\n\nevent: uniweb_credits\ndata: {\"instructions_version\":13,\"period\":\"2026-12\",\"charged\":201,\"used\":942,\"allowance\":1041}\n\n"
+      }
+    },
+    {
+      "label": "the same long message again, at once",
+      "request": {
+        "method": "POST",
+        "path": "/solution-agent/messages",
+        "bytes": 200122,
+        "type": "application/json"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "text/event-stream",
+          "cache-control": "no-cache"
+        },
+        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-sonnet-5-5\",\"id\":\"msg_011ChmdjjirPKziU4GHxeAva\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":4,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":80045,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":2,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null}        }\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"}      }\n\nevent: ping\ndata: {\"type\": \"ping\"}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"I'\"}           }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"m not sure what you're\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" asking.\"}    }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" The message\"}         }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" is\"}              }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" just\"}}\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0   }\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"max_tokens\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":4,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":80045,\"output_tokens\":16,\"output_tokens_details\":{\"thinking_tokens\":0}}     }\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"}\n\nevent: uniweb_credits\ndata: {\"instructions_version\":13,\"period\":\"2026-12\",\"charged\":9,\"used\":951,\"allowance\":1041}\n\n"
+      }
+    },
+    {
+      "label": "a long message cached for an hour",
+      "request": {
+        "method": "POST",
+        "path": "/solution-agent/messages",
+        "bytes": 55170,
+        "type": "application/json"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "text/event-stream",
+          "cache-control": "no-cache"
+        },
+        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-sonnet-5-5\",\"id\":\"msg_011ChmdjtwF2fYmyyWJh8Bg2\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":4,\"cache_creation_input_tokens\":20047,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":20047},\"output_tokens\":3,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null}      }\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"}             }\n\nevent: ping\ndata: {\"type\": \"ping\"}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"The message beg\"}             }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"ins with a UUID and then\"}  }\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" repeats \\\"The\"}  }\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0            }\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"max_tokens\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":4,\"cache_creation_input_tokens\":20047,\"cache_read_input_tokens\":0,\"output_tokens\":16,\"output_tokens_details\":{\"thinking_tokens\":0}}            }\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"      }\n\nevent: uniweb_credits\ndata: {\"instructions_version\":13,\"period\":\"2026-12\",\"charged\":81,\"used\":1032,\"allowance\":2000}\n\n"
+      }
+    },
+    {
       "label": "the door, the member's month spent",
       "request": {
         "method": "GET",
@@ -48,7 +126,7 @@
           "model": "claude-sonnet-5-5",
           "credits": {
             "period": "2026-12",
-            "used": 134,
+            "used": 1032,
             "allowance": 1
           }
         }
@@ -84,7 +162,7 @@
           "detail": "your agent credits for this month are spent",
           "reason": "agent_credits_exhausted",
           "period": "2026-12",
-          "used": 134,
+          "used": 1032,
           "allowance": 1,
           "limit": "member"
         }
@@ -111,7 +189,7 @@
           "model": "claude-sonnet-5-5",
           "credits": {
             "period": "2026-12",
-            "used": 134,
+            "used": 1032,
             "allowance": 2000
           }
         }
@@ -147,7 +225,7 @@
           "detail": "the site's agent credits for this month are spent",
           "reason": "agent_credits_exhausted",
           "period": "2026-12",
-          "used": 134,
+          "used": 1032,
           "allowance": 1,
           "limit": "site"
         }
