@@ -14,7 +14,7 @@ import { readingClient, requireClient } from './client.js'
 import { createEntity, deleteEntity, listEntities, readEntity } from './entries.js'
 import { writeItems } from './items.js'
 import { uploadAsSent } from './uploads.js'
-import { isPdf, pictureType, uniqueName } from './attachments.js'
+import { isPdf, pictureType } from './attachments.js'
 import { UniwebError } from './errors.js'
 import { isUuid, uuidv7 } from './uuid.js'
 
@@ -228,7 +228,6 @@ function* blocksOf(message) {
  */
 function textsIn(messages, names) {
   const files = []
-  const taken = new Set()
   for (const message of messages) {
     for (const block of blocksOf(message)) {
       const type = block[BLOCK.type]
@@ -238,9 +237,7 @@ function textsIn(messages, names) {
       if (source?.[SOURCE.type] !== SOURCE.text) {
         throw UniwebError.invalid('Not Kept', `a saved conversation keeps a picture or a PDF by the address it was sent by, not by its ${source?.[SOURCE.type]} source`)
       }
-      const name = uniqueName(names.get(block) ?? 'file', taken)
-      taken.add(name)
-      files.push({ block, name, type: source[SOURCE.mediaType], bytes: new TextEncoder().encode(source[SOURCE.data]) })
+      files.push({ block, name: names.get(block) ?? 'file', type: source[SOURCE.mediaType], bytes: new TextEncoder().encode(source[SOURCE.data]) })
     }
   }
   return files

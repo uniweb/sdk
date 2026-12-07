@@ -484,6 +484,14 @@ export const ACCOUNT = { name: '/account/name', displayName: 'display_name' }
  * files). Sending them, with the slot's `headers`, answers `{ id, size, deduped }`. `serve_url` is
  * where the file is served from, which an entry stores as it is. With no `entity`, the member's
  * own files are planned (uploads › a plan for no entry).
+ *
+ * The engine tells a file the type of its name's extension in the slot's `headers`, whatever type
+ * the plan declares, and a field that takes some types judges the file by it: a text planned as
+ * `notes.md` is `application/octet-stream`, which a conversation's `document` refuses (`400`,
+ * `reason: invalid_field`, `rule: mime_type`). A name with no extension is `400` at the plan. So a
+ * file the site's agent was sent is planned under the extension of its type, `extension`
+ * (kept-types › files of each kind planned for it; its first exchange, naming the text planned as
+ * notes.md; a text planned under a name with no extension).
  */
 export const ASSETS = {
   route: '/assets',
@@ -501,6 +509,7 @@ export const ASSETS = {
   serveUrl: 'serve_url',
   id: 'id',
   ext: 'ext',
+  extension: { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/gif': 'gif', 'image/webp': 'webp', 'application/pdf': 'pdf', 'text/plain': 'txt' },
 }
 
 /**

@@ -2,6 +2,7 @@
  * A member's upload: each file prepared under the rule for uploaded media (`./media/prepare.js`),
  * then planned and sent. No React.
  */
+import { uniqueName } from './attachments.js'
 import { ASSETS, CSRF_HEADER } from './engine.js'
 import { requireClient, send } from './client.js'
 import { isCrossOrigin } from './http.js'
@@ -75,19 +76,42 @@ export async function uploadFiles(files, { entity, keepFormat = false, signal } 
 
 /**
  * Files kept as they are, with no preparation: what the site's agent was sent, kept with its
- * conversation byte for byte. Each file has a name no other of them has.
+ * conversation byte for byte. The engine types a file by its name's extension, so each is planned
+ * under its name with the extension of the type it was sent as (`namesAsSent`).
  *
- * @param {Array<{ name: string, type: string, bytes: Uint8Array }>} files
+ * @param {Array<{ name: string, type: string, bytes: Uint8Array }>} files - each of a type the agent
+ *   takes: a JPEG, PNG, GIF or WebP picture, a PDF, or a text
  * @param {{ entity?: string, signal?: AbortSignal }} [options] - `entity`, as `uploadFiles` takes it
  * @returns {Promise<string[]>} the address each is served from, in order
  */
 export async function uploadAsSent(files, { entity, signal } = {}) {
   if (!files.length) return []
   const client = requireClient()
+  const names = namesAsSent(files)
   const list = []
-  for (const { name, type, bytes } of files) list.push({ name, type, file: new Blob([bytes], { type }), sha256: await sha256Hex(bytes) })
+  for (const [i, { type, bytes }] of files.entries()) list.push({ name: names[i], type, file: new Blob([bytes], { type }), sha256: await sha256Hex(bytes) })
   const slots = await planAndSend(client, list, entity, signal)
   return slots.map((slot) => slot[ASSETS.serveUrl])
+}
+
+/**
+ * The name each file is planned under: its own with the extension of the type it was sent as, in
+ * place of the one it has, such as `notes.txt` for a text named `notes.md` and `photo.jpg` for the
+ * JPEG made of `photo.heic`, one no other of them has. A type with no extension of its own keeps the
+ * name as it is.
+ *
+ * @param {Array<{ name: string, type: string }>} files
+ * @returns {string[]} in order
+ */
+export function namesAsSent(files) {
+  const taken = new Set()
+  return files.map(({ name, type }) => {
+    const ext = ASSETS.extension[type]
+    const dot = name.lastIndexOf('.')
+    const named = uniqueName(ext ? `${dot > 0 ? name.slice(0, dot) : name}.${ext}` : name, taken)
+    taken.add(named)
+    return named
+  })
 }
 
 /**

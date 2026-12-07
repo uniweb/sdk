@@ -300,6 +300,32 @@ describe('a conversation saved as it goes', () => {
     expect(chat.state.saveError).toBe(null)
   })
 
+  it('keeps a text whose name says another type under a text’s extension, titled with its own name', async () => {
+    const { toStore } = site({
+      agent: [agentTape, 'a message with a text, streamed'],
+      store: [
+        chats,
+        'a conversation begun with its card alone',
+        'a picture, a PDF and a text planned for it',
+        'the bytes of reef.txt',
+        'the definition in English',
+        "the conversation's setup and first exchange added, after its card",
+      ],
+    })
+    const chat = openConversation('kept', { save: true })
+    const words = '# Reefs\n\nA reef is a ridge of rock, sand or coral near the surface of the sea.\n'
+    await chat.send('What is a reef, in its words?', { files: [new File([words], 'reef.md', { type: 'text/markdown' })] })
+    await saves(chat)
+
+    expect(toStore.left()).toBe(0)
+    const [, planned, , , added] = toStore.calls
+    // The engine types a file by its name's extension (kept-types), and the type keeps a text only as one.
+    expect(planned.body.files).toEqual([{ path: 'reef.txt', sha256: sha256(Buffer.from(words)), size: Buffer.byteLength(words), content_type: 'text/plain' }])
+    const where = step(chats, 'a picture, a PDF and a text planned for it').response.body.uploads.find((slot) => slot.path === 'reef.txt').serve_url
+    expect(added.body.map((op) => op.data)).toContainEqual({ index: 0, kind: 'document', document: where, title: 'reef.md' })
+    expect(chat.state.saveError).toBe(null)
+  })
+
   it('goes on unsaved where the engine refuses to keep it, its files sent as they are', async () => {
     const { toAgent, toStore } = site({
       agent: [agentTape, 'a message with a picture, streamed'],

@@ -1,7 +1,9 @@
 import { createUniweb } from '@uniweb/core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getClient } from '../src/client.js'
+import { ASSETS } from '../src/engine.js'
 import { uploadFiles } from '../src/index.js'
+import { namesAsSent } from '../src/uploads.js'
 import { answering, tape, WITH_ENGINE, WITHOUT_ENGINE } from './replay.js'
 
 const uploads = tape('uploads')
@@ -75,5 +77,35 @@ describe("a member's upload", () => {
     site(WITH_ENGINE)
     await expect(uploadFiles(files(), { entity: 'course-1' })).rejects.toMatchObject({ kind: 'invalid' })
     expect(await uploadFiles([])).toEqual([])
+  })
+})
+
+describe('a file kept as the site’s agent was sent it', () => {
+  const kept = tape('kept-types')
+  const slots = kept.steps.find((s) => s.label === 'files of each kind planned for it').response.body.uploads
+  const typed = (path) => slots.find((slot) => slot.path === path).headers['content-type']
+
+  it('is planned under its name with the extension of the type it was sent as, one no other has', () => {
+    const files = [
+      { name: 'notes.md', type: 'text/plain' },
+      { name: 'notes.csv', type: 'text/plain' },
+      { name: 'photo.heic', type: 'image/jpeg' },
+      { name: 'scan.PDF', type: 'application/pdf' },
+      { name: 'square.png', type: 'image/png' },
+      { name: 'file', type: 'text/plain' },
+      { name: '.notes', type: 'text/plain' },
+    ]
+    expect(namesAsSent(files)).toEqual(['notes.txt', 'notes (2).txt', 'photo.jpg', 'scan.pdf', 'square.png', 'file.txt', '.notes.txt'])
+  })
+
+  it('takes an extension the engine types as the type it was sent as', () => {
+    for (const [type, ext] of Object.entries(ASSETS.extension)) expect(typed(`${type.startsWith('image/') ? 'square' : 'notes'}.${ext}`)).toBe(type)
+  })
+
+  it('would be typed otherwise under the name a member gave it, and refused with none', () => {
+    expect([typed('notes.md'), typed('notes.json'), typed('photo.heic')]).toEqual(['application/octet-stream', 'application/json', 'application/octet-stream'])
+    const refused = kept.steps.find((s) => s.label === 'its first exchange, naming the text planned as notes.md').response
+    expect(refused).toMatchObject({ status: 400, body: { reason: 'invalid_field', rule: 'mime_type', allowed: ['application/pdf', 'text/*'] } })
+    expect(kept.steps.find((s) => s.label === 'a text planned under a name with no extension').response.status).toBe(400)
   })
 })
