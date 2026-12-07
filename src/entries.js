@@ -41,6 +41,7 @@ function needs(value, caller, what, title) {
  * ```js
  * const { entities, hasMore } = await listEntities({ schema: '@/course', limit: 20 })
  * const next = await listEntities({ schema: '@/course', limit: 20, offset: 20 })
+ * const found = await listEntities({ schema: '@/course', words: 'sourdough' })
  * ```
  *
  * Each row is the entry as the engine lists it, with no items: its `uuid`, its `brief` in the
@@ -52,44 +53,35 @@ function needs(value, caller, what, title) {
  * back full, since the engine counts no total while paging. `all: true` asks for the whole list
  * in one answer, and `matched` then counts it.
  *
+ * `words` keeps the entries one field of whose brief holds them, as the list shows the brief:
+ * together and in their order, case aside and accents as written, in the page's language. The
+ * list's scope, order and pages are unchanged, so a search pages as the list does.
+ *
  * @param {object} options
  * @param {string} options.schema - the type, `@/x` for the foundation's own
  * @param {'accessible'|'mine'|'all'} [options.scope]
  * @param {number} [options.limit]
  * @param {number} [options.offset]
  * @param {boolean} [options.all]
+ * @param {string} [options.words] - trimmed; none, or only spaces, asks for no search
  * @param {AbortSignal} [options.signal]
  * @returns {Promise<{ status: 'ready'|'absent', entities: object[], matched: number, hasMore: boolean }>}
  *   `absent` on a site with no engine, or for a viewer who isn't signed in
  * @throws {UniwebError} for any other failure
  */
 export async function listEntities(options) {
-  return list(options)
-}
-
-/**
- * `listEntities` for the entries one field of whose brief holds `words`, as the list shows the
- * brief: together and in their order, case aside and accents as written. Pages, order and scope are
- * the list's. The find tool's; the package exports it nowhere.
- *
- * @param {string} words - the words, sent as given; empty asks for no search
- * @param {Parameters<typeof listEntities>[0]} options
- * @returns {ReturnType<typeof listEntities>}
- */
-export async function listEntitiesHolding(words, options) {
-  return list(options, words)
-}
-
-async function list(options, words) {
-  const { schema, scope, limit, offset, all = false, signal } = withTypeName(options, 'listEntities')
+  const { schema, scope, limit, offset, all = false, words, signal } = withTypeName(options, 'listEntities')
   needs(schema, 'listEntities', 'a schema, the type whose entries to list', 'No Type')
   if (scope != null && !SCOPES.has(scope)) {
     throw UniwebError.invalid('Scope', `listEntities: scope is 'accessible', 'mine' or 'all'; got ${JSON.stringify(scope)}`)
   }
+  if (words != null && typeof words !== 'string') {
+    throw UniwebError.invalid('Words', `listEntities: words are text, the member's as they wrote them; got ${JSON.stringify(words)}`)
+  }
   const none = { status: 'absent', entities: [], matched: 0, hasMore: false }
   const client = readingClient()
   if (!client) return none
-  const query = { [PARAM.type]: schema, [PARAM.scope]: scope, [PARAM.words]: words || undefined, [PARAM.locale]: localeOf(client, undefined, 'listEntities') }
+  const query = { [PARAM.type]: schema, [PARAM.scope]: scope, [PARAM.words]: words?.trim() || undefined, [PARAM.locale]: localeOf(client, undefined, 'listEntities') }
   const size = all ? null : (limit ?? PAGE_SIZE)
   if (all) query[PARAM.paginate] = false
   else {

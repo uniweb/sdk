@@ -14,6 +14,7 @@ const entries = tape('entries')
 const lists = tape('lists')
 const itemOps = tape('item-ops')
 const itemUuids = tape('item-uuids')
+const search = tape('entry-search')
 
 const stepOf = (recording, label) => recording.steps.find((s) => s.label === label)
 const ENTRY = stepOf(entries, 'a create with its items, naming its own uuid').request.body.uuid
@@ -87,6 +88,51 @@ describe('listing entries', () => {
   it('refuses a scope it does not take, asking nothing', async () => {
     const fetchFn = site(WITH_ENGINE, lists)
     await expect(listEntities({ schema: ARTICLE, scope: 'everyone' })).rejects.toMatchObject({ kind: 'invalid' })
+    expect(fetchFn.calls).toHaveLength(0)
+  })
+})
+
+describe('listing the entries that hold words', () => {
+  const titles = (listed) => listed.entities.map((row) => row.brief.title)
+
+  it('keeps those whose brief holds them, case aside, the words trimmed', async () => {
+    const fetchFn = site(WITH_ENGINE, search, 'titles holding "quince"', 'two words, as a title has them', 'the same two words the other way round')
+    expect(titles(await listEntities({ schema: ARTICLE, words: '  quince ' }))).toEqual(['Quince jam, 50% sugar', 'Crème brûlée with quince', 'Quince at first light'])
+    expect(fetchFn.calls[0].query.q).toBe('quince')
+    // Together and in their order.
+    expect(titles(await listEntities({ schema: ARTICLE, words: 'first light' }))).toEqual(['Quince at first light'])
+    expect(await listEntities({ schema: ARTICLE, words: 'light first' })).toEqual({ status: 'ready', entities: [], matched: 0, hasMore: false })
+  })
+
+  it('pages a search as it pages the list, and keeps to the viewer’s own', async () => {
+    site(WITH_ENGINE, search, 'titles holding "quince", a page of one', 'titles holding "quince", the page after it', 'the viewer\'s own holding "quince"')
+    const first = await listEntities({ schema: ARTICLE, words: 'quince', limit: 1 })
+    expect(first).toMatchObject({ status: 'ready', hasMore: true })
+    expect(titles(first)).toEqual(['Quince jam, 50% sugar'])
+    expect(titles(await listEntities({ schema: ARTICLE, words: 'quince', limit: 1, offset: 1 }))).toEqual(['Crème brûlée with quince'])
+    const own = await listEntities({ schema: ARTICLE, words: 'quince', scope: 'mine' })
+    expect(own.entities.every((row) => row.via === 'owner')).toBe(true)
+  })
+
+  it('looks in the language the page shows', async () => {
+    site(FRENCH_PAGE, search, 'a word in French, on a French page', 'an English word, on a French page')
+    expect(titles(await listEntities({ schema: ARTICLE, words: 'coing' }))).toEqual(['Confiture de coing, 50 % de sucre', 'Crème brûlée au coing', 'Coing au point du jour'])
+    expect(titles(await listEntities({ schema: ARTICLE, words: 'quince' }))).toEqual([])
+  })
+
+  it('asks for no search where the words are only spaces', async () => {
+    site(WITH_ENGINE, lists, 'a page of one')
+    expect((await listEntities({ schema: ARTICLE, words: '   ', limit: 1 })).entities[0].brief.title).toBe('Third loaf')
+  })
+
+  it('is absent when the engine says no one is signed in', async () => {
+    site(WITH_ENGINE, search, 'a search asked signed out')
+    expect((await listEntities({ schema: ARTICLE, words: 'quince' })).status).toBe('absent')
+  })
+
+  it('refuses words that aren’t text, asking nothing', async () => {
+    const fetchFn = site(WITH_ENGINE, search)
+    await expect(listEntities({ schema: ARTICLE, words: ['quince'] })).rejects.toMatchObject({ kind: 'invalid' })
     expect(fetchFn.calls).toHaveLength(0)
   })
 })

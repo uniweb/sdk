@@ -199,6 +199,10 @@ const lessons = entity?.hydrated.items.filter((item) => item.section === 'lesson
   `can`, what they may do with it. Lists come newest first, a page at a time: the engine counts no
   total while paging, so `hasMore` says the page came back full, and `offset` reads the next.
   `all: true` reads the whole list in one answer. `scope: 'mine'` lists the viewer's own.
+- **A search:** `words` keeps the entries one field of whose brief holds them: together and in
+  their order, case aside and accents as written, in the page's language. A search keeps the list's
+  scope, order and pages. Each new search is read afresh, so a page that searches as the member
+  types passes the words once they pause: `useEntities({ schema: '@/course', words: query })`.
 - **An entry** comes with its items, each `{ id, section, data, … }`. `section` is its section's
   name, or a nested one's path (`steps/notes`), which is the name a write takes.
 - **Through an entry the viewer holds:** `useEntity({ schema: '@/lesson', uuid, via: course })`

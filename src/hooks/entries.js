@@ -38,20 +38,24 @@ const NO_ROWS = Object.freeze([])
  * return entities.map((row) => <CourseCard key={row.uuid} brief={row.brief} />)
  * ```
  *
- * @param {{ schema: string, scope?: string, limit?: number, offset?: number, all?: boolean } | null} options
+ * `words` keeps the entries whose brief holds them, as `listEntities` says, and each new search is
+ * read afresh: a page that searches as the member types passes the words once they pause.
+ *
+ * @param {{ schema: string, scope?: string, limit?: number, offset?: number, all?: boolean, words?: string } | null} options
  * @returns {{ status: string, entities: object[], matched: number, hasMore: boolean, error: Error|null,
  *   refreshing: boolean, refresh: () => void }}
  */
 export function useEntities(options) {
   const { schema, refused } = named(options?.schema, 'useEntities')
-  const { scope, limit, offset, all } = options ?? {}
+  const { scope, limit, offset, all, words } = options ?? {}
+  const phrase = typeof words === 'string' ? words.trim() || undefined : words
   const wanted = Boolean(options?.schema)
   const read = useRead({
     keyOf: (client) =>
       schema && !refused
-        ? cacheKey(client, ENTRIES.all, { schema, scope, limit, offset, all, languages: readLanguages(client.website).join(',') })
+        ? cacheKey(client, ENTRIES.all, { schema, scope, limit, offset, all, words: phrase, languages: readLanguages(client.website).join(',') })
         : null,
-    run: () => listEntities({ schema, scope, limit, offset, all }),
+    run: () => listEntities({ schema, scope, limit, offset, all, words: phrase }),
     spec: { schema, list: true },
   })
   return stateOf(read, refused, wanted, { entities: NO_ROWS, matched: 0, hasMore: false })

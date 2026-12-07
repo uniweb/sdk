@@ -8,7 +8,7 @@ import { ENTRIES, OP, PAGE_SIZE, PARAM, READ } from './engine.js'
 import { requireClient, send } from './client.js'
 import { readDefinition } from './definitions.js'
 import { draftSchema, itemsOfDraft } from './drafts.js'
-import { createEntity, deleteEntity, listEntities, listEntitiesHolding, localeOf, readEntity } from './entries.js'
+import { createEntity, deleteEntity, listEntities, localeOf, readEntity } from './entries.js'
 import { briefWords, entryText, fieldsLines, textContext } from './entry-text.js'
 import { planChanges } from './changes.js'
 import { writeItems } from './items.js'
@@ -127,9 +127,8 @@ async function definitionFor(schema, signal) {
 
 async function find({ schema }, { words, mine, offset = 0 } = {}, { signal, handles } = {}) {
   const phrase = typeof words === 'string' ? words.trim() : ''
-  const asked = { schema, scope: mine ? 'mine' : undefined, limit: SHOWN, offset, signal }
   const [listed, definition] = await Promise.all([
-    phrase ? listEntitiesHolding(phrase, asked) : listEntities(asked),
+    listEntities({ schema, scope: mine ? 'mine' : undefined, limit: SHOWN, offset, words: phrase, signal }),
     definitionFor(schema, signal),
   ])
   const rows = listed.entities

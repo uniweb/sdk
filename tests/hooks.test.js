@@ -11,6 +11,7 @@ const ARTICLE = '@std/article'
 const session = tape('session')
 const entries = tape('entries')
 const lists = tape('lists')
+const search = tape('entry-search')
 const ENTRY = entries.steps.find((s) => s.label === 'a create with its items, naming its own uuid').request.body.uuid
 
 function site(content, recording, ...labels) {
@@ -70,6 +71,16 @@ describe('useEntities', () => {
     await waitFor(() => expect(result.current[0].status).toBe('ready'))
     expect(result.current[1].entities).toBe(result.current[0].entities)
     expect(result.current[0].entities[0].brief.title).toBe('Third loaf')
+    expect(fetchFn.left()).toBe(0)
+  })
+
+  it('searches the words it is given, and reads afresh when they change', async () => {
+    const fetchFn = site(WITH_ENGINE, search, 'the viewer', 'titles holding "quince"', 'two words, as a title has them')
+    const { result, rerender } = renderHook(({ words }) => useEntities({ schema: ARTICLE, words }), { initialProps: { words: 'quince ' } })
+    await waitFor(() => expect(result.current.status).toBe('ready'))
+    expect(result.current.entities.map((row) => row.brief.title)).toEqual(['Quince jam, 50% sugar', 'Crème brûlée with quince', 'Quince at first light'])
+    rerender({ words: 'first light' })
+    await waitFor(() => expect(result.current.entities.map((row) => row.brief.title)).toEqual(['Quince at first light']))
     expect(fetchFn.left()).toBe(0)
   })
 
