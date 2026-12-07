@@ -8,7 +8,7 @@ import { ENTRIES, OP, PAGE_SIZE, PARAM, READ } from './engine.js'
 import { requireClient, send } from './client.js'
 import { readDefinition } from './definitions.js'
 import { draftSchema, itemsOfDraft } from './drafts.js'
-import { createEntity, deleteEntity, entriesHolding, listEntities, localeOf, readEntity, textFields } from './entries.js'
+import { createEntity, deleteEntity, listEntities, localeOf, readEntity } from './entries.js'
 import { briefWords, entryText, fieldsLines, textContext } from './entry-text.js'
 import { planChanges } from './changes.js'
 import { writeItems } from './items.js'
@@ -27,7 +27,7 @@ const ENTRY = { type: 'string', description: "The entry's handle, or its uuid" }
 const FIND_INPUT = {
   type: 'object',
   properties: {
-    words: { type: 'string', description: 'Words each entry found holds in its brief, case ignored and accents as written. Leave out for the newest entries' },
+    words: { type: 'string', description: "Words each entry found holds in its brief, case and accents ignored. Leave out for the newest entries" },
     mine: { type: 'boolean', description: "Only the member's own entries, not those shared with them" },
     offset: { type: 'integer', minimum: 0, description: 'How many to pass over, for the entries after an answer that says more follow' },
   },
@@ -64,16 +64,11 @@ const ENTRY_INPUT = { type: 'object', properties: { entry: ENTRY }, required: ['
  *
  * | tool | input | does |
  * |---|---|---|
- * | `find` | `words`, `mine`, `offset` | lists the entries the member may read, each by its handle and its brief, 50 at a time: the newest first, or with `words` those whose brief holds each of them |
+ * | `find` | `words`, `mine`, `offset` | lists the entries the member may read, newest first, each by its handle and its brief, 50 at a time; with `words`, those whose brief holds each of them |
  * | `read` | `entry` | answers the entry as `entryText` sets it out, each list item with its id |
  * | `add` | a draft of the entry, as `draftSchema` describes it | makes the entry, its rich text read from Markdown |
  * | `change` | `entry`, and `changes` | sets fields, and adds, removes and moves items, all in one write or none |
  * | `remove` | `entry` | removes the entry, and its items with it |
- *
- * With `words`, the engine finds the entries: it looks for the longest word, as written with its
- * case ignored, in each field of the brief that holds one string or text value, and `find` keeps
- * those whose brief holds every other word too. With `mine` as well, the member's own entries are
- * listed whole and looked through for each word.
  *
  * A tool names an entry by its handle in the conversation (`handles.js`). A draft or a change the
  * type refuses is answered with each problem, where it is, and nothing is written. A write is
@@ -133,42 +128,28 @@ async function definitionFor(schema, signal) {
 async function find({ schema }, { words, mine, offset = 0 } = {}, { signal, handles } = {}) {
   const terms = termsOf(words)
   const scope = mine ? 'mine' : undefined
-  let definition
-  let rows
-  let more
+  const [listed, definition] = await Promise.all([
+    terms.length ? listEntities({ schema, scope, all: true, signal }) : listEntities({ schema, scope, offset, signal }),
+    definitionFor(schema, signal),
+  ])
+  let rows = listed.entities
+  let more = listed.hasMore
+  const span = () => `${offset + 1} to ${offset + rows.length}, newest first`
   let head
-  if (!terms.length) {
-    let listed
-    ;[listed, definition] = await Promise.all([listEntities({ schema, scope, offset, signal }), definitionFor(schema, signal)])
-    rows = listed.entities
-    more = listed.hasMore
-    if (!rows.length) head = offset ? `No entries after the first ${offset}.` : 'No entries.'
-    else if (offset || more) head = `Entries ${offset + 1} to ${offset + rows.length}, newest first.`
-    else head = `${counted(rows.length)}, newest first.`
-  } else {
-    let held
-    if (mine) {
-      let listed
-      ;[listed, definition] = await Promise.all([listEntities({ schema, scope, all: true, signal }), definitionFor(schema, signal)])
-      held = listed.entities
-    } else {
-      definition = await definitionFor(schema, signal)
-      held = await entriesHolding({ brief: searchable(definition), word: longestOf(words), signal })
-    }
-    const found = held.filter((row) => {
+  if (terms.length) {
+    const found = rows.filter((row) => {
       const text = fold(textOf(row?.brief))
       return terms.every((term) => text.includes(term))
     })
     rows = found.slice(offset, offset + SHOWN)
     more = found.length > offset + rows.length
-    const asked = JSON.stringify(words.trim())
-    const order = mine ? ', newest first' : ''
-    const holding = `${counted(found.length)} ${found.length === 1 ? 'holds' : 'hold'} ${asked}`
-    if (!found.length) head = `No entry holds ${asked}.`
+    const holding = `${counted(found.length)} ${found.length === 1 ? 'holds' : 'hold'} ${JSON.stringify(words.trim())}`
+    if (!found.length) head = `No entry holds ${JSON.stringify(words.trim())}.`
     else if (!rows.length) head = `${holding}, none after the first ${offset}.`
-    else if (rows.length === found.length) head = `${holding}${order}.`
-    else head = `${holding}; these are ${offset + 1} to ${offset + rows.length}${order}.`
-  }
+    else if (rows.length === found.length) head = `${holding}, newest first.`
+    else head = `${holding}; these are ${span()}.`
+  } else if (!rows.length) head = offset ? `No entries after the first ${offset}.` : 'No entries.'
+  else head = offset || more ? `Entries ${span()}.` : `${counted(rows.length)}, newest first.`
   const ctx = await textContext(definition, { handles, listed: true })
   const brief = definition.sections.find((section) => section.brief) ?? null
   const lines = [`# ${head}`]
@@ -341,16 +322,3 @@ function textOf(value) {
 const fold = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
 const termsOf = (words) => (typeof words === 'string' ? fold(words).split(/\s+/).filter(Boolean) : [])
-
-/** The word the engine looks for: the longest, as written, the first of those as long. */
-const longestOf = (words) => words.trim().split(/\s+/).reduce((longest, word) => (word.length > longest.length ? word : longest), '')
-
-/** The type's brief, where the engine can look for words in it; what to do instead where it can't. */
-function searchable(definition) {
-  const brief = definition.sections.find((section) => section.brief)
-  const instead = 'Find without words, a page at a time.'
-  if (!brief) throw new Error(`Words can't be looked for in this type: its entries have no brief. ${instead}`)
-  if (!brief.uuid) throw new Error(`Words can't be looked for here: the engine names no address for this type's brief. ${instead}`)
-  if (!textFields(brief).length) throw new Error(`Words can't be looked for in this type: its brief holds no field of text. ${instead}`)
-  return brief
-}

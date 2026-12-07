@@ -7,7 +7,6 @@ import createPositions from './create-positions.js'
 import dependentChoices from './dependent-choices.js'
 import definitions from './definitions.js'
 import entries from './entries.js'
-import entrySearch from './entry-search.js'
 import feedback from './feedback.js'
 import fieldRefusals from './field-refusals.js'
 import inbox from './inbox.js'
@@ -52,4 +51,4 @@ import uploads from './uploads.js'
  * the second site's, whose owner connected a payment account in test mode. `provider-sign-in` needs
  * an engine that offers sign-in through Google and Microsoft.
  */
-export const scenarios = [session, account, definitions, entries, lists, entrySearch, itemUuids, itemOps, createPositions, access, translations, fieldRefusals, uploadNames, members, signUpNames, teamAccess, passwordElevation, stepUp, accountName, inbox, units, types, uploads, choices, dependentChoices, feedback, adminLink, solutionAgentOff, solutionAgent, solutionAgentLimits, store, references, integrations, secondFactor, factorReset, integrationRoles, installedMapping, visitorRequest, unitStaff, invitations, integrationSend, payInPage, subscription, holders, providerSignIn]
+export const scenarios = [session, account, definitions, entries, lists, itemUuids, itemOps, createPositions, access, translations, fieldRefusals, uploadNames, members, signUpNames, teamAccess, passwordElevation, stepUp, accountName, inbox, units, types, uploads, choices, dependentChoices, feedback, adminLink, solutionAgentOff, solutionAgent, solutionAgentLimits, store, references, integrations, secondFactor, factorReset, integrationRoles, installedMapping, visitorRequest, unitStaff, invitations, integrationSend, payInPage, subscription, holders, providerSignIn]

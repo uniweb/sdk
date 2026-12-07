@@ -45,7 +45,7 @@ export function definitionOf(client, schema, signal) {
  * // brief.fields: [{ key: 'title', kind: 'string', required: true, localized: true, … }, …]
  * ```
  *
- * Each section is `{ id, uuid, name, path, kind, brief, parent, rules, fields }`, with what the type
+ * Each section is `{ id, name, path, kind, brief, parent, rules, fields }`, with what the type
  * declares of it beside them, such as `append_only`: `path` is the name a write takes
  * (`messages/parts` for a nested section), `kind` is `single` or `multi`, and `rules` are the
  * rules the engine applies to every write of it. Each field is its declaration, `key`, `kind`,
@@ -113,7 +113,6 @@ export function formOf(body) {
     return {
       ...(other && typeof other === 'object' ? other : {}),
       id: row[DEFINITION.id],
-      uuid: row[DEFINITION.uuid] ?? null,
       name: row[DEFINITION.name],
       path: paths.get(row[DEFINITION.id]),
       kind: row[DEFINITION.kind],

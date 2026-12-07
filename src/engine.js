@@ -327,17 +327,15 @@ export const REFERENCE = { entity_ref: 'entity', item_ref: 'item' }
 export const REFERENCE_BRIEF = 'brief'
 
 /**
- * A type's definition: `{ model, sections }`. A section is `{ id, uuid, name, kind, is_brief,
+ * A type's definition: `{ model, sections }`. A section is `{ id, name, kind, is_brief,
  * parent_section_id, fields, other_data, constraints: { rules } }`, a nested one after its parent
- * (definitions › a definition with nested sections), its `uuid` the address the items route takes
- * (entry-search › the definition, each section with its uuid). A field is `{ key, required, multi,
- * type: { kind, data } }`, its declaration in `type.data`.
+ * (definitions › a definition with nested sections). A field is `{ key, required, multi, type: {
+ * kind, data } }`, its declaration in `type.data`.
  */
 export const DEFINITION = {
   type: 'model',
   sections: 'sections',
   id: 'id',
-  uuid: 'uuid',
   name: 'name',
   kind: 'kind',
   brief: 'is_brief',
@@ -494,52 +492,30 @@ export const ASSETS = {
 }
 
 /**
- * A section's items: a field's choices, and a type's entries found by words in their brief. `GET
+ * A field's choices. A field of kind `item_ref` names the section its choices are in by
+ * `section_uuid`, in its declaration (choices › the note's definition, in English). `GET
  * /sections/{uuid}/items` answers `{ items: [{ uuid, entity, data }], next_cursor }`: every item of
  * the section the viewer may read, or one entry's with `entity`, and those whose field `field` holds
  * `q`, ignoring case (choices › the colours to choose from · the colours a search finds · one
- * list's colours · a page of one colour).
- *
- * A type's brief section, by the `uuid` its definition gives it, finds the type's entries: each
- * item's `entity` is an entry whose field holds `q`, and its `data` the entry's brief. A translated
- * field is searched in the language it comes back in, the first `locale` lists that the value
- * holds, a regional tag reaching its base language, so an entry holding none of them is neither
- * shown nor found (entry-search › title holding "quince" · a word in French · an English word, in
- * French then English · a word in French, asked in Canadian French · a title in English alone,
- * asked in French then English · asked in French). The words are looked for as written, case ignored and accents kept (entry-search › the
- * same word in capitals · title holding "creme" · title holding "crème" · two words, as a title has
- * them · the same two words the other way round). A search reads a field of one `string` or `text`
- * value, any other is `400 Validation` (entry-search › a field of dates · a field that holds several
- * values · a field the type does not have). A page may be short while more follow, and only
- * `next_cursor: null` ends a search (entry-search › titles holding "quince", a page of one, page 1 ·
- * page 2); a page of 1,000 is taken, and a larger one isn't refused (entry-search › a page larger than
- * the engine gives).
- *
- * A field's choices: a field of kind `item_ref` names the section its choices are in by
- * `section_uuid`, in its declaration (choices › the note's definition, in English). A field stores
- * the chosen item's uuid, and reads back as `{ item, brief }`; a value that is no item of the section
- * is `409 Bad Reference` (choices › the note read back · a note with a colour that is no choice). A
- * dependent list's field names a section nested in another, `countries/provinces`, and `parent`
- * keeps its items under one item of the section above, each naming it in `parent`: the provinces of
- * the country chosen (dependent-choices › the provinces of the country chosen · the provinces of
- * another country · a note with a country and its province chosen).
+ * list's colours · a page of one colour). A field stores the chosen item's uuid, and reads back as
+ * `{ item, brief }`; a value that is no item of the section is `409 Bad Reference` (choices › the note
+ * read back · a note with a colour that is no choice). A dependent list's field names a section
+ * nested in another, `countries/provinces`, and `parent` keeps its items under one item of the
+ * section above, each naming it in `parent`: the provinces of the country chosen
+ * (dependent-choices › the provinces of the country chosen · the provinces of another country · a
+ * note with a country and its province chosen).
  */
-export const SECTION_ITEMS = {
+export const CHOICES = {
   route: (uuid) => `/sections/${encodeURIComponent(uuid)}/items`,
   section: 'section_uuid',
   items: 'items',
   next: 'next_cursor',
   entity: 'entity',
-  data: 'data',
   parent: 'parent',
   field: 'field',
   q: 'q',
   cursor: 'cursor',
   limit: 'limit',
-  /** The largest page a search asks for. */
-  largest: 1000,
-  /** The kinds of field a search reads, each holding one value. */
-  searched: new Set(['string', 'text']),
 }
 
 /**

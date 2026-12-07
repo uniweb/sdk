@@ -1,5 +1,5 @@
 /** A field's choices, in a component. */
-import { SECTION_ITEMS } from '../engine.js'
+import { CHOICES } from '../engine.js'
 import { cacheKey } from '../cache.js'
 import { listChoices } from '../choices.js'
 import { readLanguages } from '../languages.js'
@@ -33,7 +33,7 @@ export function useChoices(options) {
   const read = useRead({
     keyOf: (client) =>
       schema && field && !refused
-        ? cacheKey(client, SECTION_ITEMS.route(`${schema}#${field}`), { section, parent, q, searchIn, entity, limit, languages: readLanguages(client.website).join(',') })
+        ? cacheKey(client, CHOICES.route(`${schema}#${field}`), { section, parent, q, searchIn, entity, limit, languages: readLanguages(client.website).join(',') })
         : null,
     run: () => listChoices({ schema, field, section, parent, q, searchIn, entity, limit }),
     spec: { schema, choices: true },

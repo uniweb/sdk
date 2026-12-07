@@ -1,8 +1,7 @@
 import { createUniweb } from '@uniweb/core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ANONYMOUS, getClient, setSession } from '../src/client.js'
-import { formOf } from '../src/definitions.js'
-import { createEntity, deleteEntity, entriesHolding, listEntities, readEntity, textFields } from '../src/entries.js'
+import { createEntity, deleteEntity, listEntities, readEntity } from '../src/entries.js'
 import { writeItems } from '../src/items.js'
 import { typeName } from '../src/types.js'
 import { answering, BASE, tape, WITH_ENGINE, WITHOUT_ENGINE } from './replay.js'
@@ -15,7 +14,6 @@ const entries = tape('entries')
 const lists = tape('lists')
 const itemOps = tape('item-ops')
 const itemUuids = tape('item-uuids')
-const search = tape('entry-search')
 
 const stepOf = (recording, label) => recording.steps.find((s) => s.label === label)
 const ENTRY = stepOf(entries, 'a create with its items, naming its own uuid').request.body.uuid
@@ -371,30 +369,5 @@ describe('the base', () => {
     await readEntity({ schema: ARTICLE, uuid: ENTRY })
     expect(BASE).toBe('/_api')
     expect(fetchFn.calls.map((c) => c.path)).toEqual([`/entities/${ENTRY}`, `/models/${ARTICLE}`])
-  })
-})
-
-describe('entries holding a word', () => {
-  const brief = formOf(stepOf(search, 'the definition, each section with its uuid').response.body).sections.find((section) => section.brief)
-
-  it("are looked for in each of the brief's fields of one string or text value, at the uuid its definition gives it", () => {
-    expect(brief.uuid).toBe('00000000-0000-7000-8000-000000000003')
-    expect(textFields(brief).map((field) => field.key)).toEqual(['title', 'excerpt', 'author'])
-  })
-
-  it("are every page's, each entry with its brief in the page's language", async () => {
-    const titles = { ...brief, fields: brief.fields.filter((field) => field.key === 'title') }
-    const fetchFn = site(WITH_ENGINE, search, 'titles holding "quince", a page of one, page 1', 'titles holding "quince", a page of one, page 2')
-    expect(await entriesHolding({ brief: titles, word: 'quince', limit: 1 })).toEqual([
-      { uuid: '00000000-0000-7000-8000-000000000005', brief: { date: '2026-11-01', title: 'Quince at first light' } },
-      { uuid: '00000000-0000-7000-8000-000000000006', brief: { date: '2026-11-02', title: 'Crème brûlée with quince' } },
-    ])
-    expect(fetchFn.calls.map(({ query }) => query.cursor)).toEqual([undefined, 'cursor-1'])
-  })
-
-  it('are none on a site with no engine, and nothing is asked', async () => {
-    globalThis.uniweb = undefined
-    createUniweb(WITHOUT_ENGINE)
-    expect(await entriesHolding({ brief, word: 'quince' })).toEqual([])
   })
 })
