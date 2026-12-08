@@ -50,14 +50,18 @@ const NOT_RESUMING = Object.freeze({ working: false, error: null })
  * The page's options are taken at the conversation's first message, but for each tool's `run`, which
  * is always the latest render's.
  *
- * @param {object} [options] - `name`, `'agent'` unless given, and as `openConversation` takes them
+ * A foundation may offer several agents (`src/agents/`), each its owner admits apart: `agent` names
+ * the one the page talks to, and none is `default`. The read, every message and the conversations
+ * `resume` reopens are that agent's.
+ *
+ * @param {object} [options] - `name`, `'agent'` unless given, `agent`, and as `openConversation` takes them
  * @returns {{ status: string, agent: object|null, error: Error|null, refresh: () => void, credits: object|null,
  *   turns: object[], working: boolean, actionError: Error|null, canRetry: boolean, send: (text?: string, options?: { files?: Iterable<Blob> }) => Promise<void>,
  *   stop: () => void, retry: () => Promise<void>, reset: () => void, confirm: (id: string) => void, cancel: (id: string) => void,
  *   saved: { id: string, title: string }|null, saveError: Error|null, saveStopped: boolean, resume: (id: string) => Promise<void> }}
  */
-export function useAgent({ name = 'agent', instructions, tools, maxTokens, effort, showThinking, richText, maxRounds, save } = {}) {
-  const read = useRead({ keyOf: (client) => agentKey(client), run: () => readAgent(), spec: AGENT_SPEC })
+export function useAgent({ name = 'agent', agent, instructions, tools, maxTokens, effort, showThinking, richText, maxRounds, save } = {}) {
+  const read = useRead({ keyOf: (client) => agentKey(client, agent), run: () => readAgent({ agent }), spec: AGENT_SPEC })
   const client = getClient()
   const viewer = client ? viewerKey(client) : null
   // Each tool's `run` is the latest render's, so a conversation kept for the visit runs this page's.
@@ -70,13 +74,13 @@ export function useAgent({ name = 'agent', instructions, tools, maxTokens, effor
   useEffect(() => {
     if (!client) return
     try {
-      setOpened({ conversation: openConversation(name, { instructions, tools: bound(latest), maxTokens, effort, showThinking, richText, maxRounds, save }), refused: null })
+      setOpened({ conversation: openConversation(name, { agent, instructions, tools: bound(latest), maxTokens, effort, showThinking, richText, maxRounds, save }), refused: null })
     } catch (refused) {
       setOpened({ conversation: null, refused })
     }
     // The other options are taken at the first message; another name, viewer or reset opens another.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [client, viewer, name, generation])
+  }, [client, viewer, name, agent, generation])
 
   const { conversation, refused } = opened
   // A conversation put away, by another or by the component going, is stopped.
@@ -103,14 +107,14 @@ export function useAgent({ name = 'agent', instructions, tools, maxTokens, effor
     async (id) => {
       setResuming({ working: true, error: null })
       try {
-        setOpened({ conversation: await resumeConversation(name, id, { tools: bound(latest), maxTokens, effort, showThinking, richText, maxRounds }), refused: null })
+        setOpened({ conversation: await resumeConversation(name, id, { agent: agent ?? null, tools: bound(latest), maxTokens, effort, showThinking, richText, maxRounds }), refused: null })
         setResuming(NOT_RESUMING)
       } catch (error) {
         setResuming({ working: false, error })
         throw error
       }
     },
-    [name, maxTokens, effort, showThinking, richText, maxRounds],
+    [name, agent, maxTokens, effort, showThinking, richText, maxRounds],
   )
   const confirm = useCallback((id) => conversation?.confirm(id), [conversation])
   const cancel = useCallback((id) => conversation?.cancel(id), [conversation])

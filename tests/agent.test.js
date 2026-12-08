@@ -204,7 +204,7 @@ describe('a conversation', () => {
     const run = vi.fn(async ({ word }) => `${word}: ${definition}`)
     const chat = openConversation('glossary', { instructions: SYSTEM, tools: lookup(run), maxTokens: 2048 })
     await chat.send(QUESTION)
-    expect(run).toHaveBeenCalledWith({ word: 'reef' }, { signal: expect.any(AbortSignal), handles: expect.any(Handles), files: new Map(), confirm: expect.any(Function), title: expect.any(Function) })
+    expect(run).toHaveBeenCalledWith({ word: 'reef' }, { signal: expect.any(AbortSignal), handles: expect.any(Handles), files: new Map(), confirm: expect.any(Function), title: expect.any(Function), agent: null })
     const [, first, second] = fetchFn.calls
     // What the tape shows the engine taking, to the key.
     expect(first.body.request).toEqual(sent('a message the model answers with a tool call, its input streamed as written'))

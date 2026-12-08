@@ -26,7 +26,7 @@
  * picked is, and answers the agent the address it is served from, which the agent can see and put in
  * what it writes. A drawing is counted against the member's month, as a message is.
  */
-import { PICTURES } from './engine.js'
+import { AGENT, PICTURES } from './engine.js'
 import { requireClient, send } from './client.js'
 import { uploadFiles } from './uploads.js'
 
@@ -49,8 +49,10 @@ export const pictureTool = Object.freeze({
     'wherever a picture goes, such as an image field or Markdown, `![what it shows](address)`.',
   uses: PICTURES.ability,
   input_schema: async () => schemaOf(await send(requireClient(), 'GET', PICTURES.draw)),
-  run: async (input, { signal } = {}) => {
+  run: async (input, { signal, agent } = {}) => {
     const body = { [PICTURES.description]: input?.[PICTURES.description] }
+    // The agent the conversation is with, whose key and limits the drawing is the owner's under.
+    if (agent) body[AGENT.agent] = agent
     for (const key of [PICTURES.aspectRatio, PICTURES.format]) if (input?.[key] != null) body[key] = input[key]
     const answer = await send(requireClient(), 'POST', PICTURES.draw, { body, signal })
     const picture = answer?.[PICTURES.picture] ?? {}

@@ -1,6 +1,7 @@
 /** The member's saved conversations with the site's agent, in a component. */
 import { CONVERSATION, ENTRIES } from '../engine.js'
 import { cacheKey } from '../cache.js'
+import { agentName } from '../agent.js'
 import { readLanguages } from '../languages.js'
 import { listConversations, removeConversation, renameConversation } from '../saved-conversations.js'
 import { useWork } from './action.js'
@@ -31,12 +32,14 @@ const NONE = Object.freeze([])
  * `status` is the read's: `ready`, `absent` on a site with no engine or with no one signed in,
  * `loading` and `error`.
  *
- * @param {{ limit?: number }} [options] - the rows a page holds, 50 unless named
+ * @param {{ agent?: string, limit?: number }} [options] - `agent`, the one of the foundation's agents
+ *   whose conversations are listed, `default` unless named, as `useAgent` names it; `limit`, the rows
+ *   a page holds, 50 unless named
  */
-export function useConversations({ limit } = {}) {
+export function useConversations({ agent, limit } = {}) {
   const read = useRead({
-    keyOf: (client) => cacheKey(client, ENTRIES.all, { schema: CONVERSATION.type, scope: 'mine', limit, languages: readLanguages(client.website).join(',') }),
-    run: () => listConversations({ limit }),
+    keyOf: (client) => cacheKey(client, ENTRIES.all, { schema: CONVERSATION.type, scope: 'mine', limit, agent: agentName(agent) ?? undefined, languages: readLanguages(client.website).join(',') }),
+    run: () => listConversations({ agent, limit }),
     spec: { schema: CONVERSATION.type, list: true },
   })
   const listed = stateOf(read, null, true, { conversations: NONE, next: null })
@@ -44,7 +47,7 @@ export function useConversations({ limit } = {}) {
     first: listed.status === 'ready' ? listed.conversations : null,
     next: listed.next,
     page: async (offset) => {
-      const got = await listConversations({ limit, offset })
+      const got = await listConversations({ agent, limit, offset })
       return { rows: got.conversations, next: got.next }
     },
   })

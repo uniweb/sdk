@@ -634,6 +634,14 @@ export const AGENT = {
   tools: 'tools',
   /** The abilities the viewer's agent may use, such as `pictures`, each a tool's `uses`. */
   abilities: 'abilities',
+  /**
+   * Which of the foundation's agents a call is to, by its name: a query parameter of the door's read,
+   * a key beside `request` on a message, and on a drawing. None is `default`, the one agent of a
+   * foundation that declares none (agents).
+   */
+  agent: 'agent',
+  /** The agent a call that names none is to. */
+  defaultAgent: 'default',
   /** The call's one key, holding the Messages API body, and what a streamed answer comes as. */
   request: 'request',
   streamed: 'text/event-stream',
@@ -785,7 +793,11 @@ export const CONVERSATION = {
   /** The card's `agent` for a conversation with a site's agent. */
   agent: 'solution',
   section: { card: 'brief', setup: 'setup', tools: 'setup/tools', messages: 'messages', parts: 'messages/parts', content: 'messages/parts/content' },
-  card: { title: 'title', agent: 'agent' },
+  /**
+   * `solutionAgent`: which of the foundation's agents the conversation is with, by its name, written
+   * once; absent for `default` (agents).
+   */
+  card: { title: 'title', agent: 'agent', solutionAgent: 'solution_agent' },
   /** A conversation as a list gives it, latest first: its uuid, its card, and when it last changed. */
   row: { uuid: 'uuid', card: 'brief', updated: 'updated_at' },
   setup: { model: 'model', version: 'instructions_version', instructions: 'system' },

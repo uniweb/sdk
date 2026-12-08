@@ -7,12 +7,12 @@
  * answered, the agent's thinking included, go again unchanged with every message after.
  */
 import { AGENT, CONVERSATION, REASON } from './engine.js'
-import { readAgentFor } from './agent.js'
+import { agentName, readAgentFor } from './agent.js'
 import { receiveStream, requireClient, viewerKey } from './client.js'
 import { UniwebError } from './errors.js'
 import { attachedName, attachedLine, attachmentOf, fileName, uniqueName } from './attachments.js'
 import { Handles } from './handles.js'
-import { instant, readConversation, renameConversation, Saver, stopsSaving, titleOf } from './saved-conversations.js'
+import { absentConversation, instant, readConversation, renameConversation, Saver, stopsSaving, titleOf } from './saved-conversations.js'
 import { uploadAsSent } from './uploads.js'
 import { inputProblems } from './input-check.js'
 import { loadedMarkdownReader, markdownReader } from './markdown.js'
@@ -191,7 +191,8 @@ export function openConversation(name, options) {
   const client = requireClient()
   client.conversations ??= new Map()
   const found = client.conversations.get(name)
-  if (found?.viewer === viewerKey(client)) {
+  // Another agent's, under the name the page gives this one, is never this agent's.
+  if (found?.viewer === viewerKey(client) && found.agent === agentName(options?.agent)) {
     found.configure(options)
     return found
   }
@@ -231,6 +232,8 @@ export async function resumeConversation(name, id, options) {
   if (typeof name !== 'string' || !name) throw UniwebError.invalid('No Name', 'resumeConversation needs the name the page keeps it under')
   const client = requireClient()
   const saved = await readConversation(id)
+  // A conversation with another of the foundation's agents is not this page's to go on with.
+  if (options?.agent !== undefined && agentName(options.agent) !== saved.agent) throw absentConversation(id)
   client.conversations ??= new Map()
   client.conversations.get(name)?.close()
   const conversation = new Conversation(client, name, options)
@@ -243,6 +246,8 @@ export class Conversation {
   constructor(client, name, options) {
     this.client = client
     this.name = name
+    /** Which of the foundation's agents it is with, by its name: `null` for `default`. */
+    this.agent = agentName(options?.agent)
     /** The viewer it is with. */
     this.viewer = viewerKey(client)
     /** The conversation as the call carries it. */
@@ -595,7 +600,7 @@ export class Conversation {
    */
   async offered() {
     try {
-      const { agent } = await readAgentFor(this.client)
+      const { agent } = await readAgentFor(this.client, this.agent)
       return {
         offered: Array.isArray(agent?.[AGENT.tools]) ? agent[AGENT.tools] : null,
         abilities: Array.isArray(agent?.[AGENT.abilities]) ? agent[AGENT.abilities] : null,
@@ -659,6 +664,7 @@ export class Conversation {
     if (fixed.showThinking) request[BODY.thinking] = AGENT.thinkingShown
     if (fixed.effort) request[BODY.output] = { [BODY.effort]: fixed.effort }
     const body = { [AGENT.request]: request }
+    if (this.agent) body[AGENT.agent] = this.agent
     if (this.version !== null) body[AGENT.instructionsVersion] = this.version
     const res = await receiveStream(this.client, 'POST', AGENT.messages, { body, signal, accept: AGENT.streamed })
     const reader = new ReplyReader()
@@ -714,6 +720,7 @@ export class Conversation {
         handles: this.handles,
         files: new Map(this.files),
         confirm: (held) => this.hold(id, held, signal),
+        agent: this.agent,
         title: (text) => this.title(text, signal),
       }
       const answer = await Promise.race([(async () => tool.run(call[BLOCK.input], context))(), untilStopped(signal)])
@@ -917,6 +924,7 @@ export class Conversation {
    * file the member attached, begins with what the page gives now, as a new conversation does.
    */
   restore(saved) {
+    this.agent = saved.agent ?? null
     this.messages = saved.messages
     this.about = saved.about
     this.held = saved.held

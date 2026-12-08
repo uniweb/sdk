@@ -16,6 +16,7 @@ import { writeItems } from './items.js'
 import { uploadAsSent } from './uploads.js'
 import { isPdf, pictureType } from './attachments.js'
 import { UniwebError } from './errors.js'
+import { agentName } from './agent.js'
 import { isUuid, uuidv7 } from './uuid.js'
 
 const { block: BLOCK, source: SOURCE, turn: TURN, mediaType: MEDIA } = AGENT
@@ -190,9 +191,13 @@ export class Saver {
     this.count = upTo
   }
 
-  /** The entry's card: its title, and the agent it is with. */
+  /** The entry's card: its title, and the agent it is with, by its name where it isn't `default`. */
   card() {
-    return { section: SECTION.card, data: { [CARD.title]: this.title.slice(0, CONVERSATION.titleLength), [CARD.agent]: CONVERSATION.agent } }
+    const { agent } = this.conversation
+    return {
+      section: SECTION.card,
+      data: { [CARD.title]: this.title.slice(0, CONVERSATION.titleLength), [CARD.agent]: CONVERSATION.agent, ...(agent && { [CARD.solutionAgent]: agent }) },
+    }
   }
 
   /** The entry's setup: the model and the version of the instructions it began with, and what its calls were given. */
@@ -321,7 +326,7 @@ function partOf(block, index, addresses) {
  *
  * @param {string} id - the conversation's, as `listConversations` gives it
  * @param {{ signal?: AbortSignal }} [options]
- * @returns {Promise<{ id: string, title: string, model: string, version: number, instructions: string|null,
+ * @returns {Promise<{ id: string, title: string, agent: string|null, model: string, version: number, instructions: string|null,
  *   tools: object[], messages: object[], about: WeakMap<object, { at: string, stop: string|null, model: string|null }>,
  *   held: WeakMap<object, { bytes: Uint8Array, type: string }> }>}
  * @throws {UniwebError} `absent` for a conversation the member doesn't have, or one with no agent of
@@ -339,7 +344,7 @@ export async function readConversation(id, { signal } = {}) {
   const under = (item, section) => (children.get(item?.[ITEM.id] ?? null) ?? []).filter((each) => each.section === section)
   const inPlace = (list) => list.sort((a, b) => a[OP.data][PART.index] - b[OP.data][PART.index])
   const card = under(null, SECTION.card)[0]?.[OP.data] ?? {}
-  if (card[CARD.agent] !== CONVERSATION.agent) throw absent(id)
+  if (card[CARD.agent] !== CONVERSATION.agent) throw absentConversation(id)
   const setup = under(null, SECTION.setup)[0]
   const tools = under(setup, SECTION.tools)
     .sort((a, b) => a[ITEM.order] - b[ITEM.order])
@@ -376,6 +381,7 @@ export async function readConversation(id, { signal } = {}) {
   return {
     id,
     title: card[CARD.title] ?? '',
+    agent: card[CARD.solutionAgent] ?? null,
     // An entry holds its setup from its first exchange on: one with its card alone was never answered.
     setUp: setup != null,
     model: kept[SETUP.model] ?? null,
@@ -392,11 +398,12 @@ export async function readConversation(id, { signal } = {}) {
 async function itemsOfConversation(id, signal) {
   if (!isUuid(id)) throw UniwebError.invalid('No Conversation', `a saved conversation is named by its id; got ${JSON.stringify(id)}`)
   const { status, entity } = await readEntity({ schema: CONVERSATION.type, uuid: id, signal })
-  if (status !== 'ready') throw absent(id)
+  if (status !== 'ready') throw absentConversation(id)
   return entity[READ.hydrated][READ.items]
 }
 
-const absent = (id) => new UniwebError({ status: 404, title: 'No Conversation', detail: `the member has no saved conversation ${id} with the site's agent`, kind: 'absent' })
+/** A saved conversation the member doesn't have, as a page is told it. */
+export const absentConversation = (id) => new UniwebError({ status: 404, title: 'No Conversation', detail: `the member has no saved conversation ${id} with the site's agent`, kind: 'absent' })
 
 /** A file kept with a conversation, read from its address, which anyone holding it may read. */
 async function fetchKept(client, address, signal) {
@@ -474,15 +481,20 @@ function blockOf(part, fetched, held, content = []) {
  * const more = next === null ? [] : (await listConversations({ offset: next })).conversations
  * ```
  *
- * @param {{ limit?: number, offset?: number, signal?: AbortSignal }} [options]
+ * With several agents (`src/agents/`), the list is one agent's: `agent` names it, and none is
+ * `default`.
+ *
+ * @param {{ agent?: string, limit?: number, offset?: number, signal?: AbortSignal }} [options]
  * @returns {Promise<{ status: 'ready'|'absent', conversations: Array<{ id: string, title: string, updated: string }>, next: number|null }>}
  *   `absent` on a site with no engine, or for a viewer who isn't signed in
  */
-export async function listConversations({ limit, offset, signal } = {}) {
+export async function listConversations({ agent, limit, offset, signal } = {}) {
+  const named = agentName(agent)
   const listed = await listEntities({ schema: CONVERSATION.type, scope: 'mine', limit, offset, signal })
-  // Only the site's agent's: an administrator's conversations with another agent are on the same list.
+  // Only the site's agent's: an administrator's conversations with another agent are on the same
+  // list. And of the foundation's agents, only the one named, `default` holding those that name none.
   const conversations = listed.entities
-    .filter((row) => row[ROW.card]?.[CARD.agent] === CONVERSATION.agent)
+    .filter((row) => row[ROW.card]?.[CARD.agent] === CONVERSATION.agent && (row[ROW.card][CARD.solutionAgent] ?? null) === named)
     .map((row) => Object.freeze({ id: row[ROW.uuid], title: row[ROW.card][CARD.title] ?? '', updated: row[ROW.updated] }))
   return { status: listed.status, conversations, next: listed.hasMore ? (offset ?? 0) + listed.entities.length : null }
 }
@@ -503,7 +515,7 @@ export async function renameConversation(id, title, { signal } = {}) {
     throw UniwebError.invalid('Title', `a conversation's title is 1 to ${CONVERSATION.titleLength} characters`)
   }
   const card = (await itemsOfConversation(id, signal)).find((item) => item.section === SECTION.card)
-  if (card?.[OP.data]?.[CARD.agent] !== CONVERSATION.agent) throw absent(id)
+  if (card?.[OP.data]?.[CARD.agent] !== CONVERSATION.agent) throw absentConversation(id)
   // The card written whole, its agent as it is.
   await writeItems({ schema: CONVERSATION.type, uuid: id, ops: { kind: 'update', item: card[ITEM.id], data: { ...card[OP.data], [CARD.title]: named } }, signal })
   for (const open of openOn(id)) open.renamed(named)

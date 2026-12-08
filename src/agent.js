@@ -5,6 +5,7 @@
 import { AGENT } from './engine.js'
 import { readingClient, send } from './client.js'
 import { cacheKey, load } from './cache.js'
+import { UniwebError } from './errors.js'
 
 /** What a read of the agent is of, so the site's cache keeps it for the viewer. */
 export const AGENT_SPEC = Object.freeze({ agent: true })
@@ -22,29 +23,50 @@ export const AGENT_SPEC = Object.freeze({ agent: true })
  * viewer's month, `{ period, used, allowance }`, `null` to a member not admitted. The site's own month
  * is the owner's, and not on it.
  *
- * @param {{ signal?: AbortSignal }} [options]
+ * A foundation may offer several agents, each the owner admits apart (`src/agents/`): `agent` names
+ * the one read, and none is `default`.
+ *
+ * @param {{ agent?: string, signal?: AbortSignal }} [options]
  * @returns {Promise<{ status: 'ready'|'forbidden'|'none'|'absent', agent: object|null }>}
  */
-export async function readAgent({ signal } = {}) {
+export async function readAgent({ agent, signal } = {}) {
   const client = readingClient()
   if (!client) return { status: 'absent', agent: null }
-  return askAgent(client, signal)
+  return askAgent(client, agentName(agent), signal)
 }
 
-/** The viewer's read of the agent, through the site's cache, where `useAgent` keeps it. */
-export function readAgentFor(client) {
-  return load(client, agentKey(client), () => askAgent(client), AGENT_SPEC)
+/** The viewer's read of one of the agents, through the site's cache, where `useAgent` keeps it. */
+export function readAgentFor(client, agent = null) {
+  return load(client, agentKey(client, agent), () => askAgent(client, agentName(agent)), AGENT_SPEC)
 }
 
-/** The key the viewer's read of the agent is kept under. */
-export function agentKey(client) {
-  return cacheKey(client, AGENT.door)
+/** The key the viewer's read of an agent is kept under. */
+export function agentKey(client, agent = null) {
+  return cacheKey(client, AGENT.door, { [AGENT.agent]: agentName(agent) ?? undefined })
 }
 
-async function askAgent(client, signal) {
+/**
+ * Which of the foundation's agents is meant, by its name: `null` for `default`, the agent a call that
+ * names none is to, which it then doesn't name.
+ *
+ * @param {string|null|undefined} agent
+ * @returns {string|null}
+ * @throws {UniwebError} `invalid` for a name that is no agent's
+ */
+export function agentName(agent) {
+  if (agent == null || agent === AGENT.defaultAgent) return null
+  if (typeof agent !== 'string' || !AGENT_NAME.test(agent)) {
+    throw UniwebError.invalid('Agent', `an agent is named as its file in src/agents/ is, 1 to 128 letters, digits, _ or -; got ${JSON.stringify(agent)}`)
+  }
+  return agent
+}
+
+const AGENT_NAME = /^[A-Za-z0-9_-]{1,128}$/
+
+async function askAgent(client, name, signal) {
   let answer
   try {
-    answer = await send(client, 'GET', AGENT.door, { signal })
+    answer = await send(client, 'GET', AGENT.door, { query: name ? { [AGENT.agent]: name } : undefined, signal })
   } catch (error) {
     if (error.kind === 'auth') return { status: 'absent', agent: null }
     throw error
