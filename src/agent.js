@@ -17,7 +17,8 @@ export const AGENT_SPEC = Object.freeze({ agent: true })
  * - `absent`: no one is signed in, or the site has no engine, and nothing is asked.
  *
  * `agent` is the engine's answer as it gives it, `null` when `absent`: `tools`, the names of the
- * foundation's tools the owner offers, `null` for every one; `model`, the owner's; and `credits`, the
+ * foundation's tools the owner offers, `null` for every one; `abilities`, what the viewer's agent may
+ * use besides, such as `pictures`; `model`, the owner's; and `credits`, the
  * viewer's month, `{ period, used, allowance }`, `null` to a member not admitted. The site's own month
  * is the owner's, and not on it.
  *

@@ -156,10 +156,11 @@ const DEFAULTS = Object.freeze({ instructions: null, maxTokens: null, effort: nu
  * @param {string} name - the page's name for the conversation
  * @param {object} [options]
  * @param {string} [options.instructions] - the foundation's, which the engine sends after the owner's
- * @param {Record<string, { description: string, input_schema?: object|(() => object|Promise<object>), run: (input: object, context: { signal: AbortSignal, handles: import('./handles.js').Handles, files: Map<string, { name: string, kind: string, file: Blob }>, confirm: (held: *) => Promise<boolean> }) => Promise<*>|* }>} [options.tools] -
+ * @param {Record<string, { description: string, uses?: string, input_schema?: object|(() => object|Promise<object>), run: (input: object, context: { signal: AbortSignal, handles: import('./handles.js').Handles, files: Map<string, { name: string, kind: string, file: Blob }>, confirm: (held: *) => Promise<boolean> }) => Promise<*>|* }>} [options.tools] -
  *   each tool by its name: its declaration, as `src/tools/` holds it, and the `run` that does what the
- *   agent asks. Only the tools the owner offers are sent, so the agent never sees another. An
- *   `input_schema` that is a function is asked for the schema once, when the first message fixes the
+ *   agent asks. Only the tools the owner offers are sent, so the agent never sees another, and a tool
+ *   that `uses` an ability, as `pictureTool` uses `pictures`, only where the member's agent may use it
+ *   (the agent's `abilities`). An `input_schema` that is a function is asked for the schema once, when the first message fixes the
  *   tools, for a schema made from what the page reads, such as a type's definition. A `run` is
  *   given an input that fits the tool's `input_schema`: one that doesn't is answered with its
  *   problems, and the tool doesn't run (`input-check.js`). It checks what a schema can't say as it
@@ -572,8 +573,10 @@ export class Conversation {
    * foundation's tools the owner offers, as the call carries them.
    */
   async fix() {
-    const offered = this.tools.size ? await this.offered() : null
-    const sent = [...this.tools].filter(([name]) => !offered || offered.includes(name))
+    const { offered, abilities } = this.tools.size ? await this.offered() : { offered: null, abilities: null }
+    const sent = [...this.tools].filter(
+      ([name, tool]) => (!offered || offered.includes(name)) && (typeof tool.uses !== 'string' || (abilities ?? []).includes(tool.uses)),
+    )
     const made = await Promise.all(sent.map(([name, tool]) => schemaOf(name, tool)))
     const schemas = new Map(sent.map(([name], i) => [name, made[i]]))
     const tools = sent.map(([name, tool], i) => ({
@@ -585,13 +588,20 @@ export class Conversation {
     return { ...this.options, tools, schemas }
   }
 
-  /** The names of the tools the owner offers; `null` for every one, and where the engine can't say. */
+  /**
+   * The names of the tools the owner offers, `null` for every one and where the engine can't say,
+   * and the abilities the member's agent may use, such as `pictures`: a tool that uses one is sent
+   * only where it is listed.
+   */
   async offered() {
     try {
       const { agent } = await readAgentFor(this.client)
-      return Array.isArray(agent?.[AGENT.tools]) ? agent[AGENT.tools] : null
+      return {
+        offered: Array.isArray(agent?.[AGENT.tools]) ? agent[AGENT.tools] : null,
+        abilities: Array.isArray(agent?.[AGENT.abilities]) ? agent[AGENT.abilities] : null,
+      }
     } catch {
-      return null
+      return { offered: null, abilities: null }
     }
   }
 

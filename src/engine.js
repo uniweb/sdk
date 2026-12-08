@@ -632,6 +632,8 @@ export const AGENT = {
   available: 'available',
   canUse: 'can_use',
   tools: 'tools',
+  /** The abilities the viewer's agent may use, such as `pictures`, each a tool's `uses`. */
+  abilities: 'abilities',
   /** The call's one key, holding the Messages API body, and what a streamed answer comes as. */
   request: 'request',
   streamed: 'text/event-stream',
@@ -727,6 +729,38 @@ export const AGENT = {
 }
 
 /**
+ * The agent's pictures, drawn on the owner's key for them, for a member the owner admits to the agent
+ * (solution-agent-pictures).
+ *
+ * - `GET /solution-agent/pictures/draw` answers the choices, `{ aspect_ratios, formats }` (the
+ *   choices).
+ * - `POST /solution-agent/pictures/draw` `{ description, aspect_ratio?, format? }` answers `{
+ *   picture: { mime_type, data }, credits: { period, charged, used, allowance } }`, the picture's bytes
+ *   in base64, and keeps nothing: the page uploads it as the member (a picture drawn).
+ * - It is refused `pictures_unavailable` where the owner holds no key for pictures (a picture, with
+ *   no key for pictures), as it is for a member the owner does not admit and a month spent, as a
+ *   message is.
+ * - The agent's door says `abilities: ["pictures"]` to a member who may draw (the door, with a key
+ *   for pictures), and no `pictures` where the owner holds no key (the door, with no key for
+ *   pictures).
+ */
+export const PICTURES = {
+  ability: 'pictures',
+  draw: '/solution-agent/pictures/draw',
+  /** The choices. */
+  aspectRatios: 'aspect_ratios',
+  formats: 'formats',
+  /** What a drawing takes. */
+  description: 'description',
+  aspectRatio: 'aspect_ratio',
+  format: 'format',
+  /** What a drawing answers. */
+  picture: 'picture',
+  mimeType: 'mime_type',
+  data: 'data',
+}
+
+/**
  * A member's conversation with the site's agent, kept as an entry of the type every engine holds
  * (conversations, saved-chats): its card names the agent it is with, `solution`, and its title,
  * and one naming no agent is refused `400 invalid_field` (saved-chats › a conversation begun with
@@ -814,7 +848,7 @@ export const REASON = {
     twoFactorCodeInvalid: 'two_factor_code_invalid',
   },
   store: { noStore: 'no_store', notEligible: 'not_eligible', couponNotApplicable: 'coupon_not_applicable', alreadyOwned: 'already_owned' },
-  agent: { notAllowed: 'solution_agent_not_allowed', toolNotAllowed: 'tool_not_allowed', creditsSpent: 'agent_credits_exhausted' },
+  agent: { notAllowed: 'solution_agent_not_allowed', toolNotAllowed: 'tool_not_allowed', creditsSpent: 'agent_credits_exhausted', picturesUnavailable: 'pictures_unavailable' },
   coupon: {
     notFound: 'not_found',
     notYetValid: 'not_yet_valid',

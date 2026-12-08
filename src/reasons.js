@@ -18,8 +18,9 @@ export const STORE_REASON = Object.freeze({ ...REASON.store })
 
 /**
  * The site's agent: a member the owner did not admit (`notAllowed`), a tool the owner does not
- * offer (`toolNotAllowed`, its name in `extensions.tool`), and a month's credits spent
- * (`creditsSpent`, `extensions.limit` saying whose month, `member` or `site`).
+ * offer (`toolNotAllowed`, its name in `extensions.tool`), a month's credits spent
+ * (`creditsSpent`, `extensions.limit` saying whose month, `member` or `site`), and a picture the agent
+ * can't draw, since the owner holds no key for pictures (`picturesUnavailable`).
  */
 export const AGENT_REASON = Object.freeze({ ...REASON.agent })
 

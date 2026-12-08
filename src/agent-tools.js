@@ -17,6 +17,9 @@
  * - `uploadAttached(items)`: the files the member attached that a draft's items name, uploaded, and
  *   the address each is served from in its place.
  * - `Handles`: what a tool's `run` is given as `handles`, short names for entries in a conversation.
+ * - `pictureTool`: a whole tool, `run` included, that draws a picture on the owner's key for pictures,
+ *   uploads it as the member and answers its address. A foundation offers it with a file in
+ *   `src/tools/`: `export { pictureTool as default } from '@uniweb/sdk/tools'`.
  *
  * The agent's own words are Markdown too: with `richText: true`, a conversation's agent turns hold
  * them as rich text by the same reader, which kit's `<Prose>` draws as it draws every rich text,
@@ -28,3 +31,4 @@ export { draftSchema, itemsOfDraft } from './drafts.js'
 export { Handles } from './handles.js'
 export { entryTools } from './entry-tools.js'
 export { uploadAttached } from './attached.js'
+export { pictureTool } from './pictures.js'

@@ -801,6 +801,7 @@ A tool of your own is written with these:
 | `itemsOfDraft(definition, draft, { handles, files })` | a draft checked against its type: `{ items, problems }`, the items `createEntity` takes, and each problem where it is, in words the agent corrects the draft by; with `files`, a file field may name a file the member attached, which the items hold in its place |
 | `uploadAttached(items, { entity })` | the items, or a write's ops, with each file the member attached that they hold uploaded and its address in its place; `entity` the entry the files are for, left out for an entry not made yet |
 | `Handles` | what a `run` is given as `handles`, for a tool's own tests |
+| `pictureTool` | a whole tool, `run` included, that draws a picture on the owner's key for pictures, uploads it as the member and answers `{ url, type }`; it `uses: 'pictures'`, so a conversation sends it only to a member whose agent may draw. Offer it with `src/tools/draw_picture.js`: `export { pictureTool as default } from '@uniweb/sdk/tools'` |
 
 ```jsx
 import { createEntity, readDefinition, uuidv7 } from '@uniweb/sdk/client'
