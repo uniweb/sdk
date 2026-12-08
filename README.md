@@ -689,7 +689,7 @@ Its second argument holds:
   conversation isn't kept, and not where the write failed, which `saveError` says.
 - `agent`, the name of the agent the conversation is with, `null` for `default`.
 
-An `input_schema` may be a function, asked once, when the conversation's first message fixes its
+An `input_schema` may be a function, given `{ agent }`, asked once, when the conversation's first message fixes its
 tools, for a schema made from what the page reads, such as a type's definition. Only the tools the
 owner offers are sent.
 

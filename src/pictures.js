@@ -48,7 +48,7 @@ export const pictureTool = Object.freeze({
     'shows in full: its subject, setting, style and mood, and any words it shows. Use the address ' +
     'wherever a picture goes, such as an image field or Markdown, `![what it shows](address)`.',
   uses: PICTURES.ability,
-  input_schema: async () => schemaOf(await send(requireClient(), 'GET', PICTURES.draw)),
+  input_schema: async ({ agent } = {}) => schemaOf(await send(requireClient(), 'GET', PICTURES.draw, { query: agent ? { [AGENT.agent]: agent } : undefined })),
   run: async (input, { signal, agent } = {}) => {
     const body = { [PICTURES.description]: input?.[PICTURES.description] }
     // The agent the conversation is with, whose key and limits the drawing is the owner's under.

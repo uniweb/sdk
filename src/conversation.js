@@ -160,7 +160,7 @@ const DEFAULTS = Object.freeze({ instructions: null, maxTokens: null, effort: nu
  *   each tool by its name: its declaration, as `src/tools/` holds it, and the `run` that does what the
  *   agent asks. Only the tools the owner offers are sent, so the agent never sees another, and a tool
  *   that `uses` an ability, as `pictureTool` uses `pictures`, only where the member's agent may use it
- *   (the agent's `abilities`). An `input_schema` that is a function is asked for the schema once, when the first message fixes the
+ *   (the agent's `abilities`). An `input_schema` that is a function, given `{ agent }`, the conversation's agent, is asked for the schema once, when the first message fixes the
  *   tools, for a schema made from what the page reads, such as a type's definition. A `run` is
  *   given an input that fits the tool's `input_schema`: one that doesn't is answered with its
  *   problems, and the tool doesn't run (`input-check.js`). It checks what a schema can't say as it
@@ -582,7 +582,7 @@ export class Conversation {
     const sent = [...this.tools].filter(
       ([name, tool]) => (!offered || offered.includes(name)) && (typeof tool.uses !== 'string' || (abilities ?? []).includes(tool.uses)),
     )
-    const made = await Promise.all(sent.map(([name, tool]) => schemaOf(name, tool)))
+    const made = await Promise.all(sent.map(([name, tool]) => schemaOf(name, tool, { agent: this.agent })))
     const schemas = new Map(sent.map(([name], i) => [name, made[i]]))
     const tools = sent.map(([name, tool], i) => ({
       [TOOL.name]: name,
@@ -1184,9 +1184,9 @@ function toolsOf(tools) {
 const isSchema = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value)
 
 /** A tool's input schema as the agent is sent it: as declared, or as its function answers it. */
-async function schemaOf(name, tool) {
+async function schemaOf(name, tool, context) {
   if (typeof tool.input_schema !== 'function') return tool.input_schema ?? NO_INPUT
-  const schema = await tool.input_schema()
+  const schema = await tool.input_schema(context)
   if (!isSchema(schema)) throw UniwebError.invalid('Tool Input', `${name}'s input_schema answered ${JSON.stringify(schema)}, where a JSON Schema object is expected`)
   return schema
 }
