@@ -687,10 +687,18 @@ Its second argument holds:
 - `title(text)`, which names the saved conversation by what the tool made, in place of the member's
   first words, as `renameConversation` does, and answers whether it did: never where the
   conversation isn't kept, and not where the write failed, which `saveError` says.
+- `agent`, the name of the agent the conversation is with, `null` for `default`.
 
 An `input_schema` may be a function, asked once, when the conversation's first message fixes its
 tools, for a schema made from what the page reads, such as a type's definition. Only the tools the
 owner offers are sent.
+
+A foundation may offer several agents, such as one for instructors and one for students, each the
+owner admits, limits and instructs apart. Declare each in a file of its own in `src/agents/`, named
+for the agent, with the tools it may use: `{ label, description, tools: ['explain_lesson'] }`. A
+page names the agent it talks to, `useAgent({ agent: 'tutor', tools })`, and lists its saved
+conversations with `useConversations({ agent: 'tutor' })`. A foundation with no `src/agents/` has
+one agent, `default`, offering every tool, which a page that names none talks to.
 
 `turns` is the conversation as the page draws it:
 
