@@ -25,7 +25,7 @@ export default {
     try {
       await t.call('the door, with no key for pictures', 'GET', '/solution-agent')
       await t.call('a picture, with no key for pictures', 'POST', DRAW, { body: ASKED })
-      await t.owner('PUT', KEY, { key })
+      await t.owner('PUT', KEY, { value: key })
       t.note('Then the owner saved a key for pictures, deleted after the recording.')
       await t.call('the door, with a key for pictures', 'GET', '/solution-agent')
       await t.call('the choices', 'GET', DRAW)

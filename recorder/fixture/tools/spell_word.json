@@ -1,0 +1,16 @@
+{
+  "description": "Spell a word from the diving school's glossary, letter by letter.",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "word": {
+        "type": "string",
+        "description": "The word, as the learner wrote it."
+      }
+    },
+    "required": [
+      "word"
+    ],
+    "additionalProperties": false
+  }
+}

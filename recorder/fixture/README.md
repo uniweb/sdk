@@ -21,7 +21,11 @@ service with `blueprint.yml` beside its `site.yml`.
   (`sold_with`), as a course's lessons are. It is what the references scenario deletes around, and
   what the store sells to be read through.
 
-To make it, copy `schemas/` into a foundation and `blueprint.yml` into its site, set the site's
+- **`tools/`** and **`agents/`**: the agent tools the solution agent's scenarios send, `lookup_word`,
+  `spell_word` and `draw_picture`, and the foundation's two agents: `default`, offering all three,
+  and `tutor`, offering `lookup_word`. They go in the foundation's `src/tools/` and `src/agents/`.
+
+To make it, copy `schemas/`, `tools/` and `agents/` into a foundation and `blueprint.yml` into its site, set the site's
 `services: { backend: true }`, and publish it in an organization. Then, as the site's owner, put
 the second account in the team `editors`, which a blueprint never does: who is in a team belongs to
 people. Record with the organization's scope:

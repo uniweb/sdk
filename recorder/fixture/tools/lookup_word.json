@@ -1,0 +1,16 @@
+{
+  "description": "Look up a word in the diving school's glossary. Answers the glossary's definition, or that it has no such word.",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "word": {
+        "type": "string",
+        "description": "The word, as the learner wrote it."
+      }
+    },
+    "required": [
+      "word"
+    ],
+    "additionalProperties": false
+  }
+}

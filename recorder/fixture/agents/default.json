@@ -1,0 +1,4 @@
+{
+  "label": "Glossary helper",
+  "tools": ["lookup_word", "spell_word", "draw_picture"]
+}

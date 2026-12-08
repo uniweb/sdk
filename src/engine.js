@@ -795,7 +795,7 @@ export const CONVERSATION = {
   section: { card: 'brief', setup: 'setup', tools: 'setup/tools', messages: 'messages', parts: 'messages/parts', content: 'messages/parts/content' },
   /**
    * `solutionAgent`: which of the foundation's agents the conversation is with, by its name, written
-   * once; absent for `default` (agents).
+   * once; absent for `default` (solution-agents).
    */
   card: { title: 'title', agent: 'agent', solutionAgent: 'solution_agent' },
   /** A conversation as a list gives it, latest first: its uuid, its card, and when it last changed. */

@@ -4,6 +4,8 @@
  *
  * Before recording, the engine needs what only its owner can give it, which no scenario sets:
  *
+ * - a site made from the fixture (`recorder/fixture/`), whose foundation declares the tools and the
+ *   agents `default` and `tutor` there;
  * - a model key, which the owner saves in the Solution Owner Console (`PUT /config/solution-agent/key`
  *   among its routes, at `--owner`'s origin), checked with the provider before it is kept;
  * - a team named `Agent users` in any organization, with the member in it and not the second.
@@ -55,33 +57,44 @@ export const OFF_THE_LIST = {
   input_schema: { type: 'object', properties: { course: { type: 'string' } }, required: ['course'] },
 }
 
+/** The agent a call that names none is to, and the one a site whose foundations declare no agents has. */
+export const DEFAULT_AGENT = 'default'
+
 /**
- * Set the agent for a scenario: on, admitting the team `Agent users`, offering `lookup_word`, with
- * the owner's instructions and the default model, then any change the scenario asks. Answers the
- * settings found, to put back with `restore`.
+ * Set an agent for a scenario, `default` unless named: the site's agent on, its month 20,000
+ * credits, and the agent on, admitting the team `Agent users`, offering `lookup_word`, with the
+ * owner's instructions and the default model, then any change the scenario asks. `enabled` and
+ * `limits.site_month` in the change are the site's, the rest the agent's. Answers the settings found,
+ * to put back with `restore`.
  */
-export async function setAgent(t, change = {}) {
+export async function setAgent(t, change = {}, agent = DEFAULT_AGENT) {
   const found = await t.owner('GET', '/config/solution-agent')
-  if (!found.key_set) throw new Error('the engine holds no model key: its owner saves one first (recorder/agent.js)')
+  const model = found.keys?.find((key) => key.ability === 'model')
+  if (!(model ? model.key_set : found.key_set)) throw new Error('the engine holds no model key: its owner saves one first (recorder/agent.js)')
+  if (!found.agents?.[agent]) throw new Error(`the site's foundations declare no agent "${agent}": publish the fixture's foundation (recorder/fixture/)`)
   const team = found.team_choices.find((choice) => choice.name === TEAM)
   if (!team) throw new Error(`no team named "${TEAM}": make one with the member in it, and not the second (recorder/agent.js)`)
-  const settings = {
+  const { enabled = true, limits = {}, ...own } = change
+  await t.owner('PUT', '/config/solution-agent', { enabled, limits: { site_month: limits.site_month ?? 20000 } })
+  await t.owner('PUT', `/config/solution-agent/agents/${agent}`, {
     enabled: true,
     who: { teams: [team.uuid], role: null },
     tools: [LOOKUP.name],
     instructions: INSTRUCTIONS,
     model: null,
-    limits: { site_month: 20000, member_month: 2000 },
-    ...change,
-  }
-  await t.owner('PUT', '/config/solution-agent', settings)
+    limits: { member_month: limits.member_month ?? 2000, agent_month: limits.agent_month ?? null },
+    ...own,
+  })
   return found
 }
 
-/** Put back the settings a scenario found. */
+/** Put back the settings a scenario found: the site's, and each agent's. */
 export async function restore(t, found) {
-  const { enabled, who, tools, instructions, model, limits } = found
-  await t.owner('PUT', '/config/solution-agent', { enabled, who, tools, instructions, model, limits })
+  await t.owner('PUT', '/config/solution-agent', { enabled: found.enabled, limits: { site_month: found.limits.site_month } })
+  for (const [name, settings] of Object.entries(found.agents ?? {})) {
+    const { enabled, who, tools, instructions, model, limits } = settings
+    await t.owner('PUT', `/config/solution-agent/agents/${name}`, { enabled, who, tools, instructions, model, limits })
+  }
 }
 
 /**

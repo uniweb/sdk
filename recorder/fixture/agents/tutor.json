@@ -1,0 +1,5 @@
+{
+  "label": "Study helper",
+  "description": "Helps a learner with the glossary's words.",
+  "tools": ["lookup_word"]
+}
