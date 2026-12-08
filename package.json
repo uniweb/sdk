@@ -1,6 +1,6 @@
 {
   "name": "@uniweb/sdk",
-  "version": "1.5.6",
+  "version": "1.5.7",
   "description": "The Solution Development Kit: what a Uniweb foundation uses to build a site's web app on its Application Engine.",
   "type": "module",
   "exports": {
