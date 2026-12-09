@@ -36,6 +36,7 @@ import solutionAgent from './solution-agent.js'
 import solutionAgentLimits from './solution-agent-limits.js'
 import solutionAgentOff from './solution-agent-off.js'
 import solutionAgentPictures from './solution-agent-pictures.js'
+import solutionAgentTiers from './solution-agent-tiers.js'
 import solutionAgents from './solution-agents.js'
 import visitorRequest from './visitor-request.js'
 import stepUp from './step-up.js'
@@ -50,7 +51,7 @@ import uploadNames from './upload-names.js'
 import uploads from './uploads.js'
 
 /**
- * Every scenario, in the order a full recording runs them. The solution agent's six need `--owner`,
+ * Every scenario, in the order a full recording runs them. The solution agent's seven need `--owner`,
  * and an engine whose owner saved a model key and made a team (`recorder/agent.js`); its pictures',
  * `SDK_RECORD_PICTURES_KEY` too. From `store`
  * on, each needs a site's own engine made from the fixture (`recorder/fixture/`); `pay-in-page`,
@@ -58,4 +59,4 @@ import uploads from './uploads.js'
  * the second site's, whose owner connected a payment account in test mode. `provider-sign-in` needs
  * an engine that offers sign-in through Google and Microsoft.
  */
-export const scenarios = [session, account, definitions, entries, lists, entrySearch, itemUuids, itemOps, conversations, keptTypes, createPositions, access, translations, fieldRefusals, uploadNames, members, signUpNames, teamAccess, passwordElevation, stepUp, accountName, inbox, units, types, uploads, choices, dependentChoices, feedback, adminLink, solutionAgentOff, solutionAgent, savedChats, solutionAgentLimits, solutionAgentPictures, solutionAgents, store, references, integrations, secondFactor, factorReset, integrationRoles, installedMapping, visitorRequest, unitStaff, invitations, integrationSend, payInPage, subscription, holders, providerSignIn]
+export const scenarios = [session, account, definitions, entries, lists, entrySearch, itemUuids, itemOps, conversations, keptTypes, createPositions, access, translations, fieldRefusals, uploadNames, members, signUpNames, teamAccess, passwordElevation, stepUp, accountName, inbox, units, types, uploads, choices, dependentChoices, feedback, adminLink, solutionAgentOff, solutionAgent, savedChats, solutionAgentLimits, solutionAgentPictures, solutionAgents, store, solutionAgentTiers, references, integrations, secondFactor, factorReset, integrationRoles, installedMapping, visitorRequest, unitStaff, invitations, integrationSend, payInPage, subscription, holders, providerSignIn]

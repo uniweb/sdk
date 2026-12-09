@@ -64,6 +64,13 @@ and the scope: `pnpm record --base https://<site>/_api --scope @<org> --mailbox 
 It pays where a buyer would, so it records against an engine that simulates payments, such as one
 on a developer's machine with no payment account connected.
 
+`solution-agent-tiers` needs `store`'s site, with its model key and the team `Agent users` as
+`recorder/agent.js` says, and the team `Note buyers`, which the engine keeps by what its members
+hold: a note. The blueprint makes it on a new site. On a site made before it, the owner makes it in
+the Solution Owner Console, with that condition. The member must hold no note, so the door names
+what would let them in: `pnpm record --base https://<site>/_api --owner '<url>' --scope @<org>
+solution-agent-tiers`, with the member as `solution-agent` signs them in.
+
 `integrations` needs the site's owner to connect it to a file in both directions. In the Solution
 Owner Console they make two mappings over `note`: one that brings notes in from a CSV (`id`, the
 key, then `title` and `body` into `brief.title` and `brief.body`), and one that writes them out to

@@ -17,6 +17,9 @@ import { crc32, deflateSync } from 'node:zlib'
 /** The team the owner admits to the agent: the member is in it, the second is not. */
 export const TEAM = 'Agent users'
 
+/** The team the engine keeps by what its members hold, a note from the fixture's store: the member is not in it. */
+export const BUYERS = 'Note buyers'
+
 /**
  * What a call asks of the provider's cache, as a conversation's every call asks: to keep what it
  * sends for an hour.
@@ -82,7 +85,11 @@ export async function setAgent(t, change = {}, agent = DEFAULT_AGENT) {
     tools: [LOOKUP.name],
     instructions: INSTRUCTIONS,
     model: null,
-    limits: { member_month: limits.member_month ?? 2000, agent_month: limits.agent_month ?? null },
+    limits: {
+      member_month: limits.member_month ?? 2000,
+      agent_month: limits.agent_month ?? null,
+      ...(limits.member_month_by_team && { member_month_by_team: limits.member_month_by_team }),
+    },
     ...own,
   })
   return found

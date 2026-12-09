@@ -2,6 +2,7 @@ signup: open
 
 teams:
   editors: { label: Editors }
+  note-buyers: { label: Note buyers, joins: { holds: ['@/note'] } }
 
 access:
   '@/note':
