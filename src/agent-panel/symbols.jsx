@@ -38,9 +38,18 @@ function Drawn({ className, children }) {
   )
 }
 
+/**
+ * The arc turns inside its box, never the box: a turning box's corners reach past its row, and a
+ * list counts them in how far it scrolls, so a conversation at its end would move a pixel or two
+ * with each turn. The arc stays inside the box at every angle.
+ */
+const TURNING = { transformBox: 'view-box', transformOrigin: '12px 12px' }
+
 export const Spinner = ({ className }) => (
-  <Drawn className={cn('animate-spin', className)}>
-    <path d='M21 12a9 9 0 1 1-6.219-8.56' />
+  <Drawn className={className}>
+    <g className='animate-spin' style={TURNING}>
+      <path d='M21 12a9 9 0 1 1-6.219-8.56' />
+    </g>
   </Drawn>
 )
 
