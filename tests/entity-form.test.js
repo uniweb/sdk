@@ -38,6 +38,14 @@ describe("an entry's form, from its type", () => {
     expect(checkEntityForm(form, { brief: { title: 'Pain', date: 'next tuesday' } })['brief.date']).toMatchObject({ rule: 'format' })
   })
 
+  it('a partial date takes a year, a month or a day', () => {
+    const dated = [{ name: 'brief', children: [{ name: 'date', type: 'date', format: 'partial' }] }]
+    for (const date of ['2024', '2024-05', '2024-05-14']) expect(checkEntityForm(dated, { brief: { date } })).toEqual({})
+    for (const date of ['24', '2024-5', '05-14', 'May 2024']) {
+      expect(checkEntityForm(dated, { brief: { date } })['brief.date']).toEqual({ rule: 'format', format: 'partial' })
+    }
+  })
+
   it("gives back each section's data, a translated field merged into the languages it holds", () => {
     const [brief] = itemsOfEntityForm(definition, { brief: { title: 'Pain du jour', author: 'Alice' } }, { entity: stored, language: 'fr' })
     expect(brief.data.title).toEqual({ en: 'Fresh bread', fr: 'Pain du jour' })

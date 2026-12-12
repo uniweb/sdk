@@ -117,8 +117,16 @@ export function checkEntityForm(form, values) {
   return errors
 }
 
-/** What a `date` field holds, by its `format`: a day unless it names another. */
-export const DATE = { day: /^\d{4}-\d{2}-\d{2}$/, 'year-month': /^\d{4}-\d{2}$/, year: /^\d{4}$/ }
+/**
+ * What a `date` field holds, by its `format`: a day unless it names another, and with `partial`
+ * whichever of a year, a month or a day is known.
+ */
+export const DATE = {
+  day: /^\d{4}-\d{2}-\d{2}$/,
+  'year-month': /^\d{4}-\d{2}$/,
+  year: /^\d{4}$/,
+  partial: /^\d{4}(?:-\d{2}(?:-\d{2})?)?$/,
+}
 
 /** An email address, as a form checks one before the engine does. */
 export const EMAIL = /^[^@\s]+@[^@\s]+$/

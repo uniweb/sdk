@@ -27,7 +27,7 @@ import { isUuid, uuidv7 } from './uuid.js'
 const ADDRESS = /^(?:https?:\/\/|\/)\S*$/i
 
 /** How a date is written, by its field's `format`. */
-const DATE_WRITTEN = { day: 'YYYY-MM-DD', 'year-month': 'YYYY-MM', year: 'YYYY' }
+const DATE_WRITTEN = { day: 'YYYY-MM-DD', 'year-month': 'YYYY-MM', year: 'YYYY', partial: 'YYYY, YYYY-MM or YYYY-MM-DD' }
 
 /** The page's language, or `null` on a page with none. */
 function pageLanguage() {
