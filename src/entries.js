@@ -1,11 +1,11 @@
 /**
- * A type's entries: listed, read, made and deleted. No React.
+ * A type's entries: listed, read, made, made drafts and deleted. No React.
  *
  * An entry is what a member makes of a type the foundation defines: a course, an order, a
  * conversation. Its content is items, each in a section of its type, and its brief is the summary
  * a list shows. Each function names the type (`schema`), as the engine reads an entry by its type.
  */
-import { CREATE, ENTRIES, LIST, OP, PAGE_SIZE, PARAM, READ } from './engine.js'
+import { CREATE, DRAFT, ENTRIES, LIST, OP, PAGE_SIZE, PARAM, READ } from './engine.js'
 import { readingClient, requireClient, send } from './client.js'
 import { invalidate } from './cache.js'
 import { definitionOf, labelItems } from './definitions.js'
@@ -281,6 +281,47 @@ export async function deleteEntity(options) {
   const client = requireClient()
   await send(client, 'DELETE', ENTRIES.one(uuid), { signal })
   client.gone.add(uuid)
+  invalidate(
+    client,
+    (spec, data) =>
+      spec.uuid === uuid ||
+      (spec.list === true && (spec.schema === schema || data?.entities?.some((row) => row?.uuid === uuid))),
+  )
+}
+
+/**
+ * Make an entry a draft, or no longer one.
+ *
+ * ```js
+ * await setEntityDraft({ schema: '@/profile', uuid, draft: true })
+ * await setEntityDraft({ schema: '@/profile', uuid, draft: false })
+ * ```
+ *
+ * A draft is left out of every public query, so a visitor who isn't signed in never reads it,
+ * whatever the site's blueprint opens of its type (`publicQueries`). It is otherwise an entry like
+ * any other: whoever may read it still lists and reads it, its row saying `disabled: true`, as the
+ * engine lists it, and another entry's reference to it still reads with its brief.
+ *
+ * Its owner sets it; someone it is shared with, even to edit, is refused (`forbidden`). Setting
+ * the state an entry already has changes nothing and is no error. The entry's reads and its type's
+ * lists on the page are read again.
+ *
+ * @param {object} options
+ * @param {string} options.uuid
+ * @param {boolean} options.draft - `true` keeps it out of public queries, `false` lets them show it
+ * @param {string} [options.schema] - its type, `@/x` for the foundation's own
+ * @param {AbortSignal} [options.signal]
+ * @returns {Promise<void>}
+ * @throws {UniwebError} `disabled` on a site with no engine, and the engine's refusal otherwise
+ */
+export async function setEntityDraft(options) {
+  const { uuid, schema, draft, signal } = withTypeName(options, 'setEntityDraft')
+  needs(uuid, 'setEntityDraft', 'a uuid, the entry to make a draft or not', 'No Entry')
+  if (typeof draft !== 'boolean') {
+    throw UniwebError.invalid('Draft', `setEntityDraft: draft is true or false; got ${JSON.stringify(draft)}`)
+  }
+  const client = requireClient()
+  await send(client, 'POST', draft ? ENTRIES.draft : ENTRIES.undraft, { body: { [DRAFT.uuids]: [uuid] }, signal })
   invalidate(
     client,
     (spec, data) =>

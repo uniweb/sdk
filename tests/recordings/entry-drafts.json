@@ -1,0 +1,1227 @@
+{
+  "scenario": "entry-drafts",
+  "about": "An entry of @std/article made a draft, then no longer one, and asked of by an account it is shared with",
+  "engine": "a local backend",
+  "recorded": "2026-12-14",
+  "steps": [
+    {
+      "label": "the viewer",
+      "request": {
+        "method": "GET",
+        "path": "/auth/me"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "username": "alice",
+            "handle": "alice",
+            "email": "alice@example.com"
+          },
+          "roles": [
+            {
+              "role": "unit_admin",
+              "scope_unit_id": 1
+            },
+            {
+              "role": "unit_admin",
+              "scope_unit_id": 2
+            },
+            {
+              "role": "unit_admin",
+              "scope_unit_id": 3
+            },
+            {
+              "role": "unit_admin",
+              "scope_unit_id": 4
+            }
+          ],
+          "workspace": {
+            "unit_uuid": null,
+            "handle": null
+          },
+          "capabilities": {
+            "admin_app": false
+          }
+        }
+      }
+    },
+    {
+      "label": "who the second account is",
+      "request": {
+        "method": "GET",
+        "path": "/auth/me",
+        "as": "second"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000002",
+            "username": "bob",
+            "handle": "bob",
+            "email": "bob@example.com"
+          },
+          "roles": [
+            {
+              "role": "unit_admin",
+              "scope_unit_id": 5
+            }
+          ],
+          "workspace": {
+            "unit_uuid": null,
+            "handle": null
+          },
+          "capabilities": {
+            "admin_app": false
+          }
+        }
+      }
+    },
+    {
+      "label": "a new entry",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000003",
+          "items": [
+            {
+              "section": "brief",
+              "data": {
+                "title": {
+                  "en": "A draft to be"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000004",
+          "model_name": "@std/article",
+          "id": 6,
+          "uuid": "00000000-0000-7000-8000-000000000003",
+          "model_id": 7,
+          "owner_id": 8,
+          "unit_id": null,
+          "sort_date": null,
+          "brief": {
+            "title": {
+              "en": "A draft to be"
+            }
+          },
+          "disabled": false,
+          "created_by": 8,
+          "created_at": "2026-01-01T00:00:02.000000Z",
+          "updated_at": "2026-01-01T00:00:02.000000Z"
+        }
+      }
+    },
+    {
+      "label": "listed, not a draft",
+      "request": {
+        "method": "GET",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article",
+          "locale": "en",
+          "scope": "mine",
+          "limit": 5
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entities": [
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000004",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 6,
+              "uuid": "00000000-0000-7000-8000-000000000003",
+              "model_id": 7,
+              "owner_id": 8,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "title": "A draft to be"
+              },
+              "disabled": false,
+              "created_by": 8,
+              "created_at": "2026-01-01T00:00:02.000000Z",
+              "updated_at": "2026-01-01T00:00:02.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000004",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 9,
+              "uuid": "00000000-0000-7000-8000-000000000005",
+              "model_id": 7,
+              "owner_id": 8,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-02-10",
+                "tags": [
+                  "research",
+                  "bamboo",
+                  "climate"
+                ],
+                "image": "/static/asset/dist/0000000000000000000000000000000000000000000000000000000000000001/base.webp",
+                "title": "Understanding Bamboo Cycles",
+                "excerpt": "How climate change affects panda food sources and what we can do about it."
+              },
+              "disabled": false,
+              "created_by": 8,
+              "created_at": "2026-01-01T00:00:01.000000Z",
+              "updated_at": "2026-01-01T00:00:01.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000004",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 10,
+              "uuid": "00000000-0000-7000-8000-000000000006",
+              "model_id": 7,
+              "owner_id": 8,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-01-20",
+                "tags": [
+                  "community",
+                  "partnerships",
+                  "sustainable"
+                ],
+                "image": "/static/asset/dist/0000000000000000000000000000000000000000000000000000000000000002/base.webp",
+                "title": "Community-Led Conservation Success",
+                "excerpt": "Local communities driving panda protection through sustainable partnerships."
+              },
+              "disabled": false,
+              "created_by": 8,
+              "created_at": "2026-01-01T00:00:01.000000Z",
+              "updated_at": "2026-01-01T00:00:01.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000004",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 11,
+              "uuid": "00000000-0000-7000-8000-000000000007",
+              "model_id": 7,
+              "owner_id": 8,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-03-15",
+                "tags": [
+                  "habitat",
+                  "sichuan",
+                  "conservation"
+                ],
+                "image": "/static/asset/dist/0000000000000000000000000000000000000000000000000000000000000003/base.webp",
+                "title": "Protecting Panda Habitats in Sichuan",
+                "excerpt": "New corridors connect fragmented bamboo forests across mountain ranges."
+              },
+              "disabled": false,
+              "created_by": 8,
+              "created_at": "2026-01-01T00:00:01.000000Z",
+              "updated_at": "2026-01-01T00:00:01.000000Z"
+            }
+          ],
+          "matched": 4
+        }
+      }
+    },
+    {
+      "label": "read, not a draft",
+      "request": {
+        "method": "GET",
+        "path": "/entities/00000000-0000-7000-8000-000000000003",
+        "query": {
+          "model": "@std/article",
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000004",
+          "model_name": "@std/article",
+          "can_edit": true,
+          "can": {
+            "edit": true,
+            "delete": true,
+            "share": true,
+            "if_elevated": {
+              "edit": true,
+              "delete": true,
+              "share": true
+            }
+          },
+          "hydrated": {
+            "entity": {
+              "id": 6,
+              "uuid": "00000000-0000-7000-8000-000000000003",
+              "model_id": 7,
+              "owner_id": 8,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "title": "A draft to be"
+              },
+              "disabled": false,
+              "created_by": 8,
+              "created_at": "2026-01-01T00:00:02.000000Z",
+              "updated_at": "2026-01-01T00:00:02.000000Z"
+            },
+            "items": [
+              {
+                "id": 12,
+                "section_id": 13,
+                "parent_item_id": null,
+                "data": {
+                  "title": "A draft to be"
+                },
+                "item_date": null,
+                "order_number": 1000000,
+                "updated_at": "2026-01-01T00:00:02.000000Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "the definition in English",
+      "request": {
+        "method": "GET",
+        "path": "/models/@std/article",
+        "query": {
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model": {
+            "id": 7,
+            "uuid": "00000000-0000-7000-8000-000000000004",
+            "name": "@std/article",
+            "data": {
+              "icon": "lu-newspaper",
+              "plural": "Articles",
+              "grantable": true,
+              "description": "A blog post, news item, or documentation page"
+            },
+            "version": 1,
+            "owner_id": 14,
+            "unit_id": 15,
+            "owned": true,
+            "owner_cardinality": "unbounded",
+            "unit_cardinality": "unbounded",
+            "role": "content",
+            "created_at": "2026-01-01T00:00:00.000000Z",
+            "updated_at": "2026-01-01T00:00:00.000000Z"
+          },
+          "sections": [
+            {
+              "id": 13,
+              "uuid": "00000000-0000-7000-8000-000000000008",
+              "model_id": 7,
+              "name": "brief",
+              "kind": "single",
+              "is_brief": true,
+              "parent_section_id": null,
+              "fields": [
+                {
+                  "key": "title",
+                  "required": true,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "title",
+                      "kind": "string",
+                      "required": true,
+                      "localized": true,
+                      "description": "Article title"
+                    }
+                  }
+                },
+                {
+                  "key": "excerpt",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "excerpt",
+                      "kind": "string",
+                      "localized": true,
+                      "description": "Short summary or teaser"
+                    }
+                  }
+                },
+                {
+                  "key": "author",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "author",
+                      "kind": "string",
+                      "description": "Author, as the byline shows it"
+                    }
+                  }
+                },
+                {
+                  "key": "date",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "date",
+                    "kind": "date",
+                    "data": {
+                      "key": "date",
+                      "kind": "date",
+                      "description": "Publication date"
+                    }
+                  }
+                },
+                {
+                  "key": "updated",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "date",
+                    "kind": "date",
+                    "data": {
+                      "key": "updated",
+                      "kind": "date",
+                      "description": "Date of the last substantive revision"
+                    }
+                  }
+                },
+                {
+                  "key": "image",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "file",
+                    "kind": "file",
+                    "data": {
+                      "key": "image",
+                      "kind": "file",
+                      "description": "Featured image — the article's picture in a list, on its page and on a shared link"
+                    }
+                  }
+                },
+                {
+                  "key": "tags",
+                  "required": false,
+                  "multi": true,
+                  "type": {
+                    "id": -1,
+                    "name": "string",
+                    "kind": "string",
+                    "data": {
+                      "key": "tags",
+                      "kind": "string",
+                      "multi": true,
+                      "description": "Tags or keywords"
+                    }
+                  }
+                }
+              ],
+              "other_data": {},
+              "constraints": {}
+            },
+            {
+              "id": 16,
+              "uuid": "00000000-0000-7000-8000-000000000009",
+              "model_id": 7,
+              "name": "body",
+              "kind": "single",
+              "is_brief": false,
+              "parent_section_id": null,
+              "fields": [
+                {
+                  "key": "content",
+                  "required": false,
+                  "multi": false,
+                  "type": {
+                    "id": -1,
+                    "name": "json",
+                    "kind": "json",
+                    "data": {
+                      "key": "content",
+                      "kind": "json",
+                      "format": "richtext",
+                      "localized": true,
+                      "description": "Full article content"
+                    }
+                  }
+                }
+              ],
+              "other_data": {},
+              "constraints": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "made a draft",
+      "request": {
+        "method": "POST",
+        "path": "/entities/disable",
+        "body": {
+          "uuids": [
+            "00000000-0000-7000-8000-000000000003"
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "changed": 1
+        }
+      }
+    },
+    {
+      "label": "listed, a draft",
+      "request": {
+        "method": "GET",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article",
+          "locale": "en",
+          "scope": "mine",
+          "limit": 5
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entities": [
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000004",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 6,
+              "uuid": "00000000-0000-7000-8000-000000000003",
+              "model_id": 7,
+              "owner_id": 8,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "title": "A draft to be"
+              },
+              "disabled": true,
+              "created_by": 8,
+              "created_at": "2026-01-01T00:00:02.000000Z",
+              "updated_at": "2026-01-01T00:00:03.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000004",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 9,
+              "uuid": "00000000-0000-7000-8000-000000000005",
+              "model_id": 7,
+              "owner_id": 8,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-02-10",
+                "tags": [
+                  "research",
+                  "bamboo",
+                  "climate"
+                ],
+                "image": "/static/asset/dist/0000000000000000000000000000000000000000000000000000000000000001/base.webp",
+                "title": "Understanding Bamboo Cycles",
+                "excerpt": "How climate change affects panda food sources and what we can do about it."
+              },
+              "disabled": false,
+              "created_by": 8,
+              "created_at": "2026-01-01T00:00:01.000000Z",
+              "updated_at": "2026-01-01T00:00:01.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000004",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 10,
+              "uuid": "00000000-0000-7000-8000-000000000006",
+              "model_id": 7,
+              "owner_id": 8,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-01-20",
+                "tags": [
+                  "community",
+                  "partnerships",
+                  "sustainable"
+                ],
+                "image": "/static/asset/dist/0000000000000000000000000000000000000000000000000000000000000002/base.webp",
+                "title": "Community-Led Conservation Success",
+                "excerpt": "Local communities driving panda protection through sustainable partnerships."
+              },
+              "disabled": false,
+              "created_by": 8,
+              "created_at": "2026-01-01T00:00:01.000000Z",
+              "updated_at": "2026-01-01T00:00:01.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000004",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 11,
+              "uuid": "00000000-0000-7000-8000-000000000007",
+              "model_id": 7,
+              "owner_id": 8,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-03-15",
+                "tags": [
+                  "habitat",
+                  "sichuan",
+                  "conservation"
+                ],
+                "image": "/static/asset/dist/0000000000000000000000000000000000000000000000000000000000000003/base.webp",
+                "title": "Protecting Panda Habitats in Sichuan",
+                "excerpt": "New corridors connect fragmented bamboo forests across mountain ranges."
+              },
+              "disabled": false,
+              "created_by": 8,
+              "created_at": "2026-01-01T00:00:01.000000Z",
+              "updated_at": "2026-01-01T00:00:01.000000Z"
+            }
+          ],
+          "matched": 4
+        }
+      }
+    },
+    {
+      "label": "read, a draft",
+      "request": {
+        "method": "GET",
+        "path": "/entities/00000000-0000-7000-8000-000000000003",
+        "query": {
+          "model": "@std/article",
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000004",
+          "model_name": "@std/article",
+          "can_edit": true,
+          "can": {
+            "edit": true,
+            "delete": true,
+            "share": true,
+            "if_elevated": {
+              "edit": true,
+              "delete": true,
+              "share": true
+            }
+          },
+          "hydrated": {
+            "entity": {
+              "id": 6,
+              "uuid": "00000000-0000-7000-8000-000000000003",
+              "model_id": 7,
+              "owner_id": 8,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "title": "A draft to be"
+              },
+              "disabled": true,
+              "created_by": 8,
+              "created_at": "2026-01-01T00:00:02.000000Z",
+              "updated_at": "2026-01-01T00:00:03.000000Z"
+            },
+            "items": [
+              {
+                "id": 12,
+                "section_id": 13,
+                "parent_item_id": null,
+                "data": {
+                  "title": "A draft to be"
+                },
+                "item_date": null,
+                "order_number": 1000000,
+                "updated_at": "2026-01-01T00:00:02.000000Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "made a draft again",
+      "request": {
+        "method": "POST",
+        "path": "/entities/disable",
+        "body": {
+          "uuids": [
+            "00000000-0000-7000-8000-000000000003"
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "changed": 0
+        }
+      }
+    },
+    {
+      "label": "shared with the second account, to edit",
+      "request": {
+        "method": "POST",
+        "path": "/grants/00000000-0000-7000-8000-000000000003/share",
+        "query": {
+          "model": "@std/article"
+        },
+        "body": {
+          "handle": "bob",
+          "permission": "edit"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "outcome": "grant",
+          "entity_id": 6,
+          "account_id": 17,
+          "team_id": null,
+          "permission": "edit",
+          "granted_by": 8,
+          "granted_at": "2026-01-01T00:00:04.000000Z"
+        }
+      }
+    },
+    {
+      "label": "no longer a draft, asked by the second account",
+      "request": {
+        "method": "POST",
+        "path": "/entities/enable",
+        "body": {
+          "uuids": [
+            "00000000-0000-7000-8000-000000000003"
+          ]
+        },
+        "as": "second"
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 403,
+          "title": "Forbidden",
+          "detail": "enable on entity 00000000-0000-7000-8000-000000000003 not permitted",
+          "op": "enable",
+          "target": "entity 00000000-0000-7000-8000-000000000003"
+        }
+      }
+    },
+    {
+      "label": "read by its owner, after the second account asked",
+      "request": {
+        "method": "GET",
+        "path": "/entities/00000000-0000-7000-8000-000000000003",
+        "query": {
+          "model": "@std/article",
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000004",
+          "model_name": "@std/article",
+          "can_edit": true,
+          "can": {
+            "edit": true,
+            "delete": true,
+            "share": true,
+            "if_elevated": {
+              "edit": true,
+              "delete": true,
+              "share": true
+            }
+          },
+          "hydrated": {
+            "entity": {
+              "id": 6,
+              "uuid": "00000000-0000-7000-8000-000000000003",
+              "model_id": 7,
+              "owner_id": 8,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "title": "A draft to be"
+              },
+              "disabled": true,
+              "created_by": 8,
+              "created_at": "2026-01-01T00:00:02.000000Z",
+              "updated_at": "2026-01-01T00:00:03.000000Z"
+            },
+            "items": [
+              {
+                "id": 12,
+                "section_id": 13,
+                "parent_item_id": null,
+                "data": {
+                  "title": "A draft to be"
+                },
+                "item_date": null,
+                "order_number": 1000000,
+                "updated_at": "2026-01-01T00:00:02.000000Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "no longer a draft",
+      "request": {
+        "method": "POST",
+        "path": "/entities/enable",
+        "body": {
+          "uuids": [
+            "00000000-0000-7000-8000-000000000003"
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "changed": 1
+        }
+      }
+    },
+    {
+      "label": "listed, no longer a draft",
+      "request": {
+        "method": "GET",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article",
+          "locale": "en",
+          "scope": "mine",
+          "limit": 5
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entities": [
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000004",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 6,
+              "uuid": "00000000-0000-7000-8000-000000000003",
+              "model_id": 7,
+              "owner_id": 8,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "title": "A draft to be"
+              },
+              "disabled": false,
+              "created_by": 8,
+              "created_at": "2026-01-01T00:00:02.000000Z",
+              "updated_at": "2026-01-01T00:00:05.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000004",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 9,
+              "uuid": "00000000-0000-7000-8000-000000000005",
+              "model_id": 7,
+              "owner_id": 8,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-02-10",
+                "tags": [
+                  "research",
+                  "bamboo",
+                  "climate"
+                ],
+                "image": "/static/asset/dist/0000000000000000000000000000000000000000000000000000000000000001/base.webp",
+                "title": "Understanding Bamboo Cycles",
+                "excerpt": "How climate change affects panda food sources and what we can do about it."
+              },
+              "disabled": false,
+              "created_by": 8,
+              "created_at": "2026-01-01T00:00:01.000000Z",
+              "updated_at": "2026-01-01T00:00:01.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000004",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 10,
+              "uuid": "00000000-0000-7000-8000-000000000006",
+              "model_id": 7,
+              "owner_id": 8,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-01-20",
+                "tags": [
+                  "community",
+                  "partnerships",
+                  "sustainable"
+                ],
+                "image": "/static/asset/dist/0000000000000000000000000000000000000000000000000000000000000002/base.webp",
+                "title": "Community-Led Conservation Success",
+                "excerpt": "Local communities driving panda protection through sustainable partnerships."
+              },
+              "disabled": false,
+              "created_by": 8,
+              "created_at": "2026-01-01T00:00:01.000000Z",
+              "updated_at": "2026-01-01T00:00:01.000000Z"
+            },
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000004",
+              "model_name": "@std/article",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 11,
+              "uuid": "00000000-0000-7000-8000-000000000007",
+              "model_id": 7,
+              "owner_id": 8,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "date": "2026-03-15",
+                "tags": [
+                  "habitat",
+                  "sichuan",
+                  "conservation"
+                ],
+                "image": "/static/asset/dist/0000000000000000000000000000000000000000000000000000000000000003/base.webp",
+                "title": "Protecting Panda Habitats in Sichuan",
+                "excerpt": "New corridors connect fragmented bamboo forests across mountain ranges."
+              },
+              "disabled": false,
+              "created_by": 8,
+              "created_at": "2026-01-01T00:00:01.000000Z",
+              "updated_at": "2026-01-01T00:00:01.000000Z"
+            }
+          ],
+          "matched": 4
+        }
+      }
+    },
+    {
+      "label": "read, no longer a draft",
+      "request": {
+        "method": "GET",
+        "path": "/entities/00000000-0000-7000-8000-000000000003",
+        "query": {
+          "model": "@std/article",
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000004",
+          "model_name": "@std/article",
+          "can_edit": true,
+          "can": {
+            "edit": true,
+            "delete": true,
+            "share": true,
+            "if_elevated": {
+              "edit": true,
+              "delete": true,
+              "share": true
+            }
+          },
+          "hydrated": {
+            "entity": {
+              "id": 6,
+              "uuid": "00000000-0000-7000-8000-000000000003",
+              "model_id": 7,
+              "owner_id": 8,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "title": "A draft to be"
+              },
+              "disabled": false,
+              "created_by": 8,
+              "created_at": "2026-01-01T00:00:02.000000Z",
+              "updated_at": "2026-01-01T00:00:05.000000Z"
+            },
+            "items": [
+              {
+                "id": 12,
+                "section_id": 13,
+                "parent_item_id": null,
+                "data": {
+                  "title": "A draft to be"
+                },
+                "item_date": null,
+                "order_number": 1000000,
+                "updated_at": "2026-01-01T00:00:02.000000Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "an entry that is not there, made a draft",
+      "request": {
+        "method": "POST",
+        "path": "/entities/disable",
+        "body": {
+          "uuids": [
+            "00000000-0000-7000-8000-00000000000a"
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "changed": 0
+        }
+      }
+    },
+    {
+      "label": "the delete",
+      "request": {
+        "method": "DELETE",
+        "path": "/entities/00000000-0000-7000-8000-000000000003"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        }
+      }
+    }
+  ]
+}

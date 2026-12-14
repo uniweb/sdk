@@ -195,9 +195,10 @@ const lessons = entity?.hydrated.items.filter((item) => item.section === 'lesson
 ```
 
 - **A list** holds each entry's row as the engine lists it, with no items: its `uuid`, its `brief`,
-  `via` (why the viewer may read it: `owner` for their own, `grant` for one shared with them) and
-  `can`, what they may do with it. Lists come newest first, a page at a time: the engine counts no
-  total while paging, so `hasMore` says the page came back full, and `offset` reads the next.
+  `via` (why the viewer may read it: `owner` for their own, `grant` for one shared with them),
+  `can`, what they may do with it, and `disabled`, `true` for a [draft](#drafts). Lists come newest
+  first, a page at a time: the engine counts no total while paging, so `hasMore` says the page came
+  back full, and `offset` reads the next.
   `all: true` reads the whole list in one answer. `scope: 'mine'` lists the viewer's own.
 - **A search:** `words` keeps the entries one field of whose brief holds them: together and in
   their order, case aside and accents as written, in the page's language. A search keeps the list's
@@ -255,6 +256,23 @@ means telling the person. A write the type's rules refuse is `rule` or `invalid`
 A delete never waits for what points at the entry: another entry's reference to it then reads
 without its brief, as the bare uuid for a field of one type, so draw a reference only where it reads
 with its `brief`.
+
+### Drafts
+
+A member keeps an entry of theirs off the site's public pages by making it a draft:
+
+```js
+await course.setDraft(true)   // the writer's entry; setDraft(false) makes it no longer a draft
+await setEntityDraft({ schema: '@/course', uuid, draft: true })
+```
+
+A draft is left out of every public query, so a visitor who isn't signed in never reads it,
+whatever the blueprint opens of its type. It is otherwise an entry like any other: whoever may read
+it lists and reads it, its row and its read saying `disabled: true`, and another entry's reference
+to it still reads with its brief. One switch covers every type, so a type needs no field of its own
+to say who may see an entry: what members may read is the engine's access, and what visitors may
+read is the blueprint's public queries, less the drafts. Its owner makes an entry a draft or no
+longer one; someone it is shared with, even to edit, is refused with `forbidden`.
 
 ### Translated fields
 

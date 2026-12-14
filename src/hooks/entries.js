@@ -1,5 +1,6 @@
 /**
- * A type's entries in a component: listed, read, its definition, and an entry's items written.
+ * A type's entries in a component: listed, read, its definition, and an entry written: its items,
+ * and whether it is a draft.
  *
  * Each read hook answers `loading`, `ready`, `absent` or `error`: `loading` while the session is
  * read and while the entry is, `absent` for a viewer who isn't signed in, a site with no engine,
@@ -11,7 +12,7 @@ import { ENTRIES } from '../engine.js'
 import { getClient } from '../client.js'
 import { cacheKey } from '../cache.js'
 import { formOf, definitionOf } from '../definitions.js'
-import { listEntities, readEntity } from '../entries.js'
+import { listEntities, readEntity, setEntityDraft } from '../entries.js'
 import { writeItems } from '../items.js'
 import { readLanguages } from '../languages.js'
 import { typeName } from '../types.js'
@@ -124,7 +125,8 @@ export function useDefinition(options) {
 }
 
 /**
- * Write one entry's items (`writeItems`), in the developer's words.
+ * Write one entry: its items (`writeItems`), in the developer's words, and whether it is a draft
+ * (`setEntityDraft`).
  *
  * ```jsx
  * const course = useEntityWriter({ schema: '@/course', uuid })
@@ -134,17 +136,21 @@ export function useDefinition(options) {
  * await course.update(lesson.id, { title: 'Nœuds' }, { language: 'fr' })
  * await course.move(lesson.id, { after: other.id })
  * await course.remove(lesson.id)
+ * await course.setDraft(true)
  * ```
  *
- * Each write is guarded by the version of the item the viewer was shown, and the reads it changed
- * are read again, so every component showing them shows the write. `status` is `idle`, `working`
- * while a write is in flight, `done` once it is made, or `error`, whose `kind` is `conflict` when
- * someone changed the item since the viewer was shown it: nothing was written, and whether to
- * write again over their change is the page's to decide.
+ * Each write of an item is guarded by the version of the item the viewer was shown, and the reads
+ * it changed are read again, so every component showing them shows the write. `status` is `idle`,
+ * `working` while a write is in flight, `done` once it is made, or `error`, whose `kind` is
+ * `conflict` when someone changed the item since the viewer was shown it: nothing was written, and
+ * whether to write again over their change is the page's to decide.
+ *
+ * `setDraft(true)` keeps the entry out of every public query, and `setDraft(false)` lets them show
+ * it again; its row says which, `disabled: true` for a draft.
  *
  * @param {{ schema: string, uuid: string } | null} target
  * @returns {{ create: Function, update: Function, move: Function, remove: Function, write: Function,
- *   status: string, error: Error|null, reset: () => void }}
+ *   setDraft: (draft: boolean) => Promise<void>, status: string, error: Error|null, reset: () => void }}
  */
 export function useEntityWriter(target) {
   const { schema, refused } = named(target?.schema, 'useEntityWriter')
@@ -152,14 +158,14 @@ export function useEntityWriter(target) {
   const [state, setState] = useState({ status: 'idle', error: null })
   const turn = useRef(0)
 
-  const write = useCallback(
-    async (ops) => {
+  const run = useCallback(
+    async (work) => {
       const mine = (turn.current += 1)
       setState({ status: 'working', error: null })
       try {
         if (refused) throw refused
-        if (!uuid) throw UniwebError.invalid('No Entry', 'useEntityWriter needs the uuid of the entry whose items to write')
-        const answer = await writeItems({ schema, uuid, ops })
+        if (!uuid) throw UniwebError.invalid('No Entry', 'useEntityWriter needs the uuid of the entry to write')
+        const answer = await work()
         if (turn.current === mine) setState({ status: 'done', error: null })
         return answer
       } catch (error) {
@@ -167,19 +173,22 @@ export function useEntityWriter(target) {
         throw error
       }
     },
-    [schema, uuid, refused],
+    [uuid, refused],
   )
+  const write = useCallback((ops) => run(() => writeItems({ schema, uuid, ops })), [run, schema, uuid])
+  const setDraft = useCallback((draft) => run(() => setEntityDraft({ schema, uuid, draft })), [run, schema, uuid])
 
   const writer = useMemo(
     () => ({
       write,
+      setDraft,
       create: (data, { section, uuid: own, parent, position } = {}) => write({ kind: 'create', section, data, uuid: own, parent, position }),
       update: (item, data, { language, plain } = {}) => write({ kind: 'update', item, data, language, plain }),
       move: (item, position, { parent } = {}) =>
         write(parent === undefined ? { kind: 'move', item, position } : { kind: 'move', item, position, parent }),
       remove: (item) => write({ kind: 'delete', item }),
     }),
-    [write],
+    [write, setDraft],
   )
   const reset = useCallback(() => setState({ status: 'idle', error: null }), [])
   return { ...writer, status: state.status, error: state.error, reset }

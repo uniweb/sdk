@@ -248,6 +248,20 @@ export const ENTRIES = {
   items: (uuid) => `/entities/${encodeURIComponent(uuid)}/items`,
   /** `GET`: a type's definition (definitions). */
   definition: (type) => `/models/${type}`,
+  /**
+   * `POST` `{ uuids }`: those entries made drafts, `200 { changed }`, how many changed. A draft is
+   * listed and read like any entry, its row saying `disabled: true` (entry-drafts › made a draft ·
+   * listed, a draft · read, a draft). An entry already a draft and one that isn't there both
+   * answer `changed: 0` (… made a draft again · an entry that is not there, made a draft). An
+   * account the entry is shared with to edit is refused, `403` with no reason (… no longer a draft,
+   * asked by the second account).
+   */
+  draft: '/entities/disable',
+  /**
+   * `POST` `{ uuids }`: those entries no longer drafts, `200 { changed }`, their rows saying
+   * `disabled: false` (entry-drafts › no longer a draft · listed, no longer a draft).
+   */
+  undraft: '/entities/enable',
 }
 
 /**
@@ -368,6 +382,9 @@ export const DEFINITION = {
  * already has is `409 Schema Rule Violation`, nothing made (entries › the same create again).
  */
 export const CREATE = { uuid: 'uuid', items: 'items', section: 'section', unit: 'unit' }
+
+/** Which entries a draft's route changes: `{ uuids }`, one or more (entry-drafts › made a draft). */
+export const DRAFT = { uuids: 'uuids' }
 
 /**
  * An item op, on the items route. `create` names its section by id, and its parent by
