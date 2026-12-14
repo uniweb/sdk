@@ -435,9 +435,16 @@
         "path": "/offers/7"
       },
       "response": {
-        "status": 204,
+        "status": 409,
         "headers": {
+          "content-type": "application/problem+json",
           "cache-control": "no-store"
+        },
+        "body": {
+          "status": 409,
+          "title": "Conflict",
+          "detail": "offer 7 was already claimed, and what it offered stands on its own — remove that where it is: the grant, the invitation or the recipient it became",
+          "reason": "offer_claimed"
         }
       }
     },
@@ -594,6 +601,201 @@
           "permission": "read",
           "granted_by": 3,
           "granted_at": "2026-01-01T00:00:06.000000Z"
+        }
+      }
+    },
+    {
+      "label": "someone outside the organization signs up",
+      "request": {
+        "method": "POST",
+        "path": "/auth/register",
+        "body": {
+          "email": "outsider@example.com",
+          "password": "<redacted>"
+        },
+        "as": "outsider"
+      },
+      "response": {
+        "status": 202,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": "verification_required",
+          "email": "outsider@example.com"
+        }
+      }
+    },
+    {
+      "label": "the organization's entry, shared with that address before it is confirmed",
+      "request": {
+        "method": "POST",
+        "path": "/grants/00000000-0000-7000-8000-000000000005/share",
+        "query": {
+          "model": "@std/article"
+        },
+        "body": {
+          "email": "outsider@example.com",
+          "permission": "read"
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 403,
+          "title": "Forbidden",
+          "detail": "no account here has verified this address, and entity 00000000-0000-7000-8000-000000000005 goes only to members of its organization — share by their handle or by an address they have verified here, or invite them to the organization first",
+          "reason": "email_reaches_no_account",
+          "op": "grant",
+          "target": "entity 00000000-0000-7000-8000-000000000005"
+        }
+      }
+    },
+    {
+      "label": "someone outside the organization confirms the address",
+      "request": {
+        "method": "GET",
+        "path": "/auth/verify",
+        "query": {
+          "token": "<redacted>"
+        },
+        "as": "outsider"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "verified": true
+        }
+      }
+    },
+    {
+      "label": "the organization's entry, shared with the address someone outside it verified",
+      "request": {
+        "method": "POST",
+        "path": "/grants/00000000-0000-7000-8000-000000000005/share",
+        "query": {
+          "model": "@std/article"
+        },
+        "body": {
+          "email": "outsider@example.com",
+          "permission": "read"
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 409,
+          "title": "Conflict",
+          "detail": "entity 00000000-0000-7000-8000-000000000005 goes only to members of its organization, and this account is not one — invite them to the organization first",
+          "reason": "not_an_org_member",
+          "op": "grant",
+          "target": "entity 00000000-0000-7000-8000-000000000005",
+          "unit": "00000000-0000-7000-8000-000000000006"
+        }
+      }
+    },
+    {
+      "label": "someone outside the organization signs in",
+      "request": {
+        "method": "POST",
+        "path": "/auth/login",
+        "body": {
+          "username": "outsider@example.com",
+          "password": "<redacted>"
+        },
+        "as": "outsider"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store",
+          "set-cookie": [
+            "uw_session"
+          ]
+        },
+        "body": {
+          "expires_at": "2026-01-01T00:00:07.000000Z",
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000007",
+            "username": "00000000-0000-7000-8000-000000000008",
+            "handle": "outsider"
+          },
+          "token": "<redacted>"
+        }
+      }
+    },
+    {
+      "label": "who someone outside the organization is",
+      "request": {
+        "method": "GET",
+        "path": "/auth/me",
+        "as": "outsider"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000007",
+            "username": "00000000-0000-7000-8000-000000000008",
+            "handle": "outsider",
+            "email": "outsider@example.com"
+          },
+          "roles": [],
+          "workspace": {
+            "unit_uuid": null,
+            "handle": null
+          },
+          "capabilities": {
+            "admin_app": false
+          }
+        }
+      }
+    },
+    {
+      "label": "the organization's entry, shared with the handle of someone outside it",
+      "request": {
+        "method": "POST",
+        "path": "/grants/00000000-0000-7000-8000-000000000005/share",
+        "query": {
+          "model": "@std/article"
+        },
+        "body": {
+          "handle": "outsider",
+          "permission": "read"
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 409,
+          "title": "Conflict",
+          "detail": "entity 00000000-0000-7000-8000-000000000005 goes only to members of its organization, and this account is not one — invite them to the organization first",
+          "reason": "not_an_org_member",
+          "op": "grant",
+          "target": "entity 00000000-0000-7000-8000-000000000005",
+          "unit": "00000000-0000-7000-8000-000000000006"
         }
       }
     },

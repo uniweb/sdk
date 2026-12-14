@@ -2,18 +2,22 @@
  * Access to an entry given by an address. The address an account here has verified reaches that
  * account at once. An address no account holds is mailed an offer, which waits among the entry's
  * pending until someone signed in claims it with the link's token, whatever their own address, or
- * whoever gave it withdraws it. Withdrawing one no longer pending, withdrawn or claimed, changes
- * nothing, and a claim's grant stays. An organization's entry goes only to its members, so an
- * address no account here has verified is refused there, and a member's verified address reaches
- * them.
+ * whoever gave it withdraws it. Withdrawing one withdrawn already changes nothing, and one claimed
+ * already is refused, since the claim made a grant. An organization's entry goes only to its
+ * members: an address no account here has verified is refused there, a member's verified address
+ * reaches them, and someone outside is refused by name, an account this recording signs up, which
+ * belongs to no organization (an account can't be deleted, so each stays on the engine).
  *
  * The member's own entry is theirs alone. The organization's is made in the one `--scope` names,
  * where both accounts are placed, through that organization's workspace (`x-uniweb-workspace`),
  * as a backend that also keeps personal entries asks. On a site's engine every entry is its
  * organization's, and no header is needed.
  */
+import { randomBytes } from 'node:crypto'
+
 const MODEL = '@std/article'
 const OFFER = /(https?:\/\/[^\s]+[?&]offer=[A-Za-z0-9._~%-]+)/
+const VERIFY = /(https?:\/\/[^\s]+[?&]verify=[A-Za-z0-9._~%-]+)/
 const WORKSPACE = 'x-uniweb-workspace'
 
 export default {
@@ -88,6 +92,22 @@ export default {
         headers: inOrg,
         body: { email: address, permission: 'read' },
       })
+
+      // Someone outside the organization: an account signed up now, in no organization. Before it
+      // confirms its address, the address reaches no account; after, an account outside.
+      const outsider = t.address('outsider')
+      const secret = randomBytes(12).toString('hex')
+      const seenBefore = await t.mailbox.seen(outsider)
+      await t.call('someone outside the organization signs up', 'POST', '/auth/register', { as: 'outsider', body: { email: outsider, password: secret } })
+      const share = (label, to) => t.call(label, 'POST', `/grants/${org}/share`, { query: q, headers: inOrg, body: { ...to, permission: 'read' } })
+      await share("the organization's entry, shared with that address before it is confirmed", { email: outsider })
+      const verify = new URL(await t.mailbox.mailed(outsider, VERIFY, { seen: seenBefore }))
+      await t.call('someone outside the organization confirms the address', 'GET', '/auth/verify', { as: 'outsider', query: { token: verify.searchParams.get('verify') } })
+      await share("the organization's entry, shared with the address someone outside it verified", { email: outsider })
+      await t.call('someone outside the organization signs in', 'POST', '/auth/login', { as: 'outsider', body: { username: outsider, password: secret } })
+      const them = await t.call('who someone outside the organization is', 'GET', '/auth/me', { as: 'outsider' })
+      const handle = them.body?.account?.handle
+      if (handle) await share("the organization's entry, shared with the handle of someone outside it", { handle })
     } finally {
       if (orgMade) await t.call("the organization's entry, deleted", 'DELETE', `/entities/${org}`, { headers: inOrg })
       await t.call("the member's own entry, deleted", 'DELETE', `/entities/${uuid}`)

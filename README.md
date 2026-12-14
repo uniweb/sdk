@@ -588,13 +588,16 @@ account id: a candidate from `listAccessCandidates`, or a grant's `account`. An 
 entry goes only to its members, and what a member creates on a site's engine lands in its
 organization. There an address no account has verified is refused,
 `reason: 'email_reaches_no_account'` (`ACCESS_REASON.emailReachesNoAccount`), a member's they
-haven't verified as well as someone's outside, while their handle still reaches a member. Given to
-an entry of no organization, an address no account holds is mailed an offer instead: the answer's
-`outcome` is `offer`, not `grant`, and the offer waits in `pending` until someone signed in claims
-it from its link (the `offer` step of `useMailedLink`) or `revoke(offer)` withdraws it. Revoking an
-offer claimed already leaves it as it is: whoever claimed it is among `grants`, and revoking that
-grant takes their access back. `leave()` gives up what the viewer was given; an owner has nothing
-to give up (`ACCESS_REASON.ownerCannotLeave`).
+haven't verified as well as one with no account, while their handle still reaches a member; and
+someone outside the organization is refused by address or handle, `reason: 'not_an_org_member'`
+(`ACCESS_REASON.notAnOrgMember`), with the organization they would have to join first in
+`error.extensions.unit`. Given to an entry of no organization, an address no account holds is
+mailed an offer instead: the answer's `outcome` is `offer`, not `grant`, and the offer waits in
+`pending` until someone signed in claims it from its link (the `offer` step of `useMailedLink`) or
+`revoke(offer)` withdraws it. An offer claimed since the page read it is refused
+(`ACCESS_REASON.offerClaimed`): whoever claimed it is among `grants` now, and the page reads them
+again. `leave()` gives up what the viewer was given; an owner has nothing to give up
+(`ACCESS_REASON.ownerCannotLeave`).
 
 ---
 

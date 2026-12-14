@@ -455,17 +455,21 @@ export const LANGUAGE_META = '@'
  *   holds, to read), claimed as an invitation's is (`INVITES.claim`, counted in `grants`: … the
  *   first offer, claimed by the second account, signed in with another address). An
  *   organization's entry goes only to its members: an address no account here has verified is `403
- *   email_reaches_no_account` (… the organization's entry, shared with an address no account
- *   holds), and a member's verified address a grant (… shared by the address the second account
- *   verified).
+ *   email_reaches_no_account`, one not yet confirmed as well (… the organization's entry, shared
+ *   with an address no account holds · shared with that address before it is confirmed), a
+ *   member's verified address a grant (… shared by the address the second account verified), and
+ *   someone outside it, by their verified address or their handle, `409 not_an_org_member`, its
+ *   `unit` where they would have to be (… shared with the address someone outside it verified ·
+ *   shared with the handle of someone outside it).
  * - `GET …/access`: `{ owner, grants, pending }`, each grant `{ account_id, permission, account,
  *   granted_by_account, granted_at, … }`, `account` the person who holds it, and each pending offer
  *   as the share answered it (access-by-address › who has access, with two offers pending).
  * - `PUT /grants/{entry}/{account id} { permission }`: the grant given, or changed (access ›
  *   given again, to the account by its id · changed to edit). `DELETE` takes it back, `204`.
- * - `DELETE /offers/{id}`: an offer withdrawn, `204`, and one no longer pending the same, withdrawn
- *   already or claimed, whose claim's grant stays (access-by-address › the second offer, withdrawn
- *   · withdrawn again · the first offer, withdrawn after it was claimed · who has access, after).
+ * - `DELETE /offers/{id}`: an offer withdrawn, `204`, and one withdrawn already the same
+ *   (access-by-address › the second offer, withdrawn · withdrawn again). One claimed already is
+ *   `409 offer_claimed`, and the grant its claim made stays, among the grants (… the first offer,
+ *   withdrawn after it was claimed · who has access, after).
  * - `DELETE /grants/me/{entry}`: the viewer gives up what was given them, `204`; an owner has
  *   nothing to give up, `409 owner_cannot_leave` (access › given up by the second account · given
  *   up by its owner).
@@ -894,7 +898,9 @@ export const CONVERSATION = {
  *   the owner does not) and `agent_credits_exhausted` (a message past the member's month · past the
  *   site's month).
  * - Access to an entry (access, access-by-address): `email_reaches_no_account` (the organization's
- *   entry, shared with an address no account holds) and `owner_cannot_leave` (given up by its owner).
+ *   entry, shared with an address no account holds), `not_an_org_member` (… shared with the address
+ *   someone outside it verified), `offer_claimed` (the first offer, withdrawn after it was claimed)
+ *   and `owner_cannot_leave` (given up by its owner).
  * - A coupon code, as its preview's `reason` and a refused checkout's `cause` (store): `not_found`,
  *   `not_yet_valid`, `not_allowlisted`, `inactive` and `per_user_limit` (a code previewed that no
  *   coupon has · before it may be used · that only those on its list may use · that its owner
@@ -914,7 +920,12 @@ export const REASON = {
   },
   store: { noStore: 'no_store', notEligible: 'not_eligible', couponNotApplicable: 'coupon_not_applicable', alreadyOwned: 'already_owned' },
   agent: { notAllowed: 'solution_agent_not_allowed', toolNotAllowed: 'tool_not_allowed', creditsSpent: 'agent_credits_exhausted', picturesUnavailable: 'pictures_unavailable' },
-  access: { emailReachesNoAccount: 'email_reaches_no_account', ownerCannotLeave: 'owner_cannot_leave' },
+  access: {
+    emailReachesNoAccount: 'email_reaches_no_account',
+    notAnOrgMember: 'not_an_org_member',
+    offerClaimed: 'offer_claimed',
+    ownerCannotLeave: 'owner_cannot_leave',
+  },
   coupon: {
     notFound: 'not_found',
     notYetValid: 'not_yet_valid',

@@ -94,8 +94,11 @@ export function listAccessCandidates(options) {
  * An organization's entry goes only to its members, and what a member creates on a site's engine
  * lands in its organization. There an address no account has verified is refused, `forbidden` with
  * `reason: 'email_reaches_no_account'` (`ACCESS_REASON.emailReachesNoAccount`), the same for a
- * member who hasn't verified theirs as for someone outside; a member's handle still reaches them.
- * The entry's access, kept on the page, is read again.
+ * member who hasn't verified theirs as for an address with no account, while a member's handle
+ * still reaches them. Someone outside the organization, by the address they verified or by their
+ * handle, is refused as well, a `rule` refusal with `reason: 'not_an_org_member'`
+ * (`ACCESS_REASON.notAnOrgMember`), its `extensions.unit` the organization they would have to join
+ * first. The entry's access, kept on the page, is read again.
  *
  * @param {{ schema: string, uuid: string, to: object|number, permission: 'read'|'edit'|'admin', signal?: AbortSignal }} options
  * @returns {Promise<object>} the engine's answer: `{ outcome: 'grant', account_id, permission, … }`,
@@ -122,9 +125,10 @@ const isOffer = (row) => row?.[GRANTS.offerKind] === GRANTS.entryOffer && Number
 /**
  * Take back what a person was given on an entry: `from` is a grant, the person by account id, or
  * an offer still pending, one of `listAccess`'s `pending`, which is withdrawn, so its link claims
- * nothing. An offer no longer pending is no error and is left as it is: withdrawn already, or
- * claimed, when whoever claimed it holds a grant among `listAccess`'s `grants`, taken back like any
- * other.
+ * nothing. Withdrawing one withdrawn already is no error. One someone claimed since the page read
+ * it is refused, a `rule` refusal with `reason: 'offer_claimed'` (`ACCESS_REASON.offerClaimed`):
+ * whoever claimed it holds a grant, among `listAccess`'s `grants`, taken back like any other. The
+ * entry's access, kept on the page, is read again, refused or not.
  *
  * @param {{ schema: string, uuid: string, from: object|number, signal?: AbortSignal }} options
  */
@@ -132,9 +136,14 @@ export async function revokeAccess(options) {
   const { uuid, signal, query } = entryOf(options, 'revokeAccess')
   const { from } = options
   const client = requireClient()
-  if (isOffer(from)) await send(client, 'DELETE', GRANTS.offer(from[GRANTS.offerId]), { signal })
-  else await send(client, 'DELETE', GRANTS.one(uuid, accountOf(from, 'revokeAccess', ", or one of listAccess's pending")), { query, signal })
-  invalidate(client, (spec) => spec.access === uuid)
+  const target = isOffer(from) ? null : accountOf(from, 'revokeAccess', ", or one of listAccess's pending")
+  try {
+    if (target == null) await send(client, 'DELETE', GRANTS.offer(from[GRANTS.offerId]), { signal })
+    else await send(client, 'DELETE', GRANTS.one(uuid, target), { query, signal })
+  } finally {
+    // A refusal can mean the access changed since it was read, an offer claimed meanwhile.
+    invalidate(client, (spec) => spec.access === uuid)
+  }
 }
 
 /**

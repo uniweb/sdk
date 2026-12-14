@@ -67,9 +67,13 @@ describe('access given by an address', () => {
       'who has access, after',
     )
     expect(await claimOffer('the-token')).toEqual({ invitations: 0, grants: 1, recipients: 0 })
-    // Withdrawn from a screen that still lists it as pending: no error, and the claim's grant stays.
+    // Withdrawn from a screen that still lists it as pending: refused, and the claim's grant stays.
     const offered = stepOf('shared with an address no account holds, to read').response.body.offer
-    await revokeAccess({ schema: ARTICLE, uuid: ENTRY, from: offered })
+    await expect(revokeAccess({ schema: ARTICLE, uuid: ENTRY, from: offered })).rejects.toMatchObject({
+      kind: 'rule',
+      status: 409,
+      reason: ACCESS_REASON.offerClaimed,
+    })
     expect(fetchFn.calls[1]).toMatchObject({ method: 'DELETE', path: `/offers/${offered.id}` })
     const { grants, pending } = await listAccess({ schema: ARTICLE, uuid: ENTRY })
     expect(grants[0]).toMatchObject({ permission: 'read', account: { handle: 'bob' } })
@@ -84,6 +88,29 @@ describe('access given by an address', () => {
       reason: ACCESS_REASON.emailReachesNoAccount,
     })
     expect(await grantAccess({ schema: ARTICLE, uuid: ORG_ENTRY, to: { email: VERIFIED }, permission: 'read' })).toMatchObject({ outcome: 'grant' })
+  })
+
+  it("refuses, for an organization's entry, someone outside it, by their verified address or their handle", async () => {
+    site(
+      "the organization's entry, shared with that address before it is confirmed",
+      "the organization's entry, shared with the address someone outside it verified",
+      "the organization's entry, shared with the handle of someone outside it",
+    )
+    const outsider = stepOf('someone outside the organization signs up').request.body.email
+    const handle = stepOf('who someone outside the organization is').response.body.account.handle
+    // Before they confirm it, the address reaches no account.
+    await expect(grantAccess({ schema: ARTICLE, uuid: ORG_ENTRY, to: { email: outsider }, permission: 'read' })).rejects.toMatchObject({
+      kind: 'forbidden',
+      reason: ACCESS_REASON.emailReachesNoAccount,
+    })
+    const refused = await grantAccess({ schema: ARTICLE, uuid: ORG_ENTRY, to: { email: outsider }, permission: 'read' }).catch((e) => e)
+    expect(refused).toMatchObject({ kind: 'rule', status: 409, reason: ACCESS_REASON.notAnOrgMember })
+    expect(typeof refused.extensions.unit).toBe('string')
+    await expect(grantAccess({ schema: ARTICLE, uuid: ORG_ENTRY, to: { handle }, permission: 'read' })).rejects.toMatchObject({
+      kind: 'rule',
+      reason: ACCESS_REASON.notAnOrgMember,
+      extensions: { unit: refused.extensions.unit },
+    })
   })
 
   it('asks by the address when the handle is empty, and refuses a person it cannot name', async () => {
