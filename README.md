@@ -125,9 +125,11 @@ const { signIn, status: signing, error } = useSignIn()
 await signIn({ username, password })                // a username, a handle or an address
 ```
 
-`useSignInOptions` says what to draw: whether signing up is `open`, whether the site signs in by
-email (`email_sign_in`), the `providers` it signs in through, the password's `min_length` and an
-emailed code's `length`. It is the same for every visitor, and is read before anyone signs in.
+`useSignInOptions` says what to draw, as the engine answers it: `signup`, `'open'` or
+`'invite_only'`; `email_sign_in`, whether the site signs in by an emailed code; the `providers` it
+signs in through; `password.min_length`; and `email_code.length`. `password` and `email_code` are
+there only while those ways are offered. It is the same for every visitor, and is read before
+anyone signs in.
 
 - **Signing up:** `useSignUp().signUp({ email, password })`. The engine mails a link to confirm the
   address, and the account signs in once it is confirmed. It answers the same for an address
