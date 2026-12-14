@@ -38,6 +38,9 @@ export function everyoneKey(route) {
 /**
  * Read through the cache: what is kept answers at once, and a read not kept runs once however
  * many ask while it is in flight. An answer that lands after its viewer signed out is not kept.
+ * A read still in flight when a change drops it (`invalidate`) runs again once it lands: what it
+ * answers was asked before the change, such as a list refused before the viewer confirmed who they
+ * are, and keeping it would show that until a reload.
  *
  * @param {object} client
  * @param {string} key - from `cacheKey`
@@ -50,21 +53,34 @@ export function load(client, key, run, spec) {
   const store = client.website?.dataStore
   if (store?.has(key)) return Promise.resolve(store.get(key).data)
   const pending = client.inflight.get(key)
-  if (pending) return pending
+  if (pending) return pending.read
   const viewer = viewerKey(client)
-  const read = run()
-    .then((data) => {
-      if (viewerKey(client) === viewer && client.inflight.get(key) === read) {
-        store?.set(key, { data })
-        client.keys.set(key, spec)
+  const flight = { read: null, spec, stale: false }
+  // Asked before a change that dropped it: read again, under the same key.
+  const again = () => {
+    if (client.inflight.get(key) === flight) client.inflight.delete(key)
+    return load(client, key, run, spec)
+  }
+  flight.read = run()
+    .then(
+      (data) => {
+        if (flight.stale) return again()
+        if (viewerKey(client) === viewer && client.inflight.get(key) === flight) {
+          store?.set(key, { data })
+          client.keys.set(key, spec)
+        }
+        return data
+      },
+      (error) => {
+        if (flight.stale) return again()
+        throw error
       }
-      return data
-    })
+    )
     .finally(() => {
-      if (client.inflight.get(key) === read) client.inflight.delete(key)
+      if (client.inflight.get(key) === flight) client.inflight.delete(key)
     })
-  client.inflight.set(key, read)
-  return read
+  client.inflight.set(key, flight)
+  return flight.read
 }
 
 /** What is kept under a key, or `null`. */
@@ -85,5 +101,10 @@ export function invalidate(client, changed) {
     store?.delete(key)
     client.inflight.delete(key)
     client.keys.delete(key)
+  }
+  // A read in flight has nothing kept yet, and whoever waits on it waits on its answer: it is read
+  // again once it lands (`load`).
+  for (const flight of client.inflight.values()) {
+    if (changed(flight.spec, undefined)) flight.stale = true
   }
 }
