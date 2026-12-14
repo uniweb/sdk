@@ -103,6 +103,13 @@ engine's own `/api`, where that session is.
 payment provider's test card while the relay ran, so its notices reached the engine. The scenario
 ends with the subscription renewing, as it began.
 
+`plan-change` needs a site whose blueprint names a type in `store.one_of`, with a payment account
+in test mode and at least two offerings of that type at one interval, such as yearly membership
+levels. Its member holds one of them by a subscription bought in the page with the provider's test
+card while the relay ran, and its second account holds another as a gift. Both sign in by their
+sign-in bodies (`SDK_RECORD_LOGIN`, `SDK_RECORD_SECOND_LOGIN`). A switch the member is already
+waiting on is taken back first and put back at the end.
+
 `integration-send` needs an integration that sends by hand: a mapping that writes a `note` as a
 JSON document (`title` and `body` from `brief`, read in English), and over it an integration on the
 `email` channel, run `manual`, switched on, "Send a note to the office", that mails

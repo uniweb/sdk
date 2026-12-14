@@ -1,26 +1,26 @@
 // @vitest-environment jsdom
 // A change of plan: a member who holds one of a set (a blueprint's `store.one_of`) switches to
 // another of it at the end of their subscription's period, and takes the switch back. The answers
-// below are the engine's as its contract gives them (store contract §3c), until a tape records them.
+// are the engine's, as the `plan-change` tape recorded them.
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
 import { createUniweb } from '@uniweb/core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getClient } from '../src/client.js'
-import { offeringState, scheduleChange, undoChange, useEntitlements, useStore } from '../src/index.js'
-import { WITH_ENGINE } from './replay.js'
+import { offeringState, scheduleChange, STORE_REASON, undoChange, useEntitlements, useStore } from '../src/index.js'
+import { tape, WITH_ENGINE } from './replay.js'
 
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': status < 300 ? 'application/json' : 'application/problem+json' } })
 
-const SWITCH = { id: 171813, owned: false, can_buy: false, change: { from_subscription: 152, effective_at: '2027-01-14T19:23:09Z' } }
-const HELD_ANOTHER = { id: 171814, owned: false, can_buy: false, can_buy_reason: 'holds_another' }
-const CHANGED = {
-  id: 152,
-  status: 'active',
-  current_period_end: '2027-01-14T19:23:09Z',
-  cancel_at_period_end: false,
-  change: { offering: 171813, effective_at: '2027-01-14T19:23:09Z' },
-}
+const recorded = tape('plan-change')
+const step = (label) => recorded.steps.find((s) => s.label === label).response
+const STORE_HELD = step('the store, for a member holding one of a set').body
+const STORE_GIFT = step('the store, for a member holding one of the set as a gift').body
+const SWITCH = STORE_HELD.offerings.find((o) => o.change)
+const HELD_ANOTHER = STORE_GIFT.offerings.find((o) => o.can_buy_reason === 'holds_another')
+const CHANGED = step('the switch scheduled').body
+const UNDONE = step('the switch taken back').body
+const REFUSED = step('a checkout of another of the set, refused')
 
 function site(answer) {
   globalThis.uniweb = undefined
@@ -65,20 +65,21 @@ describe('what an offering of a set shows', () => {
 describe('scheduling a change, and taking it back', () => {
   it('⭐ posts the offering to the subscription, and answers it with its change', async () => {
     const { asked } = site(() => json(CHANGED))
-    await expect(scheduleChange(152, SWITCH)).resolves.toEqual(CHANGED)
-    expect(asked).toEqual([{ method: 'POST', path: expect.stringMatching(/\/store\/subscriptions\/152\/change$/), body: { offering: 171813 } }])
+    await expect(scheduleChange(SWITCH.change.from_subscription, SWITCH)).resolves.toEqual(CHANGED)
+    expect(asked).toEqual([
+      { method: 'POST', path: expect.stringMatching(new RegExp(`/store/subscriptions/${SWITCH.change.from_subscription}/change$`)), body: { offering: SWITCH.id } },
+    ])
   })
 
   it('takes it back with a DELETE, answered with no change', async () => {
-    const { change: _change, ...undone } = CHANGED
-    const { asked } = site(() => json(undone))
-    await expect(undoChange(152)).resolves.toEqual(undone)
+    const { asked } = site(() => json(UNDONE))
+    await expect(undoChange(152)).resolves.toEqual(UNDONE)
     expect(asked[0]).toMatchObject({ method: 'DELETE', path: expect.stringMatching(/\/store\/subscriptions\/152\/change$/), body: null })
   })
 
   it('refuses one the subscription cannot switch to as a rule, naming `holds_another`', async () => {
-    site(() => json({ status: 409, title: 'Holds another', reason: 'holds_another' }, 409))
-    await expect(scheduleChange(152, HELD_ANOTHER)).rejects.toMatchObject({ kind: 'rule', reason: 'holds_another' })
+    site(() => json(REFUSED.body, REFUSED.status))
+    await expect(scheduleChange(152, HELD_ANOTHER)).rejects.toMatchObject({ kind: 'rule', reason: STORE_REASON.holdsAnother })
   })
 
   it('asks for a subscription and an offering before sending anything', () => {
@@ -93,7 +94,7 @@ describe('the hooks', () => {
     const { asked } = site(({ method, path }) => {
       if (method === 'GET' && path.endsWith('/store')) {
         stores += 1
-        return json({ catalog_uuid: 'c', payments_ready: true, offerings: [SWITCH, HELD_ANOTHER] })
+        return json({ ...STORE_HELD, payments_ready: true, offerings: [SWITCH, HELD_ANOTHER] })
       }
       return json(CHANGED)
     })
@@ -101,13 +102,16 @@ describe('the hooks', () => {
     await waitFor(() => expect(result.current.status).toBe('ready'))
     expect(result.current.offerings.map((o) => result.current.stateOf(o))).toEqual(['change', 'holds-another'])
     await act(() => result.current.change(SWITCH))
-    expect(asked.find((a) => a.method === 'POST')).toMatchObject({ path: expect.stringMatching(/subscriptions\/152\/change$/), body: { offering: 171813 } })
+    expect(asked.find((a) => a.method === 'POST')).toMatchObject({
+      path: expect.stringMatching(new RegExp(`subscriptions/${SWITCH.change.from_subscription}/change$`)),
+      body: { offering: SWITCH.id },
+    })
     await waitFor(() => expect(stores).toBe(2))
   })
 
   it('useEntitlements takes back a change it waits on', async () => {
     const { asked } = site(({ method }) =>
-      method === 'GET' ? json({ entitlements: [{ subscriptions: [CHANGED] }] }) : json({ ...CHANGED, change: undefined }),
+      method === 'GET' ? json(step('what the member holds, the switch waiting').body) : json(UNDONE),
     )
     const { result } = renderHook(() => useEntitlements())
     await waitFor(() => expect(result.current.status).toBe('ready'))

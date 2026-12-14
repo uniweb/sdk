@@ -1,0 +1,597 @@
+{
+  "scenario": "plan-change",
+  "about": "A member holding one of a set switches to another at the end of the period, and takes it back",
+  "engine": "a site's engine, local, with a payment account in test mode, its store selling one of a set (store.one_of) 2026-12-14",
+  "recorded": "2026-12-14",
+  "steps": [
+    {
+      "label": "who the member is",
+      "request": {
+        "method": "GET",
+        "path": "/auth/me"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "username": "00000000-0000-7000-8000-000000000002",
+            "handle": "member",
+            "email": "member@example.com",
+            "display_name": "A Member"
+          },
+          "roles": [],
+          "workspace": {
+            "unit_uuid": "00000000-0000-7000-8000-000000000003",
+            "handle": "home"
+          },
+          "capabilities": {
+            "admin_app": false
+          },
+          "elevation": {
+            "available": false,
+            "has_password": true,
+            "email_code": true
+          }
+        }
+      }
+    },
+    {
+      "label": "what the member holds, by subscription",
+      "request": {
+        "method": "GET",
+        "path": "/entitlements/me"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entitlements": [
+            {
+              "entity": {
+                "uuid": "00000000-0000-7000-8000-000000000004",
+                "model_uuid": "00000000-0000-7000-8000-000000000005",
+                "model_name": "@proximify/memberships-level",
+                "brief": {
+                  "order": 3,
+                  "title": "Junior",
+                  "summary": "Ages 10 to 18."
+                },
+                "disabled": false
+              },
+              "sources": [
+                "subscription"
+              ],
+              "since": "2026-01-01T00:00:00.000000Z",
+              "subscriptions": [
+                {
+                  "id": 1,
+                  "status": "active",
+                  "current_period_end": "2026-01-01T00:00:01Z",
+                  "cancel_at_period_end": false,
+                  "change": {
+                    "offering": 12,
+                    "effective_at": "2026-01-01T00:00:01Z"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "a switch already waiting, taken back to begin",
+      "request": {
+        "method": "DELETE",
+        "path": "/store/subscriptions/1/change"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "id": 1,
+          "status": "active",
+          "current_period_end": "2026-01-01T00:00:01Z",
+          "cancel_at_period_end": false
+        }
+      }
+    },
+    {
+      "label": "the store, for a member holding one of a set",
+      "request": {
+        "method": "GET",
+        "path": "/store"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "catalog_uuid": "00000000-0000-7000-8000-000000000006",
+          "info": {
+            "name": {
+              "en": "Tern Harbour Sailing Club"
+            },
+            "currency": "CAD"
+          },
+          "offerings": [
+            {
+              "id": 2,
+              "price": 48000,
+              "currency": "CAD",
+              "charge_kind": "subscription",
+              "recurring_interval": "year",
+              "entry": {
+                "uuid": "00000000-0000-7000-8000-000000000007",
+                "model_name": "@proximify/memberships-level",
+                "brief": {
+                  "order": 1,
+                  "title": "Full",
+                  "summary": "For an adult who sails."
+                }
+              },
+              "owned": false,
+              "can_buy": false,
+              "change": {
+                "from_subscription": 1,
+                "effective_at": "2026-01-01T00:00:01Z"
+              }
+            },
+            {
+              "id": 3,
+              "price": 72000,
+              "currency": "CAD",
+              "charge_kind": "subscription",
+              "recurring_interval": "year",
+              "entry": {
+                "uuid": "00000000-0000-7000-8000-000000000008",
+                "model_name": "@proximify/memberships-level",
+                "brief": {
+                  "order": 2,
+                  "title": "Family",
+                  "summary": "Two adults and their children under 18, at one address."
+                }
+              },
+              "owned": false,
+              "can_buy": false,
+              "change": {
+                "from_subscription": 1,
+                "effective_at": "2026-01-01T00:00:01Z"
+              }
+            },
+            {
+              "id": 4,
+              "price": 16000,
+              "currency": "CAD",
+              "charge_kind": "subscription",
+              "recurring_interval": "year",
+              "entry": {
+                "uuid": "00000000-0000-7000-8000-000000000004",
+                "model_name": "@proximify/memberships-level",
+                "brief": {
+                  "order": 3,
+                  "title": "Junior",
+                  "summary": "Ages 10 to 18."
+                }
+              },
+              "owned": true,
+              "can_buy": true
+            },
+            {
+              "id": 5,
+              "price": 9000,
+              "currency": "CAD",
+              "charge_kind": "subscription",
+              "recurring_interval": "year",
+              "entry": {
+                "uuid": "00000000-0000-7000-8000-000000000009",
+                "model_name": "@proximify/memberships-level",
+                "brief": {
+                  "order": 4,
+                  "title": "Social",
+                  "summary": "For friends of the club who don't sail."
+                }
+              },
+              "owned": false,
+              "can_buy": false,
+              "change": {
+                "from_subscription": 1,
+                "effective_at": "2026-01-01T00:00:01Z"
+              }
+            }
+          ],
+          "payments_ready": true
+        }
+      }
+    },
+    {
+      "label": "a checkout of another of the set, refused",
+      "request": {
+        "method": "POST",
+        "path": "/checkout",
+        "body": {
+          "catalog_uuid": "00000000-0000-7000-8000-000000000006",
+          "offering_id": 2,
+          "success_url": "{origin}/thanks",
+          "cancel_url": "{origin}/levels"
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 409,
+          "title": "Conflict",
+          "detail": "this account holds another offering of offering 2's set, by subscription 1: a change of that subscription, not a second one",
+          "reason": "holds_another"
+        }
+      }
+    },
+    {
+      "label": "the switch scheduled",
+      "request": {
+        "method": "POST",
+        "path": "/store/subscriptions/1/change",
+        "body": {
+          "offering": 11
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "id": 1,
+          "status": "active",
+          "current_period_end": "2026-01-01T00:00:01Z",
+          "cancel_at_period_end": false,
+          "change": {
+            "offering": 11,
+            "effective_at": "2026-01-01T00:00:01Z"
+          }
+        }
+      }
+    },
+    {
+      "label": "what the member holds, the switch waiting",
+      "request": {
+        "method": "GET",
+        "path": "/entitlements/me"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entitlements": [
+            {
+              "entity": {
+                "uuid": "00000000-0000-7000-8000-000000000004",
+                "model_uuid": "00000000-0000-7000-8000-000000000005",
+                "model_name": "@proximify/memberships-level",
+                "brief": {
+                  "order": 3,
+                  "title": "Junior",
+                  "summary": "Ages 10 to 18."
+                },
+                "disabled": false
+              },
+              "sources": [
+                "subscription"
+              ],
+              "since": "2026-01-01T00:00:00.000000Z",
+              "subscriptions": [
+                {
+                  "id": 1,
+                  "status": "active",
+                  "current_period_end": "2026-01-01T00:00:01Z",
+                  "cancel_at_period_end": false,
+                  "change": {
+                    "offering": 11,
+                    "effective_at": "2026-01-01T00:00:01Z"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "the switch taken back",
+      "request": {
+        "method": "DELETE",
+        "path": "/store/subscriptions/1/change"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "id": 1,
+          "status": "active",
+          "current_period_end": "2026-01-01T00:00:01Z",
+          "cancel_at_period_end": false
+        }
+      }
+    },
+    {
+      "label": "the switch taken back again",
+      "request": {
+        "method": "DELETE",
+        "path": "/store/subscriptions/1/change"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "id": 1,
+          "status": "active",
+          "current_period_end": "2026-01-01T00:00:01Z",
+          "cancel_at_period_end": false
+        }
+      }
+    },
+    {
+      "label": "what the member holds, no switch waiting",
+      "request": {
+        "method": "GET",
+        "path": "/entitlements/me"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entitlements": [
+            {
+              "entity": {
+                "uuid": "00000000-0000-7000-8000-000000000004",
+                "model_uuid": "00000000-0000-7000-8000-000000000005",
+                "model_name": "@proximify/memberships-level",
+                "brief": {
+                  "order": 3,
+                  "title": "Junior",
+                  "summary": "Ages 10 to 18."
+                },
+                "disabled": false
+              },
+              "sources": [
+                "subscription"
+              ],
+              "since": "2026-01-01T00:00:00.000000Z",
+              "subscriptions": [
+                {
+                  "id": 1,
+                  "status": "active",
+                  "current_period_end": "2026-01-01T00:00:01Z",
+                  "cancel_at_period_end": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "who the second member is",
+      "request": {
+        "method": "GET",
+        "path": "/auth/me",
+        "as": "second"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "account": {
+            "uuid": "00000000-0000-7000-8000-00000000000a",
+            "username": "gifted",
+            "handle": "gifted",
+            "email": "gifted@example.com",
+            "display_name": "A Gifted Member"
+          },
+          "roles": [],
+          "workspace": {
+            "unit_uuid": "00000000-0000-7000-8000-000000000003",
+            "handle": "home"
+          },
+          "capabilities": {
+            "admin_app": false
+          },
+          "elevation": {
+            "available": true,
+            "has_password": true,
+            "email_code": true
+          }
+        }
+      }
+    },
+    {
+      "label": "the store, for a member holding one of the set as a gift",
+      "request": {
+        "method": "GET",
+        "path": "/store",
+        "as": "second"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "catalog_uuid": "00000000-0000-7000-8000-000000000006",
+          "info": {
+            "name": {
+              "en": "Tern Harbour Sailing Club"
+            },
+            "currency": "CAD"
+          },
+          "offerings": [
+            {
+              "id": 2,
+              "price": 48000,
+              "currency": "CAD",
+              "charge_kind": "subscription",
+              "recurring_interval": "year",
+              "entry": {
+                "uuid": "00000000-0000-7000-8000-000000000007",
+                "model_name": "@proximify/memberships-level",
+                "brief": {
+                  "order": 1,
+                  "title": "Full",
+                  "summary": "For an adult who sails."
+                }
+              },
+              "owned": true,
+              "can_buy": true
+            },
+            {
+              "id": 3,
+              "price": 72000,
+              "currency": "CAD",
+              "charge_kind": "subscription",
+              "recurring_interval": "year",
+              "entry": {
+                "uuid": "00000000-0000-7000-8000-000000000008",
+                "model_name": "@proximify/memberships-level",
+                "brief": {
+                  "order": 2,
+                  "title": "Family",
+                  "summary": "Two adults and their children under 18, at one address."
+                }
+              },
+              "owned": false,
+              "can_buy": false,
+              "can_buy_reason": "holds_another"
+            },
+            {
+              "id": 4,
+              "price": 16000,
+              "currency": "CAD",
+              "charge_kind": "subscription",
+              "recurring_interval": "year",
+              "entry": {
+                "uuid": "00000000-0000-7000-8000-000000000004",
+                "model_name": "@proximify/memberships-level",
+                "brief": {
+                  "order": 3,
+                  "title": "Junior",
+                  "summary": "Ages 10 to 18."
+                }
+              },
+              "owned": false,
+              "can_buy": false,
+              "can_buy_reason": "holds_another"
+            },
+            {
+              "id": 5,
+              "price": 9000,
+              "currency": "CAD",
+              "charge_kind": "subscription",
+              "recurring_interval": "year",
+              "entry": {
+                "uuid": "00000000-0000-7000-8000-000000000009",
+                "model_name": "@proximify/memberships-level",
+                "brief": {
+                  "order": 4,
+                  "title": "Social",
+                  "summary": "For friends of the club who don't sail."
+                }
+              },
+              "owned": false,
+              "can_buy": false,
+              "can_buy_reason": "holds_another"
+            }
+          ],
+          "payments_ready": true
+        }
+      }
+    },
+    {
+      "label": "a checkout of another of the set, refused for a gift",
+      "request": {
+        "method": "POST",
+        "path": "/checkout",
+        "body": {
+          "catalog_uuid": "00000000-0000-7000-8000-000000000006",
+          "offering_id": 3,
+          "success_url": "{origin}/thanks",
+          "cancel_url": "{origin}/levels"
+        },
+        "as": "second"
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 409,
+          "title": "Conflict",
+          "detail": "this account holds another offering of offering 3's set",
+          "reason": "holds_another"
+        }
+      }
+    },
+    {
+      "label": "the switch it was waiting on, put back",
+      "request": {
+        "method": "POST",
+        "path": "/store/subscriptions/1/change",
+        "body": {
+          "offering": 12
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "id": 1,
+          "status": "active",
+          "current_period_end": "2026-01-01T00:00:01Z",
+          "cancel_at_period_end": false,
+          "change": {
+            "offering": 12,
+            "effective_at": "2026-01-01T00:00:01Z"
+          }
+        }
+      }
+    }
+  ]
+}

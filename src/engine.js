@@ -918,7 +918,7 @@ export const REASON = {
     usernameTaken: 'username_taken',
     twoFactorCodeInvalid: 'two_factor_code_invalid',
   },
-  store: { noStore: 'no_store', notEligible: 'not_eligible', couponNotApplicable: 'coupon_not_applicable', alreadyOwned: 'already_owned' },
+  store: { noStore: 'no_store', notEligible: 'not_eligible', couponNotApplicable: 'coupon_not_applicable', alreadyOwned: 'already_owned', holdsAnother: 'holds_another' },
   agent: { notAllowed: 'solution_agent_not_allowed', toolNotAllowed: 'tool_not_allowed', creditsSpent: 'agent_credits_exhausted', picturesUnavailable: 'pictures_unavailable' },
   access: {
     emailReachesNoAccount: 'email_reaches_no_account',
@@ -1039,18 +1039,21 @@ export const STORE = {
   /**
    * `POST` `{ offering }` schedules a change of the subscription to another offering of a set the
    * buyer holds one of (a blueprint's `store.one_of`), at the end of its period, and answers the
-   * subscription with `change: { offering, effective_at }`; `DELETE` takes it back and answers it
-   * with no `change`, a second changing nothing. An offering the buyer may switch to reads
-   * `change: { from_subscription, effective_at }` in the store, and one they can't buy because
-   * they hold another of its set `can_buy_reason: 'holds_another'`, which a checkout of either
-   * refuses with `409`.
+   * subscription with `change: { offering, effective_at }`, which what the buyer holds shows too;
+   * `DELETE` takes it back and answers it with no `change`, a second changing nothing (plan-change
+   * › the switch scheduled · what the member holds, the switch waiting · the switch taken back ·
+   * taken back again). An offering the buyer may switch to reads `change: { from_subscription,
+   * effective_at }` in the store, and one a buyer holding another of its set as a gift can't buy
+   * reads `can_buy_reason: 'holds_another'`; a checkout of either is `409 holds_another` (the
+   * store, for a member holding one of a set · … as a gift · a checkout of another of the set,
+   * refused · … refused for a gift).
    */
   changeSubscription: (id) => `/store/subscriptions/${encodeURIComponent(id)}/change`,
   change: 'change',
   changeOffering: 'offering',
   fromSubscription: 'from_subscription',
   canBuyReason: 'can_buy_reason',
-  holdsAnother: 'holds_another',
+  holdsAnother: REASON.store.holdsAnother,
 }
 
 /**
