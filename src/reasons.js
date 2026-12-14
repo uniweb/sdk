@@ -24,5 +24,13 @@ export const STORE_REASON = Object.freeze({ ...REASON.store })
  */
 export const AGENT_REASON = Object.freeze({ ...REASON.agent })
 
+/**
+ * Giving access to an entry: an organization's entry shared with an address no account here has
+ * verified (`emailReachesNoAccount`), refused the same for a member who hasn't verified theirs as for
+ * someone outside, while a member's handle still reaches them; and an owner giving up their own
+ * entry (`ownerCannotLeave`).
+ */
+export const ACCESS_REASON = Object.freeze({ ...REASON.access })
+
 /** Why a coupon code can't apply. */
 export const COUPON_REASON = Object.freeze({ ...REASON.coupon })

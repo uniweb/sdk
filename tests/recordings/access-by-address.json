@@ -1,0 +1,616 @@
+{
+  "scenario": "access-by-address",
+  "about": "An entry of @std/article shared by address: one an account verified, ones no account holds, and an organization's entry",
+  "engine": "a local backend",
+  "recorded": "2026-12-14",
+  "notes": [
+    "The link an entry's offer is mailed with: the site's /login with ?offer=<token>"
+  ],
+  "steps": [
+    {
+      "label": "who the second account is",
+      "request": {
+        "method": "GET",
+        "path": "/auth/me",
+        "as": "second"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "username": "bob",
+            "handle": "bob",
+            "email": "bob@example.com"
+          },
+          "roles": [],
+          "workspace": {
+            "unit_uuid": null,
+            "handle": null
+          },
+          "capabilities": {
+            "admin_app": false
+          }
+        }
+      }
+    },
+    {
+      "label": "the member's own entry",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000002",
+          "items": [
+            {
+              "section": "brief",
+              "data": {
+                "title": {
+                  "en": "Shared by address"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000003",
+          "model_name": "@std/article",
+          "id": 1,
+          "uuid": "00000000-0000-7000-8000-000000000002",
+          "model_id": 2,
+          "owner_id": 3,
+          "unit_id": null,
+          "sort_date": null,
+          "brief": {
+            "title": {
+              "en": "Shared by address"
+            }
+          },
+          "disabled": false,
+          "created_by": 3,
+          "created_at": "2026-01-01T00:00:00.000000Z",
+          "updated_at": "2026-01-01T00:00:00.000000Z"
+        }
+      }
+    },
+    {
+      "label": "shared by the address the second account verified, to read",
+      "request": {
+        "method": "POST",
+        "path": "/grants/00000000-0000-7000-8000-000000000002/share",
+        "query": {
+          "model": "@std/article"
+        },
+        "body": {
+          "email": "bob@example.com",
+          "permission": "read"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "outcome": "grant",
+          "entity_id": 1,
+          "account_id": 4,
+          "team_id": null,
+          "permission": "read",
+          "granted_by": 3,
+          "granted_at": "2026-01-01T00:00:01.000000Z"
+        }
+      }
+    },
+    {
+      "label": "read by the second account, shared",
+      "request": {
+        "method": "GET",
+        "path": "/entities/00000000-0000-7000-8000-000000000002",
+        "query": {
+          "model": "@std/article"
+        },
+        "as": "second"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000003",
+          "model_name": "@std/article",
+          "can_edit": false,
+          "can": {
+            "edit": false,
+            "delete": false,
+            "share": false,
+            "if_elevated": {
+              "edit": false,
+              "delete": false,
+              "share": false
+            }
+          },
+          "hydrated": {
+            "entity": {
+              "id": 1,
+              "uuid": "00000000-0000-7000-8000-000000000002",
+              "model_id": 2,
+              "owner_id": 3,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "title": {
+                  "en": "Shared by address"
+                }
+              },
+              "disabled": false,
+              "created_by": 3,
+              "created_at": "2026-01-01T00:00:00.000000Z",
+              "updated_at": "2026-01-01T00:00:00.000000Z"
+            },
+            "items": [
+              {
+                "id": 5,
+                "section_id": 6,
+                "parent_item_id": null,
+                "data": {
+                  "title": {
+                    "en": "Shared by address"
+                  }
+                },
+                "item_date": null,
+                "order_number": 1000000,
+                "updated_at": "2026-01-01T00:00:00.000000Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "taken back",
+      "request": {
+        "method": "DELETE",
+        "path": "/grants/00000000-0000-7000-8000-000000000002/4",
+        "query": {
+          "model": "@std/article"
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "cache-control": "no-store"
+        }
+      }
+    },
+    {
+      "label": "shared with an address no account holds, to read",
+      "request": {
+        "method": "POST",
+        "path": "/grants/00000000-0000-7000-8000-000000000002/share",
+        "query": {
+          "model": "@std/article"
+        },
+        "body": {
+          "email": "claimed@example.com",
+          "permission": "read"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "outcome": "offer",
+          "offer": {
+            "id": 7,
+            "email": "claimed@example.com",
+            "offered_by": 3,
+            "kind": "entity_grant",
+            "entity_id": 1,
+            "permission": "read",
+            "created_at": "2026-01-01T00:00:02.000000Z"
+          }
+        }
+      }
+    },
+    {
+      "label": "shared with another address no account holds, to edit",
+      "request": {
+        "method": "POST",
+        "path": "/grants/00000000-0000-7000-8000-000000000002/share",
+        "query": {
+          "model": "@std/article"
+        },
+        "body": {
+          "email": "withdrawn@example.com",
+          "permission": "edit"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "outcome": "offer",
+          "offer": {
+            "id": 8,
+            "email": "withdrawn@example.com",
+            "offered_by": 3,
+            "kind": "entity_grant",
+            "entity_id": 1,
+            "permission": "edit",
+            "created_at": "2026-01-01T00:00:03.000000Z"
+          }
+        }
+      }
+    },
+    {
+      "label": "who has access, with two offers pending",
+      "request": {
+        "method": "GET",
+        "path": "/grants/00000000-0000-7000-8000-000000000002/access",
+        "query": {
+          "model": "@std/article"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "owner": {
+            "account_id": 3,
+            "uuid": "00000000-0000-7000-8000-000000000004",
+            "handle": "alice",
+            "brief": null
+          },
+          "grants": [],
+          "pending": [
+            {
+              "id": 7,
+              "email": "claimed@example.com",
+              "offered_by": 3,
+              "kind": "entity_grant",
+              "entity_id": 1,
+              "permission": "read",
+              "created_at": "2026-01-01T00:00:02.000000Z"
+            },
+            {
+              "id": 8,
+              "email": "withdrawn@example.com",
+              "offered_by": 3,
+              "kind": "entity_grant",
+              "entity_id": 1,
+              "permission": "edit",
+              "created_at": "2026-01-01T00:00:03.000000Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "the second offer, withdrawn",
+      "request": {
+        "method": "DELETE",
+        "path": "/offers/8"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "cache-control": "no-store"
+        }
+      }
+    },
+    {
+      "label": "the second offer, withdrawn again",
+      "request": {
+        "method": "DELETE",
+        "path": "/offers/8"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "cache-control": "no-store"
+        }
+      }
+    },
+    {
+      "label": "the first offer, claimed by the second account, signed in with another address",
+      "request": {
+        "method": "POST",
+        "path": "/offers/claim",
+        "body": {
+          "token": "<redacted>"
+        },
+        "as": "second"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "invitations": 0,
+          "grants": 1,
+          "recipients": 0
+        }
+      }
+    },
+    {
+      "label": "read by the second account, claimed",
+      "request": {
+        "method": "GET",
+        "path": "/entities/00000000-0000-7000-8000-000000000002",
+        "query": {
+          "model": "@std/article"
+        },
+        "as": "second"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000003",
+          "model_name": "@std/article",
+          "can_edit": false,
+          "can": {
+            "edit": false,
+            "delete": false,
+            "share": false,
+            "if_elevated": {
+              "edit": false,
+              "delete": false,
+              "share": false
+            }
+          },
+          "hydrated": {
+            "entity": {
+              "id": 1,
+              "uuid": "00000000-0000-7000-8000-000000000002",
+              "model_id": 2,
+              "owner_id": 3,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "title": {
+                  "en": "Shared by address"
+                }
+              },
+              "disabled": false,
+              "created_by": 3,
+              "created_at": "2026-01-01T00:00:00.000000Z",
+              "updated_at": "2026-01-01T00:00:00.000000Z"
+            },
+            "items": [
+              {
+                "id": 5,
+                "section_id": 6,
+                "parent_item_id": null,
+                "data": {
+                  "title": {
+                    "en": "Shared by address"
+                  }
+                },
+                "item_date": null,
+                "order_number": 1000000,
+                "updated_at": "2026-01-01T00:00:00.000000Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "who has access, after",
+      "request": {
+        "method": "GET",
+        "path": "/grants/00000000-0000-7000-8000-000000000002/access",
+        "query": {
+          "model": "@std/article"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "owner": {
+            "account_id": 3,
+            "uuid": "00000000-0000-7000-8000-000000000004",
+            "handle": "alice",
+            "brief": null
+          },
+          "grants": [
+            {
+              "entity_id": 1,
+              "account_id": 4,
+              "team_id": null,
+              "permission": "read",
+              "granted_by": 3,
+              "granted_at": "2026-01-01T00:00:04.000000Z",
+              "account": {
+                "account_id": 4,
+                "uuid": "00000000-0000-7000-8000-000000000001",
+                "handle": "bob",
+                "brief": null
+              },
+              "granted_by_account": {
+                "account_id": 3,
+                "uuid": "00000000-0000-7000-8000-000000000004",
+                "handle": "alice",
+                "brief": null
+              }
+            }
+          ],
+          "pending": []
+        }
+      }
+    },
+    {
+      "label": "an entry of the member's organization",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000005",
+          "items": [
+            {
+              "section": "brief",
+              "data": {
+                "title": {
+                  "en": "Shared within the organization"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000003",
+          "model_name": "@std/article",
+          "id": 9,
+          "uuid": "00000000-0000-7000-8000-000000000005",
+          "model_id": 2,
+          "owner_id": 3,
+          "unit_id": 10,
+          "sort_date": null,
+          "brief": {
+            "title": {
+              "en": "Shared within the organization"
+            }
+          },
+          "disabled": false,
+          "created_by": 3,
+          "created_at": "2026-01-01T00:00:05.000000Z",
+          "updated_at": "2026-01-01T00:00:05.000000Z"
+        }
+      }
+    },
+    {
+      "label": "the organization's entry, shared with an address no account holds",
+      "request": {
+        "method": "POST",
+        "path": "/grants/00000000-0000-7000-8000-000000000005/share",
+        "query": {
+          "model": "@std/article"
+        },
+        "body": {
+          "email": "outside@example.com",
+          "permission": "read"
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 403,
+          "title": "Forbidden",
+          "detail": "no account here has verified this address, and entity 00000000-0000-7000-8000-000000000005 goes only to members of its organization — share by their handle or by an address they have verified here, or invite them to the organization first",
+          "reason": "email_reaches_no_account",
+          "op": "grant",
+          "target": "entity 00000000-0000-7000-8000-000000000005"
+        }
+      }
+    },
+    {
+      "label": "the organization's entry, shared by the address the second account verified",
+      "request": {
+        "method": "POST",
+        "path": "/grants/00000000-0000-7000-8000-000000000005/share",
+        "query": {
+          "model": "@std/article"
+        },
+        "body": {
+          "email": "bob@example.com",
+          "permission": "read"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "outcome": "grant",
+          "entity_id": 9,
+          "account_id": 4,
+          "team_id": null,
+          "permission": "read",
+          "granted_by": 3,
+          "granted_at": "2026-01-01T00:00:06.000000Z"
+        }
+      }
+    },
+    {
+      "label": "the organization's entry, deleted",
+      "request": {
+        "method": "DELETE",
+        "path": "/entities/00000000-0000-7000-8000-000000000005"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        }
+      }
+    },
+    {
+      "label": "the member's own entry, deleted",
+      "request": {
+        "method": "DELETE",
+        "path": "/entities/00000000-0000-7000-8000-000000000002"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        }
+      }
+    }
+  ]
+}

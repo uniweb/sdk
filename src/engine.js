@@ -443,14 +443,28 @@ export const CONFLICT_ITEM = 'item_id'
 export const LANGUAGE_META = '@'
 
 /**
- * Access to one entry, given to people and taken back (access). Each route names the entry's type.
+ * Access to one entry, given to people and taken back (access, access-by-address). Each route on
+ * the entry names its type.
  *
  * - `GET …/candidates`: the people it may be shared with, a list.
  * - `POST …/share { handle, permission }`: `{ outcome: 'grant', account_id, permission, … }`.
+ * - `POST …/share { email, permission }`: the same grant, to the account that verified the address
+ *   (access-by-address › shared by the address the second account verified, to read). An address
+ *   no account holds is mailed an offer instead, with a `?offer=` link: `{ outcome: 'offer', offer:
+ *   { id, email, kind: 'entity_grant', permission, … } }` (… shared with an address no account
+ *   holds, to read), claimed as an invitation's is (`INVITES.claim`, counted in `grants`: … the
+ *   first offer, claimed by the second account, signed in with another address). An
+ *   organization's entry goes only to its members: an address no account here has verified is `403
+ *   email_reaches_no_account` (… the organization's entry, shared with an address no account
+ *   holds), and a member's verified address a grant (… shared by the address the second account
+ *   verified).
  * - `GET …/access`: `{ owner, grants, pending }`, each grant `{ account_id, permission, account,
- *   granted_by_account, granted_at, … }`, `account` the person who holds it.
+ *   granted_by_account, granted_at, … }`, `account` the person who holds it, and each pending offer
+ *   as the share answered it (access-by-address › who has access, with two offers pending).
  * - `PUT /grants/{entry}/{account id} { permission }`: the grant given, or changed (access ›
  *   given again, to the account by its id · changed to edit). `DELETE` takes it back, `204`.
+ * - `DELETE /offers/{id}`: an offer withdrawn, `204`, and one withdrawn already the same
+ *   (access-by-address › the second offer, withdrawn · withdrawn again).
  * - `DELETE /grants/me/{entry}`: the viewer gives up what was given them, `204`; an owner has
  *   nothing to give up, `409 owner_cannot_leave` (access › given up by the second account · given
  *   up by its owner).
@@ -461,12 +475,18 @@ export const GRANTS = {
   access: (uuid) => `/grants/${encodeURIComponent(uuid)}/access`,
   one: (uuid, account) => `/grants/${encodeURIComponent(uuid)}/${encodeURIComponent(account)}`,
   mine: (uuid) => `/grants/me/${encodeURIComponent(uuid)}`,
+  offer: (id) => `/offers/${encodeURIComponent(id)}`,
   handle: 'handle',
+  email: 'email',
   permission: 'permission',
   account: 'account_id',
   owner: 'owner',
   grants: 'grants',
   pending: 'pending',
+  /** A pending offer's id, and its kind, which for an entry's access is `entity_grant`. */
+  offerId: 'id',
+  offerKind: 'kind',
+  entryOffer: 'entity_grant',
 }
 
 /**
@@ -872,6 +892,8 @@ export const CONVERSATION = {
  *   message from a member the owner did not admit), `tool_not_allowed` (a message offering a tool
  *   the owner does not) and `agent_credits_exhausted` (a message past the member's month · past the
  *   site's month).
+ * - Access to an entry (access, access-by-address): `email_reaches_no_account` (the organization's
+ *   entry, shared with an address no account holds) and `owner_cannot_leave` (given up by its owner).
  * - A coupon code, as its preview's `reason` and a refused checkout's `cause` (store): `not_found`,
  *   `not_yet_valid`, `not_allowlisted`, `inactive` and `per_user_limit` (a code previewed that no
  *   coupon has · before it may be used · that only those on its list may use · that its owner
@@ -891,6 +913,7 @@ export const REASON = {
   },
   store: { noStore: 'no_store', notEligible: 'not_eligible', couponNotApplicable: 'coupon_not_applicable', alreadyOwned: 'already_owned' },
   agent: { notAllowed: 'solution_agent_not_allowed', toolNotAllowed: 'tool_not_allowed', creditsSpent: 'agent_credits_exhausted', picturesUnavailable: 'pictures_unavailable' },
+  access: { emailReachesNoAccount: 'email_reaches_no_account', ownerCannotLeave: 'owner_cannot_leave' },
   coupon: {
     notFound: 'not_found',
     notYetValid: 'not_yet_valid',

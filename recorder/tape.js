@@ -156,6 +156,7 @@ function pathFamilyOf(segments, at) {
   if (before === 'teams') return 'team'
   if (before === 'subscriptions') return 'subscription'
   if (before === 'invitations') return 'invitation'
+  if (before === 'offers') return 'offer'
   if (segments[at - 2] === 'grants') return 'account'
   return 'row'
 }

@@ -13,9 +13,12 @@ const NONE = Object.freeze([])
  * `leave()` over it.
  *
  * ```jsx
- * const { status, grants, grant, revoke } = useAccess({ schema: '@/course', uuid })
+ * const { status, grants, pending, grant, revoke } = useAccess({ schema: '@/course', uuid })
  * if (status !== 'ready') return null   // 'forbidden': not this viewer's to give
  * ```
+ *
+ * `grant` takes a person by account id, `{ handle }` or `{ email }` (`grantAccess`), and `revoke`
+ * a grant, or an offer among `pending` that an address with no account was mailed (`revokeAccess`).
  *
  * `status` is `ready` for whoever administers the entry, `forbidden` for a viewer who may read it
  * and not give access to it, and `absent` with no engine, no one signed in, or no entry named.

@@ -5,6 +5,7 @@
  * person, and what a site calls it is its own: shared with, enrolled, course staff. An entry the
  * viewer reaches this way lists with `via: 'grant'`. Whoever administers the entry gives it: its
  * owner, someone given `admin`, or a team that reaches it, once its member confirms who they are.
+ * Given to an address no account holds, it is an offer mailed there, pending until claimed.
  */
 import { GRANTS, PARAM } from './engine.js'
 import { readingClient, requireClient, send } from './client.js'
@@ -22,10 +23,10 @@ function entryOf(options, caller) {
 }
 
 /** A person as a grant's route takes them: by account id, from a number or anything carrying `account_id`. */
-function accountOf(person, caller) {
+function accountOf(person, caller, others = '') {
   const id = Number.isInteger(person) ? person : person?.[GRANTS.account]
   if (Number.isInteger(id)) return id
-  throw UniwebError.invalid('No Person', `${caller}: a person by account id, a number or a candidate or grant carrying account_id; got ${JSON.stringify(person)}`)
+  throw UniwebError.invalid('No Person', `${caller}: a person by account id, a number or a candidate or grant carrying account_id${others}; got ${JSON.stringify(person)}`)
 }
 
 /** A read of the entry's access, answering `absent` and `forbidden` as states. */
@@ -43,9 +44,10 @@ async function readAccess(caller, options, route, shape) {
 }
 
 /**
- * Who has access to an entry: its `owner`, the `grants` given, and the `pending` offers. `ready`
- * for whoever administers the entry, and `forbidden` for a viewer who may read it but not give
- * access to it.
+ * Who has access to an entry: its `owner`, the `grants` given, and the `pending` offers, each mailed
+ * to an address no account held when it was given (`email`, `permission`), until someone claims it
+ * or it is withdrawn (`revokeAccess`). `ready` for whoever administers the entry, and `forbidden`
+ * for a viewer who may read it but not give access to it.
  *
  * @param {{ schema: string, uuid: string, signal?: AbortSignal }} options
  * @returns {Promise<{ status: 'ready'|'absent'|'forbidden', owner: object|null, grants: object[], pending: object[] }>}
@@ -74,47 +76,70 @@ export function listAccessCandidates(options) {
  *
  * ```js
  * await grantAccess({ schema: '@/course', uuid, to: { handle: 'ada' }, permission: 'read' })
+ * await grantAccess({ schema: '@/course', uuid, to: { email: 'ada@example.com' }, permission: 'read' })
  * await grantAccess({ schema: '@/course', uuid, to: grant.account, permission: 'edit' })
  * ```
  *
  * `to` is a person by their account id, a number or anything carrying `account_id`, such as a
- * candidate or a grant's `account`, or by their handle alone, `{ handle }`. The entry's access,
- * kept on the page, is read again.
+ * candidate or a grant's `account`; by their handle, `{ handle }`; or by an address, `{ email }`,
+ * which reaches the account that has verified it here. The answer is the engine's, its `outcome`
+ * saying what happened:
+ *
+ * - `'grant'`: the person holds it now.
+ * - `'offer'`: the entry is no organization's and the address reached no account, so the engine
+ *   mailed it an offer instead (`offer`, with its `email` and `permission`), listed among
+ *   `listAccess`'s `pending`. Someone signed in claims it from the link, whatever their own address
+ *   (`claimOffer`, `useMailedLink`'s `offer` step); `revokeAccess` withdraws it.
+ *
+ * An organization's entry goes only to its members, and what a member creates on a site's engine
+ * lands in its organization. There an address no account has verified is refused, `forbidden` with
+ * `reason: 'email_reaches_no_account'` (`ACCESS_REASON.emailReachesNoAccount`), the same for a
+ * member who hasn't verified theirs as for someone outside; a member's handle still reaches them.
+ * The entry's access, kept on the page, is read again.
  *
  * @param {{ schema: string, uuid: string, to: object|number, permission: 'read'|'edit'|'admin', signal?: AbortSignal }} options
- * @returns {Promise<object>} the grant, as the engine answers it
+ * @returns {Promise<object>} the engine's answer: `{ outcome: 'grant', account_id, permission, … }`,
+ *   `{ outcome: 'offer', offer }`, or a grant changed by account id
  */
 export async function grantAccess(options) {
   const { uuid, signal, query } = entryOf(options, 'grantAccess')
   const { to, permission } = options
   if (!PERMISSIONS.has(permission)) throw UniwebError.invalid('Permission', `grantAccess: permission is 'read', 'edit' or 'admin'; got ${JSON.stringify(permission)}`)
   const client = requireClient()
-  // An account id names the account itself; a handle alone is found by the share route.
+  // An account id names the account itself; a handle or an address is found by the share route.
   const byId = Number.isInteger(to) || Number.isInteger(to?.[GRANTS.account])
-  const byHandle = !byId && typeof to?.[GRANTS.handle] === 'string' && to[GRANTS.handle] !== ''
-  const answer = byHandle
-    ? await send(client, 'POST', GRANTS.share(uuid), { query, signal, body: { [GRANTS.handle]: to[GRANTS.handle], [GRANTS.permission]: permission } })
-    : await send(client, 'PUT', GRANTS.one(uuid, accountOf(to, 'grantAccess')), { query, signal, body: { [GRANTS.permission]: permission } })
+  const found = byId ? null : [GRANTS.handle, GRANTS.email].find((key) => typeof to?.[key] === 'string' && to[key].trim() !== '')
+  const answer = found
+    ? await send(client, 'POST', GRANTS.share(uuid), { query, signal, body: { [found]: to[found], [GRANTS.permission]: permission } })
+    : await send(client, 'PUT', GRANTS.one(uuid, accountOf(to, 'grantAccess', ', or { handle } or { email }')), { query, signal, body: { [GRANTS.permission]: permission } })
   invalidate(client, (spec) => spec.access === uuid)
   return answer
 }
 
+/** An offer still pending, as `listAccess` lists it, or as a share by address answered it. */
+const isOffer = (row) => row?.[GRANTS.offerKind] === GRANTS.entryOffer && Number.isInteger(row?.[GRANTS.offerId])
+
 /**
- * Take back what a person was given on an entry: `from` is a grant, or the person by account id.
+ * Take back what a person was given on an entry: `from` is a grant, the person by account id, or
+ * an offer still pending, one of `listAccess`'s `pending`, which is withdrawn, so its link claims
+ * nothing. Withdrawing one withdrawn already is no error.
  *
  * @param {{ schema: string, uuid: string, from: object|number, signal?: AbortSignal }} options
  */
 export async function revokeAccess(options) {
   const { uuid, signal, query } = entryOf(options, 'revokeAccess')
+  const { from } = options
   const client = requireClient()
-  await send(client, 'DELETE', GRANTS.one(uuid, accountOf(options.from, 'revokeAccess')), { query, signal })
+  if (isOffer(from)) await send(client, 'DELETE', GRANTS.offer(from[GRANTS.offerId]), { signal })
+  else await send(client, 'DELETE', GRANTS.one(uuid, accountOf(from, 'revokeAccess', ", or one of listAccess's pending")), { query, signal })
   invalidate(client, (spec) => spec.access === uuid)
 }
 
 /**
  * Give up what the viewer was given on an entry. It reads as `absent` to them after, unless they
  * reach it another way, and their reads of it, and of its type's lists, are read again. An owner
- * has nothing to give up: a `rule` refusal, `reason: 'owner_cannot_leave'`.
+ * has nothing to give up: a `rule` refusal, `reason: 'owner_cannot_leave'`
+ * (`ACCESS_REASON.ownerCannotLeave`).
  *
  * @param {{ schema: string, uuid: string, signal?: AbortSignal }} options
  */
