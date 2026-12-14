@@ -122,7 +122,9 @@ const isOffer = (row) => row?.[GRANTS.offerKind] === GRANTS.entryOffer && Number
 /**
  * Take back what a person was given on an entry: `from` is a grant, the person by account id, or
  * an offer still pending, one of `listAccess`'s `pending`, which is withdrawn, so its link claims
- * nothing. Withdrawing one withdrawn already is no error.
+ * nothing. An offer no longer pending is no error and is left as it is: withdrawn already, or
+ * claimed, when whoever claimed it holds a grant among `listAccess`'s `grants`, taken back like any
+ * other.
  *
  * @param {{ schema: string, uuid: string, from: object|number, signal?: AbortSignal }} options
  */

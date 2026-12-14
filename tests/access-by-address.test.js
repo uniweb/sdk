@@ -61,8 +61,16 @@ describe('access given by an address', () => {
   })
 
   it('is claimed from its link by whoever is signed in, whatever their address', async () => {
-    site('the first offer, claimed by the second account, signed in with another address', 'who has access, after')
+    const fetchFn = site(
+      'the first offer, claimed by the second account, signed in with another address',
+      'the first offer, withdrawn after it was claimed',
+      'who has access, after',
+    )
     expect(await claimOffer('the-token')).toEqual({ invitations: 0, grants: 1, recipients: 0 })
+    // Withdrawn from a screen that still lists it as pending: no error, and the claim's grant stays.
+    const offered = stepOf('shared with an address no account holds, to read').response.body.offer
+    await revokeAccess({ schema: ARTICLE, uuid: ENTRY, from: offered })
+    expect(fetchFn.calls[1]).toMatchObject({ method: 'DELETE', path: `/offers/${offered.id}` })
     const { grants, pending } = await listAccess({ schema: ARTICLE, uuid: ENTRY })
     expect(grants[0]).toMatchObject({ permission: 'read', account: { handle: 'bob' } })
     expect(pending).toEqual([])

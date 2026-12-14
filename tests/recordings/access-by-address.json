@@ -429,6 +429,19 @@
       }
     },
     {
+      "label": "the first offer, withdrawn after it was claimed",
+      "request": {
+        "method": "DELETE",
+        "path": "/offers/7"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "cache-control": "no-store"
+        }
+      }
+    },
+    {
       "label": "who has access, after",
       "request": {
         "method": "GET",

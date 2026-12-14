@@ -2,8 +2,10 @@
  * Access to an entry given by an address. The address an account here has verified reaches that
  * account at once. An address no account holds is mailed an offer, which waits among the entry's
  * pending until someone signed in claims it with the link's token, whatever their own address, or
- * whoever gave it withdraws it. An organization's entry goes only to its members, so an address no
- * account here has verified is refused there, and a member's verified address reaches them.
+ * whoever gave it withdraws it. Withdrawing one no longer pending, withdrawn or claimed, changes
+ * nothing, and a claim's grant stays. An organization's entry goes only to its members, so an
+ * address no account here has verified is refused there, and a member's verified address reaches
+ * them.
  *
  * The member's own entry is theirs alone. The organization's is made in the one `--scope` names,
  * where both accounts are placed, through that organization's workspace (`x-uniweb-workspace`),
@@ -42,7 +44,7 @@ export default {
       // Addresses no account holds: an offer, mailed to each.
       const claimed = t.address('claimed')
       const seen = await t.mailbox.seen(claimed)
-      await t.call('shared with an address no account holds, to read', 'POST', `/grants/${uuid}/share`, {
+      const offered = await t.call('shared with an address no account holds, to read', 'POST', `/grants/${uuid}/share`, {
         query: q,
         body: { email: claimed, permission: 'read' },
       })
@@ -63,6 +65,9 @@ export default {
         body: { token: link.searchParams.get('offer') },
       })
       await t.call('read by the second account, claimed', 'GET', `/entities/${uuid}`, { query: q, as: 'second' })
+      // Withdrawn after it was claimed, as from a screen that still listed it as pending.
+      const first = offered.body?.offer?.id
+      if (first != null) await t.call('the first offer, withdrawn after it was claimed', 'DELETE', `/offers/${first}`)
       await t.call('who has access, after', 'GET', `/grants/${uuid}/access`, { query: q })
 
       // An organization's entry: only its members.

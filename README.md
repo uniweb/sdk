@@ -591,9 +591,10 @@ organization. There an address no account has verified is refused,
 haven't verified as well as someone's outside, while their handle still reaches a member. Given to
 an entry of no organization, an address no account holds is mailed an offer instead: the answer's
 `outcome` is `offer`, not `grant`, and the offer waits in `pending` until someone signed in claims
-it from its link (the `offer` step of `useMailedLink`) or `revoke(offer)` withdraws it. `leave()`
-gives up what the viewer was given; an owner has nothing to give up
-(`ACCESS_REASON.ownerCannotLeave`).
+it from its link (the `offer` step of `useMailedLink`) or `revoke(offer)` withdraws it. Revoking an
+offer claimed already leaves it as it is: whoever claimed it is among `grants`, and revoking that
+grant takes their access back. `leave()` gives up what the viewer was given; an owner has nothing
+to give up (`ACCESS_REASON.ownerCannotLeave`).
 
 ---
 

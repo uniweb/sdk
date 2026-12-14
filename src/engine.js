@@ -463,8 +463,9 @@ export const LANGUAGE_META = '@'
  *   as the share answered it (access-by-address › who has access, with two offers pending).
  * - `PUT /grants/{entry}/{account id} { permission }`: the grant given, or changed (access ›
  *   given again, to the account by its id · changed to edit). `DELETE` takes it back, `204`.
- * - `DELETE /offers/{id}`: an offer withdrawn, `204`, and one withdrawn already the same
- *   (access-by-address › the second offer, withdrawn · withdrawn again).
+ * - `DELETE /offers/{id}`: an offer withdrawn, `204`, and one no longer pending the same, withdrawn
+ *   already or claimed, whose claim's grant stays (access-by-address › the second offer, withdrawn
+ *   · withdrawn again · the first offer, withdrawn after it was claimed · who has access, after).
  * - `DELETE /grants/me/{entry}`: the viewer gives up what was given them, `204`; an owner has
  *   nothing to give up, `409 owner_cannot_leave` (access › given up by the second account · given
  *   up by its owner).
