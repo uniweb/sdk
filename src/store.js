@@ -39,17 +39,23 @@ const isFree = (offering) => offering?.[STORE.chargeKind] === STORE.oneOff && of
 
 /**
  * What a Buy button for an offering shows: `owned`, held already, which a checkout refuses
- * (`already_owned`); `not-eligible`, sold only to teams the viewer isn't in (show its
- * `who_may_buy`); `take`, free, held at once; `not-ready`, the site doesn't take payments yet; or
- * `buy`.
+ * (`already_owned`); `change`, another of a set the viewer holds one of, which they switch to at
+ * the end of their subscription's period (`changeSubscription`; the date is
+ * `offering.change.effective_at`); `holds-another`, one of a set the viewer already holds another
+ * of and can't switch to, such as a level held as a gift; `not-eligible`, sold only to teams the
+ * viewer isn't in (show its `who_may_buy`); `take`, free, held at once; `not-ready`, the site
+ * doesn't take payments yet; or `buy`.
  *
  * @param {object} offering - one of the store's
  * @param {object} store
- * @returns {'owned'|'not-eligible'|'take'|'not-ready'|'buy'}
+ * @returns {'owned'|'change'|'holds-another'|'not-eligible'|'take'|'not-ready'|'buy'}
  */
 export function offeringState(offering, store) {
   if (offering?.[STORE.owned] === true) return 'owned'
-  if (offering?.[STORE.canBuy] === false) return 'not-eligible'
+  if (offering?.[STORE.change]?.[STORE.fromSubscription] != null) return 'change'
+  if (offering?.[STORE.canBuy] === false) {
+    return offering?.[STORE.canBuyReason] === STORE.holdsAnother ? 'holds-another' : 'not-eligible'
+  }
   if (isFree(offering)) return 'take'
   if (store?.[STORE.ready] !== true) return 'not-ready'
   return 'buy'
@@ -241,10 +247,41 @@ export function resumeSubscription(id) {
   return changeSubscription(id, STORE.resumeSubscription, 'resumeSubscription')
 }
 
-async function changeSubscription(id, route, name) {
+/**
+ * Switch one of the viewer's subscriptions to another offering of a set they hold one of, at the
+ * end of its period: until then they keep what they hold. Answers the subscription with `change: {
+ * offering, effective_at }`, and reads the store and what the viewer holds again. The store says
+ * which offerings a subscription can switch to: `change.from_subscription` on each.
+ *
+ * @param {number|string} id - the subscription's `id`: `offering.change.from_subscription`, or from what the viewer holds
+ * @param {object|number} offering - the offering to switch to, or its `id`
+ * @returns {Promise<object>}
+ * @throws {UniwebError} `rule` with `reason: 'holds_another'` for an offering the subscription
+ *   can't switch to; `forbidden` with `reason: 'not_eligible'`; `absent` for one the store doesn't
+ *   sell or a subscription that isn't the viewer's; `invalid` for an offering of no set it holds
+ */
+export function scheduleChange(id, offering) {
+  const to = typeof offering === 'object' ? offering?.id : offering
+  if (!Number.isInteger(to)) throw UniwebError.invalid('No Offering', 'scheduleChange needs the offering to switch to, or its id')
+  return changeSubscription(id, STORE.changeSubscription, 'scheduleChange', { method: 'POST', body: { [STORE.changeOffering]: to } })
+}
+
+/**
+ * Take back a change the viewer scheduled, so the subscription renews as it is. Answers it with no
+ * `change`; taking back one with none changes nothing.
+ *
+ * @param {number|string} id - the subscription's `id`
+ * @returns {Promise<object>}
+ * @throws {UniwebError} `absent` for one that isn't the viewer's
+ */
+export function undoChange(id) {
+  return changeSubscription(id, STORE.changeSubscription, 'undoChange', { method: 'DELETE' })
+}
+
+async function changeSubscription(id, route, name, { method = 'POST', body } = {}) {
   if (id == null || id === '') throw UniwebError.invalid('No Subscription', `${name} needs a subscription's id, from what the viewer holds`)
   const client = requireClient()
-  const answer = await send(client, 'POST', route(id))
+  const answer = await send(client, method, route(id), body ? { body } : undefined)
   invalidate(client, (spec) => spec.entitlements === true || spec.store === true)
   return answer
 }

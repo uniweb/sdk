@@ -1036,6 +1036,21 @@ export const STORE = {
   limit: 'limit',
   cancelSubscription: (id) => `/store/subscriptions/${encodeURIComponent(id)}/cancel`,
   resumeSubscription: (id) => `/store/subscriptions/${encodeURIComponent(id)}/resume`,
+  /**
+   * `POST` `{ offering }` schedules a change of the subscription to another offering of a set the
+   * buyer holds one of (a blueprint's `store.one_of`), at the end of its period, and answers the
+   * subscription with `change: { offering, effective_at }`; `DELETE` takes it back and answers it
+   * with no `change`, a second changing nothing. An offering the buyer may switch to reads
+   * `change: { from_subscription, effective_at }` in the store, and one they can't buy because
+   * they hold another of its set `can_buy_reason: 'holds_another'`, which a checkout of either
+   * refuses with `409`.
+   */
+  changeSubscription: (id) => `/store/subscriptions/${encodeURIComponent(id)}/change`,
+  change: 'change',
+  changeOffering: 'offering',
+  fromSubscription: 'from_subscription',
+  canBuyReason: 'can_buy_reason',
+  holdsAnother: 'holds_another',
 }
 
 /**

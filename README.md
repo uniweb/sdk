@@ -395,7 +395,7 @@ prices, its coupon codes and its payment account in the Solution Owner Console.
 function Offer({ offering }) {
   const { stateOf, buy, working } = useStore()
   const { check, coupon, applied } = useCoupon()
-  const state = stateOf(offering) // 'buy', 'take', 'owned', 'not-eligible' or 'not-ready'
+  const state = stateOf(offering) // 'buy', 'take', 'owned', 'change', 'holds-another', 'not-eligible' or 'not-ready'
   if (state === 'owned') return <a href={`/courses/${offering.entry.uuid}`}>Open</a>
   return <button disabled={working} onClick={() => buy(offering, { coupon: applied })}>{state === 'take' ? 'Get it free' : 'Buy'}</button>
 }
@@ -419,6 +419,14 @@ function Offer({ offering }) {
   from the provider the first time a form mounts. An engine with no payment account, as one that
   simulates payments on a developer's machine, answers a page to pay on instead, and the buyer is
   sent there as without `inPage`.
+- **Changing plans.** Where the blueprint names a type in `store.one_of`, a member holds one
+  offering of it at a time, such as one membership level. Another of the set then reads `'change'`:
+  `change(offering)` switches their subscription to it when its period ends, on
+  `offering.change.effective_at`, and they keep what they hold until then. `undoChange(subscription)`
+  takes the switch back, and so does `useEntitlements()`'s `undoChange(id)`, where a subscription
+  waiting on a change carries `change: { offering, effective_at }`. One they can't switch to, such
+  as a level they hold as a gift, reads `'holds-another'`, and a checkout of either is refused with
+  `reason: 'holds_another'`.
 
 ```jsx
 const { buy, payment, settling } = useStore()

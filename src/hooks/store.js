@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { STORE } from '../engine.js'
 import { cacheKey } from '../cache.js'
-import { cancelSubscription, checkout, listEntitlements, listHolders, offeringState, previewCoupon, readStore, resumeSubscription, untilOwned } from '../store.js'
+import { cancelSubscription, checkout, listEntitlements, listHolders, offeringState, previewCoupon, readStore, resumeSubscription, scheduleChange, undoChange, untilOwned } from '../store.js'
 import { typeName } from '../types.js'
 import { useWork } from './action.js'
 import { stateOf, useMorePages, useRead } from './read.js'
@@ -23,6 +23,11 @@ const NONE = Object.freeze([])
  * free one at once, and sends the buyer to pay for a priced one; it takes `checkout`'s options, a
  * `coupon` among them. `working` is true while a checkout is out, and `actionError` holds the last
  * one refused.
+ *
+ * Where the viewer holds one of a set (a blueprint's `store.one_of`), another of it reads
+ * `'change'`: `change(offering)` switches their subscription to it at the end of its period, on
+ * `offering.change.effective_at`, and `undoChange(subscription)` takes that back, by the
+ * subscription or its `id`. One they can't switch to reads `'holds-another'`.
  *
  * With `inPage: true`, a priced one is paid in the page: `payment` is the provider's form to mount
  * (`checkout`), open until it is paid or cancelled. Once paid, the store is read until the
@@ -79,6 +84,8 @@ export function useStore(options) {
         if (answer.payment) follow(answer.payment, typeof offering === 'object' ? offering?.id : offering)
         return answer
       }),
+    change: (offering) => act(() => scheduleChange(offering?.[STORE.change]?.[STORE.fromSubscription], offering)),
+    undoChange: (subscription) => act(() => undoChange(typeof subscription === 'object' ? subscription?.id : subscription)),
     payment,
     settling,
     working,
@@ -88,10 +95,14 @@ export function useStore(options) {
 
 /**
  * What the viewer holds (`listEntitlements`), read again when a free offering is taken or a
- * subscription changes. `cancel(id)` and `resume(id)` change one of the viewer's subscriptions.
+ * subscription changes. `cancel(id)` and `resume(id)` change one of the viewer's subscriptions,
+ * and `undoChange(id)` takes back a change of plan it waits on (its `change: { offering,
+ * effective_at }`). A change is made from the store, where each offering says what it switches
+ * from (`useStore`'s `change`).
  *
  * @returns {{ status: string, entitlements: object[], error: Error|null, refresh: () => void,
- *   cancel: (id: number) => Promise<object>, resume: (id: number) => Promise<object>, working: boolean, actionError: Error|null }}
+ *   cancel: (id: number) => Promise<object>, resume: (id: number) => Promise<object>, undoChange: (id: number) => Promise<object>,
+ *   working: boolean, actionError: Error|null }}
  */
 export function useEntitlements() {
   const read = useRead({ keyOf: (client) => cacheKey(client, STORE.held), run: () => listEntitlements(), spec: { entitlements: true } })
@@ -100,6 +111,7 @@ export function useEntitlements() {
     ...stateOf(read, null, true, { entitlements: NONE }),
     cancel: (id) => act(() => cancelSubscription(id)),
     resume: (id) => act(() => resumeSubscription(id)),
+    undoChange: (id) => act(() => undoChange(id)),
     working,
     actionError,
   }
