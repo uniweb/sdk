@@ -253,8 +253,9 @@ export const ENTRIES = {
    * listed and read like any entry, its row saying `disabled: true` (entry-drafts › made a draft ·
    * listed, a draft · read, a draft). An entry already a draft and one that isn't there both
    * answer `changed: 0` (… made a draft again · an entry that is not there, made a draft). An
-   * account the entry is shared with to edit is refused, `403` with no reason (… no longer a draft,
-   * asked by the second account).
+   * account the entry is shared with to edit is refused, `403` with no reason, and one it is shared
+   * with to administer is answered (… no longer a draft, asked by the second account, who may edit
+   * it · made a draft by the second account, who administers it): who may is `CAN.draft`.
    */
   draft: '/entities/disable',
   /**
@@ -479,7 +480,19 @@ export const CAPABILITIES = { route: '/capabilities', models: 'models', types: '
  * if_elevated: { edit, delete, share } }`, now and once they confirm who they are (entries ›
  * the list, one page of two; team-access › the member's note, read by the team).
  */
-export const CAN = { field: 'can', ifElevated: 'if_elevated', verbs: new Set(['edit', 'delete', 'share']) }
+export const CAN = {
+  field: 'can',
+  ifElevated: 'if_elevated',
+  verbs: new Set(['edit', 'delete', 'share']),
+  /**
+   * Making an entry a draft, or no longer one, takes what a delete takes: an account the entry is
+   * shared with to edit reads `delete: false` and is refused, and one it is shared with to
+   * administer reads `delete: true` and is answered (entry-drafts › read by the second account, who
+   * may edit it · no longer a draft, asked by the second account, who may edit it · read by the
+   * second account, who administers it · made a draft by the second account, who administers it).
+   */
+  draft: 'delete',
+}
 
 /**
  * The member's own name, which the engine shows them by: `PUT { display_name }` answers `200 {

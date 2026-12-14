@@ -302,9 +302,10 @@ export async function deleteEntity(options) {
  * any other: whoever may read it still lists and reads it, its row saying `disabled: true`, as the
  * engine lists it, and another entry's reference to it still reads with its brief.
  *
- * Its owner sets it; someone it is shared with, even to edit, is refused (`forbidden`). Setting
- * the state an entry already has changes nothing and is no error. The entry's reads and its type's
- * lists on the page are read again.
+ * Whoever may delete the entry may make it a draft: its owner, or someone given `admin` on it.
+ * Someone it is shared with to edit is refused (`forbidden`), and `mayDo(entry, 'draft')` says
+ * which the viewer is. Setting the state an entry already has changes nothing and is no error. The
+ * entry's reads and its type's lists on the page are read again.
  *
  * @param {object} options
  * @param {string} options.uuid

@@ -3,7 +3,7 @@ import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
 import { createUniweb } from '@uniweb/core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getClient } from '../src/client.js'
-import { setEntityDraft, useEntities, useEntity, useEntityWriter } from '../src/index.js'
+import { mayDo, setEntityDraft, useEntities, useEntity, useEntityWriter } from '../src/index.js'
 import { answering, tape, WITH_ENGINE, WITHOUT_ENGINE } from './replay.js'
 
 const ARTICLE = '@std/article'
@@ -46,9 +46,19 @@ describe('setEntityDraft', () => {
     await expect(setEntityDraft({ uuid: ENTRY, draft: true })).resolves.toBeUndefined()
   })
 
-  it('is refused, forbidden, to someone the entry is shared with to edit', async () => {
-    site(WITH_ENGINE, 'no longer a draft, asked by the second account')
+  it('is refused, forbidden, to someone the entry is shared with to edit, whom mayDo tells no', async () => {
+    const theirs = stepOf('read by the second account, who may edit it').response.body
+    expect(mayDo(theirs, 'edit')).toBe('now')
+    expect(mayDo(theirs, 'draft')).toBe('no')
+    site(WITH_ENGINE, 'no longer a draft, asked by the second account, who may edit it')
     await expect(setEntityDraft({ schema: ARTICLE, uuid: ENTRY, draft: false })).rejects.toMatchObject({ kind: 'forbidden', status: 403 })
+  })
+
+  it('is answered for someone given admin on the entry, whom mayDo tells now', async () => {
+    expect(mayDo(stepOf('read by the second account, who administers it').response.body, 'draft')).toBe('now')
+    expect(mayDo(stepOf('read, a draft').response.body, 'draft')).toBe('now')
+    site(WITH_ENGINE, 'made a draft by the second account, who administers it')
+    await expect(setEntityDraft({ schema: ARTICLE, uuid: ENTRY, draft: true })).resolves.toBeUndefined()
   })
 
   it('needs the entry and a state, asking nothing without them', async () => {
@@ -97,7 +107,7 @@ describe("useEntityWriter's setDraft", () => {
   })
 
   it('holds the refusal as its error', async () => {
-    site(WITH_ENGINE, 'no longer a draft, asked by the second account')
+    site(WITH_ENGINE, 'no longer a draft, asked by the second account, who may edit it')
     const { result } = renderHook(() => useEntityWriter({ schema: ARTICLE, uuid: ENTRY }))
     await act(() => result.current.setDraft(false).catch(() => {}))
     expect(result.current.status).toBe('error')

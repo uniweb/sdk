@@ -271,8 +271,9 @@ whatever the blueprint opens of its type. It is otherwise an entry like any othe
 it lists and reads it, its row and its read saying `disabled: true`, and another entry's reference
 to it still reads with its brief. One switch covers every type, so a type needs no field of its own
 to say who may see an entry: what members may read is the engine's access, and what visitors may
-read is the blueprint's public queries, less the drafts. Its owner makes an entry a draft or no
-longer one; someone it is shared with, even to edit, is refused with `forbidden`.
+read is the blueprint's public queries, less the drafts. Whoever may delete an entry may make it a
+draft, or no longer one: its owner, or someone given `admin` on it. Someone it is shared with to
+edit is refused with `forbidden`, so draw the switch where `mayDo(entry, 'draft')` says `now`.
 
 ### Translated fields
 
@@ -560,7 +561,7 @@ again, since what the viewer may do to each changed.
 What the viewer may do, to draw a control by:
 
 ```js
-mayDo(entry, 'edit')                                   // 'now', 'once-elevated', 'no', or null
+mayDo(entry, 'edit')                                   // 'now', 'once-elevated', 'no', or null; also 'delete', 'share', 'draft'
 const { types } = useMayCreate({ schemas: ['@/course'] }) // the same, for creating, by type: types['@/course']
 ```
 

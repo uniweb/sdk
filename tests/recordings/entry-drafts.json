@@ -1,6 +1,6 @@
 {
   "scenario": "entry-drafts",
-  "about": "An entry of @std/article made a draft, then no longer one, and asked of by an account it is shared with",
+  "about": "An entry of @std/article made a draft, then no longer one, and by an account it is shared with",
   "engine": "a local backend",
   "recorded": "2026-12-14",
   "steps": [
@@ -852,7 +852,71 @@
       }
     },
     {
-      "label": "no longer a draft, asked by the second account",
+      "label": "read by the second account, who may edit it",
+      "request": {
+        "method": "GET",
+        "path": "/entities/00000000-0000-7000-8000-000000000003",
+        "query": {
+          "model": "@std/article",
+          "locale": "en"
+        },
+        "as": "second"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000004",
+          "model_name": "@std/article",
+          "can_edit": true,
+          "can": {
+            "edit": true,
+            "delete": false,
+            "share": false,
+            "if_elevated": {
+              "edit": true,
+              "delete": false,
+              "share": false
+            }
+          },
+          "hydrated": {
+            "entity": {
+              "id": 6,
+              "uuid": "00000000-0000-7000-8000-000000000003",
+              "model_id": 7,
+              "owner_id": 8,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "title": "A draft to be"
+              },
+              "disabled": true,
+              "created_by": 8,
+              "created_at": "2026-01-01T00:00:02.000000Z",
+              "updated_at": "2026-01-01T00:00:03.000000Z"
+            },
+            "items": [
+              {
+                "id": 12,
+                "section_id": 13,
+                "parent_item_id": null,
+                "data": {
+                  "title": "A draft to be"
+                },
+                "item_date": null,
+                "order_number": 1000000,
+                "updated_at": "2026-01-01T00:00:02.000000Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "no longer a draft, asked by the second account, who may edit it",
       "request": {
         "method": "POST",
         "path": "/entities/enable",
@@ -1169,6 +1233,184 @@
               "created_by": 8,
               "created_at": "2026-01-01T00:00:02.000000Z",
               "updated_at": "2026-01-01T00:00:05.000000Z"
+            },
+            "items": [
+              {
+                "id": 12,
+                "section_id": 13,
+                "parent_item_id": null,
+                "data": {
+                  "title": "A draft to be"
+                },
+                "item_date": null,
+                "order_number": 1000000,
+                "updated_at": "2026-01-01T00:00:02.000000Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "changed to administer",
+      "request": {
+        "method": "PUT",
+        "path": "/grants/00000000-0000-7000-8000-000000000003/17",
+        "query": {
+          "model": "@std/article"
+        },
+        "body": {
+          "permission": "admin"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entity_id": 6,
+          "account_id": 17,
+          "team_id": null,
+          "permission": "admin",
+          "granted_by": 8,
+          "granted_at": "2026-01-01T00:00:06.000000Z"
+        }
+      }
+    },
+    {
+      "label": "read by the second account, who administers it",
+      "request": {
+        "method": "GET",
+        "path": "/entities/00000000-0000-7000-8000-000000000003",
+        "query": {
+          "model": "@std/article",
+          "locale": "en"
+        },
+        "as": "second"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000004",
+          "model_name": "@std/article",
+          "can_edit": true,
+          "can": {
+            "edit": true,
+            "delete": true,
+            "share": true,
+            "if_elevated": {
+              "edit": true,
+              "delete": true,
+              "share": true
+            }
+          },
+          "hydrated": {
+            "entity": {
+              "id": 6,
+              "uuid": "00000000-0000-7000-8000-000000000003",
+              "model_id": 7,
+              "owner_id": 8,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "title": "A draft to be"
+              },
+              "disabled": false,
+              "created_by": 8,
+              "created_at": "2026-01-01T00:00:02.000000Z",
+              "updated_at": "2026-01-01T00:00:05.000000Z"
+            },
+            "items": [
+              {
+                "id": 12,
+                "section_id": 13,
+                "parent_item_id": null,
+                "data": {
+                  "title": "A draft to be"
+                },
+                "item_date": null,
+                "order_number": 1000000,
+                "updated_at": "2026-01-01T00:00:02.000000Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "made a draft by the second account, who administers it",
+      "request": {
+        "method": "POST",
+        "path": "/entities/disable",
+        "body": {
+          "uuids": [
+            "00000000-0000-7000-8000-000000000003"
+          ]
+        },
+        "as": "second"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "changed": 1
+        }
+      }
+    },
+    {
+      "label": "read by its owner, after the second account made it a draft",
+      "request": {
+        "method": "GET",
+        "path": "/entities/00000000-0000-7000-8000-000000000003",
+        "query": {
+          "model": "@std/article",
+          "locale": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000004",
+          "model_name": "@std/article",
+          "can_edit": true,
+          "can": {
+            "edit": true,
+            "delete": true,
+            "share": true,
+            "if_elevated": {
+              "edit": true,
+              "delete": true,
+              "share": true
+            }
+          },
+          "hydrated": {
+            "entity": {
+              "id": 6,
+              "uuid": "00000000-0000-7000-8000-000000000003",
+              "model_id": 7,
+              "owner_id": 8,
+              "unit_id": null,
+              "sort_date": null,
+              "brief": {
+                "title": "A draft to be"
+              },
+              "disabled": true,
+              "created_by": 8,
+              "created_at": "2026-01-01T00:00:02.000000Z",
+              "updated_at": "2026-01-01T00:00:07.000000Z"
             },
             "items": [
               {
