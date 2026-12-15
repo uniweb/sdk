@@ -164,6 +164,22 @@ describe('a tape', () => {
     expect(next.response.body.next_cursor).toBeNull()
   })
 
+  it("gives each cursor of a question map's answer a stand-in, the same where a question passes it back", () => {
+    const question = { schema: '@std/article', narrow: { limit: 1 } }
+    const [first, next] = tapeOf(
+      [
+        step({ method: 'POST', path: '/query/en,*', body: { query: question } }, { status: 200, body: { data: { query: [] }, cursors: { query: '7b2269' } } }),
+        step(
+          { method: 'POST', path: '/query/en,*', body: { query: { ...question, narrow: { limit: 1, cursor: '7b2269' } } } },
+          { status: 200, body: { data: { query: [] } } },
+        ),
+      ],
+      { origin: ORIGIN },
+    )
+    expect(first.response.body.cursors.query).toBe('cursor-1')
+    expect(next.request.body.query.narrow.cursor).toBe('cursor-1')
+  })
+
   it("names the engine's origin rather than holding it", () => {
     const [s] = tapeOf(
       [step({ method: 'GET', path: '/auth/member-handoff' }, { status: 302, headers: { location: `${ORIGIN}/admin` } })],

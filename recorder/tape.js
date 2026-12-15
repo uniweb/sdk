@@ -37,6 +37,8 @@ const isRowId = (key, value) => key != null && ROW_ID.test(key) && Number.isInte
 const TOKEN_ADDRESS = /^(?:checkout_url)$/
 /** A key whose value is a page's cursor: opaque, and made from what changes between recordings. */
 const CURSOR = /^(?:next_cursor|cursor)$/
+/** A key whose value holds a cursor for each question an answer pages, under the question's own key. */
+const CURSORS = 'cursors'
 /** A row id the engine names in prose, after the noun it identifies: `entity 1796`, `section 55`. */
 const ROW_ID_IN_PROSE = /\b(entity|section|item|model|unit|account|owner|team|invitation|offering|subscription) (\d+)(?![\w-])/g
 
@@ -186,7 +188,12 @@ function visit(value, on, key = null, holder = null) {
     return
   }
   if (Array.isArray(value)) return value.forEach((v) => visit(v, on, key, holder))
-  if (isMap(value)) for (const [k, v] of Object.entries(value)) visit(v, on, k, value)
+  if (isMap(value)) {
+    for (const [k, v] of Object.entries(value)) {
+      if (key === CURSORS && typeof v === 'string') on.cursor(v)
+      else visit(v, on, k, value)
+    }
+  }
 }
 
 function rewrite(value, on, key = null, holder = null) {
@@ -198,7 +205,11 @@ function rewrite(value, on, key = null, holder = null) {
   }
   if (typeof value === 'number') return isRowId(key, value) ? on.rowId(value, familyOf(key, holder)) : value
   if (Array.isArray(value)) return value.map((v) => rewrite(v, on, key, holder))
-  if (isMap(value)) return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, rewrite(v, on, k, value)]))
+  if (isMap(value)) {
+    return Object.fromEntries(
+      Object.entries(value).map(([k, v]) => [k, key === CURSORS && typeof v === 'string' ? on.cursor(v) : rewrite(v, on, k, value)]),
+    )
+  }
   return value
 }
 
