@@ -7,6 +7,7 @@ export { ACCESS_REASON, ACCOUNT_REASON, AGENT_REASON, COUPON_REASON, STORE_REASO
 export { request } from './request.js'
 export { adminHref, currentSession, readSession, refreshSession, setAccountName, signOut } from './session.js'
 export { createEntity, deleteEntity, listEntities, readEntity, setEntityDraft } from './entries.js'
+export { queryEntities, queryItems } from './queries.js'
 export { writeItems } from './items.js'
 export { readDefinition } from './definitions.js'
 export { inLanguage, languagesOf, withLanguage } from './languages.js'

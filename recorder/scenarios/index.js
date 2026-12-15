@@ -20,6 +20,7 @@ import keptTypes from './kept-types.js'
 import lists from './lists.js'
 import members from './members.js'
 import passwordElevation from './password-elevation.js'
+import queries from './queries.js'
 import integrationRoles from './integration-roles.js'
 import holders from './holders.js'
 import installedMapping from './installed-mapping.js'
@@ -62,4 +63,4 @@ import uploads from './uploads.js'
  * the second site's, whose owner connected a payment account in test mode. `provider-sign-in` needs
  * an engine that offers sign-in through Google and Microsoft.
  */
-export const scenarios = [session, account, definitions, entries, lists, entrySearch, itemUuids, itemOps, conversations, keptTypes, createPositions, access, accessByAddress, entryDrafts, translations, fieldRefusals, uploadNames, members, signUpNames, teamAccess, passwordElevation, stepUp, accountName, inbox, units, types, uploads, choices, dependentChoices, feedback, adminLink, solutionAgentOff, solutionAgent, savedChats, solutionAgentLimits, solutionAgentPictures, solutionAgents, store, solutionAgentTiers, references, integrations, secondFactor, factorReset, integrationRoles, installedMapping, visitorRequest, unitStaff, invitations, integrationSend, payInPage, subscription, planChange, holders, providerSignIn]
+export const scenarios = [session, account, definitions, entries, lists, entrySearch, itemUuids, itemOps, conversations, keptTypes, createPositions, access, accessByAddress, entryDrafts, translations, fieldRefusals, uploadNames, members, signUpNames, teamAccess, passwordElevation, stepUp, accountName, inbox, units, types, queries, uploads, choices, dependentChoices, feedback, adminLink, solutionAgentOff, solutionAgent, savedChats, solutionAgentLimits, solutionAgentPictures, solutionAgents, store, solutionAgentTiers, references, integrations, secondFactor, factorReset, integrationRoles, installedMapping, visitorRequest, unitStaff, invitations, integrationSend, payInPage, subscription, planChange, holders, providerSignIn]

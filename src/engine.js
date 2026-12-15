@@ -320,6 +320,63 @@ export const PAGE_SIZE = 50
 export const LIST = { rows: 'entities', matched: 'matched' }
 
 /**
+ * A question over the entries of a type the viewer may read, or over one section's items across
+ * them: `POST /query/{languages}` with `{ query: { schema, items?, where?, sort?, whole?, narrow? } }`.
+ * The key, `query`, is the SDK's own: the engine answers each key it is sent under the same key.
+ *
+ * `{languages}` lists the languages a text is read in, the first preferred, and may end with `*`,
+ * any language a value holds. Without it, a value held in none of them is left out of its record
+ * (queries › the articles, asked in English alone · the articles, by title · … asked on a French
+ * page).
+ *
+ * The set is what the viewer's list of the type shows them, drafts among them, each record saying
+ * `$disabled` (… the articles, one a draft · … drafts left out). With `items`, a section's path,
+ * the answer is that section's items across the set (… the conversation's messages). A section
+ * beneath another's items, and a section the type doesn't have, are `400 Validation` (… the parts
+ * under the messages · a section the type does not have). A section whose items nest in each other
+ * answers its top level, and with `whole` each item carries those beneath it under `$children` (…
+ * the navigation's items · … whole).
+ *
+ * `narrow` is what a question takes of its set as it is asked: `limit`, a page's size, and
+ * `cursor`, where the next page starts, from the answer's `cursors` (… a page of one · the page
+ * after it); and `people`, whose entries: `{ accounts }`, those people's (… the viewer's own
+ * articles), or `{ unit }`, those of the people placed in a unit or below it. A unit whose people
+ * the viewer may not list, or none, is `404 { kind: 'unit' }` (… in a unit there is none of). With
+ * no `narrow.limit` the whole answer comes at once, with no cursor (… every one in one answer).
+ * Signed out, `401` (… asked signed out).
+ */
+export const QUERY = {
+  route: (languages) => `/query/${languages}`,
+  /** The last of `{languages}`: any language a value holds. */
+  any: '*',
+  key: 'query',
+  type: 'schema',
+  items: 'items',
+  where: 'where',
+  sort: 'sort',
+  whole: 'whole',
+  narrow: 'narrow',
+  limit: 'limit',
+  cursor: 'cursor',
+  people: 'people',
+  unit: 'unit',
+  accounts: 'accounts',
+}
+
+/**
+ * A question's answer: `{ data: { query: [records] }, whole?, cursors?, notes? }`, each key beside
+ * `data` there only when it holds something. An entry's record is its brief's fields, bare, each
+ * in the first language that holds it, with `$uuid`, `$person`, whose entry it is, and `$disabled`
+ * (queries › the articles, by title); an item's record is its own fields with the same three and
+ * `$entity`, the entry it is in (… the conversation's messages). `whole` says a key's records are
+ * whole entries or items, as asked or because the type has no brief (… the articles, whole · the
+ * navigation). `cursors` holds the next page's cursor while one remains, and `notes` why an answer
+ * looks wrong: `{ code, detail, … }`, such as `kind_mismatch`, a field compared with a value of a
+ * kind it never holds (… a title asked as a number · a message asked by its index as text).
+ */
+export const QUERY_ANSWER = { data: 'data', whole: 'whole', cursors: 'cursors', notes: 'notes' }
+
+/**
  * One entry's read: `{ model_uuid, model_name, can_edit, can, hydrated: { entity, items } }`. The
  * entry's row is `hydrated.entity`, and each item is `{ id, section_id, parent_item_id, data,
  * item_date, order_number, updated_at }`, naming its section by id. No read carries an item's

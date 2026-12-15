@@ -31,6 +31,11 @@ export function localeOf(client, languages, caller) {
   return tags.length ? tags.join(',') : undefined
 }
 
+/** Whether a list's answer shows an entry: a row of it, or a question's record of it or of an item in it. */
+function listed(data, uuid) {
+  return Boolean(data?.entities?.some((row) => row?.uuid === uuid) || data?.records?.some((row) => row?.$uuid === uuid || row?.$entity === uuid))
+}
+
 function needs(value, caller, what, title) {
   if (!value) throw UniwebError.invalid(title, `${caller} needs ${what}`)
 }
@@ -285,7 +290,7 @@ export async function deleteEntity(options) {
     client,
     (spec, data) =>
       spec.uuid === uuid ||
-      (spec.list === true && (spec.schema === schema || data?.entities?.some((row) => row?.uuid === uuid))),
+      (spec.list === true && (spec.schema === schema || listed(data, uuid))),
   )
 }
 
@@ -327,6 +332,6 @@ export async function setEntityDraft(options) {
     client,
     (spec, data) =>
       spec.uuid === uuid ||
-      (spec.list === true && (spec.schema === schema || data?.entities?.some((row) => row?.uuid === uuid))),
+      (spec.list === true && (spec.schema === schema || listed(data, uuid))),
   )
 }

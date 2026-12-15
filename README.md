@@ -217,6 +217,45 @@ const lessons = entity?.hydrated.items.filter((item) => item.section === 'lesson
   rules the engine applies to every write, as a form reads them, its labels in the page's language
   where the type translates them.
 
+### Questions
+
+A list shows a type's entries newest first. A question chooses them by what they hold, in the
+language of a site's queries, over the entries the viewer may read, and answers records:
+
+```jsx
+const { status, records, next, more } = useEntityQuery({
+  schema: '@/course', where: { level: 'beginner', $disabled: false }, sort: 'title', limit: 20,
+})
+const { records: short } = useItemQuery({ schema: '@/course', section: 'lessons', where: { minutes: { lte: 30 } } })
+```
+
+- **A record** is an entry's brief: its fields bare, with `$uuid`, `$person` (the account whose
+  entry it is) and `$disabled`, `true` for a [draft](#drafts). `whole: true` reads each entry whole,
+  every section under its own name. A type with no brief always answers whole, and the answer's
+  `whole` says so.
+- **Items across the entries:** `useItemQuery` answers one section's items across every entry the
+  viewer may read, the lessons of all their courses, each with `$entity`, the entry it is in.
+  `section` is the section's path in the entry, `lessons` or `syllabus.lessons`. With `whole: true`
+  each item brings the sections beneath it, and a section whose items nest answers its top level,
+  each item with those beneath it under `$children`.
+- **`where` and `sort`** are a site query's: `{ price: { lte: 20 } }`, `{ or: [...] }`,
+  `'date desc'`. A choice is tested by its item's uuid, `{ 'level.item': uuid }`, and a reference by
+  its entry's, `{ 'teacher.entity': uuid }`. Drafts are among the entries, and `$disabled: false`
+  leaves them out.
+- **Pages:** 50 records at a time unless `limit` says otherwise, and `more()` reads the next page
+  onto `records` while `next` isn't `null`. `all: true` reads every record in one answer.
+- **Whose entries:** `people: { unit }` keeps those of the people placed in a unit or below it, and
+  `people: { accounts }` those of the people named. A unit whose people the viewer may not list
+  answers `absent`.
+- **`note`** says why an answer looks wrong, such as `kind_mismatch`: a field compared with a value
+  of a kind it never holds, `{ year: { gte: '2020' } }` on a number. Show its `detail`; never parse
+  it.
+
+A text is read in the page's language, then the site's others, then any it is held in. What a
+question answers is the viewer's alone: a visitor who isn't signed in reads the site's public
+queries, which the blueprint opens. Outside React, `queryEntities` and `queryItems` take the same
+options, and `cursor`, a page's `next`, reads the page after.
+
 ### Making and writing
 
 ```js

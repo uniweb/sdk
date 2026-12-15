@@ -5,6 +5,7 @@
 export * from './functions.js'
 export { SignedIn, SignedOut, useSession } from './hooks/session.js'
 export { useDefinition, useEntities, useEntity, useEntityWriter } from './hooks/entries.js'
+export { useEntityQuery, useItemQuery } from './hooks/queries.js'
 export { useElevation } from './hooks/elevation.js'
 export { useNotifications } from './hooks/inbox.js'
 export { useUnits } from './hooks/units.js'

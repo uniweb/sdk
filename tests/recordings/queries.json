@@ -1,0 +1,1611 @@
+{
+  "scenario": "queries",
+  "about": "Questions over the viewer's entries of @std/article, @uniweb/conversation and @std/nav, and over their items",
+  "engine": "a local backend",
+  "recorded": "2026-12-15",
+  "notes": [
+    "The viewer is placed in no unit, so no question names a unit they are placed in."
+  ],
+  "steps": [
+    {
+      "label": "the viewer",
+      "request": {
+        "method": "GET",
+        "path": "/auth/me"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "username": "alice",
+            "handle": "alice",
+            "email": "alice@example.com"
+          },
+          "roles": [
+            {
+              "role": "unit_admin",
+              "scope_unit_id": 1
+            },
+            {
+              "role": "unit_admin",
+              "scope_unit_id": 2
+            },
+            {
+              "role": "unit_admin",
+              "scope_unit_id": 3
+            },
+            {
+              "role": "unit_admin",
+              "scope_unit_id": 4
+            },
+            {
+              "role": "unit_admin",
+              "scope_unit_id": 5
+            }
+          ],
+          "workspace": {
+            "unit_uuid": null,
+            "handle": null
+          },
+          "capabilities": {
+            "admin_app": false
+          }
+        }
+      }
+    },
+    {
+      "label": "the units the viewer is placed in",
+      "request": {
+        "method": "GET",
+        "path": "/unit/mine"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "units": []
+        }
+      }
+    },
+    {
+      "label": "an article titled in English and French, its excerpt in French only",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000002",
+          "items": [
+            {
+              "section": "brief",
+              "data": {
+                "title": {
+                  "en": "Kiln loading",
+                  "fr": "Chargement du four"
+                },
+                "excerpt": {
+                  "fr": "Les pièces lourdes en bas"
+                },
+                "author": "Ada",
+                "date": "2026-12-14"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000003",
+          "model_name": "@std/article",
+          "id": 6,
+          "uuid": "00000000-0000-7000-8000-000000000002",
+          "model_id": 7,
+          "owner_id": 8,
+          "unit_id": null,
+          "sort_date": null,
+          "brief": {
+            "date": "2026-12-14",
+            "title": {
+              "en": "Kiln loading",
+              "fr": "Chargement du four"
+            },
+            "author": "Ada",
+            "excerpt": {
+              "fr": "Les pièces lourdes en bas"
+            }
+          },
+          "disabled": false,
+          "created_by": 8,
+          "created_at": "2026-01-01T00:00:01.000000Z",
+          "updated_at": "2026-01-01T00:00:01.000000Z"
+        }
+      }
+    },
+    {
+      "label": "an article titled in English",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@std/article"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000004",
+          "items": [
+            {
+              "section": "brief",
+              "data": {
+                "title": "Kiln firing",
+                "author": "Ada",
+                "date": "2026-12-01"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000003",
+          "model_name": "@std/article",
+          "id": 9,
+          "uuid": "00000000-0000-7000-8000-000000000004",
+          "model_id": 7,
+          "owner_id": 8,
+          "unit_id": null,
+          "sort_date": null,
+          "brief": {
+            "date": "2026-12-01",
+            "title": "Kiln firing",
+            "author": "Ada"
+          },
+          "disabled": false,
+          "created_by": 8,
+          "created_at": "2026-01-01T00:00:02.000000Z",
+          "updated_at": "2026-01-01T00:00:02.000000Z"
+        }
+      }
+    },
+    {
+      "label": "a conversation, two messages each holding a part",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@uniweb/conversation"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000005",
+          "items": [
+            {
+              "section": "messages",
+              "uuid": "00000000-0000-7000-8000-000000000006",
+              "data": {
+                "index": 0,
+                "role": "user",
+                "at": "2026-01-01T00:00:00Z"
+              }
+            },
+            {
+              "section": "messages/parts",
+              "parent_item_uuid": "00000000-0000-7000-8000-000000000006",
+              "data": {
+                "index": 0,
+                "kind": "text",
+                "text": "Is the kiln cool?"
+              }
+            },
+            {
+              "section": "messages",
+              "uuid": "00000000-0000-7000-8000-000000000007",
+              "data": {
+                "index": 1,
+                "role": "assistant",
+                "at": "2026-01-01T00:00:00Z"
+              }
+            },
+            {
+              "section": "messages/parts",
+              "parent_item_uuid": "00000000-0000-7000-8000-000000000007",
+              "data": {
+                "index": 0,
+                "kind": "text",
+                "text": "Not below 100 degrees yet."
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000008",
+          "model_name": "@uniweb/conversation",
+          "id": 10,
+          "uuid": "00000000-0000-7000-8000-000000000005",
+          "model_id": 11,
+          "owner_id": 8,
+          "unit_id": null,
+          "sort_date": null,
+          "brief": {},
+          "disabled": false,
+          "created_by": 8,
+          "created_at": "2026-01-01T00:00:03.000000Z",
+          "updated_at": "2026-01-01T00:00:03.000000Z"
+        }
+      }
+    },
+    {
+      "label": "a navigation, an item nested under another",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@std/nav"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000009",
+          "items": [
+            {
+              "section": "items",
+              "data": {
+                "label": "Home",
+                "href": "/"
+              }
+            },
+            {
+              "section": "items",
+              "uuid": "00000000-0000-7000-8000-00000000000a",
+              "data": {
+                "label": "About",
+                "href": "/about"
+              }
+            },
+            {
+              "section": "items",
+              "parent_item_uuid": "00000000-0000-7000-8000-00000000000a",
+              "data": {
+                "label": "Team",
+                "href": "/about/team"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-00000000000b",
+          "model_name": "@std/nav",
+          "id": 12,
+          "uuid": "00000000-0000-7000-8000-000000000009",
+          "model_id": 13,
+          "owner_id": 8,
+          "unit_id": null,
+          "sort_date": null,
+          "brief": {},
+          "disabled": false,
+          "created_by": 8,
+          "created_at": "2026-01-01T00:00:04.000000Z",
+          "updated_at": "2026-01-01T00:00:04.000000Z"
+        }
+      }
+    },
+    {
+      "label": "the articles, by title",
+      "request": {
+        "method": "POST",
+        "path": "/query/en,*",
+        "body": {
+          "query": {
+            "schema": "@std/article",
+            "where": {
+              "$uuid": {
+                "in": [
+                  "00000000-0000-7000-8000-000000000002",
+                  "00000000-0000-7000-8000-000000000004"
+                ]
+              }
+            },
+            "sort": "title",
+            "narrow": {
+              "limit": 50
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "private, no-store"
+        },
+        "body": {
+          "data": {
+            "query": [
+              {
+                "$uuid": "00000000-0000-7000-8000-000000000004",
+                "date": "2026-12-01",
+                "title": "Kiln firing",
+                "author": "Ada",
+                "$person": "00000000-0000-7000-8000-000000000001",
+                "$disabled": false
+              },
+              {
+                "$uuid": "00000000-0000-7000-8000-000000000002",
+                "date": "2026-12-14",
+                "title": "Kiln loading",
+                "author": "Ada",
+                "excerpt": "Les pièces lourdes en bas",
+                "$person": "00000000-0000-7000-8000-000000000001",
+                "$disabled": false
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "the articles, whole",
+      "request": {
+        "method": "POST",
+        "path": "/query/en,*",
+        "body": {
+          "query": {
+            "schema": "@std/article",
+            "where": {
+              "$uuid": {
+                "in": [
+                  "00000000-0000-7000-8000-000000000002",
+                  "00000000-0000-7000-8000-000000000004"
+                ]
+              }
+            },
+            "sort": "title",
+            "whole": true,
+            "narrow": {
+              "limit": 50
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "private, no-store"
+        },
+        "body": {
+          "data": {
+            "query": [
+              {
+                "$uuid": "00000000-0000-7000-8000-000000000004",
+                "brief": {
+                  "date": "2026-12-01",
+                  "title": "Kiln firing",
+                  "author": "Ada"
+                },
+                "$person": "00000000-0000-7000-8000-000000000001",
+                "$disabled": false
+              },
+              {
+                "$uuid": "00000000-0000-7000-8000-000000000002",
+                "brief": {
+                  "date": "2026-12-14",
+                  "title": "Kiln loading",
+                  "author": "Ada",
+                  "excerpt": "Les pièces lourdes en bas"
+                },
+                "$person": "00000000-0000-7000-8000-000000000001",
+                "$disabled": false
+              }
+            ]
+          },
+          "whole": {
+            "query": true
+          }
+        }
+      }
+    },
+    {
+      "label": "the articles, latest first",
+      "request": {
+        "method": "POST",
+        "path": "/query/en,*",
+        "body": {
+          "query": {
+            "schema": "@std/article",
+            "where": {
+              "$uuid": {
+                "in": [
+                  "00000000-0000-7000-8000-000000000002",
+                  "00000000-0000-7000-8000-000000000004"
+                ]
+              }
+            },
+            "sort": "date desc",
+            "narrow": {
+              "limit": 50
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "private, no-store"
+        },
+        "body": {
+          "data": {
+            "query": [
+              {
+                "$uuid": "00000000-0000-7000-8000-000000000002",
+                "date": "2026-12-14",
+                "title": "Kiln loading",
+                "author": "Ada",
+                "excerpt": "Les pièces lourdes en bas",
+                "$person": "00000000-0000-7000-8000-000000000001",
+                "$disabled": false
+              },
+              {
+                "$uuid": "00000000-0000-7000-8000-000000000004",
+                "date": "2026-12-01",
+                "title": "Kiln firing",
+                "author": "Ada",
+                "$person": "00000000-0000-7000-8000-000000000001",
+                "$disabled": false
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "the articles dated from the tenth",
+      "request": {
+        "method": "POST",
+        "path": "/query/en,*",
+        "body": {
+          "query": {
+            "schema": "@std/article",
+            "where": {
+              "$uuid": {
+                "in": [
+                  "00000000-0000-7000-8000-000000000002",
+                  "00000000-0000-7000-8000-000000000004"
+                ]
+              },
+              "date": {
+                "gte": "2026-12-10"
+              }
+            },
+            "sort": "title",
+            "narrow": {
+              "limit": 50
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "private, no-store"
+        },
+        "body": {
+          "data": {
+            "query": [
+              {
+                "$uuid": "00000000-0000-7000-8000-000000000002",
+                "date": "2026-12-14",
+                "title": "Kiln loading",
+                "author": "Ada",
+                "excerpt": "Les pièces lourdes en bas",
+                "$person": "00000000-0000-7000-8000-000000000001",
+                "$disabled": false
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "the articles, a page of one",
+      "request": {
+        "method": "POST",
+        "path": "/query/en,*",
+        "body": {
+          "query": {
+            "schema": "@std/article",
+            "where": {
+              "$uuid": {
+                "in": [
+                  "00000000-0000-7000-8000-000000000002",
+                  "00000000-0000-7000-8000-000000000004"
+                ]
+              }
+            },
+            "sort": "title",
+            "narrow": {
+              "limit": 1
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "private, no-store"
+        },
+        "body": {
+          "data": {
+            "query": [
+              {
+                "$uuid": "00000000-0000-7000-8000-000000000004",
+                "date": "2026-12-01",
+                "title": "Kiln firing",
+                "author": "Ada",
+                "$person": "00000000-0000-7000-8000-000000000001",
+                "$disabled": false
+              }
+            ]
+          },
+          "cursors": {
+            "query": "cursor-1"
+          }
+        }
+      }
+    },
+    {
+      "label": "the articles, the page after it",
+      "request": {
+        "method": "POST",
+        "path": "/query/en,*",
+        "body": {
+          "query": {
+            "schema": "@std/article",
+            "where": {
+              "$uuid": {
+                "in": [
+                  "00000000-0000-7000-8000-000000000002",
+                  "00000000-0000-7000-8000-000000000004"
+                ]
+              }
+            },
+            "sort": "title",
+            "narrow": {
+              "limit": 1,
+              "cursor": "cursor-1"
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "private, no-store"
+        },
+        "body": {
+          "data": {
+            "query": [
+              {
+                "$uuid": "00000000-0000-7000-8000-000000000002",
+                "date": "2026-12-14",
+                "title": "Kiln loading",
+                "author": "Ada",
+                "excerpt": "Les pièces lourdes en bas",
+                "$person": "00000000-0000-7000-8000-000000000001",
+                "$disabled": false
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "the articles, every one in one answer",
+      "request": {
+        "method": "POST",
+        "path": "/query/en,*",
+        "body": {
+          "query": {
+            "schema": "@std/article",
+            "where": {
+              "$uuid": {
+                "in": [
+                  "00000000-0000-7000-8000-000000000002",
+                  "00000000-0000-7000-8000-000000000004"
+                ]
+              }
+            },
+            "sort": "title"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "private, no-store"
+        },
+        "body": {
+          "data": {
+            "query": [
+              {
+                "$uuid": "00000000-0000-7000-8000-000000000004",
+                "date": "2026-12-01",
+                "title": "Kiln firing",
+                "author": "Ada",
+                "$person": "00000000-0000-7000-8000-000000000001",
+                "$disabled": false
+              },
+              {
+                "$uuid": "00000000-0000-7000-8000-000000000002",
+                "date": "2026-12-14",
+                "title": "Kiln loading",
+                "author": "Ada",
+                "excerpt": "Les pièces lourdes en bas",
+                "$person": "00000000-0000-7000-8000-000000000001",
+                "$disabled": false
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "a title asked as a number",
+      "request": {
+        "method": "POST",
+        "path": "/query/en,*",
+        "body": {
+          "query": {
+            "schema": "@std/article",
+            "where": {
+              "$uuid": {
+                "in": [
+                  "00000000-0000-7000-8000-000000000002",
+                  "00000000-0000-7000-8000-000000000004"
+                ]
+              },
+              "title": {
+                "gte": 3
+              }
+            },
+            "sort": "title",
+            "narrow": {
+              "limit": 50
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "private, no-store"
+        },
+        "body": {
+          "data": {
+            "query": []
+          },
+          "notes": {
+            "query": {
+              "code": "kind_mismatch",
+              "detail": "`where.title` holds texts, and `gte` compares it with `3`, a number, so it matches no record",
+              "field": "title",
+              "path": "title",
+              "operator": "gte",
+              "holds": "text"
+            }
+          }
+        }
+      }
+    },
+    {
+      "label": "the viewer's own articles",
+      "request": {
+        "method": "POST",
+        "path": "/query/en,*",
+        "body": {
+          "query": {
+            "schema": "@std/article",
+            "where": {
+              "$uuid": {
+                "in": [
+                  "00000000-0000-7000-8000-000000000002",
+                  "00000000-0000-7000-8000-000000000004"
+                ]
+              }
+            },
+            "sort": "title",
+            "narrow": {
+              "limit": 50,
+              "people": {
+                "accounts": [
+                  "00000000-0000-7000-8000-000000000001"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "private, no-store"
+        },
+        "body": {
+          "data": {
+            "query": [
+              {
+                "$uuid": "00000000-0000-7000-8000-000000000004",
+                "date": "2026-12-01",
+                "title": "Kiln firing",
+                "author": "Ada",
+                "$person": "00000000-0000-7000-8000-000000000001",
+                "$disabled": false
+              },
+              {
+                "$uuid": "00000000-0000-7000-8000-000000000002",
+                "date": "2026-12-14",
+                "title": "Kiln loading",
+                "author": "Ada",
+                "excerpt": "Les pièces lourdes en bas",
+                "$person": "00000000-0000-7000-8000-000000000001",
+                "$disabled": false
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "the articles of the people in a unit there is none of",
+      "request": {
+        "method": "POST",
+        "path": "/query/en,*",
+        "body": {
+          "query": {
+            "schema": "@std/article",
+            "where": {
+              "$uuid": {
+                "in": [
+                  "00000000-0000-7000-8000-000000000002",
+                  "00000000-0000-7000-8000-000000000004"
+                ]
+              }
+            },
+            "sort": "title",
+            "narrow": {
+              "limit": 50,
+              "people": {
+                "unit": "00000000-0000-7000-8000-00000000000c"
+              }
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 404,
+          "title": "Not Found",
+          "detail": "unit 00000000-0000-7000-8000-00000000000c not found",
+          "kind": "unit",
+          "key": "00000000-0000-7000-8000-00000000000c"
+        }
+      }
+    },
+    {
+      "label": "the second article made a draft",
+      "request": {
+        "method": "POST",
+        "path": "/entities/disable",
+        "body": {
+          "uuids": [
+            "00000000-0000-7000-8000-000000000004"
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "changed": 1
+        }
+      }
+    },
+    {
+      "label": "the articles, one a draft",
+      "request": {
+        "method": "POST",
+        "path": "/query/en,*",
+        "body": {
+          "query": {
+            "schema": "@std/article",
+            "where": {
+              "$uuid": {
+                "in": [
+                  "00000000-0000-7000-8000-000000000002",
+                  "00000000-0000-7000-8000-000000000004"
+                ]
+              }
+            },
+            "sort": "title",
+            "narrow": {
+              "limit": 50
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "private, no-store"
+        },
+        "body": {
+          "data": {
+            "query": [
+              {
+                "$uuid": "00000000-0000-7000-8000-000000000004",
+                "date": "2026-12-01",
+                "title": "Kiln firing",
+                "author": "Ada",
+                "$person": "00000000-0000-7000-8000-000000000001",
+                "$disabled": true
+              },
+              {
+                "$uuid": "00000000-0000-7000-8000-000000000002",
+                "date": "2026-12-14",
+                "title": "Kiln loading",
+                "author": "Ada",
+                "excerpt": "Les pièces lourdes en bas",
+                "$person": "00000000-0000-7000-8000-000000000001",
+                "$disabled": false
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "the articles, drafts left out",
+      "request": {
+        "method": "POST",
+        "path": "/query/en,*",
+        "body": {
+          "query": {
+            "schema": "@std/article",
+            "where": {
+              "$uuid": {
+                "in": [
+                  "00000000-0000-7000-8000-000000000002",
+                  "00000000-0000-7000-8000-000000000004"
+                ]
+              },
+              "$disabled": false
+            },
+            "sort": "title",
+            "narrow": {
+              "limit": 50
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "private, no-store"
+        },
+        "body": {
+          "data": {
+            "query": [
+              {
+                "$uuid": "00000000-0000-7000-8000-000000000002",
+                "date": "2026-12-14",
+                "title": "Kiln loading",
+                "author": "Ada",
+                "excerpt": "Les pièces lourdes en bas",
+                "$person": "00000000-0000-7000-8000-000000000001",
+                "$disabled": false
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "the second article no longer a draft",
+      "request": {
+        "method": "POST",
+        "path": "/entities/enable",
+        "body": {
+          "uuids": [
+            "00000000-0000-7000-8000-000000000004"
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "changed": 1
+        }
+      }
+    },
+    {
+      "label": "the articles, asked in English alone",
+      "request": {
+        "method": "POST",
+        "path": "/query/en",
+        "body": {
+          "query": {
+            "schema": "@std/article",
+            "where": {
+              "$uuid": {
+                "in": [
+                  "00000000-0000-7000-8000-000000000002",
+                  "00000000-0000-7000-8000-000000000004"
+                ]
+              }
+            },
+            "sort": "title",
+            "narrow": {
+              "limit": 50
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "private, no-store"
+        },
+        "body": {
+          "data": {
+            "query": [
+              {
+                "$uuid": "00000000-0000-7000-8000-000000000004",
+                "date": "2026-12-01",
+                "title": "Kiln firing",
+                "author": "Ada",
+                "$person": "00000000-0000-7000-8000-000000000001",
+                "$disabled": false
+              },
+              {
+                "$uuid": "00000000-0000-7000-8000-000000000002",
+                "date": "2026-12-14",
+                "title": "Kiln loading",
+                "author": "Ada",
+                "$person": "00000000-0000-7000-8000-000000000001",
+                "$disabled": false
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "the articles, asked on a French page",
+      "request": {
+        "method": "POST",
+        "path": "/query/fr,en,*",
+        "body": {
+          "query": {
+            "schema": "@std/article",
+            "where": {
+              "$uuid": {
+                "in": [
+                  "00000000-0000-7000-8000-000000000002",
+                  "00000000-0000-7000-8000-000000000004"
+                ]
+              }
+            },
+            "sort": "title",
+            "narrow": {
+              "limit": 50
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "private, no-store"
+        },
+        "body": {
+          "data": {
+            "query": [
+              {
+                "$uuid": "00000000-0000-7000-8000-000000000002",
+                "date": "2026-12-14",
+                "title": "Chargement du four",
+                "author": "Ada",
+                "excerpt": "Les pièces lourdes en bas",
+                "$person": "00000000-0000-7000-8000-000000000001",
+                "$disabled": false
+              },
+              {
+                "$uuid": "00000000-0000-7000-8000-000000000004",
+                "date": "2026-12-01",
+                "title": "Kiln firing",
+                "author": "Ada",
+                "$person": "00000000-0000-7000-8000-000000000001",
+                "$disabled": false
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "the articles, asked signed out",
+      "request": {
+        "method": "POST",
+        "path": "/query/en,*",
+        "body": {
+          "query": {
+            "schema": "@std/article",
+            "where": {
+              "$uuid": {
+                "in": [
+                  "00000000-0000-7000-8000-000000000002",
+                  "00000000-0000-7000-8000-000000000004"
+                ]
+              }
+            },
+            "sort": "title",
+            "narrow": {
+              "limit": 50
+            }
+          }
+        },
+        "as": "anonymous"
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 401,
+          "title": "Unauthorized"
+        }
+      }
+    },
+    {
+      "label": "the conversation's messages",
+      "request": {
+        "method": "POST",
+        "path": "/query/en,*",
+        "body": {
+          "query": {
+            "schema": "@uniweb/conversation",
+            "items": "messages",
+            "where": {
+              "$entity": "00000000-0000-7000-8000-000000000005"
+            },
+            "sort": "index",
+            "narrow": {
+              "limit": 50
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "private, no-store"
+        },
+        "body": {
+          "data": {
+            "query": [
+              {
+                "at": "2026-01-01T00:00:00Z",
+                "role": "user",
+                "index": 0,
+                "$uuid": "00000000-0000-7000-8000-000000000006",
+                "$entity": "00000000-0000-7000-8000-000000000005",
+                "$person": "00000000-0000-7000-8000-000000000001",
+                "$disabled": false
+              },
+              {
+                "at": "2026-01-01T00:00:00Z",
+                "role": "assistant",
+                "index": 1,
+                "$uuid": "00000000-0000-7000-8000-000000000007",
+                "$entity": "00000000-0000-7000-8000-000000000005",
+                "$person": "00000000-0000-7000-8000-000000000001",
+                "$disabled": false
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "the assistant's messages",
+      "request": {
+        "method": "POST",
+        "path": "/query/en,*",
+        "body": {
+          "query": {
+            "schema": "@uniweb/conversation",
+            "items": "messages",
+            "where": {
+              "$entity": "00000000-0000-7000-8000-000000000005",
+              "role": "assistant"
+            },
+            "sort": "index",
+            "narrow": {
+              "limit": 50
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "private, no-store"
+        },
+        "body": {
+          "data": {
+            "query": [
+              {
+                "at": "2026-01-01T00:00:00Z",
+                "role": "assistant",
+                "index": 1,
+                "$uuid": "00000000-0000-7000-8000-000000000007",
+                "$entity": "00000000-0000-7000-8000-000000000005",
+                "$person": "00000000-0000-7000-8000-000000000001",
+                "$disabled": false
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "the conversation's messages, whole",
+      "request": {
+        "method": "POST",
+        "path": "/query/en,*",
+        "body": {
+          "query": {
+            "schema": "@uniweb/conversation",
+            "items": "messages",
+            "where": {
+              "$entity": "00000000-0000-7000-8000-000000000005"
+            },
+            "sort": "index",
+            "whole": true,
+            "narrow": {
+              "limit": 50
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "private, no-store"
+        },
+        "body": {
+          "data": {
+            "query": [
+              {
+                "at": "2026-01-01T00:00:00Z",
+                "role": "user",
+                "index": 0,
+                "parts": [
+                  {
+                    "kind": "text",
+                    "text": "Is the kiln cool?",
+                    "index": 0
+                  }
+                ],
+                "$uuid": "00000000-0000-7000-8000-000000000006",
+                "$entity": "00000000-0000-7000-8000-000000000005",
+                "$person": "00000000-0000-7000-8000-000000000001",
+                "$disabled": false
+              },
+              {
+                "at": "2026-01-01T00:00:00Z",
+                "role": "assistant",
+                "index": 1,
+                "parts": [
+                  {
+                    "kind": "text",
+                    "text": "Not below 100 degrees yet.",
+                    "index": 0
+                  }
+                ],
+                "$uuid": "00000000-0000-7000-8000-000000000007",
+                "$entity": "00000000-0000-7000-8000-000000000005",
+                "$person": "00000000-0000-7000-8000-000000000001",
+                "$disabled": false
+              }
+            ]
+          },
+          "whole": {
+            "query": true
+          }
+        }
+      }
+    },
+    {
+      "label": "a message asked by its index as text",
+      "request": {
+        "method": "POST",
+        "path": "/query/en,*",
+        "body": {
+          "query": {
+            "schema": "@uniweb/conversation",
+            "items": "messages",
+            "where": {
+              "$entity": "00000000-0000-7000-8000-000000000005",
+              "index": "1"
+            },
+            "sort": "index",
+            "narrow": {
+              "limit": 50
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "private, no-store"
+        },
+        "body": {
+          "data": {
+            "query": []
+          },
+          "notes": {
+            "query": {
+              "code": "kind_mismatch",
+              "detail": "`where.index` holds numbers, and `eq` compares it with `\"1\"`, a text, so it matches no record",
+              "field": "index",
+              "path": "index",
+              "operator": "eq",
+              "holds": "number"
+            }
+          }
+        }
+      }
+    },
+    {
+      "label": "the parts under the messages",
+      "request": {
+        "method": "POST",
+        "path": "/query/en,*",
+        "body": {
+          "query": {
+            "schema": "@uniweb/conversation",
+            "items": "messages.parts",
+            "where": {
+              "$entity": "00000000-0000-7000-8000-000000000005"
+            },
+            "sort": "index",
+            "narrow": {
+              "limit": 50
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 400,
+          "title": "Validation",
+          "detail": "`items`: `messages.parts` sits under the multiple Section `messages`, so its rows arrive with their item — ask for that Section's items with `whole: true`"
+        }
+      }
+    },
+    {
+      "label": "a section the type does not have",
+      "request": {
+        "method": "POST",
+        "path": "/query/en,*",
+        "body": {
+          "query": {
+            "schema": "@uniweb/conversation",
+            "items": "stages",
+            "where": {
+              "$entity": "00000000-0000-7000-8000-000000000005"
+            },
+            "sort": "index",
+            "narrow": {
+              "limit": 50
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 400,
+          "title": "Validation",
+          "detail": "`items`: `@uniweb/conversation` has no Section at `stages` — name a Section by its path in the whole record, binders included"
+        }
+      }
+    },
+    {
+      "label": "the navigation",
+      "request": {
+        "method": "POST",
+        "path": "/query/en,*",
+        "body": {
+          "query": {
+            "schema": "@std/nav",
+            "where": {
+              "$uuid": "00000000-0000-7000-8000-000000000009"
+            },
+            "narrow": {
+              "limit": 50
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "private, no-store"
+        },
+        "body": {
+          "data": {
+            "query": [
+              {
+                "$uuid": "00000000-0000-7000-8000-000000000009",
+                "items": [
+                  {
+                    "href": "/",
+                    "label": "Home"
+                  },
+                  {
+                    "href": "/about",
+                    "label": "About",
+                    "$children": [
+                      {
+                        "href": "/about/team",
+                        "label": "Team"
+                      }
+                    ]
+                  }
+                ],
+                "$person": "00000000-0000-7000-8000-000000000001",
+                "$disabled": false
+              }
+            ]
+          },
+          "whole": {
+            "query": true
+          }
+        }
+      }
+    },
+    {
+      "label": "the navigation's items",
+      "request": {
+        "method": "POST",
+        "path": "/query/en,*",
+        "body": {
+          "query": {
+            "schema": "@std/nav",
+            "items": "items",
+            "where": {
+              "$entity": "00000000-0000-7000-8000-000000000009"
+            },
+            "narrow": {
+              "limit": 50
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "private, no-store"
+        },
+        "body": {
+          "data": {
+            "query": [
+              {
+                "href": "/",
+                "label": "Home",
+                "$uuid": "00000000-0000-7000-8000-00000000000d",
+                "$entity": "00000000-0000-7000-8000-000000000009",
+                "$person": "00000000-0000-7000-8000-000000000001",
+                "$disabled": false
+              },
+              {
+                "href": "/about",
+                "label": "About",
+                "$uuid": "00000000-0000-7000-8000-00000000000a",
+                "$entity": "00000000-0000-7000-8000-000000000009",
+                "$person": "00000000-0000-7000-8000-000000000001",
+                "$disabled": false
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "the navigation's items, whole",
+      "request": {
+        "method": "POST",
+        "path": "/query/en,*",
+        "body": {
+          "query": {
+            "schema": "@std/nav",
+            "items": "items",
+            "where": {
+              "$entity": "00000000-0000-7000-8000-000000000009"
+            },
+            "whole": true,
+            "narrow": {
+              "limit": 50
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "private, no-store"
+        },
+        "body": {
+          "data": {
+            "query": [
+              {
+                "href": "/",
+                "label": "Home",
+                "$uuid": "00000000-0000-7000-8000-00000000000d",
+                "$entity": "00000000-0000-7000-8000-000000000009",
+                "$person": "00000000-0000-7000-8000-000000000001",
+                "$disabled": false
+              },
+              {
+                "href": "/about",
+                "label": "About",
+                "$children": [
+                  {
+                    "href": "/about/team",
+                    "label": "Team"
+                  }
+                ],
+                "$uuid": "00000000-0000-7000-8000-00000000000a",
+                "$entity": "00000000-0000-7000-8000-000000000009",
+                "$person": "00000000-0000-7000-8000-000000000001",
+                "$disabled": false
+              }
+            ]
+          },
+          "whole": {
+            "query": true
+          }
+        }
+      }
+    },
+    {
+      "label": "made entry 1 of 4 deleted",
+      "request": {
+        "method": "DELETE",
+        "path": "/entities/00000000-0000-7000-8000-000000000002"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        }
+      }
+    },
+    {
+      "label": "made entry 2 of 4 deleted",
+      "request": {
+        "method": "DELETE",
+        "path": "/entities/00000000-0000-7000-8000-000000000004"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        }
+      }
+    },
+    {
+      "label": "made entry 3 of 4 deleted",
+      "request": {
+        "method": "DELETE",
+        "path": "/entities/00000000-0000-7000-8000-000000000005"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        }
+      }
+    },
+    {
+      "label": "made entry 4 of 4 deleted",
+      "request": {
+        "method": "DELETE",
+        "path": "/entities/00000000-0000-7000-8000-000000000009"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        }
+      }
+    }
+  ]
+}
