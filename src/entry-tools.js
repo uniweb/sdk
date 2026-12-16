@@ -27,7 +27,7 @@ const ENTRY = { type: 'string', description: "The entry's handle, or its uuid" }
 const FIND_INPUT = {
   type: 'object',
   properties: {
-    words: { type: 'string', description: "Words one field of an entry's brief holds, as find shows the brief: together and in this order, case ignored, accents as written. Leave out for the newest entries" },
+    words: { type: 'string', description: "Words one field of an entry's brief holds, as find shows the brief: together and in this order, case and accents ignored. Leave out for the newest entries" },
     mine: { type: 'boolean', description: "Only the member's own entries, not those shared with them" },
     offset: { type: 'integer', minimum: 0, description: 'How many to pass over, for the entries after an answer that says more follow' },
   },

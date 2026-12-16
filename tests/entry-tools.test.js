@@ -128,7 +128,7 @@ describe('find', () => {
     site(WITH_ENGINE, searched, 'the same two words the other way round', 'the definition in English')
     expect(await find.run({ words: 'light first' }, { handles: new Handles() })).toBe('# No entry holds "light first".')
     site(WITH_ENGINE, searched, 'a word without its accent', 'the definition in English')
-    expect(await find.run({ words: 'creme' }, { handles: new Handles() })).toBe('# No entry holds "creme".')
+    expect((await find.run({ words: 'creme' }, { handles: new Handles() })).split('\n')[0]).toBe('# 1 entry holds "creme", newest first.')
   })
 
   it('says which of those an answer after the first holds', async () => {

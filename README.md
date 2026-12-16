@@ -203,7 +203,7 @@ const lessons = entity?.hydrated.items.filter((item) => item.section === 'lesson
   back full, and `offset` reads the next.
   `all: true` reads the whole list in one answer. `scope: 'mine'` lists the viewer's own.
 - **A search:** `words` keeps the entries one field of whose brief holds them: together and in
-  their order, case aside and accents as written, in the page's language. A search keeps the list's
+  their order, case and accents aside, in the page's language. A search keeps the list's
   scope, order and pages. Each new search is read afresh, so a page that searches as the member
   types passes the words once they pause: `useEntities({ schema: '@/course', words: query })`.
 - **An entry** comes with its items, each `{ id, section, data, … }`. `section` is its section's
@@ -848,7 +848,7 @@ const agent = useAgent({
 
 | tool | the agent sends | it does |
 |---|---|---|
-| `find` | `words`, `mine`, `offset` | lists the entries the member may read, newest first, 50 at a time, each by its handle and its brief; with `words`, those with a field of their brief that holds them as given: together and in that order, case ignored, accents as written |
+| `find` | `words`, `mine`, `offset` | lists the entries the member may read, newest first, 50 at a time, each by its handle and its brief; with `words`, those with a field of their brief that holds them as given: together and in that order, case and accents ignored |
 | `read` | `entry`, a handle or a uuid | answers the entry as `entryText` sets it out |
 | `add` | a draft of the entry, as `draftSchema` describes it | makes the entry |
 | `change` | `entry`, and `changes` | sets fields, and adds, removes and moves items, all in one write or none of it |

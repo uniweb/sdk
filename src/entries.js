@@ -59,7 +59,7 @@ function needs(value, caller, what, title) {
  * in one answer, and `matched` then counts it.
  *
  * `words` keeps the entries one field of whose brief holds them, as the list shows the brief:
- * together and in their order, case aside and accents as written, in the page's language. The
+ * together and in their order, case and accents aside, in the page's language. The
  * list's scope, order and pages are unchanged, so a search pages as the list does.
  *
  * @param {object} options

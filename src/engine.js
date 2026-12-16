@@ -290,7 +290,7 @@ export const PARAM = {
   scope: 'scope',
   /**
    * Words: the list keeps the entries one field of whose brief holds them, as the list shows the
-   * brief, together and in their order, case aside and accents as written (entry-search › titles
+   * brief, together and in their order, case and accents aside (entry-search › titles
    * holding "quince" · the same word in capitals · two words, as a title has them · the same two
    * words the other way round · a word without its accent · the word with its accent). A field of
    * dates is not searched (… a field of dates), and `%` is a character like any other (… a percent sign,
