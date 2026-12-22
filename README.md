@@ -215,7 +215,8 @@ const lessons = entity?.hydrated.items.filter((item) => item.section === 'lesson
   to draw it by.
 - **Its type's definition**, `useDefinition({ schema })`, gives the sections, their fields and the
   rules the engine applies to every write, as a form reads them, its labels in the page's language
-  where the type translates them.
+  where the type translates them. A field that takes one of a set gives it in `enum`, each a value,
+  or `{ value, label }` where the type labels its choices.
 
 ### Questions
 
@@ -341,8 +342,8 @@ with its own form components, as it draws every other form.
 
 ```jsx
 const { status, form, save, errors } = useEntityForm({ schema: '@/course', uuid })
-const values = useFormValues(form) // kit's, as for any form of the site
-<Form definition={form} values={values} errors={errors} onSubmit={() => save(values.current)} />
+const { controls, values, setValue } = useFormValues(form) // kit's, as for any form of the site
+<Form controls={controls} values={values} onChange={setValue} errors={errors} onSubmit={() => save(values)} />
 ```
 
 Without a `uuid`, `save` makes a new entry, once, however often it is saved; with one, it writes the

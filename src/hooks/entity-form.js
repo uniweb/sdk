@@ -16,8 +16,8 @@ import { useDefinition, useEntity } from './entries.js'
  *
  * ```jsx
  * const { status, form, save, errors } = useEntityForm({ schema: '@/course', uuid })
- * const values = useFormValues(form)   // kit's, as for any form of the site
- * <Form definition={form} values={values} errors={errors} onSubmit={() => save(values.current)} />
+ * const { controls, values, setValue } = useFormValues(form)   // kit's, as for any form of the site
+ * <Form controls={controls} values={values} onChange={setValue} errors={errors} onSubmit={() => save(values)} />
  * ```
  *
  * `status` is `loading` while the type and the entry are read, `ready`, `working` while a save is
