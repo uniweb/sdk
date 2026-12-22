@@ -51,55 +51,6 @@ in full, such as `@std/article`.
 
 ---
 
-## The app, on addresses of its own
-
-A site's signed-in part is one app: a section type that is a React application, declared
-`app: true` in its `meta.js`, on a page that says `app: true` in its `page.yml`. That page answers
-every address below it that no page below it answers, and the app shows them as its own screens: on
-a board at `/board`, `/board/members/42` is the app's `/members/42`. Its params configure it, its
-content gives its name and its words, and nobody composes its parts.
-
-```jsx
-import { AppLink, AppRoutes, useAppRoute } from '@uniweb/sdk'
-
-<AppRoutes
-  routes={{
-    '/': <Overview />,
-    '/members/new': <NewMember />,
-    '/members/:id': <Member words={content} />,   // rendered <Member id="42" words={content} />
-    '/files/:path*': Files,                        // a component, given { path }
-  }}
-  fallback={<NoSuchScreen />}
-/>
-
-<AppLink to="/members">…</AppLink>                // aria-current="page" on the app's /members
-
-const { path, search, navigate, href } = useAppRoute()
-navigate('/members/42')                            // to /board/members/42
-navigate('/members', { replace: true })
-href('/members/42')                                // the address with the site's base, for a copied link
-```
-
-- `AppRoutes` matches the app's address against each pattern, written in the site's route syntax
-  from the app's root: `:name` takes one segment, and a final `:name*` takes the rest. A static
-  pattern wins over one with a parameter, then the order written. A screen is a component, given
-  what its pattern captured as props, or an element, given them too. `fallback` shows for an
-  address no pattern matches, and nothing shows without one. On a page that doesn't say
-  `app: true`, it shows the composing author a box saying so.
-- `useAppRoute().path` is the address below the app's page, decoded: `/` at the page itself, and
-  `null` on a page that isn't an app's. `search` is its query (`?tab=all`, else `''`).
-- Every `to` is written from the app's root, with or without its leading `/`, a query or a fragment
-  included. The page's own address is added as the browser shows it, with its language's prefix
-  and translated route, so `/members` goes to `/fr/conseil/members` for a French reader. The rest
-  is the app's, and is never translated. `navigate` stays the same function while the page does.
-- `AppLink` is the site's own link: a click stays in the page, and a modified click opens a tab.
-  It takes an `<a>`'s props, and `replace`.
-- A page below the app's page keeps its own address. The page a visit lands on is prerendered at
-  the page's own address, so the app draws its `/` screen there, and the browser then shows the
-  screen the address names.
-
----
-
 ## What a hook answers
 
 Every hook answers a `status`, from one set of words:
