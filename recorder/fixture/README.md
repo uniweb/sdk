@@ -9,6 +9,8 @@ service with `blueprint.yml` beside its `site.yml`.
 - **`task`**: a list section, `steps`, holding at most one step marked current, each step with a
   section of its own beneath it, `note`, which holds one item; and its labels in French. It is what
   the type scenarios write.
+- **`job`**: a field, `state`, that takes one of a set whose choices carry labels, in English and in
+  French. It is what the `labelled-choices` scenario reads and writes.
 - **`mappings/notes-in.yml`**: an inbound list of notes from a CSV, in the foundation's
   `src/mappings/`, which the site's engine installs with the foundation. `installed-mapping` finds it
   by its name and imports a file through it.

@@ -10,6 +10,8 @@ access:
     all: { editors: edit }
   '@/task':
     add: open
+  '@/job':
+    add: open
   '@/lists':
     add: open
   '@/pack':

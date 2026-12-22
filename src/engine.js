@@ -414,7 +414,10 @@ export const REFERENCE_BRIEF = 'brief'
  * A type's definition: `{ model, sections }`. A section is `{ id, name, kind, is_brief,
  * parent_section_id, fields, other_data, constraints: { rules } }`, a nested one after its parent
  * (definitions › a definition with nested sections). A field is `{ key, required, multi, type: {
- * kind, data } }`, its declaration in `type.data`.
+ * kind, data } }`, its declaration in `type.data`. A field that takes one of a set is named by a
+ * rule of its section, `{ kind: 'one_of', field }`, with the set in `values` (entries › the
+ * definition in English), or in `options`, each `{ value, label }`, where the type labels its
+ * choices, the labels in the language asked for (labelled-choices › the definition in French).
  */
 export const DEFINITION = {
   type: 'model',
@@ -428,6 +431,9 @@ export const DEFINITION = {
   declared: 'other_data',
   constraints: 'constraints',
   rules: 'rules',
+  oneOf: 'one_of',
+  values: 'values',
+  choices: 'options',
   fieldType: 'type',
   declaration: 'data',
 }

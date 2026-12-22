@@ -17,6 +17,7 @@
  * reference that admits entries of more than one type.
  */
 import { richTextLength } from '@uniweb/schemas/rich-text-length'
+import { choiceOf } from './definitions.js'
 import { DATE, EMAIL, isRich, matchesWhole } from './entity-form.js'
 import { readLanguages } from './languages.js'
 import { markdownReader } from './markdown.js'
@@ -28,6 +29,9 @@ const ADDRESS = /^(?:https?:\/\/|\/)\S*$/i
 
 /** How a date is written, by its field's `format`. */
 const DATE_WRITTEN = { day: 'YYYY-MM-DD', 'year-month': 'YYYY-MM', year: 'YYYY', partial: 'YYYY, YYYY-MM or YYYY-MM-DD' }
+
+/** The values a field that takes one of a set may hold, whether or not its choices carry labels. */
+const valuesOf = (field) => field.enum.map((entry) => choiceOf(entry).value)
 
 /** The page's language, or `null` on a page with none. */
 function pageLanguage() {
@@ -138,7 +142,7 @@ function valueSchema(field) {
   } else if (field.kind === 'bool') schema = { type: 'boolean' }
   else if (field.kind === 'date') schema = { type: 'string', pattern: (DATE[field.format] ?? DATE.day).source }
   else if (['datetime', 'entity_ref', 'item_ref', 'file'].includes(field.kind)) schema = { type: 'string' }
-  if (Array.isArray(field.enum)) schema.enum = [...field.enum]
+  if (Array.isArray(field.enum)) schema.enum = valuesOf(field)
   return schema
 }
 
@@ -376,8 +380,8 @@ function oneValue(field, value, where, ctx) {
       break
     }
   }
-  if (Array.isArray(field.enum) && !field.enum.some((choice) => same(choice, value))) {
-    return bad(`must be one of ${field.enum.map((choice) => JSON.stringify(choice)).join(', ')}`)
+  if (Array.isArray(field.enum) && !valuesOf(field).some((choice) => same(choice, value))) {
+    return bad(`must be one of ${valuesOf(field).map((choice) => JSON.stringify(choice)).join(', ')}`)
   }
   return value
 }

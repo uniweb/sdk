@@ -20,6 +20,7 @@
  *   (`uploadFiles`), and what is stored is the address it is served from.
  */
 import { isRichTextDocument, richTextLength } from '@uniweb/schemas/rich-text-length'
+import { choiceOf } from './definitions.js'
 import { ITEM, READ } from './engine.js'
 import { isLanguageMap, languagesOf, mergeInLanguage } from './languages.js'
 
@@ -88,7 +89,7 @@ function controlOf(field, section, { schema, data, language }) {
   if (field.required) control.required = true
   if (field.multi) control.multiple = true
   if (field.localized) control.localized = true
-  if (Array.isArray(field.enum)) control.enum = field.enum.map((value) => ({ value, label: String(value) }))
+  if (Array.isArray(field.enum)) control.enum = field.enum.map(choiceOf)
   if (field.kind === 'item_ref') control.choose = { schema, section: section.name, field: field.key }
   if (field.kind === 'entity_ref') control.choose = { model: field.model_uuid ?? null }
   const value = controlValue(field, data[field.key], language)

@@ -50,7 +50,8 @@ export function definitionOf(client, schema, signal) {
  * (`messages/parts` for a nested section), `kind` is `single` or `multi`, and `rules` are the
  * rules the engine applies to every write of it. Each field is its declaration, `key`, `kind`,
  * `required` and `multi` among it, with `enum` where a rule of its section allows only some
- * values. Labels and descriptions are in the page's language where the type translates them.
+ * values, each as the type writes it: a value, or `{ value, label }` where the type labels its
+ * choices. Labels and descriptions are in the page's language where the type translates them.
  *
  * @param {object} options
  * @param {string} options.schema - the type, `@/x` for the foundation's own
@@ -73,15 +74,27 @@ export async function readDefinition(options) {
   }
 }
 
-/** The values a section's `one_of` rule allows a field, by the field's key. */
-function allowedValues(rules) {
+/** What a section's `one_of` rule allows a field, by the field's key: its values, or its choices with their labels. */
+function allowedChoices(rules) {
   const allowed = new Map()
   for (const rule of rules) {
-    if (rule?.kind === 'one_of' && typeof rule.field === 'string' && Array.isArray(rule.values)) {
-      allowed.set(rule.field, rule.values)
-    }
+    if (rule?.kind !== DEFINITION.oneOf || typeof rule.field !== 'string') continue
+    const list = rule[DEFINITION.choices] ?? rule[DEFINITION.values]
+    if (Array.isArray(list)) allowed.set(rule.field, list)
   }
   return allowed
+}
+
+/**
+ * One entry of a field's `enum`, written bare or with a label, as `{ value, label }`.
+ *
+ * @param {*} entry
+ * @returns {{ value: *, label: string }}
+ */
+export function choiceOf(entry) {
+  const labelled = entry !== null && typeof entry === 'object' && 'value' in entry
+  const value = labelled ? entry.value : entry
+  return { value, label: String((labelled ? entry.label : null) ?? value) }
 }
 
 /**
@@ -96,7 +109,7 @@ export function formOf(body) {
   const sections = rows.map((row) => {
     const declared = row?.[DEFINITION.constraints]?.[DEFINITION.rules]
     const rules = Array.isArray(declared) ? declared : []
-    const allowed = allowedValues(rules)
+    const allowed = allowedChoices(rules)
     const fields = (Array.isArray(row?.[DEFINITION.fields]) ? row[DEFINITION.fields] : []).map((field) => {
       const declaration = field?.[DEFINITION.fieldType]?.[DEFINITION.declaration] ?? {}
       const out = {

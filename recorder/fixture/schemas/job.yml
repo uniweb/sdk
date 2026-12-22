@@ -1,0 +1,17 @@
+name: job
+label: Job
+plural: Jobs
+fields:
+  title: { type: string, required: true, label: Title }
+  state:
+    type: string
+    required: true
+    label: State
+    enum:
+      - { value: waiting, label: Waiting }
+      - { value: done, label: Done }
+i18n:
+  fr:
+    section.brief.field.state.label: État
+    section.brief.field.state.option.waiting.label: En attente
+    section.brief.field.state.option.done.label: Fait

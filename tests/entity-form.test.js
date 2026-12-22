@@ -11,6 +11,7 @@ import { answering, tape, WITH_ENGINE } from './replay.js'
 const ARTICLE = '@std/article'
 const entries = tape('entries')
 const refusals = tape('field-refusals')
+const labelled = tape('labelled-choices')
 const stepOf = (recording, label) => recording.steps.find((s) => s.label === label)
 const definition = formOf(stepOf(entries, 'the definition in English').response.body)
 const stored = stepOf(entries, 'a read with no language').response.body
@@ -36,6 +37,22 @@ describe("an entry's form, from its type", () => {
   it('checks what each field declares before anything is sent', () => {
     expect(checkEntityForm(form, { brief: { title: '' } })).toEqual({ 'brief.title': { rule: 'required' } })
     expect(checkEntityForm(form, { brief: { title: 'Pain', date: 'next tuesday' } })['brief.date']).toMatchObject({ rule: 'format' })
+  })
+
+  it("offers a field's choices with their labels, in the page's language, and takes their values", () => {
+    const jobIn = (language) => formOf(stepOf(labelled, `the definition in ${language}`).response.body)
+    const [english] = formOfType(jobIn('English'))
+    const [french] = formOfType(jobIn('French'))
+    const state = (section) => section.children.find((c) => c.name === 'state')
+    expect(state(english).enum).toEqual([{ value: 'waiting', label: 'Waiting' }, { value: 'done', label: 'Done' }])
+    expect(state(french).enum).toEqual([{ value: 'waiting', label: 'En attente' }, { value: 'done', label: 'Fait' }])
+    expect(checkEntityForm([english], { brief: { title: 'Saw', state: 'done' } })).toEqual({})
+    expect(checkEntityForm([english], { brief: { title: 'Saw', state: 'Done' } })).toEqual({ 'brief.state': { rule: 'one_of' } })
+  })
+
+  it('offers a choice with no label by its value', () => {
+    const plain = [{ name: 'brief', kind: 'single', fields: [{ key: 'size', kind: 'int', enum: [1, 2] }] }]
+    expect(formOfType({ sections: plain })[0].children[0].enum).toEqual([{ value: 1, label: '1' }, { value: 2, label: '2' }])
   })
 
   it('a partial date takes a year, a month or a day', () => {

@@ -23,6 +23,7 @@ const PACK = definitionOn(references, "the pack's definition, in English")
 const NOTE = definitionOn(choices, "the note's definition, in English")
 const NAV = definitionOn(itemOps, 'the definition in English')
 const CONVERSATION = definitionOn(definitions, 'a definition with nested sections')
+const JOB = definitionOn(tape('labelled-choices'), 'the definition in French')
 
 const BAKE = {
   brief: { title: 'Bake' },
@@ -264,6 +265,13 @@ describe("a draft's JSON Schema", () => {
     expect(conversation.setup.items.properties.instructions_version).toMatchObject({ type: 'integer', minimum: 1 })
     expect(conversation.messages.items.properties.role).toMatchObject({ type: 'string', enum: ['user', 'assistant', 'system'] })
     expect(conversation.about.items.properties.site).toMatchObject({ type: 'string', description: "A site it worked on, which it opened or made. An entry's handle or uuid" })
+  })
+
+  it('writes a choice whose type labels it by its value, never its label', async () => {
+    expect(draftSchema(JOB, { language: 'fr' }).properties.brief.properties.state).toMatchObject({ type: 'string', enum: ['waiting', 'done'] })
+    const draft = (state) => itemsOfDraft(JOB, { brief: { title: 'Scie', state } }, { language: 'fr' })
+    expect((await draft('done')).items[0].data.state).toBe('done')
+    expect((await draft('Fait')).problems).toEqual(['brief.state: must be one of "waiting", "done"'])
   })
 
   it('refers to the items of a section whose items nest under each other from within them', () => {
