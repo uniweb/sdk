@@ -69,6 +69,11 @@ describe('the entry points', () => {
     for (const source of sources) expect(source.startsWith(join(ROOT, 'src/agent-panel/'))).toBe(true)
   })
 
+  // Every public page of a site whose header sends a mailed link on to its app carries this one.
+  it('read a mailed link with a module that imports nothing', () => {
+    expect([...graph('src/mailed-link.js').keys()]).toEqual([join(ROOT, 'src/mailed-link.js')])
+  })
+
   it('reach core by its bare name only, so a foundation bundles no second core', () => {
     for (const entry of ['.', './agent-panel']) {
       const everything = [...graph(manifest.exports[entry]).values()].flat()

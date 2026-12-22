@@ -123,14 +123,6 @@ export const SIGN_IN = { username: 'username', password: 'password', email: 'ema
  */
 export const SECOND_FACTOR = { status: 'status', totp: 'totp_required' }
 
-/**
- * The links the engine mails land on the site's root, the token in one parameter (members' notes,
- * visitor-request's and invitations' notes): a confirmation of an address, a sign-in beside a code, a
- * reset of a password, a visitor's request to confirm, and an offer to take up an invitation sent to
- * an address with no account.
- */
-export const MAILED_LINKS = { verify: 'verify', signin: 'signin', reset: 'reset', request: 'request', offer: 'offer' }
-
 /** The keys of an emailed code and of a confirmation's answer. */
 export const CODE = { challenge: 'challenge_token', code: 'code', expiresAt: 'expires_at', resendAfter: 'resend_after_seconds' }
 /**

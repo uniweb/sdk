@@ -31,7 +31,9 @@ replace. Its stylesheet only has Tailwind read the screen's own files.
    that shows it.** A route, parameter, body key, response field or refusal reason used anywhere
    else is imported from there, and nothing in it is exported. The words of a refusal a page puts to
    a person (`ACCOUNT_REASON`, `STORE_REASON`, `COUPON_REASON`, `AGENT_REASON`) are exported from
-   `src/reasons.js`, built from it.
+   `src/reasons.js`, built from it. One fact is elsewhere: the parameters of a mailed link are in
+   `src/mailed-link.js`, which every public page of a site with an app carries and which so imports
+   nothing (`tests/entry-points.test.js`).
 3. **With no engine, nothing happens.** No request leaves, the session is `anonymous` at once, every
    read answers `absent`, and every action refuses with `disabled`.
 4. **The address is read, never made.** `resolveService(website, 'backend')` is its only source, and

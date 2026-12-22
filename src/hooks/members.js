@@ -10,8 +10,6 @@ import {
   confirmEmailCode,
   confirmEmailLink,
   confirmPasswordReset,
-  forgetMailedLink,
-  readMailedLink,
   readSignInOptions,
   requestEmailCode,
   requestPasswordReset,
@@ -20,6 +18,7 @@ import {
   signUp,
   verifyEmail,
 } from '../members.js'
+import { forgetMailedLink, readMailedLink } from '../mailed-link.js'
 import { confirmVisitorRequest, sendVisitorRequest } from '../visitor-requests.js'
 import { claimOffer } from '../invitations.js'
 import { signInWithProvider, takeProviderAnswer } from '../providers.js'

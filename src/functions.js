@@ -21,8 +21,6 @@ export {
   confirmEmailCode,
   confirmEmailLink,
   confirmPasswordReset,
-  forgetMailedLink,
-  readMailedLink,
   readSignInOptions,
   requestEmailCode,
   requestPasswordReset,
@@ -31,6 +29,7 @@ export {
   signUp,
   verifyEmail,
 } from './members.js'
+export { forgetMailedLink, readMailedLink } from './mailed-link.js'
 export {
   elevateWithProvider,
   forgetElevationReturn,
