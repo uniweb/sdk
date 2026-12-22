@@ -1,3 +1,4 @@
 {
-  "description": "Draw a picture from a description. The site's code sends it as @uniweb/sdk's pictureTool, which this declares for the recordings."
+  "description": "Draw a picture from a description. The site's code sends it as @uniweb/sdk's pictureTool, which this declares for the recordings.",
+  "uses": "pictures"
 }

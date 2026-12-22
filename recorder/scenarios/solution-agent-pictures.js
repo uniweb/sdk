@@ -1,9 +1,10 @@
 /**
  * The agent's pictures: the door and a drawing while the owner holds no key for pictures, then, with
  * one, the door again, the choices, a picture drawn and the page's upload of it, and a drawing asked
- * by a member the owner does not admit. Needs `--owner`, the engine as `recorder/agent.js` says, and
- * `SDK_RECORD_PICTURES_KEY`, a key for the engine's pictures provider, which the owner saves for the
- * recording and deletes after it. The owner may hold none before it.
+ * by a member the owner does not admit, the second account. Needs `--owner`, the engine as
+ * `recorder/agent.js` says, its site's foundation declaring the fixture's `draw_picture`, which uses
+ * pictures, and `SDK_RECORD_PICTURES_KEY`, a key for the engine's pictures provider, which the owner
+ * saves for the recording and deletes after it. The owner may hold none before it.
  */
 import { createHash } from 'node:crypto'
 import { restore, setAgent } from '../agent.js'
@@ -16,7 +17,7 @@ const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex')
 export default {
   name: 'solution-agent-pictures',
   about: "The agent's pictures: refused with no key for them, then the choices, a picture drawn and uploaded",
-  needs: ['member', 'owner'],
+  needs: ['member', 'second', 'owner'],
   async run(t) {
     const key = process.env.SDK_RECORD_PICTURES_KEY
     if (!key) throw new Error('SDK_RECORD_PICTURES_KEY: a key for the pictures provider, which the owner saves for this recording')
