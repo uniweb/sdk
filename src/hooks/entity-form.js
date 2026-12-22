@@ -39,9 +39,12 @@ export function useEntityForm(target) {
   const definition = useDefinition(target ? { schema: target.schema } : null)
   const stored = useEntity(target && uuid ? { schema: target.schema, uuid, languages: 'all' } : null)
   const ready = definition.status === 'ready' && (!uuid || stored.status === 'ready')
+  // One form while the type and the entry are the same. A read's state is a new object on every
+  // render and its `sections` are the cache's own, so the sections are what this depends on.
+  const { sections } = definition
   const form = useMemo(
-    () => (ready ? formOfType(definition, { schema: target?.schema ?? null, entity: uuid ? stored.entity : null, language }) : null),
-    [ready, definition, stored.entity, target?.schema, uuid, language],
+    () => (ready ? formOfType({ sections }, { schema: target?.schema ?? null, entity: uuid ? stored.entity : null, language }) : null),
+    [ready, sections, stored.entity, target?.schema, uuid, language],
   )
   const [state, setState] = useState({ status: 'idle', errors: {}, error: null })
   const live = useRef(true)
@@ -65,7 +68,7 @@ export function useEntityForm(target) {
       setState({ status: 'working', errors: {}, error: null })
       try {
         const filled = await withUploads(form, values, uuid)
-        const items = itemsOfEntityForm(definition, filled, {
+        const items = itemsOfEntityForm({ sections }, filled, {
           entity: uuid ? stored.entity : null,
           language,
           plain: client?.website?.getDefaultLocale?.() ?? undefined,
@@ -98,7 +101,7 @@ export function useEntityForm(target) {
         throw error
       }
     },
-    [client, form, target?.schema, uuid, stored.entity, definition, language],
+    [client, form, target?.schema, uuid, stored.entity, sections, language],
   )
 
   const reading = definition.status !== 'ready' ? definition.status : uuid && stored.status !== 'ready' ? stored.status : null

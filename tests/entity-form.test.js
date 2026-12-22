@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
 import { createUniweb } from '@uniweb/core'
+import { useFormValues } from '@uniweb/kit'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getClient } from '../src/client.js'
 import { formOf } from '../src/definitions.js'
@@ -111,5 +112,37 @@ describe('useEntityForm', () => {
     expect(result.current.status).not.toBe('error')
     const sent = fetchFn.calls.find((c) => c.method === 'POST' && c.path === '/entities')
     expect(sent.body.items).toEqual([{ section: 'brief', data: { title: { en: 'Fresh bread' }, author: 'Alice' } }])
+  })
+
+  // ⛔ Until 2026-12-22 the form was a new object on every render, so what a component derived from it
+  // was made again each time: kit's `useFormValues` started its values over, and a refused save wiped
+  // what the member had typed.
+  it('⭐ is one form while its type and its entry are the same, through renders and a refused save', async () => {
+    globalThis.uniweb = undefined
+    createUniweb(WITH_ENGINE)
+    getClient().fetchFn = answering(entries, 'the viewer', 'the definition in English')
+    const { result, rerender } = renderHook(() => useEntityForm({ schema: ARTICLE }))
+    await waitFor(() => expect(result.current.status).toBe('ready'))
+    const { form } = result.current
+    rerender()
+    expect(result.current.form).toBe(form)
+    await act(() => result.current.save({ brief: { title: '' } }).catch(() => {}))
+    expect(result.current.status).toBe('error')
+    expect(result.current.form).toBe(form)
+  })
+
+  it('⭐ a refused save keeps what the member typed, with kit holding the values', async () => {
+    globalThis.uniweb = undefined
+    createUniweb(WITH_ENGINE)
+    getClient().fetchFn = answering(entries, 'the viewer', 'the definition in English')
+    const { result } = renderHook(() => {
+      const entry = useEntityForm({ schema: ARTICLE })
+      return { entry, held: useFormValues(entry.form) }
+    })
+    await waitFor(() => expect(result.current.entry.status).toBe('ready'))
+    act(() => result.current.held.setValue('brief.author', 'Alice'))
+    await act(() => result.current.entry.save(result.current.held.values).catch(() => {}))
+    expect(result.current.entry.errors).toEqual({ 'brief.title': { rule: 'required' } })
+    expect(result.current.held.values).toEqual({ brief: { author: 'Alice' } })
   })
 })
