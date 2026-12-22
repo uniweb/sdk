@@ -83,7 +83,10 @@ measured by recording again (below): a tape that changes is the engine's change.
 against an engine and writes each one's tape to `tests/recordings/`. `recorder/record.js` describes
 every option:
 
-- `--base`: the engine's API route space, as a site is handed it for its `backend` service.
+- `--base`: the engine's API route space, as a site is handed it for its `backend` service. For a
+  site's engine that is the site's own `/_api` (`https://<site>/_api`, or the dev server's under
+  `uniweb dev`, which forwards it), and the engine plans each upload there: recorded at the engine's
+  own address instead, a scenario's upload is refused.
 - `--session` (a URL whose answer signs the account in), `--session-code` (its address, signed in by
   the code the engine mails it) or `SDK_RECORD_LOGIN` (a sign-in body): the account the scenarios
   act as. `--second`, `--second-code` and `SDK_RECORD_SECOND_LOGIN` give the second account, which

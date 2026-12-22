@@ -4,7 +4,8 @@
  *
  *   node recorder/record.js --base <url> --session <url> [--second <url>] [--engine <words>] [scenario …]
  *
- *   --base          the engine's API route space, as a site is handed it for its `backend` service
+ *   --base          the engine's API route space, as a site is handed it for its `backend` service:
+ *                   for a site's engine, the site's own `/_api`, where the engine plans uploads
  *   --session       a URL whose answer signs in the account the scenarios act as; or set
  *                   SDK_RECORD_LOGIN to a sign-in body for the engine's own sign-in
  *   --session-code  or the address of that account, signed in by the code the engine mails it
