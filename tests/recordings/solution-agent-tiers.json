@@ -1,0 +1,80 @@
+{
+  "scenario": "solution-agent-tiers",
+  "about": "An agent sold to members in tiers: the door names what would let a member in, then what would raise their month",
+  "engine": "a local backend",
+  "recorded": "2026-12-22",
+  "notes": [
+    "The owner admitted only Note buyers to the tutor.",
+    "The owner admitted Agent users to the tutor again, at 2000 credits a member's month, and 4000 for Note buyers."
+  ],
+  "steps": [
+    {
+      "label": "the door to the tutor, to a member its buyers would admit",
+      "request": {
+        "method": "GET",
+        "path": "/solution-agent",
+        "query": {
+          "agent": "tutor"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "agent": "tutor",
+          "available": true,
+          "can_use": false,
+          "tools": [
+            "lookup_word"
+          ],
+          "model": "claude-sonnet-5-5",
+          "credits": null,
+          "abilities": [],
+          "offerings": [
+            68,
+            69
+          ]
+        }
+      }
+    },
+    {
+      "label": "the door to the tutor, to a member admitted, whose month buying would raise",
+      "request": {
+        "method": "GET",
+        "path": "/solution-agent",
+        "query": {
+          "agent": "tutor"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "agent": "tutor",
+          "available": true,
+          "can_use": true,
+          "tools": [
+            "lookup_word"
+          ],
+          "model": "claude-sonnet-5-5",
+          "credits": {
+            "period": "2026-12",
+            "used": 1,
+            "allowance": 2000
+          },
+          "abilities": [],
+          "offerings": [
+            68,
+            69
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,255 @@
+{
+  "scenario": "solution-agents",
+  "about": "One of a foundation's agents by its name: the door, a message, an undeclared agent, and a conversation saved with it",
+  "engine": "a local backend",
+  "recorded": "2026-12-22",
+  "notes": [
+    "The owner turned the site's agent on, and the tutor, admitting the team Agent users, offering lookup_word, with instructions of their own."
+  ],
+  "steps": [
+    {
+      "label": "the door, to the tutor",
+      "request": {
+        "method": "GET",
+        "path": "/solution-agent",
+        "query": {
+          "agent": "tutor"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "agent": "tutor",
+          "available": true,
+          "can_use": true,
+          "tools": [
+            "lookup_word"
+          ],
+          "model": "claude-sonnet-5-5",
+          "credits": {
+            "period": "2026-12",
+            "used": 0,
+            "allowance": 2000
+          },
+          "abilities": []
+        }
+      }
+    },
+    {
+      "label": "the door, to an agent the foundation does not declare",
+      "request": {
+        "method": "GET",
+        "path": "/solution-agent",
+        "query": {
+          "agent": "nobody"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 404,
+          "title": "Not Found",
+          "detail": "solution agent nobody not found",
+          "kind": "solution agent",
+          "key": "nobody"
+        }
+      }
+    },
+    {
+      "label": "a message to the tutor, streamed",
+      "request": {
+        "method": "POST",
+        "path": "/solution-agent/messages",
+        "body": {
+          "agent": "tutor",
+          "request": {
+            "max_tokens": 1024,
+            "stream": true,
+            "cache_control": {
+              "type": "ephemeral",
+              "ttl": "1h"
+            },
+            "messages": [
+              {
+                "role": "user",
+                "content": "Name one fish that lives on a coral reef."
+              }
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "text/event-stream",
+          "cache-control": "no-cache"
+        },
+        "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-sonnet-5-5\",\"id\":\"msg_011CiH6sMaaCcZLUeq9wNUo6\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":37,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":8,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null} }\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"} }\n\nevent: ping\ndata: {\"type\": \"ping\"}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"Clownfish.\"}          }\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0          }\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":37,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":8,\"output_tokens_details\":{\"thinking_tokens\":0}}}\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"            }\n\nevent: uniweb_credits\ndata: {\"instructions_version\":2,\"period\":\"2026-12\",\"charged\":1,\"used\":1,\"allowance\":2000}\n\n"
+      }
+    },
+    {
+      "label": "a message to an agent the foundation does not declare",
+      "request": {
+        "method": "POST",
+        "path": "/solution-agent/messages",
+        "body": {
+          "agent": "nobody",
+          "request": {
+            "max_tokens": 1024,
+            "stream": true,
+            "cache_control": {
+              "type": "ephemeral",
+              "ttl": "1h"
+            },
+            "messages": [
+              {
+                "role": "user",
+                "content": "Hello."
+              }
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 404,
+          "title": "Not Found",
+          "detail": "solution agent nobody not found",
+          "kind": "solution agent",
+          "key": "nobody"
+        }
+      }
+    },
+    {
+      "label": "a conversation with the tutor begun",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@uniweb/conversation"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000001",
+          "items": [
+            {
+              "section": "brief",
+              "data": {
+                "title": "Reef fish",
+                "agent": "solution",
+                "solution_agent": "tutor"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000002",
+          "model_name": "@uniweb/conversation",
+          "id": 1,
+          "uuid": "00000000-0000-7000-8000-000000000001",
+          "model_id": 2,
+          "owner_id": 3,
+          "unit_id": 4,
+          "sort_date": null,
+          "brief": {
+            "agent": "solution",
+            "title": "Reef fish",
+            "solution_agent": "tutor"
+          },
+          "disabled": false,
+          "created_by": 3,
+          "created_at": "2026-01-01T00:00:00.000000Z",
+          "updated_at": "2026-01-01T00:00:00.000000Z"
+        }
+      }
+    },
+    {
+      "label": "the member’s conversations, the tutor’s among them",
+      "request": {
+        "method": "GET",
+        "path": "/entities",
+        "query": {
+          "model": "@uniweb/conversation",
+          "locale": "en",
+          "scope": "mine",
+          "limit": 50
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "entities": [
+            {
+              "model_uuid": "00000000-0000-7000-8000-000000000002",
+              "model_name": "@uniweb/conversation",
+              "can": {
+                "edit": true,
+                "delete": true,
+                "share": true,
+                "if_elevated": {
+                  "edit": true,
+                  "delete": true,
+                  "share": true
+                }
+              },
+              "via": "owner",
+              "id": 1,
+              "uuid": "00000000-0000-7000-8000-000000000001",
+              "model_id": 2,
+              "owner_id": 3,
+              "unit_id": 4,
+              "sort_date": null,
+              "brief": {
+                "agent": "solution",
+                "title": "Reef fish",
+                "solution_agent": "tutor"
+              },
+              "disabled": false,
+              "created_by": 3,
+              "created_at": "2026-01-01T00:00:00.000000Z",
+              "updated_at": "2026-01-01T00:00:00.000000Z"
+            }
+          ],
+          "matched": 1
+        }
+      }
+    },
+    {
+      "label": "the conversation with the tutor removed",
+      "request": {
+        "method": "DELETE",
+        "path": "/entities/00000000-0000-7000-8000-000000000001"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        }
+      }
+    }
+  ]
+}
