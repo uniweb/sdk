@@ -17,7 +17,8 @@
  *   takes; its value is the chosen item's uuid. **A reference to another entry** (`entity_ref`) is a
  *   `ref` control; its value is that entry's uuid.
  * - **A file** is a `file` control: a `File` the member picked is uploaded when the form is saved
- *   (`uploadFiles`), and what is stored is the address it is served from.
+ *   (`uploadFiles`), and what is stored is the address it is served from. `accept` holds the kinds of
+ *   file its type takes, as an input's attribute of that name does.
  */
 import { isRichTextDocument, richTextLength } from '@uniweb/schemas/rich-text-length'
 import { choiceOf } from './definitions.js'
@@ -90,6 +91,7 @@ function controlOf(field, section, { schema, data, language }) {
   if (field.multi) control.multiple = true
   if (field.localized) control.localized = true
   if (Array.isArray(field.enum)) control.enum = field.enum.map(choiceOf)
+  if (control.type === 'file' && field.mime_types?.length) control.accept = field.mime_types.join(',')
   if (field.kind === 'item_ref') control.choose = { schema, section: section.name, field: field.key }
   if (field.kind === 'entity_ref') control.choose = { model: field.model_uuid ?? null }
   const value = controlValue(field, data[field.key], language)

@@ -50,6 +50,16 @@ describe("an entry's form, from its type", () => {
     expect(checkEntityForm([english], { brief: { title: 'Saw', state: 'Done' } })).toEqual({ 'brief.state': { rule: 'one_of' } })
   })
 
+  it('says what kinds of file a file field takes, as an input is told', () => {
+    const { sections } = formOf(stepOf(tape('definitions'), 'a definition with nested sections').response.body)
+    const { fields } = sections.find((s) => s.fields.some((f) => f.kind === 'file'))
+    const [form] = formOfType({ sections: [{ name: 'brief', kind: 'single', fields: fields.filter((f) => f.kind === 'file') }] })
+    expect(form.children.map((c) => [c.name, c.type, c.accept])).toEqual([
+      ['image', 'file', 'image/*'],
+      ['document', 'file', 'application/pdf,text/*'],
+    ])
+  })
+
   it('offers a choice with no label by its value', () => {
     const plain = [{ name: 'brief', kind: 'single', fields: [{ key: 'size', kind: 'int', enum: [1, 2] }] }]
     expect(formOfType({ sections: plain })[0].children[0].enum).toEqual([{ value: 1, label: '1' }, { value: 2, label: '2' }])

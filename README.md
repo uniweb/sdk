@@ -338,7 +338,8 @@ that value would become every language's.
 `useEntityForm` makes a member's form for an entry from its type: a fieldset for each single
 section at the top of the type, a control for each field, each starting from what the entry holds,
 a translated field in the page's language. It is an `@std/form` definition, so the site draws it
-with its own form components, as it draws every other form.
+with its own form components, as it draws every other form: a field that takes one of a set offers
+its choices in `enum`, each `{ value, label }`, and a file field says in `accept` what it takes.
 
 ```jsx
 const { status, form, save, errors } = useEntityForm({ schema: '@/course', uuid })
