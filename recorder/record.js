@@ -16,15 +16,17 @@
  *   --owner         a URL whose answer signs in an administrator of the engine, whom the
  *                   Solution Owner Console admits. A scenario that needs the engine set a way
  *                   first, such as the solution agent's, sets it through them, on the console's
- *                   routes at that URL's origin
+ *                   routes at that URL's origin. It is opened once for the run, so a link good
+ *                   for one use, as the app hands a site's owner, serves every scenario
  *   --engine        what was recorded against, in words, kept on each tape
  *
  *   SDK_RECORD_FACTOR  an account whose second factor is a code, for the scenario that signs one in:
  *                   `{ "username", "password", "totp": "<its base32 secret>" }`
  *
  * With no scenario named, every scenario whose accounts are given runs. Each scenario signs in
- * afresh, but an account signed in by a code once for the run, cleans up what it makes, and writes
- * its tape. An answer the engine refuses is recorded like any other: it is evidence too.
+ * afresh, but an account signed in by a code, and the owner, once for the run, cleans up what it
+ * makes, and writes its tape. An answer the engine refuses is recorded like any other: it is
+ * evidence too.
  */
 import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
@@ -83,6 +85,9 @@ const chosen = positionals.length ? scenarios.filter((s) => positionals.includes
 await mkdir(OUT, { recursive: true })
 let failed = 0
 const byCode = {}
+// The owner is signed in once for the run: the address that signs them in, such as the one the app
+// hands a site's owner for its engine, may be good for one use.
+let ownerJar = null
 for (const scenario of chosen) {
   const people = scenario.needs.filter((need) => need in accounts)
   const missing = [
@@ -111,8 +116,12 @@ for (const scenario of chosen) {
     const logins = Object.fromEntries(people.filter((who) => accounts[who].login).map((who) => [who, accounts[who].login]))
     let owner = null
     if (scenario.needs.includes('owner')) {
-      owner = { jar: cookieJar(), base: ownerBase }
-      await signIn(owner.jar, { url: values.owner })
+      if (!ownerJar) {
+        const jar = cookieJar()
+        await signIn(jar, { url: values.owner })
+        ownerJar = jar
+      }
+      owner = { jar: ownerJar, base: ownerBase }
     }
     const t = scenarioContext({ base, jars, mailbox, scope: values.scope ?? null, addresses, logins, factor, owner })
     await scenario.run(t)
