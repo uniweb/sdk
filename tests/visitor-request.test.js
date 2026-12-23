@@ -44,6 +44,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
+  globalThis.localStorage.clear()
 })
 
 describe("a visitor's request", () => {
@@ -83,7 +84,7 @@ describe("a visitor's request", () => {
   })
 
   it('reads a request link, and confirms it only when the person does', async () => {
-    expect(readMailedLink('?request=a%2Dtoken')).toEqual({ step: 'request', token: 'a-token' })
+    expect(readMailedLink('?request=a%2Dtoken')).toEqual({ step: 'request', token: 'a-token', from: null })
     const calls = await site('the request, confirmed from the link')
     vi.stubGlobal('location', new URL('https://site.test/?request=a%2Dtoken'))
     const { result } = renderHook(() => useMailedLink())
@@ -94,10 +95,13 @@ describe("a visitor's request", () => {
     expect(calls[0].body).toEqual({ token: 'a-token' })
   })
 
-  it('useVisitorRequest sends, and holds what the engine answered', async () => {
+  it('useVisitorRequest sends, and holds what the engine answered, and its link knows the page it was sent from', async () => {
+    globalThis.history.replaceState(null, '', '/book')
     await site("a visitor's request, sent")
     const { result } = renderHook(() => useVisitorRequest({ schema: ENQUIRY }))
     await act(() => result.current.send({ data: ASKED.data, email: ASKED.email }))
     expect(result.current).toMatchObject({ status: 'done', sent: { resendAfterSeconds: 60 } })
+    expect(readMailedLink('?request=a-token').from).toBe('/book')
+    globalThis.history.replaceState(null, '', '/')
   })
 })

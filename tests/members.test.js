@@ -41,6 +41,7 @@ afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
   globalThis.history?.replaceState(null, '', '/')
+  globalThis.localStorage.clear()
 })
 
 describe('becoming a member', () => {
@@ -120,9 +121,9 @@ describe('resetting a password', () => {
 
 describe('a mailed link', () => {
   it('names its step and token, from the address the mail links to', () => {
-    expect(readMailedLink('?verify=abc')).toEqual({ step: 'verify', token: 'abc' })
-    expect(readMailedLink('?signin=abc')).toEqual({ step: 'signin', token: 'abc' })
-    expect(readMailedLink('?reset=abc&lang=fr')).toEqual({ step: 'reset', token: 'abc' })
+    expect(readMailedLink('?verify=abc')).toEqual({ step: 'verify', token: 'abc', from: null })
+    expect(readMailedLink('?signin=abc')).toEqual({ step: 'signin', token: 'abc', from: null })
+    expect(readMailedLink('?reset=abc&lang=fr')).toEqual({ step: 'reset', token: 'abc', from: null })
     expect(readMailedLink('?page=2')).toBeNull()
   })
 
@@ -156,6 +157,96 @@ describe('a mailed link', () => {
     expect(result.current.step).toBe('reset')
     await result.current.confirm('a long enough one')
     expect(globalThis.location.search).toBe('')
+  })
+})
+
+describe('the page a link was asked for on', () => {
+  const at = (address) => globalThis.history.replaceState(null, '', address)
+  const askCode = () => requestEmailCode({ email: EMAIL })
+  afterEach(() => vi.useRealTimers())
+
+  it('comes back with the link, its query with it', async () => {
+    site('a code to sign in, asked')
+    at('/members/repairs?show=open')
+    await askCode()
+    at('/?signin=abc')
+    expect(readMailedLink()).toEqual({ step: 'signin', token: 'abc', from: '/members/repairs?show=open' })
+    const { result } = renderHook(() => useMailedLink())
+    expect(result.current.from).toBe('/members/repairs?show=open')
+  })
+
+  it("is each step's own", async () => {
+    site('a sign-up', 'a reset, asked')
+    at('/join')
+    await signUp({ email: EMAIL, password: 'a long enough one' })
+    at('/members')
+    await requestPasswordReset({ email: EMAIL })
+    expect(readMailedLink('?verify=abc').from).toBe('/join')
+    expect(readMailedLink('?reset=abc').from).toBe('/members')
+    expect(readMailedLink('?signin=abc').from).toBeNull()
+  })
+
+  it("is a route of the site, without the path it is served under, and that site's own", async () => {
+    site()
+    const { status, body } = stepOf('a code to sign in, asked').response
+    getClient().fetchFn = async () => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
+    globalThis.uniweb.activeWebsite.setBasePath('/workshop/')
+    at('/workshop/members/new')
+    await askCode()
+    expect(readMailedLink('?signin=abc').from).toBe('/members/new')
+    at('/workshop')
+    await askCode()
+    expect(readMailedLink('?signin=abc').from).toBe('/')
+    globalThis.uniweb.activeWebsite.setBasePath('/bakery')
+    expect(readMailedLink('?signin=abc').from).toBeNull()
+  })
+
+  it('never holds a token the address carried', async () => {
+    site('a code to sign in, asked')
+    at('/members?signin=spent&show=open')
+    await askCode()
+    expect(readMailedLink('?signin=abc').from).toBe('/members?show=open')
+    expect(JSON.stringify({ ...globalThis.localStorage })).not.toContain('spent')
+  })
+
+  it('stays the one a link went out for when the next is refused', async () => {
+    site('a sign-up', 'a sign-up with a password too short')
+    at('/join')
+    await signUp({ email: EMAIL, password: 'a long enough one' })
+    at('/elsewhere')
+    await signUp({ email: EMAIL, password: 'short' }).catch(() => {})
+    expect(readMailedLink('?verify=abc').from).toBe('/join')
+  })
+
+  it('is forgotten after an hour, and once its link is followed', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    site('a code to sign in, asked', 'signed in by the mailed link', 'the viewer, signed in by the link')
+    at('/members/new')
+    await askCode()
+    vi.advanceTimersByTime(59 * 60 * 1000)
+    expect(readMailedLink('?signin=abc').from).toBe('/members/new')
+    vi.advanceTimersByTime(2 * 60 * 1000)
+    expect(readMailedLink('?signin=abc').from).toBeNull()
+
+    vi.setSystemTime(Date.now() - 60 * 60 * 1000)
+    at(`/?signin=${encodeURIComponent(TOKEN)}`)
+    const { result } = renderHook(() => useMailedLink())
+    expect(result.current.from).toBe('/members/new')
+    await act(() => result.current.confirm())
+    // The page showing it still knows where to go; the next link followed here doesn't.
+    expect(result.current.from).toBe('/members/new')
+    expect(readMailedLink('?signin=abc').from).toBeNull()
+  })
+
+  it('is none in a browser that keeps nothing, and the mail goes out all the same', async () => {
+    const refuse = () => {
+      throw new DOMException('denied', 'SecurityError')
+    }
+    vi.stubGlobal('localStorage', { getItem: refuse, setItem: refuse })
+    site('a code to sign in, asked')
+    at('/members/new')
+    expect(await askCode()).toMatchObject({ resendAfterSeconds: 60 })
+    expect(readMailedLink('?signin=abc')).toEqual({ step: 'signin', token: 'abc', from: null })
   })
 })
 

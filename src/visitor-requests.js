@@ -12,6 +12,7 @@ import { proofError, resolveServiceAddress, sendWithProof } from '@uniweb/kit/pr
 import { CSRF_HEADER, VISITOR } from './engine.js'
 import { requireClient } from './client.js'
 import { readBody } from './http.js'
+import { keepLinkPage } from './mailed-link.js'
 import { typeName } from './types.js'
 import { UniwebError } from './errors.js'
 
@@ -85,6 +86,7 @@ export async function sendVisitorRequest({ schema, data, email, signal } = {}) {
   const host = requestsOf(client)
   if (!host) throw noRequests()
   const answer = await post(client, host.endpoint, { [VISITOR.type]: type, [VISITOR.data]: data, [VISITOR.email]: email.trim() }, host.challenge, signal)
+  keepLinkPage('request')
   const wait = answer?.[VISITOR.resendAfter]
   return { expiresAt: answer?.[VISITOR.expiresAt] ?? null, resendAfterSeconds: typeof wait === 'number' ? wait : null }
 }

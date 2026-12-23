@@ -170,6 +170,12 @@ waits for the new password, `confirm(password)`, and its code for an account wit
 `confirm(password, { code })`. Then it takes the token off the page's address. `dismiss()` leaves a
 link unfinished: its token leaves the address, and `step` is `null`.
 
+`from` is the page the person asked for the link on, its route with its query, so your site can take
+them back to it. The link itself carries only its token, so the page is kept in the browser they asked
+in, for an hour: `from` is `null` when they open the link in another one, or later. A header that sends
+people on to the page that finishes the link reads both from the address, with no request:
+`readMailedLink()` answers `{ step, token, from }`, or `null`.
+
 ```jsx
 function Welcome() {
   const link = useMailedLink()

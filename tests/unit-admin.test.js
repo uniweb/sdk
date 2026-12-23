@@ -119,7 +119,7 @@ describe('invitations, as a member answers them', () => {
   })
 
   it("an offer's link waits for a sign-in, then is claimed", async () => {
-    expect(readMailedLink('?offer=an%2Doffer')).toEqual({ step: 'offer', token: 'an-offer' })
+    expect(readMailedLink('?offer=an%2Doffer')).toEqual({ step: 'offer', token: 'an-offer', from: null })
     const fetchFn = site(invites, 'the invitee, after accepting', 'the offer, claimed by a member signed in with another address')
     vi.stubGlobal('location', new URL('https://site.test/?offer=an%2Doffer'))
     const { result } = renderHook(() => useMailedLink())

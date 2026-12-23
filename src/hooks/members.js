@@ -144,7 +144,10 @@ export function usePasswordReset() {
  * factor, a reset's `confirm(password, { code })` takes the code too. `dismiss()` leaves a link
  * unfinished: its token leaves the address, and the page shows no step.
  *
- * @returns {{ step: string|null, status: string, error: Error|null, dismiss: () => void, confirm?: (password?: string, options?: { code?: string }) => Promise<*> }}
+ * `from` is the page the person asked for the link on, to take them back to, or `null` when that was
+ * in another browser or more than an hour ago.
+ *
+ * @returns {{ step: string|null, from: string|null, status: string, error: Error|null, dismiss: () => void, confirm?: (password?: string, options?: { code?: string }) => Promise<*> }}
  */
 export function useMailedLink() {
   const [link, setLink] = useState(() => readMailedLink())
@@ -167,20 +170,21 @@ export function useMailedLink() {
     forgetMailedLink()
     setLink(null)
   }
-  if (!link) return { step: null, ...state, dismiss }
+  if (!link) return { step: null, from: null, ...state, dismiss }
+  const { from } = link
   const confirmed = (call) =>
     act(async () => {
       const answer = await call()
       forgetMailedLink()
       return answer
     })
-  if (link.step === 'signin') return { step: 'signin', ...state, dismiss, confirm: () => confirmed(() => confirmEmailLink(link.token)) }
-  if (link.step === 'request') return { step: 'request', ...state, dismiss, confirm: () => confirmed(() => confirmVisitorRequest(link.token)) }
+  if (link.step === 'signin') return { step: 'signin', from, ...state, dismiss, confirm: () => confirmed(() => confirmEmailLink(link.token)) }
+  if (link.step === 'request') return { step: 'request', from, ...state, dismiss, confirm: () => confirmed(() => confirmVisitorRequest(link.token)) }
   if (link.step === 'reset') {
     const confirm = (password, { code } = {}) => confirmed(() => confirmPasswordReset({ token: link.token, password, code }))
-    return { step: 'reset', ...state, dismiss, confirm }
+    return { step: 'reset', from, ...state, dismiss, confirm }
   }
-  return { step: link.step, ...state, dismiss }
+  return { step: link.step, from, ...state, dismiss }
 }
 
 /** The steps a person finishes with a click, never the page as it loads. */

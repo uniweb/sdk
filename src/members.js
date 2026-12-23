@@ -8,6 +8,7 @@
  */
 import { AUTH, CODE, SECOND_FACTOR, SIGN_IN } from './engine.js'
 import { getClient, report, requireClient, send } from './client.js'
+import { keepLinkPage } from './mailed-link.js'
 import { refreshSession } from './session.js'
 import { UniwebError } from './errors.js'
 
@@ -105,6 +106,7 @@ export async function signUp({ email, password, username, displayName } = {}) {
   if (username != null && String(username).trim()) body[SIGN_IN.username] = String(username).trim()
   if (displayName != null) body[SIGN_IN.displayName] = String(displayName)
   const answer = await send(client, 'POST', AUTH.register, { body, onUnauthorized: 'ignore' })
+  keepLinkPage('verify')
   report(client, 'conversion', 'sign_up')
   return answer
 }
@@ -118,7 +120,9 @@ export async function signUp({ email, password, username, displayName } = {}) {
 export async function resendVerification({ username, password } = {}) {
   const client = requireClient()
   const body = { [SIGN_IN.username]: needs(username, 'resendVerification', 'a username or address'), [SIGN_IN.password]: needs(password, 'resendVerification', 'the password') }
-  return send(client, 'POST', AUTH.verifyAgain, { body, onUnauthorized: 'ignore' })
+  const answer = await send(client, 'POST', AUTH.verifyAgain, { body, onUnauthorized: 'ignore' })
+  keepLinkPage('verify')
+  return answer
 }
 
 /**
@@ -147,6 +151,7 @@ export async function requestEmailCode({ email } = {}) {
   const client = requireClient()
   const answer = await send(client, 'POST', AUTH.emailCode, { body: { [SIGN_IN.email]: needs(email, 'requestEmailCode', 'an address') }, onUnauthorized: 'ignore' })
   client.signInChallenge = answer?.[CODE.challenge] ?? null
+  keepLinkPage('signin')
   const wait = answer?.[CODE.resendAfter]
   return { expiresAt: answer?.[CODE.expiresAt] ?? null, resendAfterSeconds: typeof wait === 'number' ? wait : null }
 }
@@ -188,7 +193,9 @@ export async function confirmEmailLink(token) {
  */
 export async function requestPasswordReset({ email } = {}) {
   const client = requireClient()
-  return send(client, 'POST', AUTH.resetRequest, { body: { [SIGN_IN.email]: needs(email, 'requestPasswordReset', 'an address') }, onUnauthorized: 'ignore' })
+  const answer = await send(client, 'POST', AUTH.resetRequest, { body: { [SIGN_IN.email]: needs(email, 'requestPasswordReset', 'an address') }, onUnauthorized: 'ignore' })
+  keepLinkPage('reset')
+  return answer
 }
 
 /**
