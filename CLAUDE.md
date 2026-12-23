@@ -13,6 +13,12 @@ agent, in the developer's words, so a foundation writes no routes, tokens or fet
 as it imports `@uniweb/kit`, bundles it, and keeps only what it uses. On a site without an engine,
 it does nothing.
 
+It grows by what a foundation would otherwise write for itself. A route a foundation has to call
+through `request()` is one the SDK should offer, and so is the code every solution writes the same way
+around an answer: reading every page of a list, turning the day someone picked into the moment the
+engine compares, reading a list again after a change to it. What a solution means by the answer, and
+how it words and draws it, stays the solution's.
+
 It holds no mock engine, no wire in its exports, and no site editing. A ready-made screen, such as
 the agent panel (`@uniweb/sdk/agent-panel`), is an entry point of its own, which a foundation
 bundles only where it imports it. It is drawn with Tailwind and kit's theme tokens, so it takes the

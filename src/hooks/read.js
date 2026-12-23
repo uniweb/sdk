@@ -6,9 +6,13 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from '
 import { getClient, subscribe } from '../client.js'
 import { readSession } from '../session.js'
 import { load } from '../cache.js'
+import { UniwebError } from '../errors.js'
 
 const nothing = () => () => {}
 const none = () => null
+
+/** How long an answer is as good as asking again, in ms: a component beside another, a screen left and come back to. */
+const RECENT = 10_000
 
 /**
  * @param {object} how
@@ -18,9 +22,11 @@ const none = () => null
  * @param {object} how.spec - what the read is of, so a write can drop it
  * @param {boolean} [how.anyone] - the answer is the same for every visitor: read at once, the
  *   session or no session
+ * @param {boolean} [how.afresh] - the answer changes as other people act, which nothing tells this
+ *   page: a component that comes to show it reads it again, and shows the kept answer meanwhile
  * @returns {{ answer: object|null, error: Error|null, waiting: boolean, refreshing: boolean, refresh: () => void, active: boolean }}
  */
-export function useRead({ keyOf, run, spec, anyone = false }) {
+export function useRead({ keyOf, run, spec, anyone = false, afresh = false }) {
   const client = getClient()
   const listen = useCallback((listener) => (client ? subscribe(client, listener) : () => {}), [client])
   const sessionOf = client ? () => client.session : none
@@ -43,6 +49,15 @@ export function useRead({ keyOf, run, spec, anyone = false }) {
   useEffect(() => {
     if (!anyone && client && client.base !== null && session?.status === 'loading') readSession()
   }, [anyone, client, session?.status])
+
+  // Once, as the component comes to show the key: dropping the kept answer has whoever shows it read
+  // again, this component included. One read a moment ago is left.
+  useEffect(() => {
+    const held = afresh && key && store ? store.get(key) : null
+    if (!held || Date.now() - held.at < RECENT) return
+    store.delete(key)
+    client.keys.delete(key)
+  }, [afresh, client, store, key])
 
   useEffect(() => {
     if (!key || entry) return undefined
@@ -102,6 +117,20 @@ export function stateOf(read, refused, wanted, empty) {
   if (answer) return { ...answer, error: null, refreshing, refresh }
   if (waiting || read.active) return { ...empty, status: 'loading', error: null, refreshing: false, refresh }
   return { ...empty, status: 'absent', error: null, refreshing: false, refresh }
+}
+
+/**
+ * A page after the first, from a read's answer. One refused, as to a viewer whose confirmation of
+ * who they are ended since the first, is a failed page: with no rows and no `next`, it would read
+ * as the last.
+ *
+ * @param {object} answer - the read's, `{ status, next, … }`
+ * @param {string} rows - its key that holds them
+ * @returns {{ rows: object[], next: * }}
+ */
+export function laterPage(answer, rows) {
+  if (answer.status !== 'ready') throw new UniwebError({ title: 'Page Refused', detail: `the page after reads as ${answer.status}`, kind: answer.status })
+  return { rows: answer[rows], next: answer.next }
 }
 
 const NO_PAGES = { first: null, rows: [], next: undefined, loadingMore: false, moreError: null }

@@ -66,7 +66,7 @@ export function load(client, key, run, spec) {
       (data) => {
         if (flight.stale) return again()
         if (viewerKey(client) === viewer && client.inflight.get(key) === flight) {
-          store?.set(key, { data })
+          store?.set(key, { data, at: Date.now() })
           client.keys.set(key, spec)
         }
         return data
@@ -89,15 +89,17 @@ export function kept(client, key) {
 }
 
 /**
- * Drop the kept reads a write changed, so whatever shows them reads again.
+ * Drop the kept reads a write changed, so whatever shows them reads again. The change log, which
+ * any write to an entry adds to, is among them whatever the write.
  *
  * @param {object} client
  * @param {(spec: object, data: *) => boolean} changed - given what each read was of, and what it holds
  */
 export function invalidate(client, changed) {
   const store = client.website?.dataStore
+  const dropped = (spec, data) => spec.changeLog === true || changed(spec, data)
   for (const [key, spec] of client.keys) {
-    if (!changed(spec, store?.get(key)?.data)) continue
+    if (!dropped(spec, store?.get(key)?.data)) continue
     store?.delete(key)
     client.inflight.delete(key)
     client.keys.delete(key)
@@ -105,6 +107,6 @@ export function invalidate(client, changed) {
   // A read in flight has nothing kept yet, and whoever waits on it waits on its answer: it is read
   // again once it lands (`load`).
   for (const flight of client.inflight.values()) {
-    if (changed(flight.spec, undefined)) flight.stale = true
+    if (dropped(flight.spec, undefined)) flight.stale = true
   }
 }

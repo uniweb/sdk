@@ -992,7 +992,7 @@ export const REASON = {
 }
 
 /**
- * The site's store, what a member holds, and who holds an entry (store, account).
+ * The site's store, and what a member holds (store, account).
  *
  * - `GET /store` answers `{ catalog_uuid, info, offerings, payments_ready }`, each offering `{ id,
  *   price, currency, charge_kind, promo?, entry: { uuid, model_name, brief }, owned, can_buy }`;
@@ -1025,11 +1025,7 @@ export const REASON = {
  *   be used · … that only those on its list may use · … that its owner withdrew · … that each account
  *   may use once, used).
  * - `GET /entitlements/me` answers `{ entitlements: [{ entity, sources, since }] }` (what the buyer
- *   holds after paying); `GET /entitlements/{entry}?model=` who holds one, `403` to a buyer (who
- *   holds the entry, asked by the buyer). To whoever administers the entry it answers `{ holders:
- *   [{ account: { account_id, uuid, handle, brief }, sources, since }], next }`, oldest account
- *   first, `limit` to a page; `after: next` reads the page after, and `next` is `null` on the last
- *   (holders › who holds the free entry, a page of one · the next page · every one).
+ *   holds after paying).
  * - What a member holds by subscription carries its `subscriptions`, each `{ id, status,
  *   current_period_end, cancel_at_period_end }`, and `ends_at` once every way it is held is ending
  *   (subscription › what the subscriber holds, renewing · what the subscriber holds, the
@@ -1084,11 +1080,6 @@ export const STORE = {
   wrongCurrency: REASON.coupon.wrongCurrency,
   held: '/entitlements/me',
   entitlements: 'entitlements',
-  holders: (uuid) => `/entitlements/${encodeURIComponent(uuid)}`,
-  holdersList: 'holders',
-  next: 'next',
-  after: 'after',
-  limit: 'limit',
   cancelSubscription: (id) => `/store/subscriptions/${encodeURIComponent(id)}/cancel`,
   resumeSubscription: (id) => `/store/subscriptions/${encodeURIComponent(id)}/resume`,
   /**
@@ -1110,6 +1101,116 @@ export const STORE = {
   canBuyReason: 'can_buy_reason',
   holdsAnother: REASON.store.holdsAnother,
 }
+
+/**
+ * A list the engine pages by `after`: `limit` to a page, 50 when it isn't said, and `after` the
+ * `next` of the page before, which is `null` on the last (holders › who holds the free entry, a
+ * page of one · the next page; changes › its changes, a page of four · the next page; payments ›
+ * the payments, a page of one · the next page). `most` is the page asked for where a list is read
+ * whole (gifts › who holds it, read whole; changes › its changes, read whole; payments › the
+ * payments, read whole).
+ */
+export const PAGED = { after: 'after', next: 'next', limit: 'limit', most: 200 }
+
+/**
+ * Who holds an entry, having bought it or been given it; the gifts of it; and a message to whoever
+ * holds it (gifts, holders, holder-messages).
+ *
+ * - `GET /entitlements/{entry}?model=` answers `{ holders, next, counts }` to whoever administers
+ *   the entry, oldest account first, paged (`PAGED`): each `{ account: { account_id, uuid, handle,
+ *   brief }, email, sources, since, ends_at? }`, `ends_at` when it ends by itself, and `counts: {
+ *   active, dated }`, how many hold it, and for how many of them it ends (who holds it, until a
+ *   day). With `ended_since`, it lists too whoever held it and holds it no more, since that moment:
+ *   `sources: []` and `ended_at` (who holds it, and who has held it since a day, after). It is `403`
+ *   to someone who reads the entry and doesn't administer it, and `404` to someone who can't read it
+ *   and for an entry that isn't there (asked by someone who reads it · asked by someone who can’t
+ *   read it · who holds one that isn’t there, read whole).
+ * - `POST …/comps`, with one of `{ account_uuid }`, `{ handle }` and `{ email }`, gives it: for good,
+ *   or with `ends_at`, until then, and answers `{ holder, counts }` (given to an account by its id ·
+ *   given again, until a day · given again, by the username, for good · given again, by a verified
+ *   address). Given again, it changes when it ends and keeps `since`. An `ends_at` already past is
+ *   a holding that is over: `holder: null`, and `ended_since` lists it, ended then (given until a
+ *   moment past). A username nobody has is `404`, and no person or an `ends_at` that is no moment
+ *   `400` (given to a username nobody has · given to nobody · given until no time at all).
+ * - Given to an address no account has verified, it is an offer: `{ holder: null, offered: { email,
+ *   offered_at, ends_at? }, counts }`, and whoever signs up with the address holds it at once (given
+ *   to an address no account has verified · what they hold). `GET …/offers?model=` lists those
+ *   waiting, `{ offers }`, and `DELETE …/offers?model=&email=` withdraws one, `{ withdrawn }`, `false`
+ *   for none waiting there (the offers of it · the offer withdrawn · the offer withdrawn again).
+ * - `DELETE …/comps/{account}?model=` ends a gift, by the account's uuid, and answers `{ holder,
+ *   counts }`, `holder` what is left of how they hold it, or `null`; ending one that has ended
+ *   changes nothing, and an account nobody has is `404` (the gift ended · the gift ended again · a
+ *   gift ended for an account nobody has).
+ * - `POST /entitlements/messages { records, accounts?, subject, body }` writes to everyone who holds
+ *   one of the entries, or to `accounts` among them, and answers `{ id, recipients, emailed,
+ *   created_at }`. It leaves its sender out, and with nobody holding one it reaches `0` (a message to
+ *   everyone who holds it · to one of them · to the sender alone · with nobody holding it). Each
+ *   reads it in their inbox, `kind: 'holder_message'`, its payload `{ subject, body, records: [{
+ *   uuid, title }], sender_name }` (the second account’s inbox, the message in it). It is `400` for
+ *   an account that holds none of them, `accounts: []`, a subject that is blank or over 200
+ *   characters, and no entry; `404` for one that isn't there; and `403` to someone who holds the
+ *   entry and doesn't administer it.
+ */
+export const HOLDERS = {
+  one: (uuid) => `/entitlements/${encodeURIComponent(uuid)}`,
+  rows: 'holders',
+  endedSince: 'ended_since',
+  counts: 'counts',
+  holder: 'holder',
+  account: 'account',
+  entry: 'entry',
+  give: (uuid) => `/entitlements/${encodeURIComponent(uuid)}/comps`,
+  end: (uuid, account) => `/entitlements/${encodeURIComponent(uuid)}/comps/${encodeURIComponent(account)}`,
+  accountUuid: 'account_uuid',
+  handle: 'handle',
+  email: 'email',
+  endsAt: 'ends_at',
+  offered: 'offered',
+  offers: (uuid) => `/entitlements/${encodeURIComponent(uuid)}/offers`,
+  offerRows: 'offers',
+  withdrawn: 'withdrawn',
+  message: '/entitlements/messages',
+  records: 'records',
+  accounts: 'accounts',
+  subject: 'subject',
+  body: 'body',
+}
+
+/**
+ * What was done to a site's entries, and by whom (changes).
+ *
+ * `GET /changes` answers `{ changes, next }`, newest first, paged (`PAGED`): each `{ act, at, actor,
+ * entry: { uuid, model_name, title }, subject?, detail? }`, `act` one of `created`, `edited`,
+ * `deleted`, `disabled` (made a draft), `enabled` (shown again), `gift.given` and `gift.ended`,
+ * whose `subject` is who the gift is, `null` for an address with no account, named in `detail.email`
+ * (its changes). An `edited` names its `detail.sections`, and a gift given again its
+ * `detail.ends_at` and `previous_ends_at`. `model` keeps one type's changes, `entity` one entry's,
+ * and `since` and `until` those from a moment on and before one (its changes, from the moment of the
+ * third on · until the moment of the third · the changes of its type · of every type).
+ *
+ * It answers each reader the changes to the types they administer, on a session that confirmed who
+ * they are, and an empty list otherwise, never a refusal (its changes, before the viewer confirms
+ * who they are · read by someone who doesn’t administer it). A type nobody has is `404`, and a
+ * `since` that is no moment `400` (the changes of a type nobody has · since no moment).
+ */
+export const CHANGE_LOG = { route: '/changes', rows: 'changes', entry: 'entity', since: 'since', until: 'until' }
+
+/**
+ * The payments the site's store took (payments).
+ *
+ * `GET /payments` answers `{ payments, next }`, newest first, paged (`PAGED`): each `{ kind, paid_at,
+ * amount, currency, person, records: [{ uuid, model, title }] }`, `kind` `purchase`, or `first` for a
+ * subscription's first payment, `amount` in the currency's smallest unit, `currency` in lower case
+ * and `records` the entries it paid for (the payments). `model` keeps those for one type's entries,
+ * and `since` and `until` those from a moment on and before one (the payments for the notes · for
+ * the packs · from the moment of the newest on · until the moment of the newest).
+ *
+ * The site's owner reads them all, and a member those for the types whose payments a blueprint gave
+ * their team, on a session that confirmed who they are. Anyone else reads an empty list, never a
+ * refusal, the buyer included (the payments, before the viewer confirms who they are · read by the
+ * buyer). A type nobody has is `404`, and a `since` that is no moment `400`.
+ */
+export const PAYMENTS = { route: '/payments', rows: 'payments', since: 'since', until: 'until' }
 
 /**
  * Running the site's integrations from its pages (integrations).

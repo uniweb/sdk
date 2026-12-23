@@ -33,6 +33,16 @@ export function readSession() {
   return probe(client)
 }
 
+/**
+ * The session as the engine last told it: a read of it that is out is waited for, such as the one
+ * that follows the viewer confirming who they are.
+ *
+ * @returns {Promise<object>} the session
+ */
+export function settledSession() {
+  return getClient()?.probing ?? readSession()
+}
+
 /** Ask the engine again, as after a sign-in in another tab. */
 export function refreshSession() {
   const client = getClient()

@@ -2,10 +2,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { STORE } from '../engine.js'
 import { cacheKey } from '../cache.js'
-import { cancelSubscription, checkout, listEntitlements, listHolders, offeringState, previewCoupon, readStore, resumeSubscription, scheduleChange, undoChange, untilOwned } from '../store.js'
-import { typeName } from '../types.js'
+import { cancelSubscription, checkout, listEntitlements, offeringState, previewCoupon, readStore, resumeSubscription, scheduleChange, undoChange, untilOwned } from '../store.js'
 import { useWork } from './action.js'
-import { stateOf, useMorePages, useRead } from './read.js'
+import { stateOf, useRead } from './read.js'
 
 const NONE = Object.freeze([])
 
@@ -173,48 +172,4 @@ export function useCoupon() {
     setState(QUIET)
   }, [])
   return { ...state, check, clear, applied: state.coupon?.valid ? state.coupon.code : undefined }
-}
-
-/**
- * Who holds an entry (`listHolders`), for whoever administers it: an instructor's roster, a
- * seller's buyers. `holders` grows a page at a time with `more()`, while `next` says there is
- * another; `loadingMore` is true while it reads, and `moreError` holds a page that failed.
- * `forbidden` for a viewer who may not see them.
- *
- * ```jsx
- * const { status, holders, next, more } = useHolders({ schema: '@/course', uuid: course.uuid })
- * if (status === 'forbidden') return null
- * holders.map((h) => <li key={h.account?.uuid}>{h.account?.handle}</li>)
- * {next != null && <button disabled={loadingMore} onClick={more}>More</button>}
- * ```
- *
- * @param {{ schema: string, uuid: string, limit?: number } | null} target - `limit`: how many a page holds
- */
-export function useHolders(target) {
-  let schema = null
-  let refused = null
-  try {
-    schema = typeName(target?.schema, 'useHolders')
-  } catch (error) {
-    refused = error
-  }
-  const uuid = target?.uuid ?? null
-  const limit = target?.limit
-  const read = useRead({
-    keyOf: (client) => (schema && uuid && !refused ? cacheKey(client, STORE.holders(uuid), { schema, limit }) : null),
-    run: () => listHolders({ schema, uuid, limit }),
-    spec: { schema, uuid, holders: true },
-  })
-  const state = stateOf(read, refused, Boolean(target?.schema && uuid), { holders: NONE, next: null })
-
-  // The pages after the first, kept until the first is read again.
-  const pages = useMorePages({
-    first: state.status === 'ready' ? state.holders : null,
-    next: state.next,
-    page: async (after) => {
-      const got = await listHolders({ schema, uuid, limit, after })
-      return { rows: got.holders, next: got.next }
-    },
-  })
-  return { ...state, holders: pages.rows ?? NONE, next: pages.next, more: pages.more, loadingMore: pages.loadingMore, moreError: pages.moreError }
 }

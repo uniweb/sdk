@@ -69,7 +69,9 @@ site that sells nothing.
 The page a visit lands on is prerendered with its signed-in parts `loading`, and the browser asks
 once the page is live. A site is a single-page app: what a member reads is kept for the rest of the
 visit, shared by every component that shows it, and read again after a write changes it. A read
-that is read again shows its last answer meanwhile, with `refreshing: true`.
+that is read again shows its last answer meanwhile, with `refreshing: true`. Who holds an entry,
+what was done and what was paid change as other people act, so those lists are read again too when a
+component comes to show them.
 
 ---
 
@@ -495,10 +497,91 @@ const { buy, payment, settling } = useStore()
   to hold it (`sources`: `purchase`, `subscription`, `comp`). An entry held by subscription carries
   its `subscriptions`; `cancel(id)` ends one when the period paid for ends, and `resume(id)` takes
   that back while the period runs.
-- **Who holds an entry,** `useHolders({ schema, uuid })`, is for whoever administers the entry, such
-  as a course's instructors: each holder's `account`, `sources` and `since`, oldest first, a page
-  at a time. `more()` reads the next page while `next` says there is one. A buyer reads it as
-  `forbidden`.
+
+---
+
+## Who holds an entry
+
+To hold an entry is to be able to read it, having bought it or been given it: a course's learners, a
+club's members. Whoever administers the entry reads who holds it, gives it to people and writes to
+them.
+
+```jsx
+const { status, holders, counts, give, end } = useHolders({ schema: '@/course', uuid, all: true })
+if (status !== 'ready') return null
+return (
+  <>
+    <h2>{counts.active} learners</h2>
+    {holders.map((h) => (
+      <p key={h.account?.uuid}>
+        {h.account?.handle}
+        {h.sources.includes('comp') && <button onClick={() => end(h)}>End</button>}
+      </p>
+    ))}
+    <GiveForm onGive={(who, until) => give(who, { until })} />
+  </>
+)
+```
+
+- **Each holder** is as the engine lists them: their `account` and `email`, how they came to hold it
+  (`sources`: `purchase`, `subscription`, or `comp`, a gift), `since` when, and `ends_at` where it
+  ends by itself. `counts` says how many hold it, `active`, and for how many of them it ends, `dated`.
+- **They come a page at a time,** oldest account first, and `more()` reads the next page while `next`
+  says there is one. `all: true` reads every page.
+- **Whoever has stopped holding it** is listed too with `endedSince`, a day: their `sources` is empty,
+  and `ended_at` says when it ended.
+- **Several entries are read together** with `entries` in place of `uuid`: a club's levels, an
+  instructor's courses. Each holder's `entry` says which they hold, and `entries` says each one's own
+  `status` and `counts`.
+- **Giving it,** `give(to, { until })`. `to` is what someone typed, a handle or an address, or any row
+  that carries the person's account. `until` is the last day they hold it, and without one it is
+  theirs for good. Given again, it ends when you say now, so one given for good and then until a day
+  ends that day: a page that brings in a list of people leaves out a holder with no `ends_at`.
+  `end(holder)` ends what they were given, and what they bought stays theirs. The engine mails nobody
+  about a gift: tell them yourself.
+- **Given to an address nobody has signed up with,** it waits as an offer, and whoever signs up with
+  the address holds the entry from then. `useGiftOffers({ schema, uuid })` lists those waiting, and
+  its `withdraw(offer)` takes one back.
+- **Writing to them,** `messageHolders({ entries, subject, body })`, reaches everyone who holds one of
+  the entries, once each, in their inbox and by email. `accounts` narrows it to some of them, by their
+  rows. The answer's `recipients` says how many it reached.
+- **It is `forbidden`** to a buyer, who reads the entry and doesn't administer it, and to a member
+  whose team administers its type, until they confirm who they are.
+- `listHolders`, `giveGift`, `endGift`, `listGiftOffers` and `withdrawGiftOffer` are the same steps
+  outside React.
+
+---
+
+## What was done, and what was paid
+
+```jsx
+const { available } = useElevation()
+const { status, changes, next, more } = useChanges({ schema: '@/level', since: '2027-01-01' })
+if (status === 'forbidden') return available ? <ConfirmItIsYou /> : null
+return changes.map((c) => (
+  <p key={`${c.at} ${c.act} ${c.entry.uuid}`}>
+    {c.actor?.handle} {words[c.act] ?? c.act} {c.entry.title}
+  </p>
+))
+```
+
+- **Who changed what,** `useChanges(options)`, is for whoever administers a type: its entries
+  `created`, `edited`, `deleted`, made drafts (`disabled`) and shown again (`enabled`), and those given
+  to someone (`gift.given`, `gift.ended`). Each says who did it (`actor`), when (`at`), to which
+  `entry`, by its title then, so a deleted one still reads, and for a gift, whose it is (`subject`).
+  The acts grow: word those you know, and have a sentence for the rest. `uuid` keeps one entry's.
+- **The payments the store took,** `usePayments(options)`, are for the site's owner, and for the team
+  the blueprint gives a type's payments to (`payments: [treasurer]` in its `access`). Each has its
+  `kind` (`purchase`, or `first` and `renewal` for a subscription), `paid_at`, the `amount` in the
+  currency's smallest unit, the `currency`, the `person` and the `records` it paid for, and a `refund`
+  where some was given back.
+- **Both** take `schema` for one type's, or none for every type the viewer may read, and `since` and
+  `until`, the first day and the last. They come newest first, a page at a time (`more()` while
+  `next`), or whole with `all: true`.
+- **Both are `forbidden` until the viewer confirms who they are,** and read by themselves once they do.
+  Offer that where `useElevation()` says `available`. Confirmed, someone who may read none of it reads
+  an empty list.
+- `listChanges` and `listPayments` are the same reads outside React.
 
 ---
 

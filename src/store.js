@@ -6,10 +6,9 @@
  * offering is held at once; a priced one once its payment goes through, which can be a moment
  * after the buyer comes back from paying.
  */
-import { PARAM, REASON, STORE } from './engine.js'
+import { REASON, STORE } from './engine.js'
 import { readingClient, requireClient, send } from './client.js'
 import { invalidate } from './cache.js'
-import { withTypeName } from './types.js'
 import { UniwebError } from './errors.js'
 import { readLanguages } from './languages.js'
 import { canMount, paymentFrom } from './payment.js'
@@ -284,32 +283,4 @@ async function changeSubscription(id, route, name, { method = 'POST', body } = {
   const answer = await send(client, method, route(id), body ? { body } : undefined)
   invalidate(client, (spec) => spec.entitlements === true || spec.store === true)
   return answer
-}
-
-/**
- * Who holds an entry, as an instructor's roster reads it, a page at a time, oldest account first:
- * each `{ account: { account_id, uuid, handle, brief }, sources, since }`, `account` `null` for one
- * that no longer exists. `next` reads the page after, `after: next`, and is `null` on the last.
- * `forbidden` for a viewer who may read the entry and not administer it, a buyer among them.
- *
- * @param {{ schema: string, uuid: string, after?: number|string, limit?: number, signal?: AbortSignal }} options -
- *   `limit`: how many a page holds, 50 by default, at most 200
- * @returns {Promise<{ status: 'ready'|'forbidden'|'absent', holders: object[], next: number|string|null }>}
- */
-export async function listHolders(options) {
-  const { schema, uuid, after, limit, signal } = withTypeName(options, 'listHolders')
-  if (!uuid || !schema) throw UniwebError.invalid('No Entry', 'listHolders needs an entry: its schema and its uuid')
-  const client = readingClient()
-  if (!client) return { status: 'absent', holders: [], next: null }
-  const query = { [PARAM.type]: schema }
-  if (limit != null) query[STORE.limit] = limit
-  if (after != null) query[STORE.after] = after
-  try {
-    const page = await send(client, 'GET', STORE.holders(uuid), { query, signal })
-    return { status: 'ready', holders: Array.isArray(page?.[STORE.holdersList]) ? page[STORE.holdersList] : [], next: page?.[STORE.next] ?? null }
-  } catch (error) {
-    if (error.kind === 'forbidden') return { status: 'forbidden', holders: [], next: null }
-    if (error.kind === 'absent' || error.kind === 'auth') return { status: 'absent', holders: [], next: null }
-    throw error
-  }
 }

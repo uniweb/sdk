@@ -45,7 +45,10 @@ export { UPLOAD_NOTE } from './media/prepare.js'
 export { listChoices } from './choices.js'
 export { sendFeedback } from './feedback.js'
 export { checkEntityForm, formOfType } from './entity-form.js'
-export { cancelSubscription, checkout, couponReason, listEntitlements, listHolders, offeringState, previewCoupon, readStore, resumeSubscription, scheduleChange, undoChange } from './store.js'
+export { cancelSubscription, checkout, couponReason, listEntitlements, offeringState, previewCoupon, readStore, resumeSubscription, scheduleChange, undoChange } from './store.js'
+export { endGift, giveGift, listGiftOffers, listHolders, messageHolders, withdrawGiftOffer } from './holders.js'
+export { listChanges } from './change-log.js'
+export { listPayments } from './store-payments.js'
 export {
   acceptRecipient,
   applyImport,
