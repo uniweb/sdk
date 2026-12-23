@@ -1,8 +1,9 @@
 /**
  * A route that weakens a sign-in, asked long after it: a first second factor's enrollment refused
- * `403 Step-Up Required`; the member confirms who they are with the password, as an elevation; and
- * the enrollment is then taken, though never finished, so the account keeps no factor. Each
- * recording signs up a member of its own and waits out the time a sign-in counts as recent.
+ * `403 Step-Up Required`; the member, who holds nothing beyond reading, confirms who they are with
+ * the password, as an elevation, and their session says until when; and the enrollment is then
+ * taken, though never finished, so the account keeps no factor. Each recording signs up a member of
+ * its own and waits out the time a sign-in counts as recent.
  */
 import { randomBytes } from 'node:crypto'
 
@@ -29,8 +30,10 @@ export default {
     await t.call('the address confirmed', 'GET', '/auth/verify', { ...member, query: { token } })
     await t.call('the member signs in', 'POST', '/auth/login', { ...member, body: { username: email, password } })
     await wait(STALE_MS)
+    await t.call('the viewer, long after the sign-in', 'GET', '/auth/me', member)
     await t.call('a first second factor, long after the sign-in', 'POST', '/auth/2fa/totp/enroll', member)
     await t.call('the member confirms who they are', 'POST', '/auth/elevate', { ...member, body: { password } })
+    await t.call('the viewer, confirmed', 'GET', '/auth/me', member)
     await t.call('the enrollment, asked again', 'POST', '/auth/2fa/totp/enroll', member)
   },
 }

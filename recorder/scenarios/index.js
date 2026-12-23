@@ -7,6 +7,7 @@ import changes from './changes.js'
 import choices from './choices.js'
 import conversations from './conversations.js'
 import createPositions from './create-positions.js'
+import currencies from './currencies.js'
 import dependentChoices from './dependent-choices.js'
 import entryDrafts from './entry-drafts.js'
 import definitions from './definitions.js'
@@ -21,6 +22,7 @@ import keptTypes from './kept-types.js'
 import labelledChoices from './labelled-choices.js'
 import lists from './lists.js'
 import members from './members.js'
+import people from './people.js'
 import passwordElevation from './password-elevation.js'
 import queries from './queries.js'
 import integrationRoles from './integration-roles.js'
@@ -68,4 +70,4 @@ import uploads from './uploads.js'
  * payment account in test mode. `provider-sign-in` needs an engine that offers sign-in through
  * Google and Microsoft.
  */
-export const scenarios = [session, account, definitions, entries, lists, entrySearch, itemUuids, itemOps, conversations, keptTypes, createPositions, access, accessByAddress, entryDrafts, translations, fieldRefusals, uploadNames, members, signUpNames, teamAccess, passwordElevation, stepUp, accountName, inbox, units, types, labelledChoices, queries, uploads, choices, dependentChoices, feedback, adminLink, solutionAgentOff, solutionAgent, savedChats, solutionAgentLimits, solutionAgentPictures, solutionAgents, store, gifts, holderMessages, changes, payments, solutionAgentTiers, references, integrations, secondFactor, factorReset, integrationRoles, installedMapping, visitorRequest, unitStaff, invitations, integrationSend, payInPage, subscription, planChange, holders, providerSignIn]
+export const scenarios = [session, account, definitions, entries, lists, entrySearch, itemUuids, itemOps, conversations, keptTypes, createPositions, access, accessByAddress, entryDrafts, translations, fieldRefusals, uploadNames, members, signUpNames, teamAccess, passwordElevation, stepUp, accountName, people, inbox, units, types, labelledChoices, queries, uploads, choices, dependentChoices, feedback, adminLink, solutionAgentOff, solutionAgent, savedChats, solutionAgentLimits, solutionAgentPictures, solutionAgents, store, currencies, gifts, holderMessages, changes, payments, solutionAgentTiers, references, integrations, secondFactor, factorReset, integrationRoles, installedMapping, visitorRequest, unitStaff, invitations, integrationSend, payInPage, subscription, planChange, holders, providerSignIn]

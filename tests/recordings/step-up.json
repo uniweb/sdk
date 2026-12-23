@@ -2,7 +2,7 @@
   "scenario": "step-up",
   "about": "A change to how a member signs in, asked long after they signed in, and confirmed again",
   "engine": "a site's engine, local",
-  "recorded": "2026-11-30",
+  "recorded": "2026-12-23",
   "steps": [
     {
       "label": "a visitor signs up",
@@ -79,6 +79,42 @@
       }
     },
     {
+      "label": "the viewer, long after the sign-in",
+      "request": {
+        "method": "GET",
+        "path": "/auth/me",
+        "as": "stale"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "username": "00000000-0000-7000-8000-000000000002",
+            "handle": "stale",
+            "email": "stale@example.com"
+          },
+          "roles": [],
+          "workspace": {
+            "unit_uuid": "00000000-0000-7000-8000-000000000003",
+            "handle": "home"
+          },
+          "capabilities": {
+            "admin_app": false
+          },
+          "elevation": {
+            "available": false,
+            "has_password": true,
+            "email_code": true
+          }
+        }
+      }
+    },
+    {
       "label": "a first second factor, long after the sign-in",
       "request": {
         "method": "POST",
@@ -118,6 +154,43 @@
         },
         "body": {
           "elevated_until": "2026-01-01T00:00:00.000000Z"
+        }
+      }
+    },
+    {
+      "label": "the viewer, confirmed",
+      "request": {
+        "method": "GET",
+        "path": "/auth/me",
+        "as": "stale"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "username": "00000000-0000-7000-8000-000000000002",
+            "handle": "stale",
+            "email": "stale@example.com"
+          },
+          "roles": [],
+          "workspace": {
+            "unit_uuid": "00000000-0000-7000-8000-000000000003",
+            "handle": "home"
+          },
+          "capabilities": {
+            "admin_app": false
+          },
+          "elevation": {
+            "available": false,
+            "has_password": true,
+            "email_code": true,
+            "until": "2026-01-01T00:00:00.000000Z"
+          }
         }
       }
     },

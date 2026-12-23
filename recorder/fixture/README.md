@@ -52,6 +52,12 @@ SDK_RECORD_LOGIN='{"username":"<third>","password":"<password>"}' \
 pnpm record --base https://<site>/_api --scope @<org> password-elevation account-name
 ```
 
+`people` shares one of the member's notes with the second account, both signed in by their sign-in
+bodies. The second has given no name, since the tape shows what an entry says of someone who hasn't.
+
+`currencies` reads what the engine says of each currency it can price in: any engine, and any member
+signed in to it.
+
 `members` makes a visitor of its own each recording, at a new address, and needs only the
 mailbox: `pnpm record --base https://<site>/_api --mailbox '<url with {to}>' members`.
 
