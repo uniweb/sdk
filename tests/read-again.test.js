@@ -3,7 +3,7 @@ import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
 import { createUniweb } from '@uniweb/core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getClient } from '../src/client.js'
-import { giveGift, readSession, useChanges, useHolders } from '../src/index.js'
+import { giveGift, readSession, useChanges, useEntities, useEntity, useEntityQuery, useHolders } from '../src/index.js'
 import { answering, tape, WITH_ENGINE } from './replay.js'
 
 const NOTE = '@acme/note'
@@ -12,10 +12,12 @@ const stepIn = (label) => recording.steps.find((s) => s.label === label)
 const GIVEN = stepIn('a note to give').request.body.uuid
 const BEN = stepIn('who the second account is').response.body.account
 
-function site(...labels) {
+const site = (...labels) => siteOver(recording, ...labels)
+
+function siteOver(tapeOf, ...labels) {
   globalThis.uniweb = undefined
   createUniweb(WITH_ENGINE)
-  const fetchFn = answering(recording, ...labels)
+  const fetchFn = answering(tapeOf, ...labels)
   getClient().fetchFn = fetchFn
   return fetchFn
 }
@@ -76,6 +78,57 @@ describe('a list that changes as other people act', () => {
     rerender()
     expect(result.current).toMatchObject({ status: 'ready', refreshing: false })
     expect(fetchFn.calls).toHaveLength(2)
+  })
+})
+
+describe('a list of entries, which other people add to', () => {
+  const lists = tape('lists')
+  const queries = tape('queries')
+  const entries = tape('entries')
+  const ARTICLE = '@std/article'
+  const stepOf = (tapeOf, label) => tapeOf.steps.find((s) => s.label === label)
+
+  /** A hook shown, left, and come back to a minute later: what each render held the second time. */
+  async function comeBackTo(tapeOf, labels, useList) {
+    const fetchFn = siteOver(tapeOf, ...labels)
+    const first = renderHook(useList)
+    await waitFor(() => expect(first.result.current.status).toBe('ready'))
+    const before = first.result.current
+    first.unmount()
+    vi.setSystemTime('2027-01-04T12:01:00Z')
+    const seen = []
+    const second = renderHook(() => {
+      const read = useList()
+      seen.push(read)
+      return read
+    })
+    return { fetchFn, before, seen, second }
+  }
+
+  it('is read again when someone comes back to it, and what was read before is shown meanwhile', async () => {
+    const { fetchFn, before, seen, second } = await comeBackTo(lists, ['the viewer', 'a page of fifty', 'a page of fifty'], () => useEntities({ schema: ARTICLE }))
+    expect(seen[0]).toMatchObject({ status: 'ready', entities: before.entities })
+    await waitFor(() => expect(fetchFn.left()).toBe(0))
+    await waitFor(() => expect(second.result.current.refreshing).toBe(false))
+    expect(seen.some((read) => read.refreshing)).toBe(true)
+    expect(seen.map((read) => read.status)).not.toContain('loading')
+  })
+
+  it('is read again when it answers a question too', async () => {
+    const { where, sort } = stepOf(queries, 'the articles, by title').request.body.query
+    const question = { schema: ARTICLE, where, sort }
+    const { fetchFn, seen, second } = await comeBackTo(queries, ['the viewer', 'the articles, by title', 'the articles, by title'], () => useEntityQuery(question))
+    await waitFor(() => expect(fetchFn.left()).toBe(0))
+    await waitFor(() => expect(second.result.current.refreshing).toBe(false))
+    expect(seen.map((read) => read.status)).not.toContain('loading')
+  })
+
+  // A form is filled over one entry, and must not be read from under whoever is typing.
+  it('is kept where it is one entry', async () => {
+    const uuid = stepOf(entries, 'a read in English').request.path.split('/').pop()
+    const { fetchFn, second } = await comeBackTo(entries, ['the viewer', 'a read in English', 'the definition in English'], () => useEntity({ schema: ARTICLE, uuid }))
+    expect(second.result.current).toMatchObject({ status: 'ready', refreshing: false })
+    expect(fetchFn.calls.filter((call) => call.path.endsWith(uuid))).toHaveLength(1)
   })
 })
 

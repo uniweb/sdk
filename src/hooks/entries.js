@@ -5,7 +5,8 @@
  * Each read hook answers `loading`, `ready`, `absent` or `error`: `loading` while the session is
  * read and while the entry is, `absent` for a viewer who isn't signed in, a site with no engine,
  * and an entry that isn't there. What it reads is kept for the visit, shared by every component
- * that shows it, and read again when a write changes it.
+ * that shows it, and read again when a write changes it. Other people add to a list meanwhile, so a
+ * component that comes to show one reads it again too.
  */
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { ENTRIES } from '../engine.js'
@@ -42,6 +43,9 @@ const NO_ROWS = Object.freeze([])
  * `words` keeps the entries whose brief holds them, as `listEntities` says, and each new search is
  * read afresh: a page that searches as the member types passes the words once they pause.
  *
+ * Other people write entries meanwhile, so a component that comes to show a list read more than a few
+ * seconds ago reads it again, and shows what was read before until then, with `refreshing: true`.
+ *
  * @param {{ schema: string, scope?: string, limit?: number, offset?: number, all?: boolean, words?: string } | null} options
  * @returns {{ status: string, entities: object[], matched: number, hasMore: boolean, error: Error|null,
  *   refreshing: boolean, refresh: () => void }}
@@ -58,6 +62,7 @@ export function useEntities(options) {
         : null,
     run: () => listEntities({ schema, scope, limit, offset, all, words: phrase }),
     spec: { schema, list: true },
+    afresh: true,
   })
   return stateOf(read, refused, wanted, { entities: NO_ROWS, matched: 0, hasMore: false })
 }

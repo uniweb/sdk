@@ -5,7 +5,8 @@
  * Each hook answers `loading`, `ready`, `absent` or `error`, as the other read hooks do: `absent`
  * for a viewer who isn't signed in and a site with no engine. What it reads is kept for the visit,
  * shared by every component that asks the same question, and read again when an entry of the type
- * is written.
+ * is written. Other people write entries meanwhile, so a component that comes to ask a question
+ * answered more than a few seconds ago asks it again, and shows the answer it had until then.
  */
 import { QUERY } from '../engine.js'
 import { cacheKey } from '../cache.js'
@@ -82,6 +83,7 @@ function useQuestion(options, caller, ask, items) {
       schema && !refused ? cacheKey(client, QUERY.route(''), { question, languages: readLanguages(client.website).join(',') }) : null,
     run: () => ask(asked),
     spec: { schema, list: true },
+    afresh: true,
   })
   const answer = stateOf(read, refused, wanted, EMPTY)
   const pages = useMorePages({
