@@ -13,8 +13,8 @@
  *
  * - **TipTap is an optional peer.** A foundation that imports this entry installs `@tiptap/core`,
  *   `@tiptap/pm`, `@tiptap/react` and `@tiptap/starter-kit` (3.x); one that doesn't never loads
- *   them. Import it where an editor shows — `React.lazy` makes it a chunk of its own — so public
- *   pages carry none of it.
+ *   them. Import it in your editor's own file, loaded with kit's `onDemand`, so public pages carry
+ *   none of it.
  * - **What it edits** is TipTap's own: paragraphs, headings, bold, italic, underline, strike, code,
  *   links, lists, quotes, code blocks, line breaks — with TipTap's commands, keys and input rules —
  *   superscript and subscript (`toggleSuperscript()`, `toggleSubscript()`, Mod-. and Mod-,), and a

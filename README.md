@@ -434,10 +434,11 @@ const editor = useRichTextEditor({ value: item.data.body, onChange: (doc) => set
 
 TipTap is an optional peer: a foundation that imports this entry installs `@tiptap/core`,
 `@tiptap/pm`, `@tiptap/react` and `@tiptap/starter-kit` (3.x), and one that doesn't loads none of
-it. Load it where an editor shows, with `React.lazy`, so public pages carry none of it. What the
-editor doesn't edit, such as an image or a table, it keeps as it was. `richTextLength(doc)` counts
-what a field's `max_length` is checked by, the characters a reader sees, for a counter that says
-what a save will; `isEmptyRichText(doc)` tells an empty text. The toolbar and its words are yours.
+it. Put your editor in a file of its own and load it with kit's `onDemand`, so public pages carry
+none of it. What the editor doesn't edit, such as an image or a table, it keeps as it was.
+`richTextLength(doc)` counts what a field's `max_length` is checked by, the characters a reader sees,
+for a counter that says what a save will; `isEmptyRichText(doc)` tells an empty text. The toolbar and
+its words are yours.
 
 ---
 
