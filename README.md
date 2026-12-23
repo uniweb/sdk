@@ -69,9 +69,12 @@ site that sells nothing.
 The page a visit lands on is prerendered with its signed-in parts `loading`, and the browser asks
 once the page is live. A site is a single-page app: what a member reads is kept for the rest of the
 visit, shared by every component that shows it, and read again after a write changes it. A read
-that is read again shows its last answer meanwhile, with `refreshing: true`. Who holds an entry,
-what was done and what was paid change as other people act, so those lists are read again too when a
-component comes to show them.
+that is read again shows its last answer meanwhile, with `refreshing: true`.
+
+Lists change as other people act, so a component that comes to show one reads it again, unless it was
+read in the last few seconds: a type's entries (`useEntities`, `useEntityQuery` and `useItemQuery`),
+who holds an entry, what was done and what was paid. One entry, `useEntity`, is kept as it was read,
+and its `refresh()` reads it again.
 
 ---
 
@@ -121,7 +124,7 @@ code can't apply, and the site's agent. The engine may name others, so word a fa
 ```jsx
 import { useSession, useSignIn, useSignUp, useEmailSignIn, usePasswordReset, useSignInOptions } from '@uniweb/sdk'
 
-const { status, viewer, signOut } = useSession()   // viewer.account: { uuid, handle, email, display_name }
+const { status, viewer, signOut } = useSession()   // viewer.account: { uuid, handle, email, … }
 const { options } = useSignInOptions()              // how the site's owner lets visitors sign in
 const { signIn, status: signing, error } = useSignIn()
 await signIn({ username, password })                // a username, a handle or an address
@@ -160,6 +163,10 @@ anyone signs in.
   `reason: 'two_factor_code_invalid'` and spends the link, so the person asks for another.
 - **The member's own name:** `useSession().setName(name)`, for a step after signing up or a "my
   account" screen.
+- **What to call someone:** `nameOf(viewer)` for the member signed in, and `nameOf(person)` for anyone
+  a row names, such as an entry's `owner` or someone who holds one. It is the name they gave, else
+  their handle, and never their `username`, which is what they sign in by. It is empty once an account
+  is gone, so have a word for that: `nameOf(holder) || t.formerMember`.
 - **The Admin link:** `useSession().adminHref` is where a viewer the site's administration admits,
   such as its owner, goes to administer it, and `null` for everyone else. Draw it as a link; the
   engine signs them in there.
@@ -454,6 +461,11 @@ function Offer({ offering }) {
   `can_buy` for the viewer. Its `status` is `none` on a site that sells nothing. `useStore({ entity
   })` keeps the offerings that sell one entry: an entry's page asks "is this for sale, and do I hold
   it?".
+- **A price,** `formatMoney(offering.price, offering.currency)`, is written in the page's language:
+  "$49", "$49.50", "49 €". The engine holds every amount in the currency's smallest unit, a cent or a
+  yen, and this knows how many of them each currency's unit has, where a browser's own answer differs
+  for some. It takes `Intl.NumberFormat`'s options: `{ currencyDisplay: 'symbol' }` tells a Canadian
+  dollar from a US one, "CA$49". "/ year" is your words.
 - **Buying,** `buy(offering, options)`, holds a free offering at once, and sends the buyer to pay for
   a priced one. They come back to the page they bought from, or to `successUrl` or `cancelUrl`.
   What they paid for can land a moment after they come back, as the payment reaches the engine, so
@@ -514,7 +526,7 @@ return (
     <h2>{counts.active} learners</h2>
     {holders.map((h) => (
       <p key={h.account?.uuid}>
-        {h.account?.handle}
+        {nameOf(h)}
         {h.sources.includes('comp') && <button onClick={() => end(h)}>End</button>}
       </p>
     ))}
@@ -560,7 +572,7 @@ const { status, changes, next, more } = useChanges({ schema: '@/level', since: '
 if (status === 'forbidden') return available ? <ConfirmItIsYou /> : null
 return changes.map((c) => (
   <p key={`${c.at} ${c.act} ${c.entry.uuid}`}>
-    {c.actor?.handle} {words[c.act] ?? c.act} {c.entry.title}
+    {nameOf(c.actor)} {words[c.act] ?? c.act} {c.entry.title}
   </p>
 ))
 ```
@@ -574,7 +586,7 @@ return changes.map((c) => (
   the blueprint gives a type's payments to (`payments: [treasurer]` in its `access`). Each has its
   `kind` (`purchase`, or `first` and `renewal` for a subscription), `paid_at`, the `amount` in the
   currency's smallest unit, the `currency`, the `person` and the `records` it paid for, and a `refund`
-  where some was given back.
+  where some was given back. `formatMoney(payment.amount, payment.currency)` writes it.
 - **Both** take `schema` for one type's, or none for every type the viewer may read, and `since` and
   `until`, the first day and the last. They come newest first, a page at a time (`more()` while
   `next`), or whole with `all: true`.
@@ -678,19 +690,46 @@ On a site's engine, a member's session reads everything their teams reach, and c
 through them until they confirm who they are, for a while. Their own entries they edit, delete and
 share as always. A team the blueprint gives `edit` over every entry of a type reads them until then.
 
+Ask them where they act, and do what they asked for once they have confirmed:
+
 ```jsx
-const { available, elevated, ways, elevate, requestCode, elevateWithCode, lower } = useElevation()
-if (available && !elevated) {
-  return ways.password
-    ? <ConfirmPassword onSubmit={(password) => elevate({ password })} />
-    : <ConfirmByCode onAsk={requestCode} onCode={(code) => elevateWithCode({ code })} />
-}
+const { run, asking, cancel, ways, elevate, requestCode, elevateWithCode } = useElevation()
+return (
+  <>
+    <button onClick={() => run(() => give(member), 'Give the membership')}>Give the membership</button>
+    {asking && (
+      <Dialog title={`Confirm it's you: ${asking}`} onClose={cancel}>
+        {ways.password
+          ? <PasswordForm onSubmit={(password) => elevate({ password })} />
+          : <CodeForm onAsk={requestCode} onCode={(code) => elevateWithCode({ code })} />}
+      </Dialog>
+    )}
+  </>
+)
 ```
+
+- **`run(work, about)`** does `work` at once for someone who needn't confirm, or already has. Otherwise
+  it keeps it, and does it when they confirm. It answers what `work` answers and throws what it throws,
+  and `undefined` if they never confirm. It asks whoever holds a role, whatever `work` is, so for an
+  entry that may be their own ask `mayDo`, below, first: `mayDo(entry, 'delete') === 'now' ? remove() :
+  run(remove, 'Delete the course')`.
+- **`asking`** is what is kept: the `about` it was given, `true` with none, and `false` while nothing
+  is. The dialog and its words are yours. One dialog serves a whole page: keep `useElevation()` at its
+  top, and hand `run` to the screens.
+- **`cancel()`** lets it go undone, for a dialog that is closed. Asking for something else, signing out
+  and leaving the screen do too.
+- **A sensitive change to their own account,** such as adding a second factor, the engine refuses to
+  someone who signed in a while ago, with an error of kind `step-up`. `run` asks them then, and makes
+  the change again.
+
+To ask before a screen is shown, as before a long form, draw the confirmation while `available &&
+!elevated`, or while `mayDo(entry, 'edit')`, below, says `once-elevated`.
 
 An account with a second factor confirms with its code too: `elevate({ password, code })`. One that
 signs in through a provider and has no password confirms there: `withProvider('google')` goes to
 the provider and comes back to the page confirmed, or with an `error` whose `reason` is
-`oauth_step_up_not_linked` when the identity the provider vouched for isn't the account's.
+`oauth_step_up_not_linked` when the identity the provider vouched for isn't the account's. What `run`
+kept is lost with the page they left, so they ask for it again, and it is done at once.
 `available` says the account holds something beyond reading. A session asked for no confirmation
 acts through its roles in full: `elevated` is true there, and `available` false. That is the
 session the Solution Owner Console makes for a site's owner; on the site's own pages, the owner

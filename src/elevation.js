@@ -31,6 +31,17 @@ export function isElevated(viewer = currentSession().viewer, now = Date.now()) {
 }
 
 /**
+ * Whether the viewer holds something that waits on their confirming who they are: a team's reach, or
+ * a role's, and no confirmation that holds now.
+ *
+ * @param {object|null} viewer
+ * @returns {boolean}
+ */
+export function mayConfirm(viewer) {
+  return viewer?.[ELEVATION.me]?.[ELEVATION.available] === true && !isElevated(viewer)
+}
+
+/**
  * Confirm who the viewer is with their password, and for an account with a second factor the code
  * its authenticator app shows. The session is read again, and so is every entry and list kept on
  * the page.

@@ -128,13 +128,22 @@ export const CODE = { challenge: 'challenge_token', code: 'code', expiresAt: 'ex
 /**
  * What `/auth/me` says of confirming who the viewer is, `elevation: { available, has_password,
  * email_code, until? }`, on a member's session on a site's engine (members › who the account is ·
- * password-elevation › the viewer, confirmed). A session that is asked for no confirmation carries
+ * password-elevation › the viewer, confirmed). A member who holds nothing beyond reading has it with
+ * `available: false`, and `until` once they confirm all the same, as for a change to how they sign in
+ * (step-up › the viewer, confirmed). A session that is asked for no confirmation carries
  * none, and acts through its roles in full: an engine's own (session › the session, signed in), and
  * the one the Solution Owner Console's handoff makes for a site's owner (holders › who the owner
  * is). The owner signed in on the site's own pages has a site session like any member's, which
  * carries it, and confirms who they are before acting through their roles.
  */
-export const ELEVATION = { me: 'elevation', until: 'until', answer: 'elevated_until' }
+export const ELEVATION = {
+  me: 'elevation',
+  available: 'available',
+  password: 'has_password',
+  emailCode: 'email_code',
+  until: 'until',
+  answer: 'elevated_until',
+}
 
 /**
  * Signing in through a provider the engine offers, and confirming who the viewer is through one
@@ -577,9 +586,11 @@ export const CAN = {
 /**
  * The member's own name, which the engine shows them by: `PUT { display_name }` answers `200 {
  * display_name }` as stored, and `/auth/me` carries it as `account.display_name`. An empty one, or
- * one over 100 characters, is `400` (account-name).
+ * one over 100 characters, is `400` (account-name). Someone else reads it on the account's card,
+ * `brief: { display_name }`, which is `null` for an account that has given none, and reads its
+ * `handle` either way (people › the entry, read by the second account · who has access).
  */
-export const ACCOUNT = { name: '/account/name', displayName: 'display_name' }
+export const ACCOUNT = { name: '/account/name', displayName: 'display_name', card: 'brief', handle: 'handle' }
 
 /**
  * A member's upload, a plan for the files and then each file's bytes where the plan says (uploads).
@@ -1100,6 +1111,17 @@ export const STORE = {
   fromSubscription: 'from_subscription',
   canBuyReason: 'can_buy_reason',
   holdsAnother: REASON.store.holdsAnother,
+}
+
+/**
+ * How many decimals the smallest unit of a currency counts, for each that isn't two: an amount the
+ * store holds is whole, in that unit. `GET /currencies` answers every currency a store can price in
+ * as `{ currencies: [{ code, exponent }] }`, and each exponent is ISO 4217's (currencies › the
+ * currencies).
+ */
+export const CURRENCY_DECIMALS = {
+  0: ['BIF', 'CLP', 'DJF', 'GNF', 'ISK', 'JPY', 'KMF', 'KRW', 'PYG', 'RWF', 'UGX', 'VND', 'VUV', 'XAF', 'XOF', 'XPF'],
+  3: ['BHD', 'IQD', 'JOD', 'KWD', 'LYD', 'OMR', 'TND'],
 }
 
 /**
