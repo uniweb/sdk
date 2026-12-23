@@ -36,7 +36,10 @@ const isRowId = (key, value) => key != null && ROW_ID.test(key) && Number.isInte
 /** A key whose value is an address carrying a one-time token as its last segment, such as a checkout's. */
 const TOKEN_ADDRESS = /^(?:checkout_url)$/
 /** A key whose value is a page's cursor: opaque, and made from what changes between recordings. */
-const CURSOR = /^(?:next_cursor|cursor)$/
+const CURSOR = /^(?:next_cursor|cursor|next)$/
+/** The parameter that passes a `next` back. Elsewhere `after` is any value, such as a changed field's, so it is a cursor only where an answer gave it. */
+const PASSED_BACK = 'after'
+const isCursor = (key, value, on) => key !== null && (CURSOR.test(key) || (key === PASSED_BACK && on.isCursor(value)))
 /** A key whose value holds a cursor for each question an answer pages, under the question's own key. */
 const CURSORS = 'cursors'
 /** A row id the engine names in prose, after the noun it identifies: `entity 1796`, `section 55`. */
@@ -178,7 +181,7 @@ const isKeyedId = (key, value, holder) => key === 'key' && typeof holder?.kind =
 
 function visit(value, on, key = null, holder = null) {
   if (typeof value === 'string') {
-    if (key !== null && CURSOR.test(key)) return on.cursor(value)
+    if (isCursor(key, value, on)) return on.cursor(value)
     if (isKeyedId(key, value, holder)) return on.rowId(Number(value), holder.kind)
     if (key === 'path') pathIds(value, (n, family) => on.rowId(n, family))
     return on.string(value)
@@ -198,7 +201,7 @@ function visit(value, on, key = null, holder = null) {
 
 function rewrite(value, on, key = null, holder = null) {
   if (typeof value === 'string') {
-    if (key !== null && CURSOR.test(key)) return on.cursor(value)
+    if (isCursor(key, value, on)) return on.cursor(value)
     if (isKeyedId(key, value, holder)) return String(on.rowId(Number(value), holder.kind))
     const out = on.string(value)
     return key === 'path' ? pathIds(out, (n, family) => String(on.rowId(n, family))).join('/') : out
@@ -315,6 +318,7 @@ export function tapeOf(steps, { origin }) {
     cursor: (c) => {
       if (!cursors.has(c)) cursors.set(c, `cursor-${cursors.size + 1}`)
     },
+    isCursor: (c) => cursors.has(c),
   })
   // Instants keep their order: the earliest gets the first stand-in.
   ;[...instants.keys()]
@@ -340,6 +344,7 @@ export function tapeOf(steps, { origin }) {
         }),
     rowId: (n, family) => rowIds.get(idKey(n, family)),
     cursor: (c) => cursors.get(c),
+    isCursor: (c) => cursors.has(c),
   })
   // A file read back from its address: its bytes, with each uuid a scenario wrote into them stood in
   // as it is everywhere else, which keeps their length.

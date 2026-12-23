@@ -4,8 +4,9 @@ The scenarios that need a site's own engine run against a site made from this di
 foundation that defines the two types in `schemas/`, and a site that asks for its `backend`
 service with `blueprint.yml` beside its `site.yml`.
 
-- **`note`**: every signed-in member adds one, and the team `editors` edits every one, once its
-  member confirms who they are. It is what the access, team and inbox scenarios write.
+- **`note`**: every signed-in member adds one, the team `editors` edits every one, and the team
+  `managers` administers every one and reads the payments for them, each once its member confirms
+  who they are. It is what the access, team, inbox, gift and change-log scenarios write.
 - **`task`**: a list section, `steps`, holding at most one step marked current, each step with a
   section of its own beneath it, `note`, which holds one item; and its labels in French. It is what
   the type scenarios write.
@@ -28,9 +29,10 @@ service with `blueprint.yml` beside its `site.yml`.
   and `tutor`, offering `lookup_word`. They go in the foundation's `src/tools/` and `src/agents/`.
 
 To make it, copy `schemas/`, `tools/` and `agents/` into a foundation and `blueprint.yml` into its site, set the site's
-`services: { backend: true }`, and publish it in an organization. Then, as the site's owner, put
-the second account in the team `editors`, which a blueprint never does: who is in a team belongs to
-people. Record with the organization's scope:
+`services: { backend: true }`, and publish it in an organization, with a `uniweb` later than 1.44.10:
+an earlier one refuses the blueprint's `payments:`. Then, as the site's owner, put the second account
+in the team `editors` and a third, with a password, in `managers`, which a blueprint never does: who
+is in a team belongs to people. Record with the organization's scope:
 
 ```bash
 SDK_RECORD_LOGIN='{"username":"<member>","password":"<password>"}' \
@@ -65,6 +67,22 @@ withdrawn. The scenario signs up a buyer of its own each recording, so it needs 
 and the scope: `pnpm record --base https://<site>/_api --scope @<org> --mailbox '<url with {to}>' store`.
 It pays where a buyer would, so it records against an engine that simulates payments, such as one
 on a developer's machine with no payment account connected.
+
+`gifts` and `holder-messages` give notes the member makes to the second account, signed in by its
+sign-in body (`SDK_RECORD_SECOND_LOGIN`). `gifts` offers one to an address too, and signs up with it,
+so it needs the mailbox.
+
+`changes` and `payments` run as the member of `managers`, by their sign-in body, whose password each
+confirms with. `changes` needs the second account by its sign-in body as well, and an engine nobody
+else is writing to while it records, since it reads the changes of every type. `payments` signs up a
+buyer, so it needs the mailbox, and `store`'s site, its store selling a third note by subscription,
+9 CAD a month (`charge_kind: subscription`, `recurring_interval: month`):
+
+```bash
+SDK_RECORD_LOGIN='{"username":"<manager>","password":"<password>"}' \
+SDK_RECORD_SECOND_LOGIN='{"username":"<second>","password":"<password>"}' \
+pnpm record --base https://<site>/_api --scope @<org> --mailbox '<url with {to}>' changes payments
+```
 
 `solution-agent-tiers` needs `store`'s site, with its model key and the team `Agent users` as
 `recorder/agent.js` says, and the team `Note buyers`, which the engine keeps by what its members

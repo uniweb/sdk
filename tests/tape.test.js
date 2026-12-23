@@ -164,6 +164,21 @@ describe('a tape', () => {
     expect(next.response.body.next_cursor).toBeNull()
   })
 
+  it("gives a list's `next` a stand-in where it is text, the same where `after` passes it back, and leaves any other `after` alone", () => {
+    const [first, next, changed] = tapeOf(
+      [
+        step({ method: 'GET', path: '/payments' }, { status: 200, body: { payments: [], next: '1798000372086429.p.1' } }),
+        step({ method: 'GET', path: '/payments', query: { after: '1798000372086429.p.1' } }, { status: 200, body: { payments: [], next: null } }),
+        step({ method: 'GET', path: '/changes' }, { status: 200, body: { changes: [{ field: 'title', before: null, after: 'Knots' }] } }),
+      ],
+      { origin: ORIGIN },
+    )
+    expect(first.response.body.next).toBe('cursor-1')
+    expect(next.request.query.after).toBe('cursor-1')
+    expect(next.response.body.next).toBeNull()
+    expect(changed.response.body.changes[0].after).toBe('Knots')
+  })
+
   it("gives each cursor of a question map's answer a stand-in, the same where a question passes it back", () => {
     const question = { schema: '@std/article', narrow: { limit: 1 } }
     const [first, next] = tapeOf(

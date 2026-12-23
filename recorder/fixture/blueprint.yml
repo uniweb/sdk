@@ -2,12 +2,14 @@ signup: open
 
 teams:
   editors: { label: Editors }
+  managers: { label: Managers }
   note-buyers: { label: Note buyers, joins: { holds: ['@/note'] } }
 
 access:
   '@/note':
     add: open
-    all: { editors: edit }
+    all: { editors: edit, managers: admin }
+    payments: [managers]
   '@/task':
     add: open
   '@/job':

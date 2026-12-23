@@ -3,6 +3,7 @@ import accessByAddress from './access-by-address.js'
 import accountName from './account-name.js'
 import adminLink from './admin-link.js'
 import account from './account.js'
+import changes from './changes.js'
 import choices from './choices.js'
 import conversations from './conversations.js'
 import createPositions from './create-positions.js'
@@ -23,10 +24,13 @@ import members from './members.js'
 import passwordElevation from './password-elevation.js'
 import queries from './queries.js'
 import integrationRoles from './integration-roles.js'
+import gifts from './gifts.js'
+import holderMessages from './holder-messages.js'
 import holders from './holders.js'
 import installedMapping from './installed-mapping.js'
 import integrationSend from './integration-send.js'
 import payInPage from './pay-in-page.js'
+import payments from './payments.js'
 import providerSignIn from './provider-sign-in.js'
 import integrations from './integrations.js'
 import factorReset from './factor-reset.js'
@@ -58,10 +62,10 @@ import uploads from './uploads.js'
 /**
  * Every scenario, in the order a full recording runs them. The solution agent's seven need `--owner`,
  * and an engine whose owner saved a model key and made a team (`recorder/agent.js`); its pictures',
- * `SDK_RECORD_PICTURES_KEY` too. From `store`
- * on, each needs a site's own engine made from the fixture (`recorder/fixture/`); `pay-in-page`,
- * `subscription` and `holders` need
- * the second site's, whose owner connected a payment account in test mode. `provider-sign-in` needs
- * an engine that offers sign-in through Google and Microsoft.
+ * `SDK_RECORD_PICTURES_KEY` too. From `store` on, each needs a site's own engine made from the
+ * fixture (`recorder/fixture/`); `changes` and `payments` run as the member of its team `managers`,
+ * and `pay-in-page`, `subscription` and `holders` need the second site's, whose owner connected a
+ * payment account in test mode. `provider-sign-in` needs an engine that offers sign-in through
+ * Google and Microsoft.
  */
-export const scenarios = [session, account, definitions, entries, lists, entrySearch, itemUuids, itemOps, conversations, keptTypes, createPositions, access, accessByAddress, entryDrafts, translations, fieldRefusals, uploadNames, members, signUpNames, teamAccess, passwordElevation, stepUp, accountName, inbox, units, types, labelledChoices, queries, uploads, choices, dependentChoices, feedback, adminLink, solutionAgentOff, solutionAgent, savedChats, solutionAgentLimits, solutionAgentPictures, solutionAgents, store, solutionAgentTiers, references, integrations, secondFactor, factorReset, integrationRoles, installedMapping, visitorRequest, unitStaff, invitations, integrationSend, payInPage, subscription, planChange, holders, providerSignIn]
+export const scenarios = [session, account, definitions, entries, lists, entrySearch, itemUuids, itemOps, conversations, keptTypes, createPositions, access, accessByAddress, entryDrafts, translations, fieldRefusals, uploadNames, members, signUpNames, teamAccess, passwordElevation, stepUp, accountName, inbox, units, types, labelledChoices, queries, uploads, choices, dependentChoices, feedback, adminLink, solutionAgentOff, solutionAgent, savedChats, solutionAgentLimits, solutionAgentPictures, solutionAgents, store, gifts, holderMessages, changes, payments, solutionAgentTiers, references, integrations, secondFactor, factorReset, integrationRoles, installedMapping, visitorRequest, unitStaff, invitations, integrationSend, payInPage, subscription, planChange, holders, providerSignIn]

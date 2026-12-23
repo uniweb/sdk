@@ -1,0 +1,607 @@
+{
+  "scenario": "holder-messages",
+  "about": "A message from whoever administers an entry to everyone who holds it, and to one of them",
+  "engine": "a site's engine, local",
+  "recorded": "2026-12-23",
+  "steps": [
+    {
+      "label": "who the sender is",
+      "request": {
+        "method": "GET",
+        "path": "/auth/me"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000001",
+            "username": "00000000-0000-7000-8000-000000000002",
+            "handle": "ada",
+            "email": "ada@example.com"
+          },
+          "roles": [],
+          "workspace": {
+            "unit_uuid": "00000000-0000-7000-8000-000000000003",
+            "handle": "home"
+          },
+          "capabilities": {
+            "admin_app": false
+          },
+          "elevation": {
+            "available": false,
+            "has_password": true,
+            "email_code": true
+          }
+        }
+      }
+    },
+    {
+      "label": "who the second account is",
+      "request": {
+        "method": "GET",
+        "path": "/auth/me",
+        "as": "second"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "account": {
+            "uuid": "00000000-0000-7000-8000-000000000004",
+            "username": "00000000-0000-7000-8000-000000000005",
+            "handle": "ben",
+            "email": "ben@example.com"
+          },
+          "roles": [],
+          "workspace": {
+            "unit_uuid": "00000000-0000-7000-8000-000000000003",
+            "handle": "home"
+          },
+          "capabilities": {
+            "admin_app": false
+          },
+          "elevation": {
+            "available": true,
+            "has_password": true,
+            "email_code": true
+          }
+        }
+      }
+    },
+    {
+      "label": "a note some people will hold",
+      "request": {
+        "method": "POST",
+        "path": "/entities",
+        "query": {
+          "model": "@acme/note"
+        },
+        "body": {
+          "uuid": "00000000-0000-7000-8000-000000000006",
+          "items": [
+            {
+              "section": "brief",
+              "data": {
+                "title": "Haul-out"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "model_uuid": "00000000-0000-7000-8000-000000000007",
+          "model_name": "@acme/note",
+          "id": 1,
+          "uuid": "00000000-0000-7000-8000-000000000006",
+          "model_id": 2,
+          "owner_id": 3,
+          "unit_id": 4,
+          "sort_date": null,
+          "brief": {
+            "title": "Haul-out"
+          },
+          "disabled": false,
+          "created_by": 3,
+          "created_at": "2026-01-01T00:00:00.000000Z",
+          "updated_at": "2026-01-01T00:00:00.000000Z"
+        }
+      }
+    },
+    {
+      "label": "a message, with nobody holding it",
+      "request": {
+        "method": "POST",
+        "path": "/entitlements/messages",
+        "body": {
+          "records": [
+            "00000000-0000-7000-8000-000000000006"
+          ],
+          "subject": "Haul-out Saturday",
+          "body": "Boats out at 8.\n\nBring gloves."
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "id": 5,
+          "recipients": 0,
+          "emailed": 0,
+          "created_at": "2026-01-01T00:00:01.000000Z"
+        }
+      }
+    },
+    {
+      "label": "given to the second account",
+      "request": {
+        "method": "POST",
+        "path": "/entitlements/00000000-0000-7000-8000-000000000006/comps",
+        "query": {
+          "model": "@acme/note"
+        },
+        "body": {
+          "account_uuid": "00000000-0000-7000-8000-000000000004"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "holder": {
+            "account": {
+              "account_id": 6,
+              "uuid": "00000000-0000-7000-8000-000000000004",
+              "handle": "ben",
+              "brief": null
+            },
+            "email": "ben@example.com",
+            "sources": [
+              "comp"
+            ],
+            "since": "2026-01-01T00:00:02.000000Z"
+          },
+          "counts": {
+            "active": 1,
+            "dated": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "given to the sender",
+      "request": {
+        "method": "POST",
+        "path": "/entitlements/00000000-0000-7000-8000-000000000006/comps",
+        "query": {
+          "model": "@acme/note"
+        },
+        "body": {
+          "account_uuid": "00000000-0000-7000-8000-000000000001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "holder": {
+            "account": {
+              "account_id": 3,
+              "uuid": "00000000-0000-7000-8000-000000000001",
+              "handle": "ada",
+              "brief": null
+            },
+            "email": "ada@example.com",
+            "sources": [
+              "comp"
+            ],
+            "since": "2026-01-01T00:00:03.000000Z"
+          },
+          "counts": {
+            "active": 2,
+            "dated": 0
+          }
+        }
+      }
+    },
+    {
+      "label": "a message to everyone who holds it",
+      "request": {
+        "method": "POST",
+        "path": "/entitlements/messages",
+        "body": {
+          "records": [
+            "00000000-0000-7000-8000-000000000006"
+          ],
+          "subject": "Haul-out Saturday",
+          "body": "Boats out at 8.\n\nBring gloves."
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "id": 7,
+          "recipients": 1,
+          "emailed": 1,
+          "created_at": "2026-01-01T00:00:04.000000Z"
+        }
+      }
+    },
+    {
+      "label": "the second account’s inbox, the message in it",
+      "request": {
+        "method": "GET",
+        "path": "/notifications",
+        "query": {
+          "unread": true,
+          "limit": 1
+        },
+        "as": "second"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "notifications": [
+            {
+              "id": 8,
+              "recipient_account_id": 6,
+              "kind": "holder_message",
+              "actor_account_id": 3,
+              "referent_kind": "holder_message",
+              "referent_id": 9,
+              "payload": {
+                "body": "Boats out at 8.\n\nBring gloves.",
+                "records": [
+                  {
+                    "uuid": "00000000-0000-7000-8000-000000000006",
+                    "title": "Haul-out"
+                  }
+                ],
+                "subject": "Haul-out Saturday",
+                "sender_name": "ada"
+              },
+              "read_at": null,
+              "dismissed_at": null,
+              "resolved_at": null,
+              "created_at": "2026-01-01T00:00:04.000000Z"
+            }
+          ],
+          "next_cursor": null
+        }
+      }
+    },
+    {
+      "label": "a message to one of them",
+      "request": {
+        "method": "POST",
+        "path": "/entitlements/messages",
+        "body": {
+          "records": [
+            "00000000-0000-7000-8000-000000000006"
+          ],
+          "subject": "Haul-out Saturday",
+          "body": "Boats out at 8.\n\nBring gloves.",
+          "accounts": [
+            "00000000-0000-7000-8000-000000000004"
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "id": 10,
+          "recipients": 1,
+          "emailed": 1,
+          "created_at": "2026-01-01T00:00:05.000000Z"
+        }
+      }
+    },
+    {
+      "label": "a message to the sender alone",
+      "request": {
+        "method": "POST",
+        "path": "/entitlements/messages",
+        "body": {
+          "records": [
+            "00000000-0000-7000-8000-000000000006"
+          ],
+          "subject": "Haul-out Saturday",
+          "body": "Boats out at 8.\n\nBring gloves.",
+          "accounts": [
+            "00000000-0000-7000-8000-000000000001"
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "id": 11,
+          "recipients": 0,
+          "emailed": 0,
+          "created_at": "2026-01-01T00:00:06.000000Z"
+        }
+      }
+    },
+    {
+      "label": "a message to one who holds none",
+      "request": {
+        "method": "POST",
+        "path": "/entitlements/messages",
+        "body": {
+          "records": [
+            "00000000-0000-7000-8000-000000000006"
+          ],
+          "subject": "Haul-out Saturday",
+          "body": "Boats out at 8.\n\nBring gloves.",
+          "accounts": [
+            "00000000-0000-7000-8000-000000000008"
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 400,
+          "title": "Validation",
+          "detail": "account 00000000-0000-7000-8000-000000000008 holds none of these records"
+        }
+      }
+    },
+    {
+      "label": "a message to no one named",
+      "request": {
+        "method": "POST",
+        "path": "/entitlements/messages",
+        "body": {
+          "records": [
+            "00000000-0000-7000-8000-000000000006"
+          ],
+          "subject": "Haul-out Saturday",
+          "body": "Boats out at 8.\n\nBring gloves.",
+          "accounts": []
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 400,
+          "title": "Validation",
+          "detail": "a message names one to 1000 accounts, or none to reach every holder"
+        }
+      }
+    },
+    {
+      "label": "a message with no subject",
+      "request": {
+        "method": "POST",
+        "path": "/entitlements/messages",
+        "body": {
+          "records": [
+            "00000000-0000-7000-8000-000000000006"
+          ],
+          "subject": " ",
+          "body": "Boats out at 8.\n\nBring gloves."
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 400,
+          "title": "Validation",
+          "detail": "a message has a subject and a body"
+        }
+      }
+    },
+    {
+      "label": "a message with too long a subject",
+      "request": {
+        "method": "POST",
+        "path": "/entitlements/messages",
+        "body": {
+          "records": [
+            "00000000-0000-7000-8000-000000000006"
+          ],
+          "subject": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "body": "Boats out at 8.\n\nBring gloves."
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 400,
+          "title": "Validation",
+          "detail": "a subject is at most 200 characters and a body 20000"
+        }
+      }
+    },
+    {
+      "label": "a message with a field it doesn’t know",
+      "request": {
+        "method": "POST",
+        "path": "/entitlements/messages",
+        "body": {
+          "records": [
+            "00000000-0000-7000-8000-000000000006"
+          ],
+          "subject": "Haul-out Saturday",
+          "body": "Boats out at 8.\n\nBring gloves.",
+          "urgent": true
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 400,
+          "title": "Bad Request",
+          "detail": "expected {\"records\": [uuid], \"accounts\"?: [uuid], \"subject\": \"…\", \"body\": \"…\"}: unknown field `urgent`, expected one of `records`, `accounts`, `subject`, `body`"
+        }
+      }
+    },
+    {
+      "label": "a message to those who hold no entry named",
+      "request": {
+        "method": "POST",
+        "path": "/entitlements/messages",
+        "body": {
+          "records": [],
+          "subject": "Haul-out Saturday",
+          "body": "Boats out at 8.\n\nBring gloves."
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 400,
+          "title": "Validation",
+          "detail": "a message is about one to 50 records"
+        }
+      }
+    },
+    {
+      "label": "a message to those who hold an entry that isn’t there",
+      "request": {
+        "method": "POST",
+        "path": "/entitlements/messages",
+        "body": {
+          "records": [
+            "00000000-0000-7000-8000-000000000009"
+          ],
+          "subject": "Haul-out Saturday",
+          "body": "Boats out at 8.\n\nBring gloves."
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 404,
+          "title": "Not Found",
+          "detail": "entity 00000000-0000-7000-8000-000000000009 not found",
+          "kind": "entity",
+          "key": "00000000-0000-7000-8000-000000000009"
+        }
+      }
+    },
+    {
+      "label": "a message, asked by someone who holds the entry",
+      "request": {
+        "method": "POST",
+        "path": "/entitlements/messages",
+        "body": {
+          "records": [
+            "00000000-0000-7000-8000-000000000006"
+          ],
+          "subject": "Haul-out Saturday",
+          "body": "Boats out at 8.\n\nBring gloves."
+        },
+        "as": "second"
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/problem+json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "status": 403,
+          "title": "Forbidden",
+          "detail": "message holders on entity 00000000-0000-7000-8000-000000000006 not permitted",
+          "op": "message holders",
+          "target": "entity 00000000-0000-7000-8000-000000000006"
+        }
+      }
+    },
+    {
+      "label": "every message marked read",
+      "request": {
+        "method": "POST",
+        "path": "/notifications/read-all",
+        "as": "second"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "cache-control": "no-store"
+        }
+      }
+    },
+    {
+      "label": "the delete",
+      "request": {
+        "method": "DELETE",
+        "path": "/entities/00000000-0000-7000-8000-000000000006"
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        }
+      }
+    }
+  ]
+}
