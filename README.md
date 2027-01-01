@@ -66,6 +66,10 @@ sign-up or your "not yours" screen on it, and never say "deleted". A read answer
 visitor who isn't signed in and on a site with no engine, and asks nothing. `none` is a store on a
 site that sells nothing.
 
+An engine that can't be reached leaves the session `anonymous`, with `error` beside it (`kind:
+'unavailable'`), and `refresh()` asks again. Reads answer `absent` then, as for any visitor, so look at
+`useSession().error` before you draw a sign-in form: it would fail the same way.
+
 The page a visit lands on is prerendered with its signed-in parts `loading`, and the browser asks
 once the page is live. A site is a single-page app: what a member reads is kept for the rest of the
 visit, shared by every component that shows it, and read again after a write changes it. A read

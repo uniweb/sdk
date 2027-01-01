@@ -48,6 +48,27 @@ describe('useSession', () => {
     expect(fetchFn.calls).toHaveLength(0)
   })
 
+  // What stands for the engine where it isn't there to answer: the network, or whoever serves the site's
+  // address. None of it is the engine's own answer, so none is on a tape.
+  const ABSENCES = {
+    'no answer at all': () => Promise.reject(new TypeError('fetch failed')),
+    'a 503 from its address': async () =>
+      new Response(JSON.stringify({ status: 503, title: 'Service Unavailable' }), { status: 503, headers: { 'content-type': 'application/problem+json' } }),
+    "a 502 from the site's host, in its own shape": async () =>
+      new Response(JSON.stringify({ error: 'no answer' }), { status: 502, headers: { 'content-type': 'application/json' } }),
+  }
+  it.each(Object.entries(ABSENCES))("says the engine can't be reached, and asks again: %s", async (_what, absence) => {
+    const answers = site(WITH_ENGINE, session, 'the session, signed in')
+    getClient().fetchFn = absence
+    const { result } = renderHook(() => [useSession(), useEntities({ schema: ARTICLE })])
+    await waitFor(() => expect(result.current[0].status).toBe('anonymous'))
+    expect(result.current[0]).toMatchObject({ error: { kind: 'unavailable' }, canSignIn: true })
+    expect(result.current[1]).toMatchObject({ status: 'absent', error: null })
+    getClient().fetchFn = answers
+    await act(() => result.current[0].refresh())
+    expect(result.current[0]).toMatchObject({ status: 'authenticated', error: null })
+  })
+
   it('shows each gate its part once the engine answers', async () => {
     site(WITH_ENGINE, session, 'the session, anonymous')
     render(
